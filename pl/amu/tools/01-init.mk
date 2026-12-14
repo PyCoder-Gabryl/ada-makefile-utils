@@ -1,38 +1,31 @@
-# ============================================================================
-# PROJECT:         Makefile Ada Utils
-# AUTHOR:          PyCoder Gabryl
-# GITHUB:          https://github.com/PyCoder-Gabryl
-# EMAIL:           pycoder.gabryl@gmail.com
-# LICENSE:         Apache 2.0
-# ----------------------------------------------------------------------------
-# DESCRIPTION:     Moduł inicjacji projektu. Odpowiada za generowanie
-#                  struktury katalogów, kopiowanie szablonów z podstawieniem
-#                  zmiennych metadanych, instalację hooków Git oraz integrację
-#                  z GitHubem. Zaprojektowany z myślą o pełnej idempotentności.
-# ----------------------------------------------------------------------------
-# PATH:            make-tools/modules/01-init.mk
-# CREATED:         2026-09-04
-# ============================================================================
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Moduł inicjalizacji i strukturyzacji projektu Ada / Alire.
+#  -----------------------------------------------------------------------------
+#  PATH:             pl/amu/tools/01-init.mk
+#  CREATED:          2026-12-14
+#  =============================================================================
 
-## help-init: Pomoc dla sekcji inicjacji projektu
-help-init:
-	@echo "$(C_BLUE)--- GRUPA: INICJACJA PROJEKTU ---$(C_RESET)"
-	@echo "  make setup-project - Tworzy strukturę i kopiuje szablony"
-	@echo "  make git-init      - Inicjuje repozytorium Git i instaluje 3 hooki"
-	@echo "  make gh-repo       - Tworzy repozytorium na GitHubie"
-	@echo "  make git-reset     - Usuwa .git i cofa wersję (wymaga CONFIRM=1)"
-	@echo "  $(C_GREEN)make init-all$(C_RESET)      - Wykonuje setup-project -> git-init -> gh-repo"
+# MSG
+MSG_INIT_START    := ==> Inicjalizacja projektu Ada / Alire (setup-project)...
+MSG_INIT_ALR      :=   [1/6] Manifest skrzynki Alire (alr init)...
+MSG_INIT_DIRS     :=   [2/6] Tworzenie architektury katalogów (src/, data/, tests/, doc/)...
+MSG_INIT_TPL      :=   [3/6] Wdrażanie szablonów konfiguracyjnych i dokumentacji...
+MSG_INIT_ADC      :=   [4/6] Wdrażanie 4 plików pragm GNAT (data/configs/)...
+MSG_INIT_SRC      :=   [5/6] Wdrażanie punktu wejścia src/main.adb i modułu example/...
+MSG_INIT_DONE     := ==> Struktura projektu Ada została pomyślnie przygotowana.
+MSG_GIT_INIT_OK   := ==> Repozytorium Git zainicjalizowane z gałęzią main i hookami.
+# MSG END
 
-## init-all: Pełny proces inicjacji (setup -> git -> github)
-init-all:
-	$(call print_banner,make init-all)
-	@$(MAKE) --no-print-directory setup-project
-	@$(MAKE) --no-print-directory git-init
-	@$(MAKE) --no-print-directory gh-repo
-
-## setup-project: Inicjalizuje projekt: struktura src/, data/, tests/ + szablony
+## setup-project: Inicjalizuje strukturę nowego projektu Ady z szablonów
 setup-project:
-	@echo "$(C_BLUE)==> SETUP: inicjalizacja projektu Ada / Alire...$(C_RESET)"
+	$(call print_banner,make setup-project)
+	@echo "$(C_BLUE)$(MSG_INIT_START)$(C_RESET)"
 	@DIR_NAME="$$(basename "$$PWD")"; \
 	CRATE_SUGG="$$(printf '%s' "$$DIR_NAME" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9_]/_/g; s/^_*//; s/_*$$//')"; \
 	N="$(NAME)"; \
@@ -42,12 +35,12 @@ setup-project:
 		if [ -z "$$N" ]; then N="$$CRATE_SUGG"; fi; \
 	fi; \
 	N="$$(printf '%s' "$$N" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9_]/_/g; s/^_*//; s/_*$$//')"; \
-	FIRST_C="$$(echo "$$N" | cut -c1 | tr 'a-z' 'A-Z')"; \
-	REST_C="$$(echo "$$N" | cut -c2-)"; \
+	FIRST_C="$$(printf '%s' "$$N" | cut -c1 | tr 'a-z' 'A-Z')"; \
+	REST_C="$$(printf '%s' "$$N" | cut -c2-)"; \
 	DEFAULT_GPR="$${FIRST_C}$${REST_C}"; \
 	GPR_ID="$(GPR_NAME)"; \
 	if [ -z "$$GPR_ID" ]; then \
-		printf "Nazwa projektu GNAT / jednostki Ada [%s]: " "$$DEFAULT_GPR"; \
+		printf "Nazwa jednostki Ada / pliku GNAT [%s]: " "$$DEFAULT_GPR"; \
 		read -r GPR_ID || GPR_ID=""; \
 		if [ -z "$$GPR_ID" ]; then GPR_ID="$$DEFAULT_GPR"; fi; \
 	fi; \
@@ -59,134 +52,175 @@ setup-project:
 	printf "Adres e-mail [%s]: " "$$MAIL"; \
 	read -r INPUT_MAIL || INPUT_MAIL=""; \
 	if [ -n "$$INPUT_MAIL" ]; then MAIL="$$INPUT_MAIL"; fi; \
-	GH_USR="$$(gh api user -q .login 2>/dev/null || echo "$(GITHUB_USER)")"; \
+	GH_USR="$(GITHUB_USER)"; \
+	printf "Użytkownik GitHub [%s]: " "$$GH_USR"; \
+	read -r INPUT_GH || INPUT_GH=""; \
+	if [ -n "$$INPUT_GH" ]; then GH_USR="$$INPUT_GH"; fi; \
 	GH_URL="https://github.com/$$GH_USR"; \
 	CURR_DATE="$$(date +%Y-%m-%d)"; \
 	CURR_YEAR="$$(date +%Y)"; \
-	echo "$(C_GREEN)  [1/6] Skrzynka: $$N | Jednostka: $$GPR_ID | Autor: $$AUTH (GitHub: $$GH_USR)$(C_RESET)"; \
+	TDIR="$(AMU_DIR)/../templates"; \
+	[ -d "$$TDIR" ] || TDIR="$(CURDIR)/pl/templates"; \
+	echo "$(C_BLUE)$(MSG_INIT_ALR)$(C_RESET)"; \
 	if [ ! -f alire.toml ] && command -v alr >/dev/null 2>&1; then \
-		echo "  [2/6] Inicjalizacja Alire: alr -n init --in-place --no-skel $$N"; \
 		alr -n init --in-place --no-skel "$$N" >/dev/null 2>&1 || true; \
 	fi; \
-	echo "  [3/6] Tworzenie katalogów: src/ tests/ doc/ bin/ obj/ data/($$N config/toml i18n json text)"; \
+	echo "$(C_BLUE)$(MSG_INIT_DIRS)$(C_RESET)"; \
 	for d in $(SRC_SUBDIRS); do mkdir -p "src/$$d"; touch "src/$$d/.gitkeep"; done; \
-	mkdir -p tests doc bin obj "data/$$N" data/config/toml data/i18n data/json data/text; \
+	mkdir -p tests doc "data/configs" data/toml data/json data/dbase data/i18n data/text/md \
+		data/assets/images data/assets/audio data/assets/fonts dump-txt/reports; \
 	rm -f "src/$$N.adb"; \
-	echo "  [4/6] Wdrażanie pełnych szablonów z: $(MAKE_TOOLS_DIR)/templates"; \
-	if [ -d "$(MAKE_TOOLS_DIR)/templates" ]; then \
-		for s in "$(MAKE_TOOLS_DIR)/templates"/*.tpl "$(MAKE_TOOLS_DIR)/templates"/.*.tpl; do \
-			[ -f "$$s" ] || continue; \
-			case "$$s" in *.githook.tpl|*project.gpr.tpl|*project.adc.tpl|*main.adb.tpl|*alire.toml.tpl) continue ;; esac; \
-			d="$$(basename "$$s" .tpl)"; \
-			case "$$d" in \
-				.editorconfig|.clang-format|.cz.toml|.gitignore) \
-					cp "$$s" "$$d";; \
-				*) \
-					sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
-					    -e "s|@YEAR@|$$CURR_YEAR|g" -e "s|@DATE@|$$CURR_DATE|g" \
-					    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
-					    -e "s|@GITHUB_USER@|$$GH_USR|g" \
-					    -e "s|@GITHUB@|$$GH_URL|g" "$$s" > "$$d";; \
-			esac; \
+	echo "$(C_BLUE)$(MSG_INIT_TPL)$(C_RESET)"; \
+	for pair in ".editorconfig.tpl .editorconfig" ".clang-format.tpl .clang-format" \
+	            ".cz.toml.tpl .cz.toml" ".gitignore.tpl .gitignore" \
+	            ".gitmodules.tpl .gitmodules" "README.md.tpl README.md" \
+	            "ROADMAP.md.tpl ROADMAP.md" "VERSION.tpl VERSION" \
+	            "CONTRIBUTING.md.tpl CONTRIBUTING.md" "LICENSE.tpl LICENSE" \
+	            "NOTICE.tpl NOTICE"; do \
+		s="$$TDIR/$$(printf '%s' "$$pair" | cut -d' ' -f1)"; \
+		d="$$(printf '%s' "$$pair" | cut -d' ' -f2)"; \
+		if [ -f "$$d" ]; then \
+			echo "        [istnieje] $$d"; \
+		elif [ -f "$$s" ]; then \
+			sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
+			    -e "s|@YEAR@|$$CURR_YEAR|g" -e "s|@DATE@|$$CURR_DATE|g" \
+			    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
+			    -e "s|@GITHUB_USER@|$$GH_USR|g" -e "s|@GITHUB@|$$GH_URL|g" \
+			    "$$s" > "$$d"; \
 			echo "        [OK] $$d"; \
-		done; \
-		if [ -f "$(MAKE_TOOLS_DIR)/templates/alire.toml.tpl" ]; then \
-			sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
-			    -e "s|@YEAR@|$$CURR_YEAR|g" -e "s|@DATE@|$$CURR_DATE|g" \
-			    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
-			    -e "s|@GITHUB_USER@|$$GH_USR|g" \
-			    -e "s|@GITHUB@|$$GH_URL|g" \
-			    "$(MAKE_TOOLS_DIR)/templates/alire.toml.tpl" > alire.toml; \
-			echo "        [NADPISANO] alire.toml (Pełny manifest ze SPARK, AUnit, TOML)"; \
 		fi; \
-		if [ -f "$(MAKE_TOOLS_DIR)/templates/project.gpr.tpl" ]; then \
-			GPR_DEST="$$N.gpr"; \
-			sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
-			    -e "s|@YEAR@|$$CURR_YEAR|g" -e "s|@DATE@|$$CURR_DATE|g" \
-			    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
-			    -e "s|@GITHUB_USER@|$$GH_USR|g" \
-			    -e "s|@GITHUB@|$$GH_URL|g" \
-			    "$(MAKE_TOOLS_DIR)/templates/project.gpr.tpl" > "$$GPR_DEST"; \
-			echo "        [NADPISANO] $$GPR_DEST (Pełny plik projektu GNAT z 13 pakietami)"; \
-		fi; \
-		if [ -f "$(MAKE_TOOLS_DIR)/templates/project.adc.tpl" ]; then \
-			ADC_DEST="data/config/$$N.adc"; \
-			sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
-			    -e "s|@DATE@|$$CURR_DATE|g" \
-			    "$(MAKE_TOOLS_DIR)/templates/project.adc.tpl" > "$$ADC_DEST"; \
-			echo "        [OK] $$ADC_DEST (Pragmy kompilatora GNAT)"; \
-		fi; \
-		if [ -f "$(MAKE_TOOLS_DIR)/templates/main.adb.tpl" ]; then \
-			sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
-			    -e "s|@YEAR@|$$CURR_YEAR|g" -e "s|@DATE@|$$CURR_DATE|g" \
-			    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
-			    -e "s|@GITHUB@|$$GH_URL|g" \
-			    "$(MAKE_TOOLS_DIR)/templates/main.adb.tpl" > "src/main.adb"; \
-			echo "        [OK] src/main.adb (Punkt wejścia programu)"; \
-		fi; \
-		if [ -d "$(MAKE_TOOLS_DIR)/templates/tests" ]; then \
-			for ts in "$(MAKE_TOOLS_DIR)/templates/tests"/*.tpl; do \
-				[ -f "$$ts" ] || continue; \
-				td="tests/$$(basename "$$ts" .tpl)"; \
-				sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
-				    -e "s|@YEAR@|$$CURR_YEAR|g" -e "s|@DATE@|$$CURR_DATE|g" \
-				    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
-				    -e "s|@GITHUB_USER@|$$GH_USR|g" \
-				    -e "s|@GITHUB@|$$GH_URL|g" "$$ts" > "$$td"; \
-				echo "        [OK] $$td (Uprząż AUnit)"; \
-			done; \
-		fi; \
+	done; \
+	if [ -f "$$TDIR/alire.toml.tpl" ] && [ ! -f alire.toml.done ]; then \
+		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
+		    -e "s|@YEAR@|$$CURR_YEAR|g" -e "s|@DATE@|$$CURR_DATE|g" \
+		    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
+		    -e "s|@GITHUB_USER@|$$GH_USR|g" -e "s|@GITHUB@|$$GH_URL|g" \
+		    "$$TDIR/alire.toml.tpl" > alire.toml; \
+		echo "        [OK] alire.toml"; \
 	fi; \
-	echo "  [5/6] Hooki zainstaluje make git-init"; \
-	echo "  [6/6] Gotowe."
+	if [ -f "$$TDIR/project.gpr.tpl" ]; then \
+		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
+		    -e "s|@YEAR@|$$CURR_YEAR|g" -e "s|@DATE@|$$CURR_DATE|g" \
+		    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
+		    -e "s|@GITHUB_USER@|$$GH_USR|g" -e "s|@GITHUB@|$$GH_URL|g" \
+		    "$$TDIR/project.gpr.tpl" > "$$N.gpr"; \
+		echo "        [OK] $$N.gpr"; \
+	fi; \
+	echo "$(C_BLUE)$(MSG_INIT_ADC)$(C_RESET)"; \
+	sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
+	    -e "s|@DATE@|$$CURR_DATE|g" "$$TDIR/project.adc.tpl" > "data/configs/$$N.adc"; \
+	sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@DATE@|$$CURR_DATE|g" "$$TDIR/debug.adc.tpl" > "data/configs/debug.adc"; \
+	sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@DATE@|$$CURR_DATE|g" "$$TDIR/release.adc.tpl" > "data/configs/release.adc"; \
+	sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@DATE@|$$CURR_DATE|g" "$$TDIR/spark.adc.tpl" > "data/configs/spark.adc"; \
+	echo "        [OK] data/configs/{$$N,debug,release,spark}.adc"; \
+	echo "$(C_BLUE)$(MSG_INIT_SRC)$(C_RESET)"; \
+	if [ ! -f "src/main.adb" ] && [ -f "$$TDIR/main.adb.tpl" ]; then \
+		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
+		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
+		    -e "s|@GITHUB@|$$GH_URL|g" "$$TDIR/main.adb.tpl" > "src/main.adb"; \
+		echo "        [OK] src/main.adb"; \
+	fi; \
+	if [ -f "$$TDIR/example/example.ads.tpl" ]; then \
+		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
+		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
+		    -e "s|@GITHUB@|$$GH_URL|g" "$$TDIR/example/example.ads.tpl" > "src/example/$$N-example.ads"; \
+		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
+		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
+		    -e "s|@GITHUB@|$$GH_URL|g" "$$TDIR/example/example.adb.tpl" > "src/example/$$N-example.adb"; \
+		echo "        [OK] src/example/$$N-example.ad[sb]"; \
+	fi; \
+	if [ -d "$$TDIR/tests" ]; then \
+		for ts in "$$TDIR/tests"/*.tpl; do \
+			[ -f "$$ts" ] || continue; \
+			td="tests/$$(basename "$$ts" .tpl)"; \
+			sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
+			    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
+			    -e "s|@GITHUB_USER@|$$GH_USR|g" -e "s|@GITHUB@|$$GH_URL|g" \
+			    "$$ts" > "$$td"; \
+			echo "        [OK] $$td"; \
+		done; \
+	fi; \
+	echo "$(C_GREEN)$(MSG_INIT_DONE)$(C_RESET)"; \
+	echo "$(C_YELLOW)Następny krok: make git-init -> make build -> make test-aunit$(C_RESET)"
 
-## git-init: Repozytorium Git (branch main) + hooki commit-msg, post-commit i pre-push
+## git-init: Inicjalizuje repozytorium Git (main) i instaluje hooki AMU
 git-init:
+	$(call print_banner,make git-init)
 	@if [ -d .git ]; then \
-		echo "-> Repozytorium Git już istnieje - pomijam 'git init'"; \
+		echo "-> Repozytorium Git już istnieje."; \
 	else \
 		echo "-> Inicjalizacja repozytorium Git (branch main)..."; \
 		git init -b main || exit 1; \
 	fi
-	@if [ -f "$(MAKE_TOOLS_DIR)/templates/commit-msg.githook.tpl" ]; then \
-		cp "$(MAKE_TOOLS_DIR)/templates/commit-msg.githook.tpl" .git/hooks/commit-msg; \
-		chmod +x .git/hooks/commit-msg; \
-		echo "-> Hook commit-msg zainstalowany/zaktualizowany"; \
-	fi
-	@if [ -f "$(MAKE_TOOLS_DIR)/templates/post-commit.githook.tpl" ]; then \
-		cp "$(MAKE_TOOLS_DIR)/templates/post-commit.githook.tpl" .git/hooks/post-commit; \
-		chmod +x .git/hooks/post-commit; \
-		echo "-> Hook post-commit zainstalowany/zaktualizowany"; \
-	fi
-	@if [ -f "$(MAKE_TOOLS_DIR)/templates/pre-push.githook.tpl" ]; then \
-		cp "$(MAKE_TOOLS_DIR)/templates/pre-push.githook.tpl" .git/hooks/pre-push; \
-		chmod +x .git/hooks/pre-push; \
-		echo "-> Hook pre-push zainstalowany/zaktualizowany"; \
-	fi
+	@mkdir -p .git/hooks
+	@HDIR="$(AMU_HOOKS_DIR)"; [ -d "$$HDIR" ] || HDIR="$(CURDIR)/pl/amu/hooks"; \
+	if [ -f "$$HDIR/commit-msg.githook" ]; then \
+		cp "$$HDIR/commit-msg.githook" .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg; \
+		echo "-> Zainstalowano hook .git/hooks/commit-msg (Conventional Commits)"; \
+	fi; \
+	if [ -f "$$HDIR/pre-push.githook" ]; then \
+		cp "$$HDIR/pre-push.githook" .git/hooks/pre-push && chmod +x .git/hooks/pre-push; \
+		echo "-> Zainstalowano hook .git/hooks/pre-push (Read-Only Quality Gate)"; \
+	fi; \
+	echo "$(C_GREEN)$(MSG_GIT_INIT_OK)$(C_RESET)"
 
-## gh-repo: Tworzy repozytorium na GitHubie (gh, SSH) i wypycha kod (push)
+## gh-repo: Tworzy repozytorium na GitHubie przez gh (SSH) i wysyła kod
 gh-repo:
-	@if ! command -v gh >/dev/null 2>&1; then echo "$(C_RED)Brak gh$(C_RESET)"; exit 1; fi
+	$(call print_banner,make gh-repo)
+	@if ! command -v gh >/dev/null 2>&1; then \
+		echo "$(C_RED)Błąd: Brak narzędzia GitHub CLI (gh). Zainstaluj: brew install gh$(C_RESET)"; exit 1; \
+	fi
 	@if [ ! -d .git ]; then $(MAKE) --no-print-directory git-init; fi
-	@R="$(REPO_NAME)"; if [ -z "$$R" ]; then R="$$(basename "$$PWD")"; fi; \
+	@R="$(REPO_NAME)"; if [ -z "$$R" ]; then R="$(PROJECT_NAME)"; fi; \
+	if [ -z "$$R" ]; then R="$$(basename "$$PWD")"; fi; \
 	U="$$(gh api user -q .login 2>/dev/null || echo "$(GITHUB_USER)")"; \
 	if gh repo view "$$U/$$R" >/dev/null 2>&1; then \
-		echo "-> Repozytorium $$U/$$R już istnieje na GitHubie - pomijam tworzenie"; \
+		echo "-> Repozytorium $$U/$$R już istnieje na GitHubie."; \
 	else \
-		echo "-> Tworzenie repozytorium $$U/$$R na GitHubie (SSH)..."; \
+		echo "-> Tworzenie repozytorium $$U/$$R na GitHubie..."; \
 		gh repo create "$$R" --$(REPO_VISIBILITY) || exit 1; \
 	fi; \
 	git remote remove origin 2>/dev/null || true; \
 	git remote add origin "git@github.com:$$U/$$R.git"; \
-	git push -u origin main || \
-		echo "$(C_YELLOW)-> Uwaga: push się nie powiódł (może brak commitów?)$(C_RESET)"; \
-	echo "$(C_GREEN)==> Integracja z GitHubem zakończona.$(C_RESET)"
+	git push -u origin main || echo "$(C_YELLOW)Wskazówka: Wykonaj najpierw commit w projekcie przed push.$(C_RESET)"
 
-## git-reset: Usuwa .git i cofa wersję do 0.1.0 (wymaga CONFIRM=1)
-git-reset:
-	@if [ "$(CONFIRM)" != "1" ]; then echo "$(C_RED)Potwierdź: make git-reset CONFIRM=1$(C_RESET)"; exit 1; fi
-	@$(RM) .git
-	@echo "0.1.0" > VERSION
-	@echo "$(C_GREEN)==> Repozytorium usunięte.$(C_RESET)"
+## new-module: Tworzy nowy moduł Ada w src/DIR/NAME.ad[sb] (NAME=nazwa DIR=core)
+new-module:
+	$(call print_banner,make new-module)
+	@N="$(NAME)"; D="$(DIR)"; \
+	if [ -z "$$N" ]; then \
+		echo "Użycie: make new-module NAME=nazwa [DIR=core|app|driver|...]"; exit 1; \
+	fi; \
+	$(call check_gpr); \
+	P_UPPER="$(PROJECT_NAME)"; P_LOWER="$$(printf '%s' "$$P_UPPER" | tr 'A-Z' 'a-z')"; \
+	N_LOWER="$$(printf '%s' "$$N" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9_]/_/g')"; \
+	N_PASCAL="$$(printf '%s' "$$N_LOWER" | awk '{print toupper(substr($$0,1,1)) substr($$0,2)}')"; \
+	D_LOWER="$$(printf '%s' "$$D" | tr 'A-Z' 'a-z')"; \
+	D_PASCAL="$$(printf '%s' "$$D_LOWER" | awk '{print toupper(substr($$0,1,1)) substr($$0,2)}')"; \
+	TARGET_DIR="src/$$D_LOWER"; mkdir -p "$$TARGET_DIR"; \
+	FILE_BASE="$$TARGET_DIR/$$P_LOWER-$$D_LOWER-$$N_LOWER"; \
+	PKG_NAME="$$P_UPPER.$$D_PASCAL.$$N_PASCAL"; \
+	if [ -f "$$FILE_BASE.ads" ]; then \
+		echo "$(C_YELLOW)Plik już istnieje: $$FILE_BASE.ads$(C_RESET)"; exit 1; \
+	fi; \
+	( printf -- "--  ============================================================================\n"; \
+	  printf -- "--  PAKIET:           %s\n" "$$PKG_NAME"; \
+	  printf -- "--  ----------------------------------------------------------------------------\n"; \
+	  printf -- "package %s is\n   pragma SPARK_Mode (On);\n\nend %s;\n" "$$PKG_NAME" "$$PKG_NAME"; ) > "$$FILE_BASE.ads"; \
+	( printf -- "package body %s is\n\nend %s;\n" "$$PKG_NAME" "$$PKG_NAME"; ) > "$$FILE_BASE.adb"; \
+	echo "$(C_GREEN)==> Utworzono moduł: $$PKG_NAME ($$FILE_BASE.ad[sb])$(C_RESET)"; \
+	echo "$(C_YELLOW)Następny krok: make header-ada FILE=$$FILE_BASE.ads$(C_RESET)"
 
-.PHONY: help-init init-all setup-project git-init gh-repo git-reset
+## header-ada: Uruchamia interaktywny generator nagłówków plików Ada
+header-ada:
+	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/pl/amu/scripts"; \
+	bash "$$SDIR/header-ada.sh" "$(CURDIR)" "$(FILE)"
+
+## init-all: Pełny proces inicjalizacji nowego projektu (setup -> git -> gh)
+init-all:
+	$(call print_banner,make init-all)
+	@$(MAKE) --no-print-directory setup-project
+	@$(MAKE) --no-print-directory git-init
+	@$(MAKE) --no-print-directory gh-repo
+
+.PHONY: setup-project git-init gh-repo new-module header-ada init-all
