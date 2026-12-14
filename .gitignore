@@ -1,0 +1,83 @@
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Reguły ignorowania plików dla repozytorium źródłowego AMU.
+#                    Obejmuje pliki IDE, systemów operacyjnych, pamięć podręczną
+#                    Pythona oraz tymczasowe zrzuty i logi robocze.
+#  -----------------------------------------------------------------------------
+#  PATH:             .gitignore
+#  CREATED:          2026-12-14
+#  =============================================================================
+
+#  -----------------------------------------------------------------------------
+#  SEKCJA: Środowiska IDE i edytory kodu
+#  -----------------------------------------------------------------------------
+.idea/
+*.iml
+*.iws
+out/
+cmake-build-*/
+
+.vscode/
+.history/
+*.code-workspace
+
+*.bak
+*.tmp
+*.swp
+*.swo
+*~
+*.orig
+
+#  -----------------------------------------------------------------------------
+#  SEKCJA: Systemy operacyjne (macOS / Linux / Windows)
+#  -----------------------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+.cache/
+.nfs*
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+#  -----------------------------------------------------------------------------
+#  SEKCJA: Skrypty Python i narzędzia pomocnicze
+#  -----------------------------------------------------------------------------
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+#  -----------------------------------------------------------------------------
+#  SEKCJA: Zrzuty robocze, logi i pliki tymczasowe AMU
+#  -----------------------------------------------------------------------------
+/dump/
+/dump-txt/
+/logs/
+/tmp/
+/dist/
+context.txt
+*.log
+*.stdout
+*.stderr
+.amu-env
+
+#  -----------------------------------------------------------------------------
+#  SEKCJA: Zabezpieczenie przed przypadkową kompilacją w korzeniu repozytorium
+#  -----------------------------------------------------------------------------
+/obj/
+/bin/
+/alire/
+/config/
+alire.lock
+*.o
+*.ali
+*.npp
+*.srctrace
+*.trace
+*.map
