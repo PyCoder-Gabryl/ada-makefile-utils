@@ -1,0 +1,20 @@
+--  ============================================================================
+--  PROJECT:          @PROJECT@
+--  AUTHOR:           @AUTHOR@
+--  EMAIL:            @EMAIL@
+--  GITHUB:           @GITHUB@
+--  LICENSE:          Apache License 2.0
+--  ============================================================================
+--  DESCRIPTION:      Główny punkt wejścia aplikacji @PROJECT@.
+--                    Inicjalizuje środowisko i uruchamia procedurę startową.
+--  ============================================================================
+--  PATH:             src/main.adb
+--  CREATED:          @DATE@
+--  ============================================================================
+
+with @PROJECT@_Example;
+
+procedure Main is
+begin
+   @PROJECT@_Example.Run;
+end Main;
