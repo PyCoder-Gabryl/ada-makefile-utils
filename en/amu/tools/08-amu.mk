@@ -5,67 +5,52 @@
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Moduł zarządzania cyklem życia samego frameworka AMU.
+#  DESCRIPTION:      AMU framework management module inside installed projects.
 #  -----------------------------------------------------------------------------
-#  PATH:             pl/amu/tools/08-amu.mk
+#  PATH:             en/amu/tools/08-amu.mk
 #  CREATED:          2026-12-14
 #  =============================================================================
 
-# MSG
-MSG_AMU_STATUS    := ==> Sprawdzanie statusu i integralności frameworka AMU...
-MSG_AMU_UPDATE    := ==> Aktualizacja frameworka AMU z repozytorium GitHub...
-MSG_AMU_REINSTALL := ==> Reinstalacja narzędzi AMU w bieżącym projekcie...
-MSG_AMU_CLONE     := ==> Klonowanie instalatora AMU do nowego katalogu...
-# MSG END
-
-## amu-status: Wyświetla wersję, język, sumy kontrolne SHA-256 i stan aktualizacji AMU
+## amu-status: Shows AMU version, language, and verifies SHA-256 checksums
 amu-status:
 	$(call print_banner,make amu-status)
-	@echo "$(C_BLUE)$(MSG_AMU_STATUS)$(C_RESET)"
-	@printf "  Wersja zainstalowana AMU : %s\n" "$(AMU_VERSION)"
+	@printf "$(C_BLUE)==> Checking AMU framework status and integrity...$(C_RESET)\n"
+	@printf "  Installed AMU version : %s\n" "$(AMU_VERSION)"
 	@if [ -f "$(AMU_DIR)/.amu-meta" ]; then \
-		cat "$(AMU_DIR)/.amu-meta" | sed 's/^/  Konfiguracja metadanych   : /'; \
+		sed 's/^/  Metadata config       : /' "$(AMU_DIR)/.amu-meta"; \
 	fi
-	@echo "  Weryfikacja integralności plików narzędziowych..."
+	@printf "  Verifying tooling file integrity...\n"
 	@if [ -f "$(AMU_DIR)/.amu-checksums" ]; then \
-		(cd "$(AMU_DIR)" && shasum -a 256 -c .amu-checksums 2>/dev/null) && \
-			echo "  $(C_GREEN)[OK] Wszystkie pliki narzędziowe zgodne z sumami kontrolnymi.$(C_RESET)" || \
-			echo "  $(C_YELLOW)[UWAGA] Wykryto lokalne modyfikacje w plikach narzędziowych.$(C_RESET)"; \
+		if (cd "$(AMU_DIR)" && { command -v shasum >/dev/null 2>&1 && shasum -a 256 -c .amu-checksums >/dev/null 2>&1 || sha256sum -c .amu-checksums >/dev/null 2>&1; }); then \
+			printf "  $(C_GREEN)[OK] All tooling files match SHA-256 checksums.$(C_RESET)\n"; \
+		else \
+			printf "  $(C_YELLOW)[WARN] Local modifications detected in tooling files.$(C_RESET)\n"; \
+		fi; \
 	else \
-		echo "  $(C_GRAY)[Brak pliku .amu-checksums — pomijam sprawdzanie sum]$(C_RESET)"; \
+		printf "  $(C_GRAY)[No .amu-checksums file — skipping verification]$(C_RESET)\n"; \
 	fi
 
-## amu-update: Aktualizuje pliki narzędziowe AMU z GitHuba przez /tmp (Alias: amu-upgrade)
+## amu-update: Updates AMU tooling modules from GitHub (Alias: amu-upgrade)
 amu-update amu-upgrade:
 	$(call print_banner,make amu-update)
-	@echo "$(C_BLUE)$(MSG_AMU_UPDATE)$(C_RESET)"
+	@printf "$(C_BLUE)==> Updating AMU framework from GitHub...$(C_RESET)\n"
+	@printf "    $(C_GRAY)Fetches latest release to /tmp and updates amu/ preserving language in .amu-meta$(C_RESET)\n"
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/scripts"; \
 	if [ -f "$$SDIR/amu-update.sh" ]; then \
 		bash "$$SDIR/amu-update.sh" "$(CURDIR)" "$(SRC)"; \
 	else \
-		echo "$(C_YELLOW)Silnik aktualizacji zostanie wdrożony w Kroku 7.$(C_RESET)"; \
+		printf "$(C_RED)Error: Missing amu-update.sh in %s$(C_RESET)\n" "$$SDIR"; exit 1; \
 	fi
 
-## amu-reinstall: Reinstaluje / naprawia pliki narzędziowe AMU w bieżącym katalogu
+## amu-reinstall: Reinstalls AMU or switches language (pl <-> en) in project
 amu-reinstall:
 	$(call print_banner,make amu-reinstall)
-	@echo "$(C_BLUE)$(MSG_AMU_REINSTALL)$(C_RESET)"
+	@printf "$(C_BLUE)==> Reinstalling / switching AMU language in current project...$(C_RESET)\n"
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/scripts"; \
 	if [ -f "$$SDIR/amu-reinstall.sh" ]; then \
 		bash "$$SDIR/amu-reinstall.sh" "$(CURDIR)"; \
 	else \
-		echo "$(C_YELLOW)Silnik reinstalacji zostanie wdrożony w Kroku 7.$(C_RESET)"; \
+		printf "$(C_RED)Error: Missing amu-reinstall.sh in %s$(C_RESET)\n" "$$SDIR"; exit 1; \
 	fi
 
-## amu-clone: Klonuje czyste AMU do nowego wskazanego katalogu (DEST=/sciezka)
-amu-clone:
-	$(call print_banner,make amu-clone)
-	@echo "$(C_BLUE)$(MSG_AMU_CLONE)$(C_RESET)"
-	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/scripts"; \
-	if [ -f "$$SDIR/amu-clone.sh" ]; then \
-		bash "$$SDIR/amu-clone.sh" "$(DEST)"; \
-	else \
-		echo "$(C_YELLOW)Silnik klonowania zostanie wdrożony w Kroku 7.$(C_RESET)"; \
-	fi
-
-.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-clone
+.PHONY: amu-status amu-update amu-upgrade amu-reinstall

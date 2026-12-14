@@ -21,7 +21,7 @@ C_CYAN   := \033[36;1m
 C_GRAY   := \033[90m
 
 define print_banner
-	@if [ -z "$$AMU_BANNER_SHOWN" ]; then \
+	@if [ -z "$$AMU_BANNER_SHOWN" ] && [ -z "$$BANNER_SHOWN" ]; then \
 		printf "$(C_CYAN)╔══════════════════════════════════════════════════════════════════════════════╗\n"; \
 		printf "║             Ada Makefile Utils Framework (AMU)  v. 2.0.0 – 2026              ║\n"; \
 		printf "╚══════════════════════════════════════════════════════════════════════════════╝$(C_RESET)\n"; \
@@ -37,3 +37,5 @@ define check_gpr
 		exit 1; \
 	fi
 endef
+
+IS_LIBRARY := $(shell grep -qi '^[[:space:]]*library[[:space:]]\+project' "$(GPR_FILE)" 2>/dev/null && echo 1 || echo 0)

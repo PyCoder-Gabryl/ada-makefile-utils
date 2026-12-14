@@ -20,20 +20,24 @@ trap cleanup EXIT
 
 printf "\033[36m==> Rozpoczynanie automatycznego testu AMU (język: %s) w: %s\033[0m\n" "$TEST_LANG" "$TEST_DIR"
 
-# Kopiowanie źródeł do katalogu tymczasowego
 cp -Rf "$AMU_ROOT"/* "$TEST_DIR/"
 cp -f "$AMU_ROOT/.amu-repo" "$TEST_DIR/" 2>/dev/null || true
 cp -f "$AMU_ROOT/.gitignore" "$TEST_DIR/" 2>/dev/null || true
 
-# Uruchomienie instalatora w trybie wsadowym
 (
     cd "$TEST_DIR"
+    export NAME="autotest"
+    export GPR_NAME="AutoTest"
+    export TYPE="program"
     LANG_CHOICE="$TEST_LANG" bash scripts/amu-install.sh "$TEST_DIR" <<INPUT
-autotest
-AutoTest
+T
+T
 Tester
 tester@example.com
 TesterGH
+https://github.com/TesterGH
+n
+n
 INPUT
 ) >/dev/null 2>&1 || {
     printf "\033[31mBŁĄD: Instalacja w teście automatycznym nie powiodła się!\033[0m\n" >&2
@@ -41,7 +45,7 @@ INPUT
 }
 
 printf "    Weryfikacja wygenerowanej struktury plików..."
-for f in Makefile autotest.gpr alire.toml src/main.adb "src/example/autotest-example.ads" "data/configs/autotest.adc" "data/configs/debug.adc"; do
+for f in Makefile autotest.gpr alire.toml src/main.adb "src/example/autotest_example.ads" "src/example/autotest_example.adb" "data/configs/autotest.adc" "data/configs/debug.adc" "data/configs/spark.adc"; do
     if [[ ! -f "$TEST_DIR/$f" ]]; then
         printf "\n\033[31mBŁĄD: Brak oczekiwanego pliku: %s\033[0m\n" "$f" >&2
         exit 1
@@ -51,7 +55,9 @@ printf " \033[32m[OK]\033[0m\n"
 
 if command -v alr >/dev/null 2>&1; then
     printf "    Test weryfikacji składni (make syntax)..."
-    (cd "$TEST_DIR" && make syntax) >/dev/null 2>&1 && printf " \033[32m[OK]\033[0m\n" || printf " \033[33m[Pominięto]\033[0m\n"
+    (cd "$TEST_DIR" && make syntax) >/dev/null 2>&1 \
+        && printf " \033[32m[OK]\033[0m\n" \
+        || printf " \033[33m[UWAGA: make syntax wymaga pobranych zależności Alire]\033[0m\n"
 fi
 
 printf "\033[32m==> SUKCES: Test automatyczny AMU (%s) zakończony pomyślnie.\033[0m\n" "$TEST_LANG"

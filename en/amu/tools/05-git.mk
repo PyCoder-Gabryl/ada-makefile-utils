@@ -5,95 +5,97 @@
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Moduł codziennego przepływu pracy z Git (Git Workflow).
+#  DESCRIPTION:      Daily Git Workflow automation module.
 #  -----------------------------------------------------------------------------
-#  PATH:             pl/amu/tools/05-git.mk
+#  PATH:             en/amu/tools/05-git.mk
 #  CREATED:          2026-12-14
 #  =============================================================================
 
-# MSG
-MSG_SYNC_START    := ==> Pobieranie zmian z GitHuba (pull --rebase)...
-MSG_SYNC_OK       := ==> Repozytorium zostało zsynchronizowane z serwerem zdalnym.
-MSG_BRANCH_START  := ==> Tworzenie i przełączanie na gałąź roboczą...
-MSG_PUSH_WIP      := ==> Wypychanie stanu roboczego (WIP) z flagą --no-verify...
-# MSG END
-
-## git-getsync: Bezpieczna synchronizacja z GitHubem na gałęzi roboczej (pull --rebase)
+## git-getsync: Safe sync with remote branch (pull --rebase)
 git-getsync:
 	$(call print_banner,make git-getsync)
 	@CURR_BRANCH=$$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "main"); \
-	echo "$(C_BLUE)$(MSG_SYNC_START) [$$CURR_BRANCH]$(C_RESET)"; \
+	printf "$(C_BLUE)==> Syncing branch '%s' with GitHub (pull --rebase)...$(C_RESET)\n" "$$CURR_BRANCH"; \
+	printf "    $(C_GRAY)Keeps linear commit history before starting work on another machine$(C_RESET)\n"; \
 	git pull --rebase origin "$$CURR_BRANCH" || { \
-		echo "$(C_RED)Konflikt scalania podczas rebase. Rozwiąż konflikty lub: git rebase --abort$(C_RESET)"; exit 1; \
+		printf "$(C_RED)Merge conflict during rebase. Resolve or abort: git rebase --abort$(C_RESET)\n"; exit 1; \
 	}; \
-	echo "$(C_GREEN)$(MSG_SYNC_OK)$(C_RESET)"
+	printf "$(C_GREEN)==> Repository synchronized with remote.$(C_RESET)\n"
 
-## git-branch: Tworzy nową gałąź roboczą i od razu się na nią przełącza (NAME=nazwa)
+## git-branch: Creates and switches to a new working branch (NAME=branch)
 git-branch:
 	$(call print_banner,make git-branch)
 	@B="$(NAME)"; \
 	if [ -z "$$B" ]; then \
-		printf "Podaj nazwę nowej gałęzi (np. feat/map-renderer, fix/parser): "; \
+		printf "$(C_YELLOW)--- CREATING NEW WORKING BRANCH ---$(C_RESET)\n"; \
+		printf "    $(C_GRAY)Protects 'main' from unfinished or experimental code$(C_RESET)\n"; \
+		printf "$(C_CYAN)Enter new branch name (e.g. feat/map-renderer, fix/parser): $(C_RESET)"; \
 		read -r B || B=""; \
 	fi; \
 	B=$$(printf '%s' "$$B" | tr ' ' '-' | sed 's/[^a-zA-Z0-9_\/\.-]//g'); \
-	if [ -z "$$B" ]; then echo "$(C_RED)Błąd: Nie podano nazwy gałęzi.$(C_RESET)"; exit 1; fi; \
-	echo "$(C_BLUE)$(MSG_BRANCH_START) [$$B]$(C_RESET)"; \
+	if [ -z "$$B" ]; then printf "$(C_RED)Error: No branch name provided.$(C_RESET)\n"; exit 1; fi; \
+	printf "$(C_BLUE)==> Creating and switching to branch '%s'...$(C_RESET)\n" "$$B"; \
 	git checkout -b "$$B" || git switch -c "$$B" || exit 1; \
-	echo "$(C_GREEN)==> Przełączono na gałąź roboczą: $$B$(C_RESET)"
+	printf "$(C_GREEN)==> Switched to working branch: %s$(C_RESET)\n" "$$B"; \
+	printf "$(C_YELLOW)Hint: Before merging into main, run: make verify$(C_RESET)\n"
 
-## git-push-inprogress: Awaryjne wypchnięcie stanu roboczego (--no-verify; blokada na gałęzi main)
+## git-push-inprogress: Emergency WIP push (--no-verify; blocked on main)
 git-push-inprogress:
 	$(call print_banner,make git-push-inprogress)
 	@CURR_BRANCH=$$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "main"); \
 	if [ "$$CURR_BRANCH" = "main" ] || [ "$$CURR_BRANCH" = "master" ]; then \
-		echo "$(C_RED)BŁĄD BEZPIECZEŃSTWA: 'git-push-inprogress' jest zablokowane na gałęzi $$CURR_BRANCH!$(C_RESET)"; \
-		echo "$(C_YELLOW)Na gałąź główną kod wysyłamy wyłącznie po przejściu testów: make verify && git push$(C_RESET)"; \
+		printf "$(C_RED)SAFETY ERROR: 'git-push-inprogress' is blocked on branch %s!$(C_RESET)\n" "$$CURR_BRANCH"; \
+		printf "$(C_YELLOW)On main, push only after passing quality gate: make verify && git push$(C_RESET)\n"; \
 		exit 1; \
 	fi; \
-	echo "$(C_YELLOW)$(MSG_PUSH_WIP) [$$CURR_BRANCH]$(C_RESET)"; \
+	printf "$(C_YELLOW)==> Pushing WIP state [%s] with --no-verify...$(C_RESET)\n" "$$CURR_BRANCH"; \
+	printf "    $(C_GRAY)Bypasses local test hooks on working branch for quick machine-to-machine transfer$(C_RESET)\n"; \
 	git push --no-verify -u origin "$$CURR_BRANCH" || { \
-		echo "$(C_RED)Błąd: Wypchnięcie stanu roboczego nie powiodło się.$(C_RESET)"; exit 1; \
+		printf "$(C_RED)Error: WIP push failed.$(C_RESET)\n"; exit 1; \
 	}; \
-	echo "$(C_GREEN)==> Stan roboczy gałęzi $$CURR_BRANCH został przesłany na GitHub.$(C_RESET)"
+	printf "$(C_GREEN)==> Working branch %s pushed to GitHub.$(C_RESET)\n" "$$CURR_BRANCH"
 
-## git-status: Kompaktowy stan repozytorium z objaśnieniem oznaczeń (Alias: gs)
+## git-status: Compact repository status with legend (Alias: gs)
 git-status gs:
-	@echo "$(C_BLUE)=== STAN REPOZYTORIUM GIT ===$(C_RESET)"
+	@printf "$(C_BLUE)=== GIT REPOSITORY STATUS ===$(C_RESET)\n"
 	@git status -s || exit 1
-	@echo ""
-	@echo "  $(C_GRAY)Legenda oznaczeń:$(C_RESET)"
-	@echo "  $(C_GRAY)• ?? - plik nowy, nieśledzony$(C_RESET)"
-	@echo "  $(C_GRAY)•  M - plik zmodyfikowany lokalnie (nie w poczekalni)$(C_RESET)"
-	@echo "  $(C_GRAY)• M  - plik w poczekalni do zatwierdzenia (staged)$(C_RESET)"
-	@echo "  $(C_GRAY)•  D - plik usunięty lokalnie$(C_RESET)"
-	@echo "  ------------------------------------------------------------------"
+	@printf "\n  $(C_GRAY)Status legend:$(C_RESET)\n"
+	@printf "  $(C_GRAY)• ?? - new untracked file$(C_RESET)\n"
+	@printf "  $(C_GRAY)•  M - modified locally (unstaged)$(C_RESET)\n"
+	@printf "  $(C_GRAY)• M  - modified and staged for commit$(C_RESET)\n"
+	@printf "  $(C_GRAY)•  D - deleted locally$(C_RESET)\n"
+	@printf "  $(C_GRAY)%s$(C_RESET)\n" "------------------------------------------------------------------"
 
-## git-log: Drzewo ostatnich 15 commitów w terminalu z autorami i datami (Alias: gl)
+## git-log: Graph of last 15 commits with authors and dates (Alias: gl)
 git-log gl:
-	@echo "$(C_BLUE)=== DRZEWO OSTATNICH COMMITÓW ===$(C_RESET)"
+	@printf "$(C_BLUE)=== LAST 15 COMMITS GRAPH ===$(C_RESET)\n"
 	@git log --graph --pretty=format:'%C(yellow)%h%Creset -%C(red)%d%Creset %s %C(green)(%cr) %C(bold blue)<%an>%Creset' \
 		--abbrev-commit -n 15 || exit 1
-	@echo ""
+	@printf "\n"
 
-## git-clean-submodules: Rekurencyjne czyszczenie brudnego stanu we wszystkich submodułach
+## git-clean-submodules: Recursively cleans and resets all Git submodules
 git-clean-submodules:
 	$(call print_banner,make git-clean-submodules)
-	@echo "$(C_YELLOW)==> Czyszczenie zmian i artefaktów we wszystkich submodułach Git...$(C_RESET)"
+	@printf "$(C_YELLOW)==> Cleaning local changes in all Git submodules...$(C_RESET)\n"
 	@git submodule foreach --recursive 'git clean -fdx && git reset --hard'
-	@echo "$(C_GREEN)==> Submoduły zostały przywrócone do czystego stanu.$(C_RESET)"
+	@printf "$(C_GREEN)==> Submodules reset to clean state.$(C_RESET)\n"
 
-## git-workhelp: Przewodnik po codziennych dobrych praktykach pracy z Git
+## git-workhelp: Educational guide to daily Git & GitHub workflow
 git-workhelp:
-	@echo "$(C_BLUE)======================================================================$(C_RESET)"
-	@echo "$(C_BLUE)              PRZEWODNIK GIT WORKFLOW W PROJEKCIE ADA                 $(C_RESET)"
-	@echo "$(C_BLUE)======================================================================$(C_RESET)"
-	@echo "$(C_GREEN)1. START NA DRUGIEJ MASZYNIE:$(C_RESET) make git-getsync"
-	@echo "$(C_GREEN)2. NOWA FUNKCJONALNOŚĆ:       $(C_RESET) make git-branch NAME=feat/twoja-nazwa"
-	@echo "$(C_GREEN)3. ZAPIS W TRAKCIE PRACY:     $(C_RESET) make git-push-inprogress (tylko gałęzie robocze)"
-	@echo "$(C_GREEN)4. BRAMKA PRZED MERGE NA MAIN:$(C_RESET) make verify"
-	@echo "$(C_GREEN)5. PODGLĄD ZMIAN I HISTORII:  $(C_RESET) make gs (status) | make gl (drzewo)"
-	@echo "======================================================================"
+	$(call print_banner,make git-workhelp)
+	@printf "$(C_BLUE)======================================================================$(C_RESET)\n"
+	@printf "$(C_BLUE)              GIT WORKFLOW GUIDE FOR ADA PROJECTS                     $(C_RESET)\n"
+	@printf "$(C_BLUE)======================================================================$(C_RESET)\n"
+	@printf "$(C_GREEN)1. START ON ANOTHER MACHINE:  $(C_RESET) $(C_CYAN)make git-getsync$(C_RESET)\n"
+	@printf "   $(C_GRAY)Fetches remote commits and rebases cleanly.$(C_RESET)\n\n"
+	@printf "$(C_GREEN)2. NEW FEATURE / FIX:         $(C_RESET) $(C_CYAN)make git-branch NAME=feat/your-name$(C_RESET)\n"
+	@printf "   $(C_GRAY)The main branch must always compile and pass tests.$(C_RESET)\n\n"
+	@printf "$(C_GREEN)3. SAVE WORK IN PROGRESS:     $(C_RESET) $(C_CYAN)make git-push-inprogress$(C_RESET)\n"
+	@printf "   $(C_GRAY)Pushes WIP branch without running hooks (blocked on main).$(C_RESET)\n\n"
+	@printf "$(C_GREEN)4. GATE BEFORE MERGE TO MAIN: $(C_RESET) $(C_CYAN)make verify$(C_RESET)\n"
+	@printf "   $(C_GRAY)Full gate: syntax -> rebuild -> build-release -> test-aunit -> prove-l2.$(C_RESET)\n\n"
+	@printf "$(C_GREEN)5. QUICK STATUS & HISTORY:    $(C_RESET) $(C_CYAN)make gs$(C_RESET) (status) | $(C_CYAN)make gl$(C_RESET) (log)\n"
+	@printf "$(C_GRAY)%s$(C_RESET)\n" "======================================================================"
 
 .PHONY: git-getsync git-branch git-push-inprogress git-status gs git-log gl \
         git-clean-submodules git-workhelp

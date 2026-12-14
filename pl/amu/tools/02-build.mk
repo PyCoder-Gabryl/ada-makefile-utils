@@ -5,89 +5,114 @@
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Moduł kompilacji, uruchamiania i czyszczenia projektu.
+#  DESCRIPTION:      Moduł kompilacji, uruchamiania i wielopoziomowego czyszczenia.
 #  -----------------------------------------------------------------------------
 #  PATH:             pl/amu/tools/02-build.mk
 #  CREATED:          2026-12-14
 #  =============================================================================
 
-# MSG
-MSG_BUILD_START   := ==> Kompilacja deweloperska (debug: -O0, asercje, symbole)...
-MSG_BUILD_OK      := ==> Kompilacja deweloperska zakończona sukcesem.
-MSG_PROD_START    := ==> Kompilacja produkcyjna (release: -O2, inlining, rygor błędów)...
-MSG_PROD_OK       := ==> Kompilacja produkcyjna zakończona sukcesem.
-MSG_CLEAN_START   := ==> Czyszczenie artefaktów kompilacji i śladów testowych...
-MSG_CLEAN_OK      := ==> Katalogi obiektowe i raporty zostały usunięte.
-# MSG END
-
-## build: Buduje projekt w trybie deweloperskim (debug)
+## build: Buduje projekt w trybie deweloperskim (debug: -O0, asercje, symbole)
 build:
 	$(call print_banner,make build)
 	$(call check_gpr)
-	@echo "$(C_BLUE)$(MSG_BUILD_START)$(C_RESET)"
+	@printf "$(C_BLUE)==> Kompilacja deweloperska projektu $(PROJECT_NAME) (debug)...$(C_RESET)\n"
+	@printf "    $(C_GRAY)Konfiguracja : symbole debuggera (-g), asercje (-gnata), brak optymalizacji (-O0)$(C_RESET)\n"
+	@if [ "$(IS_LIBRARY)" = "1" ]; then \
+		printf "    $(C_GRAY)Cel wyjściowy: biblioteka w lib/$(C_RESET)\n"; \
+	else \
+		printf "    $(C_GRAY)Cel wyjściowy: bin/%s$(C_RESET)\n" "$(EXE_NAME)"; \
+	fi
 	@alr build -- -j0 -XBUILD_MODE=debug
-	@echo "$(C_GREEN)$(MSG_BUILD_OK)$(C_RESET)"
-	@echo "$(C_YELLOW)Następny krok: make run lub make test-aunit$(C_RESET)"
+	@printf "$(C_GREEN)==> Kompilacja deweloperska zakończona sukcesem.$(C_RESET)\n"
+	@if [ "$(IS_LIBRARY)" = "1" ]; then \
+		printf "$(C_YELLOW)Następny krok: make test-aunit lub make prove-l1$(C_RESET)\n"; \
+	else \
+		printf "$(C_YELLOW)Następny krok: make run lub make test-aunit$(C_RESET)\n"; \
+	fi
 
-## build-release: Buduje zoptymalizowaną binarkę produkcyjną (Alias: build-prod)
+## build-release: Buduje zoptymalizowaną wersję produkcyjną (-O2, -gnatwe, -gnatn)
 build-release build-prod:
 	$(call print_banner,make build-release)
 	$(call check_gpr)
-	@echo "$(C_BLUE)$(MSG_PROD_START)$(C_RESET)"
+	@printf "$(C_BLUE)==> Kompilacja produkcyjna projektu $(PROJECT_NAME) (release)...$(C_RESET)\n"
+	@printf "    $(C_GRAY)Konfiguracja : optymalizacja (-O2), inlining (-gnatn), ostrzeżenia jako błędy (-gnatwe)$(C_RESET)\n"
 	@alr build --release -- -j0 -XBUILD_MODE=release
-	@echo "$(C_GREEN)$(MSG_PROD_OK)$(C_RESET)"
-	@echo "$(C_YELLOW)Następny krok: make run-bin$(C_RESET)"
+	@printf "$(C_GREEN)==> Kompilacja produkcyjna zakończona sukcesem.$(C_RESET)\n"
+	@if [ "$(IS_LIBRARY)" != "1" ]; then \
+		printf "$(C_YELLOW)Następny krok: make run-bin (bezpośrednie uruchomienie ./bin/$(EXE_NAME))$(C_RESET)\n"; \
+	fi
 
 ## rebuild: Czysta rekompilacja projektu (clean -> build)
 rebuild:
 	$(call print_banner,make rebuild)
-	@$(MAKE) --no-print-directory clean
-	@$(MAKE) --no-print-directory build
+	@printf "$(C_BLUE)==> Zbiorcza rekompilacja projektu (clean -> build)...$(C_RESET)\n"
+	@printf "$(C_BLUE)[1/2] Czyszczenie poprzednich artefaktów...$(C_RESET)\n"
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 clean
+	@printf "$(C_BLUE)[2/2] Świeża kompilacja deweloperska...$(C_RESET)\n"
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 build
 
 ## run: Uruchamia program przez środowisko Alire
 run:
 	$(call print_banner,make run)
-	@alr run
+	$(call check_gpr)
+	@if [ "$(IS_LIBRARY)" = "1" ]; then \
+		printf "$(C_YELLOW)==> Projekt $(PROJECT_NAME) jest BIBLIOTEKĄ (brak pliku wykonywalnego).$(C_RESET)\n"; \
+		printf "    Aby zweryfikować działanie biblioteki, uruchom: $(C_CYAN)make test-aunit$(C_RESET)\n"; \
+	else \
+		printf "$(C_BLUE)==> Uruchamianie $(PROJECT_NAME) przez środowisko Alire (alr run)...$(C_RESET)\n"; \
+		alr run; \
+	fi
 
 ## run-bin: Uruchamia skompilowaną binarkę bezpośrednio z bin/
 run-bin:
-	@if [ -f "bin/$(EXE_NAME)" ]; then \
+	$(call print_banner,make run-bin)
+	$(call check_gpr)
+	@if [ "$(IS_LIBRARY)" = "1" ]; then \
+		printf "$(C_YELLOW)==> Projekt $(PROJECT_NAME) jest BIBLIOTEKĄ (brak pliku wykonywalnego w bin/).$(C_RESET)\n"; \
+		printf "    Aby uruchomić testy biblioteki: $(C_CYAN)make test-aunit$(C_RESET)\n"; \
+	elif [ -f "bin/$(EXE_NAME)" ]; then \
+		printf "$(C_BLUE)==> Bezpośrednie uruchomienie binarki: ./bin/$(EXE_NAME)...$(C_RESET)\n"; \
 		./bin/$(EXE_NAME); \
 	else \
-		echo "$(C_RED)Błąd: Brak pliku bin/$(EXE_NAME) - wykonaj: make build$(C_RESET)"; exit 1; \
+		printf "$(C_RED)Błąd: Brak pliku bin/$(EXE_NAME) — najpierw wykonaj: make build$(C_RESET)\n"; exit 1; \
 	fi
 
-## clean: Usuwa pliki obiektowe, raporty testów, ślady i pliki tymczasowe
+## clean: Usuwa pliki obiektowe, binaria, ślady wykonania i pliki tymczasowe
 clean:
-	@echo "$(C_YELLOW)$(MSG_CLEAN_START)$(C_RESET)"
+	$(call print_banner,make clean)
+	@printf "$(C_YELLOW)==> Czyszczenie artefaktów kompilacji i śladów testowych...$(C_RESET)\n"
+	@printf "    $(C_GRAY)Usuwanie: obj/, bin/, lib/, tests/obj/, tests/bin/, *.trace, *.map, *.npp$(C_RESET)\n"
 	@find . ~/.local/share/alire/builds -type f \
 		\( -name "*.stdout" -o -name "*.stderr" -o -name "*.cswi" -o -name "*.lexch" \) \
 		-delete 2>/dev/null || true
 	@find src tests -type f -name "*.npp" -delete 2>/dev/null || true
-	@$(RM) obj bin tests/obj tests/bin $(COV_REPORT) $(COV_RTS_DIR) gnatcov_rts.gpr
+	@$(RM) obj bin lib tests/obj tests/bin $(COV_REPORT) $(COV_RTS_DIR) gnatcov_rts.gpr
 	@$(RM) *.trace *.srctrace *.map *_metrics.txt context.txt
 	@alr clean 2>&1 | grep -v "could not be removed" || true
-	@echo "$(C_GREEN)$(MSG_CLEAN_OK)$(C_RESET)"
+	@printf "$(C_GREEN)==> Katalogi obiektowe i ślady zostały usunięte.$(C_RESET)\n"
 
-## clean-logs: Usuwa pliki dziennika zdarzeń (logs/)
+## clean-logs: Usuwa pliki dziennika zdarzeń (logs/, *.log)
 clean-logs:
-	@echo "$(C_YELLOW)==> Usuwanie plików dziennika zdarzeń (logs/)...$(C_RESET)"
+	$(call print_banner,make clean-logs)
+	@printf "$(C_YELLOW)==> Usuwanie plików dziennika zdarzeń (logs/, *.log)...$(C_RESET)\n"
 	@$(RM) logs *.log
-	@echo "$(C_GREEN)==> Dzienniki zdarzeń zostały usunięte.$(C_RESET)"
+	@printf "$(C_GREEN)==> Dzienniki zdarzeń zostały usunięte.$(C_RESET)\n"
 
 ## clean-reports: Usuwa raporty testów, metryk i pokrycia z dump-txt/reports/
 clean-reports:
-	@echo "$(C_YELLOW)==> Czyszczenie raportów (dump-txt/reports/)...$(C_RESET)"
+	$(call print_banner,make clean-reports)
+	@printf "$(C_YELLOW)==> Czyszczenie raportów (dump-txt/reports/)...$(C_RESET)\n"
 	@$(RM) dump-txt/reports/*
-	@echo "$(C_GREEN)==> Raporty zostały wyczyszczone.$(C_RESET)"
+	@printf "$(C_GREEN)==> Raporty zostały wyczyszczone.$(C_RESET)\n"
 
-## clean-all: Gruntowne czyszczenie deweloperskie z konfiguracją i zrzutami
+## clean-all: Gruntowne czyszczenie (clean -> clean-logs -> clean-reports -> zrzuty/config)
 clean-all:
 	$(call print_banner,make clean-all)
-	@$(MAKE) --no-print-directory clean
-	@$(MAKE) --no-print-directory clean-logs
-	@$(MAKE) --no-print-directory clean-reports
+	@printf "$(C_YELLOW)==> Gruntowne czyszczenie środowiska deweloperskiego...$(C_RESET)\n"
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 clean
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 clean-logs
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 clean-reports
 	@$(RM) dump-txt dist share config *_install_manifest.xml
-	@echo "$(C_GREEN)==> Gruntowne czyszczenie projektu zakończone.$(C_RESET)"
+	@printf "$(C_GREEN)==> Gruntowne czyszczenie projektu zakończone.$(C_RESET)\n"
 
 .PHONY: build build-release build-prod rebuild run run-bin clean clean-logs clean-reports clean-all

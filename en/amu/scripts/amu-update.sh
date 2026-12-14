@@ -54,6 +54,7 @@ cp -Rf "$SRC_LANG_DIR/amu/misc/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
 cp -f "$SRC_LANG_DIR/amu/VERSION" "$TARGET_DIR/amu/VERSION"
 
 # Aktualizacja skryptów silnika
+cp -f "$TEMP_WORK_DIR/scripts/amu-install.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
 cp -f "$TEMP_WORK_DIR/scripts/amu-update.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
 cp -f "$TEMP_WORK_DIR/scripts/amu-reinstall.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
 cp -f "$TEMP_WORK_DIR/scripts/amu-clone.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true

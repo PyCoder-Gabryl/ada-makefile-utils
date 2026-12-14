@@ -15,7 +15,9 @@ with Ada.Text_IO;
 
 package body @PROJECT@_Example is
 
-   procedure Run is
+   procedure Run
+     with SPARK_Mode => Off
+   is
    begin
       Ada.Text_IO.Put_Line ("================================================================================");
       Ada.Text_IO.Put_Line ("  Project : @PROJECT@ (@PROJECT_LOWER@)");
@@ -25,13 +27,13 @@ package body @PROJECT@_Example is
       Ada.Text_IO.Put_Line ("Application launched successfully from Ada Makefile Utils Framework (AMU).");
       Ada.Text_IO.New_Line;
       Ada.Text_IO.Put_Line ("Default directory architecture in src/:");
-      Ada.Text_IO.Put_Line ("  • src/app      - orchestration and process entry points");
-      Ada.Text_IO.Put_Line ("  • src/configs  - configuration code and TOML loaders with fallbacks");
-      Ada.Text_IO.Put_Line ("  • src/core     - pure domain logic (SPARK, zero I/O)");
-      Ada.Text_IO.Put_Line ("  • src/dbase    - repositories and databases (SQLite, schemas)");
-      Ada.Text_IO.Put_Line ("  • src/driver   - system drivers and external interfaces");
-      Ada.Text_IO.Put_Line ("  • src/example  - sample starter code (safe to remove)");
-      Ada.Text_IO.Put_Line ("  • src/i18n     - internationalization and localized text");
+      Ada.Text_IO.Put_Line ("  - src/app      - orchestration and process entry points");
+      Ada.Text_IO.Put_Line ("  - src/configs  - configuration code and TOML loaders with fallbacks");
+      Ada.Text_IO.Put_Line ("  - src/core     - pure domain logic (SPARK, zero I/O)");
+      Ada.Text_IO.Put_Line ("  - src/dbase    - repositories and databases (SQLite, schemas)");
+      Ada.Text_IO.Put_Line ("  - src/driver   - system drivers and external interfaces");
+      Ada.Text_IO.Put_Line ("  - src/example  - sample starter code (safe to remove)");
+      Ada.Text_IO.Put_Line ("  - src/i18n     - internationalization and localized text");
       Ada.Text_IO.Put_Line ("================================================================================");
    end Run;
 

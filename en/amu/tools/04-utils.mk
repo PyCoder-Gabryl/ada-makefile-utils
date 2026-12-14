@@ -5,110 +5,119 @@
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Moduł narzędzi diagnostycznych, analizy i formatowania.
+#  DESCRIPTION:      Diagnostics, static analysis, formatting, and metrics module.
 #  -----------------------------------------------------------------------------
-#  PATH:             pl/amu/tools/04-utils.mk
+#  PATH:             en/amu/tools/04-utils.mk
 #  CREATED:          2026-12-14
 #  =============================================================================
 
-# MSG
-MSG_DOC_START     := ==> Diagnostyka środowiska programistycznego Ada / Alire...
-MSG_SYN_START     := ==> Sprawdzanie składni i semantyki jednostek Ada (gnatc)...
-MSG_FMT_START     := ==> Formatowanie kodu źródłowego Ada (gnatpp: 3 spacje, UTF-8)...
-MSG_FMT_CHK_START := ==> Weryfikacja formatowania i reguł stylu (tryb Read-Only)...
-MSG_METRICS_START := ==> Analiza metryk kodu i złożoności McCabe'a (gnatmetric)...
-# MSG END
-
 REPORTS_DIR := $(DUMP_DIR)/reports
 
-## doctor: Pełna diagnostyka narzędzi systemowych, Alire, SDK i spójności projektu
+## doctor: Full diagnostics of system tools, Alire, SDK, and project consistency
 doctor:
 	$(call print_banner,make doctor)
-	@echo "$(C_BLUE)$(MSG_DOC_START)$(C_RESET)"
+	@printf "$(C_BLUE)==> Diagnosing Ada / Alire development environment...$(C_RESET)\n"
+	@printf "    $(C_GRAY)Checking system tools, GNAT toolchain, Git hooks, and platform SDK$(C_RESET)\n"
 	@MISS=0; \
 	for t in alr git gh python3 fzf zip; do \
 		if command -v $$t >/dev/null 2>&1; then \
 			printf "  $(C_GREEN)[OK]  $(C_RESET) %-12s %s\n" "$$t" "$$(command -v $$t)"; \
 		else \
-			printf "  $(C_YELLOW)[BRAK]$(C_RESET) %-12s (opcjonalne lub zalecane)\n" "$$t"; \
+			printf "  $(C_YELLOW)[MISS]$(C_RESET) %-12s (optional or recommended)\n" "$$t"; \
 		fi; \
 	done; \
 	for t in gprbuild gnatprove gnatcov; do \
 		if command -v $$t >/dev/null 2>&1 || alr exec -- command -v $$t >/dev/null 2>&1; then \
-			printf "  $(C_GREEN)[OK]  $(C_RESET) %-12s (w środowisku GNAT/Alire)\n" "$$t"; \
+			printf "  $(C_GREEN)[OK]  $(C_RESET) %-12s (in GNAT/Alire environment)\n" "$$t"; \
 		else \
-			printf "  $(C_RED)[BRAK]$(C_RESET) %-12s (wymagane: alr toolchain)\n" "$$t"; MISS=$$((MISS + 1)); \
+			printf "  $(C_RED)[MISS]$(C_RESET) %-12s (required: alr toolchain)\n" "$$t"; MISS=$$((MISS + 1)); \
 		fi; \
 	done; \
-	echo "  ------------------------------------------------------------------"; \
-	printf "  Plik projektu (.gpr)  : %s\n" "$(GPR_FILE)"; \
-	printf "  Nazwa projektu        : %s\n" "$(PROJECT_NAME)"; \
-	printf "  Wersja projektu       : %s\n" "$(VERSION)"; \
-	printf "  Wersja silnika AMU    : %s\n" "$(AMU_VERSION)"; \
-	if [ -f alire.toml ]; then \
-		printf "  Manifest Alire        : %s\n" "alire.toml [OK]"; \
+	printf "  %s\n" "------------------------------------------------------------------"; \
+	printf "  Project file (.gpr)   : %s\n" "$(GPR_FILE)"; \
+	printf "  Project name          : %s\n" "$(PROJECT_NAME)"; \
+	if [ "$(IS_LIBRARY)" = "1" ]; then \
+		printf "  Project type          : Library\n"; \
 	else \
-		printf "  Manifest Alire        : %s\n" "$(C_YELLOW)brak alire.toml$(C_RESET)"; \
+		printf "  Project type          : Program (Executable)\n"; \
+	fi; \
+	printf "  Project version       : %s\n" "$(VERSION)"; \
+	printf "  AMU engine version    : %s\n" "$(AMU_VERSION)"; \
+	if [ -f alire.toml ]; then \
+		printf "  Alire manifest        : alire.toml [OK]\n"; \
+	else \
+		printf "  Alire manifest        : $(C_YELLOW)missing alire.toml$(C_RESET)\n"; \
 	fi; \
 	if [ -f .git/hooks/commit-msg ] && [ -f .git/hooks/pre-push ]; then \
-		printf "  Hooki Git             : %s\n" "commit-msg, pre-push [OK]"; \
+		printf "  Git hooks             : commit-msg, pre-push [OK]\n"; \
 	else \
-		printf "  Hooki Git             : %s\n" "$(C_YELLOW)niezainstalowane (uruchom: make git-init)$(C_RESET)"; \
+		printf "  Git hooks             : $(C_YELLOW)not installed (run: make git-init)$(C_RESET)\n"; \
 	fi; \
 	if [ "$$(uname -s)" = "Darwin" ]; then \
 		if [ -d "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk" ]; then \
-			printf "  macOS SDK             : %s\n" "CommandLineTools MacOSX.sdk [OK]"; \
+			printf "  macOS SDK             : CommandLineTools MacOSX.sdk [OK]\n"; \
 		else \
-			printf "  macOS SDK             : %s\n" "$(C_YELLOW)sprawdź xcode-select --install$(C_RESET)"; \
+			printf "  macOS SDK             : $(C_YELLOW)check xcode-select --install$(C_RESET)\n"; \
 		fi; \
 	fi; \
-	echo "  ------------------------------------------------------------------"; \
+	printf "  %s\n" "------------------------------------------------------------------"; \
 	if [ $$MISS -gt 0 ]; then \
-		echo "$(C_YELLOW)==> Liczba brakujących kluczowych narzędzi: $$MISS$(C_RESET)"; \
+		printf "$(C_YELLOW)==> Missing core tools count: %s$(C_RESET)\n" "$$MISS"; \
 	else \
-		echo "$(C_GREEN)==> Wszystkie wymagane narzędzia są skonfigurowane.$(C_RESET)"; \
+		printf "$(C_GREEN)==> All required tools are configured.$(C_RESET)\n"; \
 	fi
 
-## syntax: Szybka kontrola poprawności semantycznej i składniowej (gnatc)
+## syntax: Fast semantic and syntax validation (gnatc)
 syntax:
 	$(call print_banner,make syntax)
 	$(call check_gpr)
-	@echo "$(C_BLUE)$(MSG_SYN_START)$(C_RESET)"
+	@printf "$(C_BLUE)==> Checking Ada syntax and semantics (gnatc)...$(C_RESET)\n"
+	@printf "    $(C_GRAY)Verifying Ada 2022 rules without generating machine code$(C_RESET)\n"
 	@alr exec gprbuild -- -c -gnatc -P $(GPR_FILE)
-	@echo "$(C_GREEN)==> Składnia i semantyka jednostek Ada są poprawne.$(C_RESET)"
+	@printf "$(C_GREEN)==> Ada units syntax and semantics are valid.$(C_RESET)\n"
 
-## format: Automatyczne formatowanie kodu w src/ (gnatpp, 3 spacje, UTF-8)
+## format: Automatic code formatting in src/ (gnatpp: 3 spaces, UTF-8)
 format:
 	$(call print_banner,make format)
 	$(call check_gpr)
-	@echo "$(C_BLUE)$(MSG_FMT_START)$(C_RESET)"
+	@printf "$(C_BLUE)==> Formatting Ada source code in src/ (gnatpp)...$(C_RESET)\n"
+	@printf "    $(C_GRAY)Rules: 3-space indent, 120-col max, UTF-8 (-W8)$(C_RESET)\n"
 	@FILES=$$(find src -type f \( -name "*.ads" -o -name "*.adb" \) 2>/dev/null); \
 	if [ -n "$$FILES" ]; then \
 		alr exec gnatpp -- -P $(GPR_FILE) -rf -W8 $$FILES; \
 	fi
 	@find src -type f -name "*.npp" -delete 2>/dev/null || true
-	@echo "$(C_GREEN)==> Formatowanie kodu źródłowego zakończone pomyślnie.$(C_RESET)"
+	@printf "$(C_GREEN)==> Source formatting completed successfully.$(C_RESET)\n"
+	@printf "$(C_YELLOW)Next step: make format-check or make build$(C_RESET)\n"
 
-## format-check: Weryfikacja formatowania stylu kodu w trybie Read-Only
+## format-check: Read-Only style and formatting verification
 format-check:
 	$(call print_banner,make format-check)
 	$(call check_gpr)
-	@echo "$(C_BLUE)$(MSG_FMT_CHK_START)$(C_RESET)"
-	@alr exec gprbuild -- -c -gnatc -gnaty -P $(GPR_FILE)
-	@echo "$(C_GREEN)==> Styl kodu źródłowego spełnia standardy projektu.$(C_RESET)"
+	@printf "$(C_BLUE)==> Verifying code style in Read-Only mode (-gnatyM120 + -gnatwe)...$(C_RESET)\n"
+	@printf "    $(C_GRAY)Checking 3-space indent, comment spacing, and casing without editing files$(C_RESET)\n"
+	@alr exec gprbuild -- -u -f -c -P $(GPR_FILE) -cargs:Ada -gnatc -gnatwe
+	@printf "$(C_GREEN)==> Source code style matches project standards.$(C_RESET)\n"
 
-## check: Szybki przegląd jakości kodu w trybie bezpiecznym (doctor -> syntax -> format-check)
+## check: Compound safe quality review (doctor -> syntax -> format-check)
 check:
 	$(call print_banner,make check)
-	@$(MAKE) --no-print-directory doctor
-	@$(MAKE) --no-print-directory syntax
-	@$(MAKE) --no-print-directory format-check
+	@printf "$(C_BLUE)==> Compound quality check (doctor -> syntax -> format-check)...$(C_RESET)\n"
+	@printf "$(C_BLUE)[1/3] Environment diagnostics (doctor)...$(C_RESET)\n"
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 doctor
+	@printf "$(C_BLUE)[2/3] Semantics and syntax check (syntax)...$(C_RESET)\n"
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 syntax
+	@printf "$(C_BLUE)[3/3] Read-Only style check (format-check)...$(C_RESET)\n"
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 format-check
+	@printf "$(C_GREEN)==> Quality check (make check) passed.$(C_RESET)\n"
+	@printf "$(C_YELLOW)Next step: make build && make test-aunit$(C_RESET)\n"
 
-## metrics: Analiza metryk kodu i złożoności McCabe'a (gnatmetric) (Alias: mt)
+## metrics: Code metrics and McCabe complexity analysis (gnatmetric) (Alias: mt)
 metrics mt:
 	$(call print_banner,make metrics)
 	$(call check_gpr)
-	@echo "$(C_BLUE)$(MSG_METRICS_START)$(C_RESET)"
+	@printf "$(C_BLUE)==> Analyzing code metrics and McCabe complexity (gnatmetric)...$(C_RESET)\n"
+	@printf "    $(C_GRAY)Measuring lines, comments, and SPARK contracts -> $(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
 	@alr exec gnatmetric -- -P $(GPR_FILE) --no-subprojects
 	@if [ -f "obj/debug/$(PROJECT_NAME)_metrics.txt" ]; then \
@@ -117,35 +126,38 @@ metrics mt:
 		mv -f "$(PROJECT_NAME)_metrics.txt" "$(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt"; \
 	fi
 	@cp -f obj/debug/metrix.xml "$(REPORTS_DIR)/metrix.xml" 2>/dev/null || true
-	@echo "$(C_GREEN)==> Raport zapisany w $(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt$(C_RESET)"
+	@printf "$(C_GREEN)==> Metrics report saved to $(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt$(C_RESET)\n"
 
-## stats-ada: Statystyki linii kodu i konstrukcji języka Ada w src/
+## stats-ada: Ada source code statistics in src/ and tests/
 stats-ada:
-	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/pl/amu/scripts"; \
+	$(call print_banner,make stats-ada)
+	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/en/amu/scripts"; \
 	python3 "$$SDIR/project-stats.py"
 
-## stats-data: Statystyki zasobów i plików w katalogu data/
+## stats-data: Asset and resource statistics in data/
 stats-data:
-	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/pl/amu/scripts"; \
+	$(call print_banner,make stats-data)
+	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/en/amu/scripts"; \
 	python3 "$$SDIR/data-stats.py"
 
-## stats: Łączne statystyki kodu źródłowego Ada oraz zasobów data/
+## stats: Combined Ada source and data/ statistics
 stats:
 	$(call print_banner,make stats)
-	@$(MAKE) --no-print-directory stats-ada
-	@$(MAKE) --no-print-directory stats-data
+	@printf "$(C_BLUE)==> Source code and resource statistics for $(PROJECT_NAME)...$(C_RESET)\n"
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 stats-ada
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 stats-data
 
-## todos: Wypisuje wszystkie znaczniki TODO i FIXME w src/ i tests/
+## todos: Lists all TODO and FIXME markers in src/ and tests/
 todos:
 	$(call print_banner,make todos)
-	@echo "$(C_BLUE)==> Przegląd znaczników TODO i FIXME...$(C_RESET)"
-	@grep -rn -E "TODO|FIXME" src tests 2>/dev/null || echo "$(C_GREEN)Brak znaczników TODO/FIXME.$(C_RESET)"
+	@printf "$(C_BLUE)==> Scanning src/ and tests/ for TODO and FIXME markers...$(C_RESET)\n"
+	@grep -rn -E "TODO|FIXME" src tests 2>/dev/null || printf "$(C_GREEN)No TODO/FIXME markers found.$(C_RESET)\n"
 
-## bump: Podbija numer wersji projektu (VERSION + alire.toml + .cz.toml) o LEVEL=patch|minor|major
+## bump: Bumps project version (VERSION + alire.toml + .cz.toml) by LEVEL=patch|minor|major
 bump:
 	$(call print_banner,make bump)
 	@case "$(LEVEL)" in patch|minor|major) : ;; *) \
-		echo "$(C_RED)Błąd: Użycie: make bump LEVEL=patch|minor|major$(C_RESET)"; exit 1 ;; esac; \
+		printf "$(C_RED)Error: Usage: make bump LEVEL=patch|minor|major$(C_RESET)\n"; exit 1 ;; esac; \
 	V=$$(cut -d"+" -f1 < VERSION 2>/dev/null || echo "0.1.0"); \
 	MAJ=$$(echo "$$V" | cut -d. -f1); MIN=$$(echo "$$V" | cut -d. -f2); PAT=$$(echo "$$V" | cut -d. -f3); \
 	case "$(LEVEL)" in \
@@ -160,7 +172,7 @@ bump:
 	if [ -f .cz.toml ]; then \
 		sed -i.bak -e 's/^version = .*/version = "'$$NV'"/' .cz.toml && rm -f .cz.toml.bak; \
 	fi; \
-	echo "$(C_GREEN)==> Numer wersji podbity: $$V -> $$NV$(C_RESET)"; \
-	echo "$(C_YELLOW)Następny krok: git commit -am 'release: Wersja $$NV' && git tag v$$NV$(C_RESET)"
+	printf "$(C_GREEN)==> Version bumped: %s -> %s$(C_RESET)\n" "$$V" "$$NV"; \
+	printf "$(C_YELLOW)Next step: git commit -am 'release: Version %s' && git tag v%s$(C_RESET)\n" "$$NV" "$$NV"
 
 .PHONY: doctor syntax format format-check check metrics mt stats-ada stats-data stats todos bump

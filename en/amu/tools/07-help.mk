@@ -5,147 +5,305 @@
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Moduł pomocy alfabetycznej, modułowej oraz przewodników.
+#  DESCRIPTION:      Main, modular, alphabetical, and TUI help subsystem.
 #  -----------------------------------------------------------------------------
-#  PATH:             pl/amu/tools/07-help.mk
+#  PATH:             en/amu/tools/07-help.mk
 #  CREATED:          2026-12-14
 #  =============================================================================
 
-## help: Alfabetyczny spis wszystkich dostępnych celów Makefile z opisem
+## help: Grouped main cockpit of project commands across 7 sections
 help:
 	$(call print_banner,make help)
-	@echo "$(C_BLUE)======================================================================$(C_RESET)"
-	@echo "$(C_BLUE)       Ada Makefile Utils Framework (AMU v2.0.0) — SPIS CELÓW         $(C_RESET)"
-	@echo "$(C_BLUE)======================================================================$(C_RESET)"
-	@grep -h '^## ' $(MAKEFILE_LIST) 2>/dev/null | sed 's/^## //' | sort | while IFS= read -r line; do \
-		target=$$(printf '%s' "$$line" | cut -d: -f1); \
-		desc=$$(printf '%s' "$$line" | cut -d: -f2-); \
-		printf "  $(C_CYAN)%-22s$(C_RESET) %s\n" "$$target" "$$desc"; \
-	done
-	@echo ""
-	@echo "Pomoc wg modułów: $(C_YELLOW)make help-modules$(C_RESET) | Przewodnik: $(C_YELLOW)make workflow (wf)$(C_RESET)"
+	@printf "$(C_BLUE)======================================================================$(C_RESET)\n"
+	@printf "$(C_BLUE)   $(PROJECT_NAME) — ADA PROJECT AUTOMATION HUB (AMU v$(AMU_VERSION))$(C_RESET)\n"
+	@printf "$(C_BLUE)======================================================================$(C_RESET)\n"
+	@printf "$(C_YELLOW)--- [1] PROJECT INITIALIZATION & MODULES ---$(C_RESET)\n"
+	@printf "  $(C_GREEN)make init-all$(C_RESET)          - Full initialization (setup-project -> git-init)\n"
+	@printf "    ├─ setup-project     - Scaffolds src/, data/, tests/, and config templates\n"
+	@printf "    ├─ git-init          - Initializes Git (main) + commit-msg & pre-push hooks\n"
+	@printf "    └─ gh-repo           - Creates GitHub repo (SSH) and pushes code\n"
+	@printf "  make new-module        - Creates Ada package in src/DIR/ (NAME=x DIR=core)\n"
+	@printf "  make header-ada        - Prepends project header to file (FILE=path)\n"
+	@printf "  make git-reset         - Removes .git and resets VERSION to 0.1.0 (CONFIRM=1)\n\n"
+	@printf "$(C_YELLOW)--- [2] BUILD, CLEANUP & EXECUTION ---$(C_RESET)\n"
+	@printf "  $(C_GREEN)make rebuild$(C_RESET)           - Clean project rebuild (clean -> build)\n"
+	@printf "    ├─ clean             - Removes obj/, bin/, lib/, tests/obj/, traces & .npp\n"
+	@printf "    └─ build             - Development build (-O0, -g, assertions -gnata)\n"
+	@printf "  make build-release     - Production build (-O2, -gnatn, -gnatwe)\n"
+	@printf "  make run / run-bin     - Runs application via Alire / directly from bin/\n"
+	@printf "  make clean-all         - Deep cleanup (clean + logs + reports + dump)\n\n"
+	@printf "$(C_YELLOW)--- [3] TESTS, SPARK PROOFS & CODE COVERAGE ---$(C_RESET)\n"
+	@printf "  $(C_GREEN)make verify$(C_RESET)            - Gate before main: syntax -> rebuild -> release -> aunit -> prove-l2\n"
+	@printf "  $(C_GREEN)make test-all$(C_RESET)          - Fast automated verification (test-aunit -> prove-l1)\n"
+	@printf "    ├─ test-aunit        - Compiles and runs AUnit test suite (tests/)\n"
+	@printf "    └─ prove-l1          - SPARK L1: Data Flow analysis\n"
+	@printf "  make prove-l2 / l3     - SPARK L2 (AoRTE) / L3 (Pre/Post contracts)\n"
+	@printf "  make coverage          - AUnit code coverage analysis (GNATcov)\n"
+	@printf "  make cov-view / sum    - TUI browser (.xcov) / coverage percentage table\n\n"
+	@printf "$(C_YELLOW)--- [4] DIAGNOSTICS, STYLE, METRICS & VERSIONING ---$(C_RESET)\n"
+	@printf "  $(C_GREEN)make check$(C_RESET)             - Safe Read-Only check (doctor -> syntax -> format-check)\n"
+	@printf "  make format / check    - Format code (gnatpp) / verify style (-gnaty)\n"
+	@printf "  make metrics (mt)      - McCabe complexity and SPARK contracts (gnatmetric)\n"
+	@printf "  make stats / todos     - Source/asset stats / scan for TODO & FIXME\n"
+	@printf "  make bump LEVEL=x      - Bump SemVer version (patch|minor|major)\n\n"
+	@printf "$(C_YELLOW)--- [5] AI CONTEXT DUMPS (dump-txt/) ---$(C_RESET)\n"
+	@printf "  $(C_GREEN)make dump$(C_RESET)              - Interactive context dump menu\n"
+	@printf "  make dump-full         - src/ + alire.toml + *.gpr + *.adc (COMPACT=1)\n"
+	@printf "  make dump-list / dir   - Custom file list / selected src/ subdirectory\n"
+	@printf "  make dump-src / ads    - Full src/ / .ads specs only\n"
+	@printf "  make dump-tests / tree - Test harness tests/ / project file tree\n\n"
+	@printf "$(C_YELLOW)--- [6] DAILY GIT WORKFLOW ---$(C_RESET)\n"
+	@printf "  make git-getsync       - Sync with remote branch (pull --rebase)\n"
+	@printf "  make git-branch        - Create and switch to working branch (NAME=x)\n"
+	@printf "  make git-push-inprogress - Push WIP (--no-verify; blocked on main)\n"
+	@printf "  make gs / gl           - Compact Git status / graph of last 15 commits\n"
+	@printf "  make git-workhelp      - Git best-practices guide\n\n"
+	@printf "$(C_YELLOW)--- [7] AMU FRAMEWORK MANAGEMENT ---$(C_RESET)\n"
+	@printf "  make amu-status        - Version, language, and SHA-256 checksum audit\n"
+	@printf "  make amu-update        - Update AMU from GitHub (Alias: amu-upgrade)\n"
+	@printf "  make amu-reinstall     - Reinstall or switch AMU language (pl <-> en)\n\n"
+	@printf "$(C_CYAN)======================================================================$(C_RESET)\n"
+	@printf "$(C_CYAN)  DETAILED HELP & GUIDES:$(C_RESET)\n"
+	@printf "  • Alphabetical list of ALL commands : $(C_GREEN)make help-all$(C_RESET)\n"
+	@printf "  • TUI browser (fzf) / Pager (less)  : $(C_GREEN)make help-tui$(C_RESET) | $(C_GREEN)make help-all-paged$(C_RESET)\n"
+	@printf "  • Per-module detailed help:\n"
+	@printf "      $(C_CYAN)make help-init$(C_RESET) | $(C_CYAN)help-build$(C_RESET) | $(C_CYAN)help-test$(C_RESET) | $(C_CYAN)help-utils$(C_RESET) | $(C_CYAN)help-dump$(C_RESET) | $(C_CYAN)help-git$(C_RESET) | $(C_CYAN)help-amu$(C_RESET)\n"
+	@printf "  • Workflow & testing guides         : $(C_GREEN)make workflow (wf)$(C_RESET) | $(C_GREEN)make workflow-test (wft)$(C_RESET)\n"
+	@printf "$(C_CYAN)======================================================================$(C_RESET)\n"
 
-## help-modules: Spis celów pogrupowanych według modułów narzędziowych
-help-modules:
-	$(call print_banner,make help-modules)
-	@echo "$(C_BLUE)======================================================================$(C_RESET)"
-	@echo "$(C_BLUE)              MODUŁY FRAMEWORKA AMU (pl/amu/tools/)                   $(C_RESET)"
-	@echo "$(C_BLUE)======================================================================$(C_RESET)"
-	@echo "  $(C_YELLOW)[01-init]$(C_RESET)   make init-all | setup-project | git-init | gh-repo | new-module"
-	@echo "  $(C_YELLOW)[02-build]$(C_RESET)  make build | build-release | rebuild | run | run-bin | clean"
-	@echo "  $(C_YELLOW)[03-test]$(C_RESET)   make test-aunit | test-all | verify | prove-l1..l3 | coverage"
-	@echo "  $(C_YELLOW)[04-utils]$(C_RESET)  make doctor | syntax | format | format-check | metrics | stats"
-	@echo "  $(C_YELLOW)[05-git]$(C_RESET)    make git-getsync | git-branch | git-push-inprogress | gs | gl"
-	@echo "  $(C_YELLOW)[06-dump]$(C_RESET)   make dump | dump-full | dump-list | dump-src | dump-ads | dump-env"
-	@echo "  $(C_YELLOW)[08-amu]$(C_RESET)    make amu-status | amu-update | amu-reinstall | amu-clone"
-	@echo "----------------------------------------------------------------------"
-	@echo "Szczegółowa pomoc modułu: $(C_YELLOW)make help-<nazwa>$(C_RESET) (np. make help-test)"
-
-help-init:
-	@$(MAKE) --no-print-directory help | grep -E "setup-project|git-init|gh-repo|new-module|header-ada|init-all"
-
-help-build:
-	@$(MAKE) --no-print-directory help | grep -E "build|rebuild|run|clean"
-
-help-test:
-	@$(MAKE) --no-print-directory help | grep -E "test|prove|verify|coverage"
-
-help-utils:
-	@$(MAKE) --no-print-directory help | grep -E "doctor|syntax|format|metrics|stats|todos|bump|check"
-
-help-git:
-	@$(MAKE) --no-print-directory help | grep -E "git-"
-
-help-dump:
-	@$(MAKE) --no-print-directory help | grep -E "dump"
-
-help-amu:
-	@$(MAKE) --no-print-directory help | grep -E "amu-"
-
-## help-all: Interaktywna przeglądarka całej dokumentacji pomocy w fzf
+## help-all: Full alphabetical list of every available make target in project
 help-all:
 	$(call print_banner,make help-all)
+	@printf "$(C_BLUE)======================================================================$(C_RESET)\n"
+	@printf "$(C_BLUE)         COMPLETE ALPHABETICAL LIST OF ALL MAKE TARGETS               $(C_RESET)\n"
+	@printf "$(C_BLUE)======================================================================$(C_RESET)\n"
+	@grep -h '^## ' $(MAKEFILE_LIST) 2>/dev/null | sed 's/^## //' | sort -u | while IFS= read -r line; do \
+		target=$$(printf '%s' "$$line" | cut -d: -f1); \
+		desc=$$(printf '%s' "$$line" | cut -d: -f2-); \
+		printf "  $(C_CYAN)%-22s$(C_RESET)%s\n" "$$target" "$$desc"; \
+	done
+	@printf "$(C_GRAY)%s$(C_RESET)\n" "----------------------------------------------------------------------"
+	@printf "  $(C_GRAY)Aliases: build-prod | mt | gs | gl | wf | wft | prove | cov | cov-sum | cov-view | amu-upgrade | dump-make | dump-all | clean-dump$(C_RESET)\n"
+	@printf "  $(C_YELLOW)Detailed module help: make help-init | help-build | help-test | help-utils | help-dump | help-git | help-amu$(C_RESET)\n"
+
+## help-init: Detailed help for initialization and module creation (01-init.mk)
+help-init:
+	$(call print_banner,make help-init)
+	@printf "$(C_BLUE)=== MODULE 01-init.mk: PROJECT INITIALIZATION & MODULES ===$(C_RESET)\n\n"
+	@printf "  $(C_GREEN)make init-all$(C_RESET)\n"
+	@printf "    $(C_GRAY)Compound target: runs setup-project -> git-init in sequence.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make setup-project$(C_RESET) [TYPE=program|library] [NAME=x] [GPR_NAME=X]\n"
+	@printf "    $(C_GRAY)Creates src/, data/, tests/, doc/, configures alire.toml, .gpr file$(C_RESET)\n"
+	@printf "    $(C_GRAY)(Program or Library), 4 .adc pragma files, and AUnit test harness.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make git-init$(C_RESET)\n"
+	@printf "    $(C_GRAY)Initializes Git repo (main branch), installs commit-msg and pre-push hooks,$(C_RESET)\n"
+	@printf "    $(C_GRAY)creates initial commit, and optionally prompts for GitHub creation.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make gh-repo$(C_RESET) [REPO_NAME=x] [REPO_VISIBILITY=private|public]\n"
+	@printf "    $(C_GRAY)Creates remote repository on GitHub via 'gh' CLI (SSH) and pushes code.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make new-module NAME=name [DIR=core]$(C_RESET)\n"
+	@printf "    $(C_GRAY)Generates .ads/.adb pair in src/DIR/ with pragma SPARK_Mode (On).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make header-ada FILE=src/path/file.ads$(C_RESET)\n"
+	@printf "    $(C_GRAY)Prepends standard 80-col project header to the target Ada file.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make git-reset CONFIRM=1$(C_RESET)\n"
+	@printf "    $(C_GRAY)Removes .git and resets VERSION=0.1.0 (requires CONFIRM=1).$(C_RESET)\n"
+
+## help-build: Detailed help for build, run, and cleanup module (02-build.mk)
+help-build:
+	$(call print_banner,make help-build)
+	@printf "$(C_BLUE)=== MODULE 02-build.mk: BUILD, EXECUTION & CLEANUP ===$(C_RESET)\n\n"
+	@printf "  $(C_GREEN)make rebuild$(C_RESET)\n"
+	@printf "    $(C_GRAY)Compound target: clean -> build (guarantees clean compilation from scratch).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make build$(C_RESET)\n"
+	@printf "    $(C_GRAY)Development build: debug symbols (-g), assertions (-gnata), overflow (-gnato), -O0.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make build-release$(C_RESET) (Alias: build-prod)\n"
+	@printf "    $(C_GRAY)Release build: optimization (-O2), inlining (-gnatn), warnings as errors (-gnatwe).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make run$(C_RESET) / $(C_CYAN)make run-bin$(C_RESET)\n"
+	@printf "    $(C_GRAY)Runs application via 'alr run' or directly from bin/$(EXE_NAME).$(C_RESET)\n"
+	@printf "    $(C_GRAY)(For Library projects, displays unit test instructions instead).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make clean$(C_RESET) / $(C_CYAN)clean-logs$(C_RESET) / $(C_CYAN)clean-reports$(C_RESET)\n"
+	@printf "    $(C_GRAY)Removes obj/bin/lib artifacts, logs/*.log, or dump-txt/reports/ respectively.$(C_RESET)\n\n"
+	@printf "  $(C_GREEN)make clean-all$(C_RESET)\n"
+	@printf "    $(C_GRAY)Deep cleanup: clean + clean-logs + clean-reports + dump-txt/config/share.$(C_RESET)\n"
+
+## help-test: Detailed help for AUnit tests, SPARK proofs, and GNATcov (03-test.mk)
+help-test:
+	$(call print_banner,make help-test)
+	@printf "$(C_BLUE)=== MODULE 03-test.mk: AUNIT TESTS, SPARK PROOFS & GNATcov COVERAGE ===$(C_RESET)\n\n"
+	@printf "  $(C_GREEN)make verify$(C_RESET)\n"
+	@printf "    $(C_GRAY)Main quality gate before merging to main (5 stages):$(C_RESET)\n"
+	@printf "    $(C_GRAY)syntax -> rebuild -> build-release (-gnatwe) -> test-aunit -> prove-l2.$(C_RESET)\n\n"
+	@printf "  $(C_GREEN)make test-all$(C_RESET)\n"
+	@printf "    $(C_GRAY)Fast automated suite: test-aunit -> prove-l1.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make test-aunit$(C_RESET) / $(C_CYAN)make test$(C_RESET)\n"
+	@printf "    $(C_GRAY)Runs standalone tests/tests.gpr harness (report in dump-txt/reports/aunit.txt) or alr test.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make prove-l1$(C_RESET)\n"
+	@printf "    $(C_GRAY)SPARK Level 1: Data Flow analysis (uninitialized reads, Global contracts).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make prove-l2$(C_RESET) (Alias: prove)\n"
+	@printf "    $(C_GRAY)SPARK Level 2: Mathematical proof of Absence of Run-Time Errors (AoRTE).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make prove-l3$(C_RESET)\n"
+	@printf "    $(C_GRAY)SPARK Level 3: Formal verification of functional Pre/Post contracts.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make coverage$(C_RESET) (cov) / $(C_CYAN)coverage-app$(C_RESET) / $(C_CYAN)coverage-summary$(C_RESET) (cov-sum) / $(C_CYAN)show-coverage$(C_RESET) (cov-view)\n"
+	@printf "    $(C_GRAY)Instruments code with GNATcov (stmt+decision), prints summary table, and opens fzf TUI.$(C_RESET)\n"
+
+## help-utils: Detailed help for diagnostics, style, metrics, and versioning (04-utils.mk)
+help-utils:
+	$(call print_banner,make help-utils)
+	@printf "$(C_BLUE)=== MODULE 04-utils.mk: DIAGNOSTICS, STYLE, METRICS & VERSION ===$(C_RESET)\n\n"
+	@printf "  $(C_GREEN)make check$(C_RESET)\n"
+	@printf "    $(C_GRAY)Safe Read-Only review: doctor -> syntax -> format-check.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make doctor$(C_RESET)\n"
+	@printf "    $(C_GRAY)Verifies system tools, GNAT/Alire toolchain, Git hooks, and macOS SDK.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make syntax$(C_RESET)\n"
+	@printf "    $(C_GRAY)Fast Ada 2022 semantic and type check (gnatc) without full codegen.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make format$(C_RESET) / $(C_CYAN)make format-check$(C_RESET)\n"
+	@printf "    $(C_GRAY)Formats src/ via gnatpp (3 spaces, 120 cols) or checks style in Read-Only mode (-gnaty).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make metrics$(C_RESET) (mt) / $(C_CYAN)make stats$(C_RESET) / $(C_CYAN)make todos$(C_RESET)\n"
+	@printf "    $(C_GRAY)McCabe cyclomatic complexity (gnatmetric), src/ & data/ stats, and TODO/FIXME scan.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make bump LEVEL=patch|minor|major$(C_RESET)\n"
+	@printf "    $(C_GRAY)Bumps SemVer version in VERSION, alire.toml, and .cz.toml.$(C_RESET)\n"
+
+## help-dump: Detailed help for context dump subsystem (06-dump.mk)
+help-dump:
+	$(call print_banner,make help-dump)
+	@printf "$(C_BLUE)=== MODULE 06-dump.mk: AI CONTEXT DUMP SUBSYSTEM (dump-txt/) ===$(C_RESET)\n\n"
+	@printf "  $(C_GREEN)make dump$(C_RESET)\n"
+	@printf "    $(C_GRAY)Interactive dump selection menu (fzf or numbered menu 1-14).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make dump-full$(C_RESET) [COMPACT=1]  - src/ + alire.toml + *.gpr + *.adc into dump-txt/code/full.txt\n"
+	@printf "  $(C_CYAN)make dump-list$(C_RESET)              - Dump custom list of paths pasted in terminal\n"
+	@printf "  $(C_CYAN)make dump-src$(C_RESET) [KIND=ads|adb] - Dump all src/ (shortcuts: dump-ads, dump-adb)\n"
+	@printf "  $(C_CYAN)make dump-dir$(C_RESET) [DIR=core]    - Dump selected subdirectory in src/\n"
+	@printf "  $(C_CYAN)make dump-tests$(C_RESET)             - AUnit test harness (tests/)\n"
+	@printf "  $(C_CYAN)make dump-data$(C_RESET)              - Configs and text files from data/ (.adc, .toml, .json, .md)\n"
+	@printf "  $(C_CYAN)make dump-tree$(C_RESET) / $(C_CYAN)tree-dir$(C_RESET)   - Project file tree / directory layout\n"
+	@printf "  $(C_CYAN)make dump-makefile$(C_RESET)          - Makefile + all amu/tools/*.mk modules\n"
+	@printf "  $(C_CYAN)make dump-project$(C_RESET) / $(C_CYAN)editor$(C_RESET)  - Docs and metadata / .editorconfig & .gitignore\n"
+	@printf "  $(C_CYAN)make dump-env$(C_RESET) / $(C_CYAN)headers$(C_RESET)     - OS/hardware/toolchain diagnostics / Ada headers audit\n"
+	@printf "  $(C_CYAN)make dump-clean$(C_RESET)             - Removes dump-txt/\n"
+
+## help-git: Detailed help for Git workflow module (05-git.mk)
+help-git:
+	$(call print_banner,make help-git)
+	@printf "$(C_BLUE)=== MODULE 05-git.mk: DAILY GIT WORKFLOW ===$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make git-getsync$(C_RESET)            - Pull remote updates for current branch (pull --rebase)\n"
+	@printf "  $(C_CYAN)make git-branch$(C_RESET) [NAME=x]    - Create and switch to a safe working branch\n"
+	@printf "  $(C_CYAN)make git-push-inprogress$(C_RESET)    - Push WIP with --no-verify (blocked on main!)\n"
+	@printf "  $(C_CYAN)make git-status$(C_RESET) (gs)        - Compact repository status with color legend\n"
+	@printf "  $(C_CYAN)make git-log$(C_RESET) (gl)           - Last 15 commits graph in terminal\n"
+	@printf "  $(C_CYAN)make git-clean-submodules$(C_RESET)   - Reset and clean all Git submodules\n"
+	@printf "  $(C_CYAN)make git-workhelp$(C_RESET)           - Educational multi-machine Git workflow guide\n"
+
+## help-amu: Detailed help for AMU framework management inside project (08-amu.mk)
+help-amu:
+	$(call print_banner,make help-amu)
+	@printf "$(C_BLUE)=== MODULE 08-amu.mk: AMU FRAMEWORK MANAGEMENT ===$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make amu-status$(C_RESET)\n"
+	@printf "    $(C_GRAY)Shows AMU version, language (.amu-meta), and verifies SHA-256 checksums.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make amu-update$(C_RESET) (Alias: amu-upgrade) [SRC=/local/path]\n"
+	@printf "    $(C_GRAY)Updates amu/ modules from GitHub (preserving language, never touches src/).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make amu-reinstall$(C_RESET)\n"
+	@printf "    $(C_GRAY)Reinstalls AMU tooling or switches language (pl <-> en).$(C_RESET)\n"
+
+## help-tui: Interactive fzf browser for all help sections
+help-tui:
+	$(call print_banner,make help-tui)
 	@if command -v fzf >/dev/null 2>&1; then \
 		printf "%s\n" \
-			"1. Spis alfabetyczny       (make help)" \
-			"2. Spis wg modułów         (make help-modules)" \
-			"3. Inicjalizacja projektu  (make help-init)" \
-			"4. Budowanie i czyszczenie (make help-build)" \
-			"5. Testy i SPARK           (make help-test)" \
-			"6. Narzędzia i jakość      (make help-utils)" \
-			"7. Przepływ pracy Git      (make help-git)" \
-			"8. Zrzuty kontekstu        (make help-dump)" \
-			"9. Zarządzanie AMU         (make help-amu)" \
-			"10. Przewodnik cyklu życia (make workflow)" \
-			"11. Procedury testowania   (make workflow-test)" \
-		| fzf --ansi --prompt="Wybierz sekcję pomocy > " \
+			"1.  Main command cockpit   (make help)" \
+			"2.  Alphabetical list      (make help-all)" \
+			"3.  Project initialization (make help-init)" \
+			"4.  Build & cleanup        (make help-build)" \
+			"5.  Tests & SPARK          (make help-test)" \
+			"6.  Tools & quality        (make help-utils)" \
+			"7.  Context dumps          (make help-dump)" \
+			"8.  Git workflow           (make help-git)" \
+			"9.  AMU management         (make help-amu)" \
+			"10. Project lifecycle      (make workflow)" \
+			"11. Testing procedures     (make workflow-test)" \
+			"12. Git workflow guide     (make git-workhelp)" \
+		| fzf --ansi --prompt="Select help section > " \
 			--height=100% --reverse --preview-window=right:70%:wrap \
 			--preview 'case {} in \
-				*1.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help ;; \
-				*2.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-modules ;; \
-				*3.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-init ;; \
-				*4.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-build ;; \
-				*5.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-test ;; \
-				*6.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-utils ;; \
-				*7.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-git ;; \
-				*8.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-dump ;; \
-				*9.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-amu ;; \
+				*1.*)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help ;; \
+				*2.*)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-all ;; \
+				*3.*)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-init ;; \
+				*4.*)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-build ;; \
+				*5.*)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-test ;; \
+				*6.*)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-utils ;; \
+				*7.*)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-dump ;; \
+				*8.*)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-git ;; \
+				*9.*)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-amu ;; \
 				*10.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 workflow ;; \
 				*11.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 workflow-test ;; \
+				*12.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 git-workhelp ;; \
 			esac' || true; \
 	else \
-		$(MAKE) --no-print-directory help; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-all-paged; \
 	fi
 
-## workflow: Przewodnik po 4 głównych etapach cyklu życia projektu (Alias: wf)
+## help-all-paged: Continuous paged printout of all help sections via less -RFX
+help-all-paged:
+	@PAGER_CMD="cat"; \
+	if [ -t 1 ] && command -v less >/dev/null 2>&1; then PAGER_CMD="less -RFX"; fi; \
+	( \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help; printf "\n"; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-init; printf "\n"; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-build; printf "\n"; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-test; printf "\n"; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-utils; printf "\n"; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-dump; printf "\n"; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-git; printf "\n"; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-amu; printf "\n"; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 workflow; printf "\n"; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 workflow-test; printf "\n"; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-all; \
+	) | $$PAGER_CMD
+
+## workflow: Guide to the 4 main project lifecycle stages (Alias: wf)
 workflow wf:
 	$(call print_banner,make workflow)
-	@echo "$(C_BLUE)======================================================================$(C_RESET)"
-	@echo "$(C_BLUE)         PRZEWODNIK PO CYKLU ŻYCIA PROJEKTU (4 GŁÓWNE ETAPY)          $(C_RESET)"
-	@echo "$(C_BLUE)======================================================================$(C_RESET)"
-	@echo "$(C_GREEN)[1/4] INICJACJA I SYNCHRONIZACJA:$(C_RESET)"
-	@echo "  make amu-install             - instalacja frameworka i szkieletu projektu"
-	@echo "  make git-getsync             - pobranie najnowszego stanu gałęzi (rebase)"
-	@echo "  make git-branch NAME=x       - rozpoczęcie pracy na bezpiecznej gałęzi"
-	@echo ""
-	@echo "$(C_GREEN)[2/4] CODZIENNE WYTWARZANIE OPROGRAMOWANIA:$(C_RESET)"
-	@echo "  make build / rebuild         - kompilacja przyrostowa lub czysta"
-	@echo "  make run / run-bin           - uruchomienie programu (alr / binarka)"
-	@echo "  make new-module NAME=x       - wygenerowanie nowego modułu w src/"
-	@echo "  make git-push-inprogress     - bezpieczny transfer stanu roboczego (gałęzie)"
-	@echo ""
-	@echo "$(C_GREEN)[3/4] WERYFIKACJA JAKOŚCI I TESTY:$(C_RESET)"
-	@echo "  make test-aunit              - bieg testów jednostkowych AUnit"
-	@echo "  make prove-l1 / prove-l2     - dowody formalne SPARK (Data Flow / AoRTE)"
-	@echo "  make verify                  - kompletna bramka jakości przed merge na main"
-	@echo "  make coverage                - pomiar pokrycia kodu GNATcov"
-	@echo ""
-	@echo "$(C_GREEN)[4/4] DIAGNOSTYKA, ZRZUTY DLA AI I WYDANIE:$(C_RESET)"
-	@echo "  make dump / dump-full        - przygotowanie czystego kontekstu dla AI"
-	@echo "  make bump LEVEL=patch|minor  - podbicie numeru wersji w projekcie"
-	@echo "======================================================================"
+	@printf "$(C_BLUE)======================================================================$(C_RESET)\n"
+	@printf "$(C_BLUE)         PROJECT LIFECYCLE WORKFLOW GUIDE (4 MAIN STAGES)             $(C_RESET)\n"
+	@printf "$(C_BLUE)======================================================================$(C_RESET)\n"
+	@printf "$(C_GREEN)[1/4] START & SYNC:$(C_RESET)\n"
+	@printf "  make git-getsync             - fetch remote changes cleanly (pull --rebase)\n"
+	@printf "  make git-branch NAME=x       - create a safe working branch\n"
+	@printf "  make doctor                  - verify GNAT, Alire, and platform SDK\n\n"
+	@printf "$(C_GREEN)[2/4] DAILY DEVELOPMENT:$(C_RESET)\n"
+	@printf "  make new-module NAME=x DIR=y - generate a new .ads/.adb package\n"
+	@printf "  make build / rebuild         - incremental or clean build (-O0, assertions)\n"
+	@printf "  make run / run-bin           - run executable (for CLI applications)\n"
+	@printf "  make format / format-check   - gnatpp formatting / Read-Only style check\n"
+	@printf "  make git-push-inprogress     - save WIP across machines (working branches only)\n\n"
+	@printf "$(C_GREEN)[3/4] QUALITY VERIFICATION & MERGE TO MAIN:$(C_RESET)\n"
+	@printf "  make test-aunit              - run AUnit unit test suite\n"
+	@printf "  make prove-l1 / prove-l2     - SPARK formal proofs (Data Flow / AoRTE)\n"
+	@printf "  make verify                  - full 5-stage quality gate before main merge\n"
+	@printf "  make coverage / cov-view     - GNATcov coverage measurement and TUI viewer\n\n"
+	@printf "$(C_GREEN)[4/4] DIAGNOSTICS, AI DUMPS & RELEASE:$(C_RESET)\n"
+	@printf "  make dump / dump-full        - generate clean context dumps for AI\n"
+	@printf "  make metrics / stats         - McCabe complexity and source/asset stats\n"
+	@printf "  make bump LEVEL=patch|minor  - bump version before vX.Y.Z tag\n"
+	@printf "$(C_GRAY)%s$(C_RESET)\n" "======================================================================"
 
-## workflow-test: Przewodnik po 4 scenariuszach procedury testowania (Alias: wft)
+## workflow-test: Guide to the 4 testing & verification scenarios (Alias: wft)
 workflow-test wft:
 	$(call print_banner,make workflow-test)
-	@echo "$(C_BLUE)======================================================================$(C_RESET)"
-	@echo "$(C_BLUE)         CZTEROPOZIOMOWA PROCEDURA TESTOWANIA I WERYFIKACJI           $(C_RESET)"
-	@echo "$(C_BLUE)======================================================================$(C_RESET)"
-	@echo "$(C_CYAN)POZIOM 1 — Szybka pętla deweloperska (co kilka minut):$(C_RESET)"
-	@echo "  make syntax -> make build -> make test-aunit"
-	@echo "  (Szybka weryfikacja semantyki i asercji bez czyszczenia obiektów)"
-	@echo ""
-	@echo "$(C_CYAN)POZIOM 2 — Przed zatwierdzeniem commitu roboczego:$(C_RESET)"
-	@echo "  make format-check -> make build -> make test-aunit -> make prove-l1"
-	@echo "  (Weryfikacja stylu bez nadpisywania plików + analiza przepływu danych SPARK)"
-	@echo ""
-	@echo "$(C_CYAN)POZIOM 3 — Bramka jakości przed scaleniem do gałęzi main:$(C_RESET)"
-	@echo "  make verify"
-	@echo "  (Automatyczny łańcuch: syntax -> rebuild -> build-release -> aunit -> prove-l2)"
-	@echo ""
-	@echo "$(C_CYAN)POZIOM 4 — Pełny audyt kamienia milowego lub wydania:$(C_RESET)"
-	@echo "  make verify -> make prove-l3 -> make coverage -> make metrics -> make stats"
-	@echo "======================================================================"
+	@printf "$(C_BLUE)======================================================================$(C_RESET)\n"
+	@printf "$(C_BLUE)         FOUR-LEVEL TESTING & VERIFICATION PROCEDURE                  $(C_RESET)\n"
+	@printf "$(C_BLUE)======================================================================$(C_RESET)\n"
+	@printf "$(C_CYAN)LEVEL 1 — Fast dev loop (every few minutes):$(C_RESET)\n"
+	@printf "  $(C_GREEN)make syntax && make build && make test-aunit$(C_RESET)\n"
+	@printf "  $(C_GRAY)Fast semantic, assertion, and unit test verification without clean.$(C_RESET)\n\n"
+	@printf "$(C_CYAN)LEVEL 2 — Before committing on working branch:$(C_RESET)\n"
+	@printf "  $(C_GREEN)make format-check && make build && make test-all$(C_RESET)  $(C_GRAY)(test-aunit -> prove-l1)$(C_RESET)\n"
+	@printf "  $(C_GRAY)Read-Only style check + AUnit tests + SPARK L1 Data Flow analysis.$(C_RESET)\n\n"
+	@printf "$(C_CYAN)LEVEL 3 — Quality gate before merging into main:$(C_RESET)\n"
+	@printf "  $(C_GREEN)make verify$(C_RESET)\n"
+	@printf "  $(C_GRAY)Automated chain: syntax -> rebuild -> build-release -> aunit -> prove-l2.$(C_RESET)\n\n"
+	@printf "$(C_CYAN)LEVEL 4 — Full milestone or release audit:$(C_RESET)\n"
+	@printf "  $(C_GREEN)make verify && make prove-l3 && make coverage && make metrics && make stats$(C_RESET)\n"
+	@printf "  $(C_GRAY)Pre/Post proofs (L3), GNATcov coverage, McCabe metrics, and project stats.$(C_RESET)\n"
+	@printf "$(C_GRAY)%s$(C_RESET)\n" "======================================================================"
 
-.PHONY: help help-modules help-init help-build help-test help-utils help-git \
-        help-dump help-amu help-all workflow wf workflow-test wft
+.PHONY: help help-all help-tui help-all-paged help-init help-build help-test \
+        help-utils help-dump help-git help-amu workflow wf workflow-test wft

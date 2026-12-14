@@ -25,7 +25,8 @@ help-amu-dev help:
 	@printf "  \033[33mmake test-pl\033[0m                - Test automatyczny generatora wersji polskiej w /tmp\n"
 	@printf "  \033[33mmake test-en\033[0m                - Test automatyczny generatora wersji angielskiej w /tmp\n"
 	@printf "  \033[33mmake check-parity\033[0m           - Weryfikacja zgodności struktury i celów między pl/ a en/\n"
-	@printf "  \033[33mmake clean\033[0m                  - Czyszczenie tymczasowych zrzutów i logów deweloperskich\n\n"
+	@printf "  \033[33mmake clean\033[0m                  - Czyszczenie tymczasowych zrzutów i logów deweloperskich\n"
+	@printf "  \033[90m(Pełny \047make help\047 projektu Ada działa w katalogu sklonowanego i zainstalowanego projektu)\033[0m\n\n"
 
 amu-install:
 	@bash scripts/amu-install.sh "$(TARGET)"
