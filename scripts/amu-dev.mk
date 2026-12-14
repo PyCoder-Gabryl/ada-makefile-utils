@@ -1,0 +1,57 @@
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Moduł deweloperski AMU (aktywny wyłącznie w repozytorium AMU).
+#  -----------------------------------------------------------------------------
+#  PATH:             scripts/amu-dev.mk
+#  CREATED:          2026-12-14
+#  =============================================================================
+
+.DEFAULT_GOAL := help-amu-dev
+
+help-amu-dev help:
+	@printf "\033[36m╔══════════════════════════════════════════════════════════════════════════════╗\n"
+	@printf "║             Ada Makefile Utils Framework (AMU)  v. 2.0.0 – 2026              ║\n"
+	@printf "║                    [TRYB DEVELOPERSKI FRAMEWORKA]                            ║\n"
+	@printf "╚══════════════════════════════════════════════════════════════════════════════╝\033[0m\n\n"
+	@printf "Dostępne cele w repozytorium frameworka AMU:\n"
+	@printf "  \033[33mmake amu-install\033[0m            - Instalacja frameworka (nowy projekt lub TARGET=/sciezka)\n"
+	@printf "  \033[33mmake amu-clone DEST=x\033[0m       - Klonowanie czystego AMU do nowego wskazanego katalogu\n"
+	@printf "  \033[33mmake amu-status\033[0m             - Sprawdzenie wersji i integralności plików AMU\n"
+	@printf "  \033[33mmake test-pl\033[0m                - Test automatyczny generatora wersji polskiej w /tmp\n"
+	@printf "  \033[33mmake test-en\033[0m                - Test automatyczny generatora wersji angielskiej w /tmp\n"
+	@printf "  \033[33mmake check-parity\033[0m           - Weryfikacja zgodności struktury i celów między pl/ a en/\n"
+	@printf "  \033[33mmake clean\033[0m                  - Czyszczenie tymczasowych zrzutów i logów deweloperskich\n\n"
+
+amu-install:
+	@bash scripts/amu-install.sh "$(TARGET)"
+
+amu-update:
+	@bash scripts/amu-update.sh "$(TARGET)"
+
+amu-reinstall:
+	@bash scripts/amu-reinstall.sh "$(TARGET)"
+
+amu-clone:
+	@bash scripts/amu-clone.sh "$(DEST)"
+
+amu-status:
+	@bash scripts/amu-status.sh "$(TARGET)"
+
+test-pl:
+	@bash scripts/amu-self-test.sh pl
+
+test-en:
+	@bash scripts/amu-self-test.sh en
+
+check-parity:
+	@bash scripts/amu-check-parity.sh
+
+clean:
+	@rm -rf dump/ dump-txt/ logs/ tmp/ context.txt *.log
+
+.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone amu-status test-pl test-en check-parity clean
