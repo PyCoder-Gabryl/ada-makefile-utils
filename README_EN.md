@@ -1,12 +1,474 @@
-[🇵🇱 Wersja polska (README.md)](README.md)
+# Ada Makefile Utils Framework (AMU)
 
-# Ada Makefile Utils Framework (AMU v2.0.0)
+[![Ada 2022](https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada)](https://learn.adacore.com/)
+[![SPARK](https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge)](https://www.adacore.com/about-spark)
+[![Alire](https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge)](https://alire.ada.dev/)
+[![License](https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-macOS_%7C_Linux_%7C_Windows-lightgrey.svg?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/Version-2.0.0-brightgreen.svg?style=for-the-badge)](VERSION)
 
-Modular build automation and project scaffolding framework for **Ada 2022 / SPARK / Alire**
-(macOS, Linux, Windows).
+> **Ada Makefile Utils Framework (AMU)** is a modular engineering system, project scaffolder, and build/quality automation hub for **Ada 2022** and **SPARK**.
+> Designed for maximum technical rigor, formal Absence of Run-Time Errors (AoRTE) proofs, strict Git discipline, and safe multi-machine workflows.
 
-- Install: `make amu-install`
-- Update from GitHub: `make amu-update`
-- Module documentation: under v2.0.0 refactoring.
+---
 
-License: Apache License 2.0 (`LICENSE`, `NOTICE`).
+## 📑 Table of Contents
+
+1. [What is AMU Framework?](#-what-is-amu-framework)
+   - [Philosophy and Engineering Standard](#philosophy-and-engineering-standard)
+   - [Dual-Mode Architecture](#dual-mode-architecture)
+2. [Installation, Cloning, and Updating](#-installation-cloning-and-updating)
+   - [Cloning the Framework (amu-clone)](#1-cloning-the-framework-amu-clone)
+   - [Installing the Framework (amu-install)](#2-installing-the-framework-amu-install)
+   - [Version and Integrity Audit (amu-status)](#3-version-and-integrity-audit-amu-status)
+   - [Updating from GitHub (amu-update)](#4-updating-from-github-amu-update)
+   - [Reinstallation and Language Switching (amu-reinstall)](#5-reinstallation-and-language-switching-amu-reinstall)
+3. [What Is Inside the AMU Repository?](#-what-is-inside-the-amu-repository)
+4. [Directory State After AMU Tooling Installation (Stage 1)](#-directory-state-after-amu-tooling-installation-stage-1)
+5. [Project State After Ada Project Initialization (Stage 2)](#-project-state-after-ada-project-initialization-stage-2)
+   - [Generated Project Tree](#generated-project-tree)
+   - [Project Type: Program (CLI) vs Library](#project-type-program-cli-vs-library)
+   - [Quartet of GNAT Configuration Pragmas (.adc)](#quartet-of-gnat-configuration-pragmas-adc)
+6. [Multi-Level Help and Education System](#-multi-level-help-and-education-system)
+   - [Main Cockpit and Navigation](#main-cockpit-and-navigation)
+   - [Lifecycle Guides (workflow)](#lifecycle-guides-workflow)
+7. [Make Targets Catalog (42 Targets)](#-make-targets-catalog-42-targets)
+8. [Git Discipline and Multi-Machine Workflow](#-git-discipline-and-multi-machine-workflow)
+9. [AI Context Dump Subsystem (dump-txt/)](#-ai-context-dump-subsystem-dump-txt)
+10. [License and Author](#-license-and-author)
+
+---
+
+## 💡 What is AMU Framework?
+
+AMU Framework was created to bring battle-tested, strict software engineering patterns into a standalone, reusable package that can be attached to any new or existing Ada project.
+
+### Philosophy and Engineering Standard
+
+- **Language Base:** Ada 2022 with **SPARK** formal verification (`gnatprove`).
+- **Style and Formatting:** Strict 3-space indentation (`-gnaty3`), no tabs (`-gnatyh`), 120-character line limit (`-gnatyM120`), clean UTF-8 (`-gnatW8`).
+- **Compiler Discipline:** Warnings treated as errors (`-gnatwe`), full validity checks (`-gnatVa`), stack checking (`-fstack-check`).
+- **Separation of Concerns:** Strict split between public specifications (`.ads`) and bodies (`.adb`), zero I/O in pure domain modules (`src/core/`).
+- **Cross-Platform:** Native support for macOS (Apple Silicon ARM64 / Intel, LLDB, automatic CommandLineTools SDK flags), Linux (GDB, GNU ld), and Windows.
+
+### Dual-Mode Architecture
+
+The thin `Makefile` automatically detects the execution context:
+
+```text
+               ┌────────────────────────────────────────────────────────┐
+               │               Running 'make' command                   │
+               └───────────────────────────┬────────────────────────────┘
+                                           │
+                        Does .amu-repo file exist?
+                                           │
+                         ┌─────────────────┴─────────────────┐
+                         ▼                                   ▼
+                      [YES]                                 [NO]
+       ┌─────────────────────────────────┐   ┌─────────────────────────────────┐
+       │      AMU DEVELOPMENT MODE       │   │        INSTALLED PROJECT        │
+       │                                 │   │                                 │
+       │  Loads: scripts/amu-dev.mk      │   │  Loads: amu/tools/00..08.mk     │
+       │  Targets: amu-install,          │   │  Targets: 42 build, test,       │
+       │           amu-clone, amu-status │   │           quality, SPARK,       │
+       │           test-pl/en,           │   │           dump, and help        │
+       │           check-parity          │   │           targets               │
+       └─────────────────────────────────┘   └─────────────────────────────────┘
+```
+
+---
+
+## 🚀 Installation, Cloning, and Updating
+
+### 1. Cloning the Framework (`amu-clone`)
+
+Creates a fresh, clean copy of the framework in a target directory with a three-stage safety guard and automatic path normalization:
+
+```bash
+# Interactive mode (prompts for directory, suggesting ada-app-XXX):
+make amu-clone
+
+# Direct target path:
+make amu-clone DEST=../my-new-project
+```
+
+The cloner validates write permissions, normalizes relative paths (`..`), filters out working artifacts (`.git`, `.idea`, `dump-txt/`, `.DS_Store`), and asks whether to launch the installer immediately.
+
+### 2. Installing the Framework (`amu-install`)
+
+Run inside the target directory:
+
+```bash
+make amu-install
+```
+
+The installer runs in two clear stages:
+1. **Language selection:** `[1] Polski` (default) or `[2] English` (with `[0] Abort`).
+2. **Installation plan preview and confirmation `[Y/n]`.**
+3. **Step [1/5]:** Updates the local template cache in `~/.amu/`.
+4. **Step [2/5]:** Copies tooling modules into `amu/tools/`, `amu/hooks/`, `amu/scripts/`, `amu/misc/`.
+5. **Step [3/5]:** Writes `amu/.amu-meta` and generates SHA-256 checksums (`.amu-checksums`).
+6. **Step [4/5]:** Configures `Makefile` and cleans up AMU source repository files.
+7. **Step [5/5]:** Prompts to scaffold a new Ada project (see [Stage 2](#-project-state-after-ada-project-initialization-stage-2)).
+
+### 3. Version and Integrity Audit (`amu-status`)
+
+Verifies SHA-256 checksums of all tooling files and reports any local modifications:
+
+```bash
+make amu-status
+```
+
+### 4. Updating from GitHub (`amu-update`)
+
+Safely fetches the latest AMU release into `/tmp`, updates `amu/` while preserving your selected language (`.amu-meta`), and **never touches your code in `src/`**:
+
+```bash
+make amu-update
+# or alias:
+make amu-upgrade
+```
+
+### 5. Reinstallation and Language Switching (`amu-reinstall`)
+
+Repairs tooling or switches the framework language (`pl` ⟷ `en`):
+
+```bash
+make amu-reinstall
+```
+
+---
+
+## 📦 What Is Inside the AMU Repository?
+
+```text
+ada-makefile-utils/
+├── Makefile                 # Thin wrapper detecting execution mode
+├── .amu-repo                # AMU source repository marker
+├── VERSION                  # Framework version (2.0.0)
+├── LICENSE / NOTICE         # Apache 2.0 license and legal notice
+├── pl/                      # Polish language version of the framework
+│   ├── amu/                 # Tooling modules, hooks, and scripts
+│   │   ├── tools/           # 00-core.mk .. 08-amu.mk
+│   │   ├── hooks/           # commit-msg.githook, pre-push.githook
+│   │   ├── scripts/         # amu-clone, amu-install, stats, header-ada
+│   │   └── misc/            # INSTRUKCJA-ADA.md, commit.md
+│   └── templates/           # Project templates (*.tpl)
+├── en/                      # English language version (100% parity with pl/)
+│   ├── amu/                 # Tooling modules, hooks, and scripts
+│   └── templates/           # Project templates (*.tpl)
+│       ├── alire.toml.tpl   # Alire manifest (dependencies, OS flags)
+│       ├── project.gpr.tpl  # GNAT project for Program (CLI)
+│       ├── library.gpr.tpl  # GNAT project for Library
+│       ├── project.adc.tpl  # Base pragmas
+│       ├── debug.adc.tpl    # Debug/validation pragmas
+│       ├── release.adc.tpl  # Production pragmas
+│       ├── spark.adc.tpl    # SPARK pragmas
+│       ├── example/         # Ada 2022 starter with SPARK
+│       └── tests/           # AUnit harness (tests.gpr, runner, sample)
+└── scripts/                 # AMU repository development tools
+    ├── amu-dev.mk           # Source repository Makefile
+    ├── amu-clone.sh         # Smart cloner
+    ├── amu-install.sh       # Universal installer
+    ├── amu-update.sh        # GitHub updater
+    ├── amu-reinstall.sh     # Reinstaller / language switcher
+    ├── amu-status.sh        # SHA-256 auditor
+    ├── amu-self-test.sh     # Automated tests in /tmp
+    └── amu-check-parity.sh  # pl/ <-> en/ parity checker
+```
+
+---
+
+## 🛠 Directory State After AMU Tooling Installation (Stage 1)
+
+If you answer `n` at Step `[5/5]` (skipping immediate Ada project generation), the directory contains only the clean tooling environment:
+
+```text
+project-directory/
+├── Makefile                 # Main automation entry point (loads amu/tools/*.mk)
+└── amu/                     # Isolated AMU framework subsystem
+    ├── .amu-meta            # Metadata (LANG=en, VERSION=2.0.0, UPSTREAM)
+    ├── .amu-checksums       # SHA-256 checksums for tooling files
+    ├── VERSION              # Installed tooling version
+    ├── tools/               # 9 Makefile modules (00-core.mk .. 08-amu.mk)
+    ├── hooks/               # commit-msg, pre-push (ready for make git-init)
+    ├── scripts/             # amu-update, amu-reinstall, amu-status, stats
+    └── misc/                # INSTRUKCJA-ADA.md, commit.md conventions
+```
+
+Template backups remain safely cached in `~/.amu/en/templates/`. Whenever you are ready to scaffold the Ada project later, simply run:
+
+```bash
+make setup-project
+```
+
+---
+
+## 🚀 Project State After Ada Project Initialization (Stage 2)
+
+When you confirm Ada project creation at Step `[5/5]` (`[Y/n]`), AMU prompts for the project type and author metadata, then generates the complete structure.
+
+### Generated Project Tree
+
+```text
+.
+├── Makefile                    # Entry point (make help, make check, make verify)
+├── alire.toml                  # Alire manifest: ada_toml, aunit, gnatprove, gnatcov
+├── my_project.gpr              # Main GPRbuild project (Ada 2022, 3 spaces, SPARK)
+├── VERSION                     # Project SemVer (0.1.0)
+├── README.md                   # Project documentation and quick start
+├── ROADMAP.md                  # Milestones plan (m0..mN)
+├── CONTRIBUTING.md             # Commit conventions and workflow
+├── LICENSE / NOTICE            # Apache 2.0 license and legal notice
+├── .cz.toml                    # Commitizen versioning config
+├── .editorconfig / .clang-fmt  # Editor rules (3 spaces, LF, UTF-8)
+├── .gitignore / .gitmodules    # Compiler, Alire, and IDE ignore rules
+├── amu/                        # AMU engine (tools, hooks, updater)
+├── data/                       # Configs and static assets
+│   ├── configs/                # Quartet of GNAT pragmas (.adc)
+│   │   ├── my_project.adc      # Base pragmas (all build modes)
+│   │   ├── debug.adc           # Initialize_Scalars, Debug_Policy Check
+│   │   ├── release.adc         # Debug_Policy Ignore for release
+│   │   └── spark.adc           # Unevaluated_Use_Of_Old (Allow)
+│   ├── toml/                   # Application TOML config files
+│   ├── json/ dbase/ i18n/      # JSON data, SQLite databases, i18n dictionaries
+│   ├── text/md/                # Markdown texts loaded by the application
+│   └── assets/                 # images/, audio/, fonts/
+├── doc/                        # Documentation indexed by Language Server
+├── dump-txt/reports/           # AUnit, SPARK, coverage, and metrics reports
+├── src/                        # Ada 2022 source code
+│   ├── main.adb                # Entry point (Program mode only)
+│   ├── app/                    # Process orchestration and main loop
+│   ├── configs/                # TOML loading with safe in-code fallback
+│   ├── core/                   # Pure domain logic (SPARK On, zero I/O)
+│   ├── dbase/                  # Repositories and data access layer
+│   ├── driver/                 # Terminal / OS drivers
+│   ├── example/                # Ada 2022 starter with formal SPARK contract
+│   └── i18n/                   # Text presentation and localization layer
+└── tests/                      # Standalone AUnit test harness
+    ├── tests.gpr               # Dedicated GNAT project for unit tests
+    ├── test_runner.adb         # Runner returning Unix exit status (CI/CD)
+    ├── test_sample.ads         # Sample test case specification
+    └── test_sample.adb         # Starter sanity-check test implementation
+```
+
+### Project Type: Program (CLI) vs Library
+
+During initialization, AMU asks for the project type:
+
+| Feature | Program (CLI Application) | Library |
+|:---|:---|:---|
+| **`.gpr` declaration** | `project My_Project is` | `library project My_Project is` |
+| **Library attributes** | None | `for Library_Name`, `Library_Dir`, `Library_Kind` |
+| **`src/` entry point** | `src/main.adb` (`procedure Main`) | **No `main.adb`** (library packages only) |
+| **`alire.toml` manifest** | Includes `executables = ["..."]` | No `executables` (pure library) |
+| **`make run` command** | Runs the app via `alr run` | Informs there is no binary and points to `make test-aunit` |
+
+### Quartet of GNAT Configuration Pragmas (`.adc`)
+
+AMU deploys cleanly separated pragma files in `data/configs/`:
+
+1. **`project.adc` (Always active):**
+   - `pragma Assertion_Policy (Check);` — enforces assertions and `Pre`/`Post` contracts.
+   - `pragma Restrictions (No_Obsolescent_Features);` — blocks obsolete language features.
+   - `pragma Restrictions (No_Entry_Calls_In_Elaboration_Code);` — secures elaboration.
+   - `pragma Overflow_Mode (General => Minimized, Assertions => Eliminated);` — prevents false arithmetic overflows.
+2. **`debug.adc` (debug / validation modes):**
+   - `pragma Initialize_Scalars;` — initializes scalars with invalid/trap values to catch uninitialized reads.
+   - `pragma Debug_Policy (Check);` — enables `pragma Debug (...)` statements.
+3. **`release.adc` (release mode):**
+   - `pragma Debug_Policy (Ignore);` — strips diagnostic debug statements in production builds.
+4. **`spark.adc` (SPARK formal analysis):**
+   - `pragma Unevaluated_Use_Of_Old (Allow);` — allows advanced `'Old` attributes in `Post` contracts.
+
+---
+
+## 🧭 Multi-Level Help and Education System
+
+AMU provides 4 complementary documentation layers directly in your terminal:
+
+```bash
+make help             # [1] Grouped, color-coded command cockpit across sections [1]..[7]
+make help-all         # [2] Complete alphabetical list of ALL 42 targets
+make help-tui         # [3] Interactive fzf TUI browser with live preview
+make help-all-paged   # [4] Continuous paged printout via less -RFX
+```
+
+Detailed per-module help is also available with parameter descriptions (`NAME=`, `DIR=`, `LEVEL=`, `FILE=`):
+```bash
+make help-init    # Initialization, modules, headers
+make help-build   # Build profiles, cleanup, execution
+make help-test    # AUnit, SPARK L1-L3, GNATcov
+make help-utils   # Diagnostics (doctor), formatting, McCabe
+make help-dump    # AI context dump subsystem
+make help-git     # Sync and working branches
+make help-amu     # Framework updates and status
+```
+
+### Lifecycle Guides (`workflow`)
+
+AMU teaches good engineering habits through built-in workflow guides:
+
+- **`make workflow` (alias: `make wf`)** — 4 main project lifecycle stages:
+  1. *Start & Sync* (`git-getsync` -> `git-branch` -> `doctor`)
+  2. *Daily Development* (`new-module` -> `build` -> `run` -> `git-push-inprogress`)
+  3. *Quality Verification* (`test-aunit` -> `prove-l1` -> `verify` -> `coverage`)
+  4. *Diagnostics & Release* (`dump-full` -> `metrics` -> `bump`)
+- **`make workflow-test` (alias: `make wft`)** — 4-level testing procedure:
+  - *Level 1 (every few minutes):* `make syntax && make build && make test-aunit`
+  - *Level 2 (before commit):* `make format-check && make build && make test-all`
+  - *Level 3 (gate before merging to main):* `make verify`
+  - *Level 4 (release audit):* `make verify && make prove-l3 && make coverage && make metrics && make stats`
+
+---
+
+## 📋 Make Targets Catalog (42 Targets)
+
+### 🔹 [01-init] Project Initialization & Modules
+| Command | Description |
+|:---|:---|
+| `make init-all` | Compound full setup: `setup-project` + `git-init` |
+| `make setup-project` | Scaffolds project structure, `alire.toml`, `.gpr`, and templates |
+| `make git-init` | Initializes Git (`main` branch) and installs `commit-msg` and `pre-push` hooks |
+| `make gh-repo` | Creates remote GitHub repository via `gh` CLI (SSH) and pushes code |
+| `make new-module` | Generates `.ads`/`.adb` pair with SPARK (`NAME=name [DIR=core]`) |
+| `make header-ada` | Prepends standard 80-col project header to file (`FILE=path`) |
+| `make git-reset` | Removes `.git` and resets version to 0.1.0 (`CONFIRM=1`) |
+
+### 🔹 [02-build] Build, Execution & Cleanup
+| Command | Description |
+|:---|:---|
+| `make build` | Development build (debug: `-O0`, symbols `-g`, assertions `-gnata`) |
+| `make build-release` | Production build (`-O2`, inlining `-gnatn`, warnings as errors `-gnatwe`) |
+| `make rebuild` | Clean rebuild from scratch: `clean` -> `build` |
+| `make run` | Runs application via Alire (`alr run`) |
+| `make run-bin` | Runs compiled binary directly from `bin/` |
+| `make clean` | Removes `obj/`, `bin/`, `lib/`, `tests/obj/`, traces, and `.npp` files |
+| `make clean-logs` | Removes log files `logs/*.log` |
+| `make clean-reports` | Cleans generated reports in `dump-txt/reports/` |
+| `make clean-all` | Deep cleanup including dumps and Alire `config/` |
+
+### 🔹 [03-test] Unit Tests, SPARK Proofs & Coverage
+| Command | Description |
+|:---|:---|
+| `make verify` | **Main quality gate:** `syntax` -> `rebuild` -> `build-release` -> `test-aunit` -> `prove-l2` |
+| `make test-all` | Fast automated verification: `test-aunit` -> `prove-l1` |
+| `make test-aunit` | Compiles and runs AUnit unit test harness (`tests/`) |
+| `make test` | Runs tests configured in `alire.toml` |
+| `make prove-l1` | **SPARK Level 1:** Data Flow analysis (uninitialized reads, `Global`) |
+| `make prove-l2` | **SPARK Level 2:** Mathematical proof of Absence of Run-Time Errors (*AoRTE*) |
+| `make prove-l3` | **SPARK Level 3:** Full verification of functional `Pre`/`Post` contracts |
+| `make coverage` | Code coverage analysis with AUnit (`GNATcov`, `stmt+decision`) |
+| `make coverage-app` | Code coverage via manual application execution |
+| `make coverage-summary`| Percentage coverage summary table |
+| `make show-coverage` | Full-screen `fzf` TUI browser for `.xcov` coverage reports |
+
+### 🔹 [04-utils] Diagnostics, Style, Metrics & SemVer
+| Command | Description |
+|:---|:---|
+| `make check` | Safe Read-Only review: `doctor` -> `syntax` -> `format-check` |
+| `make doctor` | Diagnoses system tools, Alire, GNAT toolchain, and platform SDK |
+| `make syntax` | Fast Ada 2022 semantic and type check (`gnatc`) |
+| `make format` | Automatic code formatting in `src/` via `gnatpp` (3 spaces, UTF-8) |
+| `make format-check` | Read-Only style check (`-gnatyM120`, style warnings treated as errors) |
+| `make metrics` | Code metrics and McCabe cyclomatic complexity (`gnatmetric`) |
+| `make stats` | Combined Ada source and `data/` resource statistics |
+| `make stats-ada` | Detailed line, comment, and SPARK unit statistics |
+| `make stats-data` | File count and size statistics for `data/` |
+| `make todos` | Scans `src/` and `tests/` for `TODO` and `FIXME` markers |
+| `make bump` | Bumps SemVer version in `VERSION`, `alire.toml`, `.cz.toml` (`LEVEL=patch|minor|major`) |
+
+### 🔹 [05-git] Daily Git Workflow
+| Command | Description |
+|:---|:---|
+| `make git-getsync` | Safe sync with GitHub on current branch (`pull --rebase`) |
+| `make git-branch` | Creates and switches to a new working branch (`NAME=branch`) |
+| `make git-push-inprogress` | Emergency WIP push skipping hooks (`--no-verify`; **blocked on main**) |
+| `make git-status` (`gs`) | Compact Git status with color legend (`??`, `M `, ` M`, ` D`) |
+| `make git-log` (`gl`) | Colorized graph of last 15 commits with authors and dates |
+| `make git-clean-submodules`| Recursively resets and cleans all Git submodules |
+| `make git-workhelp` | Educational multi-machine Git workflow guide |
+
+### 🔹 [06-dump] AI Context Dump Subsystem
+| Command | Description |
+|:---|:---|
+| `make dump` | Interactive menu for selecting project context dump (14 options) |
+| `make dump-full` | Complete dump of `src/`, configs, and pragmas (`COMPACT=1` strips comments) |
+| `make dump-list` | Dumps a custom list of paths pasted in terminal |
+| `make dump-src` | Dumps application source (`KIND=all|ads|adb`) |
+| `make dump-ads` / `adb` | Quick dump of `.ads` specs or `.adb` bodies only |
+| `make dump-dir` | Dumps selected subdirectory in `src/` (`DIR=core`) |
+| `make dump-tests` | Dumps AUnit test harness and test cases (`tests/`) |
+| `make dump-data` | Dumps TOML, JSON, SQL, and Markdown files from `data/` |
+| `make dump-editor` | Dumps editor configs (`.editorconfig`, `.clang-format`, `.cz.toml`, `.gitignore`) |
+| `make dump-tree` / `tree-dir` | Dumps project file tree or directory layout |
+| `make dump-makefile` | Dumps `Makefile` and all `amu/tools/*.mk` modules |
+| `make dump-project` | Dumps docs and metadata (`README`, `ROADMAP`, `VERSION`, `alire.toml`) |
+| `make dump-env` | Reports OS, hardware, shell, and toolchain versions |
+| `make dump-headers` | Extracts Ada file headers for consistency audit |
+| `make dump-clean` | Removes generated `dump-txt/` directory |
+
+### 🔹 [07-help] Guides & Help
+| Command | Description |
+|:---|:---|
+| `make help` | Main command cockpit grouped by topic |
+| `make help-all` | Full alphabetical list of all Makefile targets |
+| `make help-tui` | Full-screen interactive `fzf` documentation browser |
+| `make help-all-paged` | Paged documentation printout via `less -RFX` |
+| `make help-<module>` | Dedicated module help (`init`, `build`, `test`, `utils`, `dump`, `git`, `amu`) |
+| `make workflow` (`wf`) | Guide to the 4 main project lifecycle stages |
+| `make workflow-test` (`wft`)| Guide to the 4-level testing and verification procedure |
+
+### 🔹 [08-amu] Framework Management Inside Project
+| Command | Description |
+|:---|:---|
+| `make amu-status` | Version, language, and SHA-256 checksum integrity audit |
+| `make amu-update` | Updates AMU modules from GitHub (alias: `amu-upgrade`) |
+| `make amu-reinstall` | Reinstalls tooling or switches language (`pl` ⟷ `en`) |
+
+---
+
+## 🛡 Git Discipline and Multi-Machine Workflow
+
+AMU enforces high Git standards to protect project stability:
+
+1. **Sanctity of `main`:** Code on `main` must always compile without warnings, pass all AUnit tests, and pass at least SPARK Level 1 proofs.
+2. **`commit-msg` Hook (Conventional Commits):**
+   Enforces commit format `prefix: description`. Allowed prefixes:
+   `add`, `fix`, `docs`, `test`, `refactor`, `style`, `perf`, `build`, `ci`, `chore`, `revert`, `release`, `bump`.
+3. **`pre-push` Hook (Read-Only Quality Gate):**
+   Automatically runs `make check && make test-all` before pushing to `origin/main`. Pushes with semantic errors or failing tests are blocked.
+4. **Safe Working Branches (`make git-branch`):**
+   All risky refactorings and new features are developed on `feat/*` or `fix/*` branches.
+5. **Multi-Machine Sync (`make git-getsync`):**
+   Before starting work on a second machine, sync cleanly using `make git-getsync` (`git pull --rebase`).
+6. **Emergency WIP Transfer (`make git-push-inprogress`):**
+   Pushes unfinished work with `--no-verify`. Works **only on working branches** — `main` is strictly protected.
+
+---
+
+## 🤖 AI Context Dump Subsystem (`dump-txt/`)
+
+AMU includes a dedicated subsystem for preparing clean, noise-free context for Large Language Models (LLMs / AI):
+
+- **Zero compiler noise:** Automatically excludes `obj/`, `bin/`, `alire/`, `lib/`, `.git`, and IDE files.
+- **Size & token audit:** Immediately reports line count, size, and estimated AI tokens:
+```text
+    Output file   : dump-txt/code/full.txt
+    Line count    : 842 | Size: 34.2 KB | Est. AI tokens: ~5894
+```
+- **Header template included:** Prepends the project's 80-char Ada header template so AI generates files with matching metadata.
+- **Compact mode (`COMPACT=1`):** Strips comments and blank lines, reducing token usage by 30–40%:
+```bash
+make dump-full COMPACT=1
+```
+
+---
+
+## 📄 License and Author
+
+- **Project:** Ada Makefile Utils Framework (AMU v2.0.0)
+- **Author:** PyCoder Gabryl (PyCoder Labs)
+- **E-mail:** `pycoder.gabryl@gmail.com`
+- **GitHub:** [https://github.com/PyCoder-Gabryl](https://github.com/PyCoder-Gabryl)
+- **License:** Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
