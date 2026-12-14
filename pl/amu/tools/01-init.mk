@@ -59,8 +59,11 @@ setup-project:
 	GH_URL="https://github.com/$$GH_USR"; \
 	CURR_DATE="$$(date +%Y-%m-%d)"; \
 	CURR_YEAR="$$(date +%Y)"; \
-	TDIR="$(AMU_DIR)/../templates"; \
+	LANG_VAL="$$(grep '^LANG=' "$(AMU_DIR)/.amu-meta" 2>/dev/null | cut -d= -f2 || echo "pl")"; \
+	TDIR="$(CURDIR)/$$LANG_VAL/templates"; \
 	[ -d "$$TDIR" ] || TDIR="$(CURDIR)/pl/templates"; \
+	[ -d "$$TDIR" ] || TDIR="$(HOME)/.amu/$$LANG_VAL/templates"; \
+	[ -d "$$TDIR" ] || TDIR="$(HOME)/.amu/pl/templates"; \
 	echo "$(C_BLUE)$(MSG_INIT_ALR)$(C_RESET)"; \
 	if [ ! -f alire.toml ] && command -v alr >/dev/null 2>&1; then \
 		alr -n init --in-place --no-skel "$$N" >/dev/null 2>&1 || true; \

@@ -9,11 +9,13 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 AMU_ROOT="$(cd "$SCRIPT_DIR/.." && pwd -P)"
-TARGET_DIR="${1:-$(pwd -P)}"
+RAW_TARGET="${1:-$(pwd)}"
+mkdir -p "$RAW_TARGET"
+TARGET_DIR="$(cd "$RAW_TARGET" && pwd -P)"
 
 # Inicjalizacja bazy podręcznej ~/.amu
 CACHE_DIR="$HOME/.amu"
-mkdir -p "$CACHE_DIR"
+mkdir -p "$CACHE_DIR/pl/templates" "$CACHE_DIR/en/templates"
 cp -Rf "$AMU_ROOT/pl" "$CACHE_DIR/" 2>/dev/null || true
 cp -Rf "$AMU_ROOT/en" "$CACHE_DIR/" 2>/dev/null || true
 cp -f "$AMU_ROOT/VERSION" "$CACHE_DIR/VERSION" 2>/dev/null || true
@@ -47,7 +49,7 @@ if [[ ! -d "$SOURCE_LANG_DIR" ]]; then
 fi
 
 IS_IN_PLACE=0
-if [[ "$TARGET_DIR" == "$AMU_ROOT" ]]; then
+if [[ "$TARGET_DIR" == "$AMU_ROOT" ]] || [[ -f "$TARGET_DIR/.amu-repo" ]]; then
     IS_IN_PLACE=1
 fi
 
@@ -89,7 +91,7 @@ fi
 
 # Obsługa trybu przekształcenia świeżo sklonowanego repo w nowy projekt
 if [[ "$IS_IN_PLACE" -eq 1 ]]; then
-    printf "\n\033[33m==> Przekształcanie bieżącego katalogu w nowy projekt Ady...\033[0m\n"
+    printf "\n\033[33m==> Przekształcanie katalogu w nowy projekt Ady...\033[0m\n"
     rm -f "$TARGET_DIR/.amu-repo"
     rm -rf "$TARGET_DIR/.git"
     

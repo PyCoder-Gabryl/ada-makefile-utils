@@ -10,10 +10,11 @@ set -euo pipefail
 TEST_LANG="${1:-pl}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 AMU_ROOT="$(cd "$SCRIPT_DIR/.." && pwd -P)"
-TEST_DIR="$(mktemp -d /tmp/amu-test-XXXXXX)"
+RAW_TEST_DIR="$(mktemp -d /tmp/amu-test-XXXXXX)"
+TEST_DIR="$(cd "$RAW_TEST_DIR" && pwd -P)"
 
 cleanup() {
-    rm -rf "$TEST_DIR"
+    rm -rf "$TEST_DIR" "$RAW_TEST_DIR" 2>/dev/null || true
 }
 trap cleanup EXIT
 
