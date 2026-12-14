@@ -1,0 +1,8 @@
+[tool.commitizen]
+name = "cz_conventional_commits"
+version = "2.0.0"
+version_files = [
+  "VERSION",
+  ".amu-repo:AMU_VERSION"
+]
+tag_format = "v$version"
