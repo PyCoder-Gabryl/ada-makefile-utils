@@ -1,18 +1,17 @@
-# ==============================================================================
-# PROJECT:          Makefile Ada Utils
-# AUTHOR:           PyCoder Gabryl
-# EMAIL:            pycoder.gabryl@gmail.com
-# GITHUB:           https://github.com/PyCoder-Gabryl/
-# LICENSE:          Apache License 2.0
-# ------------------------------------------------------------------------------
-# DESCRIPTION:      Uniwersalny plik .gitignore dla projektów Ada 2022 / SPARK
-#                   narzędzi Alire, GPRbuild, GNATcov, systemów operacyjnych
-#                   (macOS, Linux, Windows) oraz edytorów (JetBrains, VS Code).
-# ==============================================================================
+#  =============================================================================
+#  PROJECT:          @PROJECT@
+#  AUTHOR:           @AUTHOR@
+#  EMAIL:            @EMAIL@
+#  GITHUB:           @GITHUB@
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Reguły ignorowania plików dla projektu @PROJECT@.
+#  -----------------------------------------------------------------------------
+#  PATH:             .gitignore
+#  CREATED:          @DATE@
+#  =============================================================================
 
-# ------------------------------------------------------------------------------
-# 1. ARTEFAKTY KOMPILATORA GNAT I KOD MASZYNOWY
-# ------------------------------------------------------------------------------
+#  Artefakty kompilatora GNAT i konsolidatora
 *.o
 *.obj
 *.ali
@@ -21,83 +20,54 @@
 *.dylib
 *.dll
 *.exe
-
-# Pamięć podręczna kompilacji i drzewa GNAT
 *.gprc
 .gnat/
 
-# ------------------------------------------------------------------------------
-# 2. KATALOGI WYJŚCIOWE BUDOWANIA (GPRbuild / Alire / Makefile)
-# ------------------------------------------------------------------------------
+#  Katalogi wyjściowe budowania
 obj/
 bin/
 lib/
-build/
 dist/
-release/
-debug/
 
-# Obiekty i binaria uprzęży testowej AUnit
+#  Obiekty i binaria uprzęży testowej AUnit
 tests/obj/
 tests/bin/
 
-# ------------------------------------------------------------------------------
-# 3. NARZĘDZIA JAKOŚCI KODU, POKRYCIE (GNATcov) I METRYKI
-# ------------------------------------------------------------------------------
-# Ślady wykonania testów i mapy pamięci linkera
+#  Narzędzia jakości kodu, pokrycie GNATcov i metryki
 *.trace
 *.srctrace
 *.map
-
-# Raporty pokrycia kodu oraz lokalna biblioteka uruchomieniowa
 coverage_report/
 gnatcov_rts/
 gnatcov_rts.gpr
-
-# Raporty metryk inżynieryjnych gnatmetric
 *_metrics.txt
 
-# ------------------------------------------------------------------------------
-# 4. ŚRODOWISKO ALIRE (Pakiety, locki i generowana konfiguracja)
-# ------------------------------------------------------------------------------
+#  Środowisko Alire
 alire/
 .alr/
 .alire/
 alire.lock
 alr.lock
-
-# Automatycznie generowany przez Alire katalog konfiguracji skrzynki
-config/
+/config/
 *_install_manifest.xml
 
-# ------------------------------------------------------------------------------
-# 5. SYSTEM ZRZUTÓW KONTEKSTU (dump-txt/) I DZIENNIKI ZDARZEŃ
-# ------------------------------------------------------------------------------
+#  Zrzuty kontekstu dump-txt/ i pliki dziennika
 dump-txt/
 context.txt
-logs/
+/logs/
 *.log
 *.stdout
 *.stderr
-
-# Tymczasowe kopie zapasowe formatowania gnatpp
 *.npp
 
-# ------------------------------------------------------------------------------
-# 6. ŚRODOWISKA IDE I EDYTORY KODU
-# ------------------------------------------------------------------------------
-# JetBrains (IntelliJ IDEA / CLion)
+#  Środowiska IDE i edytory
 .idea/
 *.iml
 out/
 cmake-build-*/
-
-# Visual Studio Code
 .vscode/
 .history/
 *.code-workspace
-
-# Kopie zapasowe i pliki tymczasowe edytorów
 *.bak
 *.tmp
 *.swp
@@ -105,19 +75,12 @@ cmake-build-*/
 *~
 *.orig
 
-# ------------------------------------------------------------------------------
-# 7. SYSTEMY OPERACYJNE (macOS / Linux / Windows)
-# ------------------------------------------------------------------------------
-# macOS
+#  Systemy operacyjne
 .DS_Store
 .AppleDouble
 .LSOverride
-
-# Linux / FreeBSD
 .cache/
 .nfs*
-
-# Windows
 Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/

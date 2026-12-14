@@ -1,23 +1,20 @@
 --  ============================================================================
---  PROJECT:          @PROJECT@ Configuration Pragmas
+--  PROJECT:          @PROJECT@
+--  AUTHOR:           @AUTHOR@
+--  EMAIL:            @EMAIL@
+--  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
---  ----------------------------------------------------------------------------
---  DESCRIPTION:      Globalne pragmy kompilatora GNAT dla projektu @PROJECT@.
---                    Wymusza sprawdzanie asercji, blokuje przestarzale funkcje
---                    oraz zabezpiecza elaboracje kodu.
---  ----------------------------------------------------------------------------
---  PATH:             data/config/@PROJECT_LOWER@.adc
+--  ============================================================================
+--  DESCRIPTION:      Główny punkt wejścia aplikacji @PROJECT@.
+--                    Inicjalizuje środowisko i uruchamia procedurę startową.
+--  ============================================================================
+--  PATH:             src/main.adb
 --  CREATED:          @DATE@
 --  ============================================================================
 
---  Wymuszenie sprawdzania asercji i kontraktow Pre/Post.
-pragma Assertion_Policy (Check);
+with @PROJECT@_Example;
 
---  Blokada przestarzalych funkcji jezyka.
-pragma Restrictions (No_Obsolescent_Features);
-
---  Wymuszenie bezpiecznej inicjalizacji (elaboracji).
-pragma Restrictions (No_Entry_Calls_In_Elaboration_Code);
-
---  Wyciszenie falszywych ostrzezen o aliasingu.
-pragma Warnings (Off, "possible aliasing problem*");
+procedure Main is
+begin
+   @PROJECT@_Example.Run;
+end Main;

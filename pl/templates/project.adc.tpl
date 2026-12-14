@@ -2,22 +2,23 @@
 --  PROJECT:          @PROJECT@ Configuration Pragmas
 --  LICENSE:          Apache License 2.0
 --  ----------------------------------------------------------------------------
---  DESCRIPTION:      Globalne pragmy kompilatora GNAT dla projektu @PROJECT@.
---                    Wymusza sprawdzanie asercji, blokuje przestarzale funkcje
---                    oraz zabezpiecza elaboracje kodu.
+--  DESCRIPTION:      Bazowe pragmy kompilatora GNAT dla projektu @PROJECT@.
+--                    Ładowany zawsze (we wszystkich trybach kompilacji).
+--                    Wymusza sprawdzanie asercji, blokuje przestarzałe funkcje,
+--                    zabezpiecza elaborację oraz eliminuje błędy arytmetyki.
 --  ----------------------------------------------------------------------------
---  PATH:             data/config/@PROJECT_LOWER@.adc
+--  PATH:             data/configs/@PROJECT_LOWER@.adc
 --  CREATED:          @DATE@
 --  ============================================================================
 
---  Wymuszenie sprawdzania asercji i kontraktow Pre/Post.
+--  Wymuszenie sprawdzania asercji i kontraktów Pre/Post we wszystkich trybach.
 pragma Assertion_Policy (Check);
 
---  Blokada przestarzalych funkcji jezyka.
+--  Blokada przestarzałych funkcji języka Ada.
 pragma Restrictions (No_Obsolescent_Features);
 
---  Wymuszenie bezpiecznej inicjalizacji (elaboracji).
+--  Wymuszenie bezpiecznej inicjalizacji (elaboracji) kodu.
 pragma Restrictions (No_Entry_Calls_In_Elaboration_Code);
 
---  Wyciszenie falszywych ostrzezen o aliasingu.
-pragma Warnings (Off, "possible aliasing problem*");
+--  Precyzyjne obliczanie operacji pośrednich (zapobiega fałszywym przepełnieniom).
+pragma Overflow_Mode (General => Minimized, Assertions => Eliminated);
