@@ -32,7 +32,7 @@ maintainers = ["@AUTHOR@ <@EMAIL@>"]
 maintainers-logins = ["@GITHUB_USER@"]
 licenses = "Apache-2.0"
 website = "@GITHUB@/@PROJECT_LOWER@"
-tags = ["ada", "framework", "spark", "aunit", "@PROJECT_LOWER@", "toml"]
+tags = ["ada", "application", "spark", "aunit", "toml"]
 
 #  ============================================================================
 #  INTEGRACJA Z GNAT / GPRBUILD

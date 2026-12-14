@@ -12,8 +12,8 @@
 #  =============================================================================
 
 # MSG
-MSG_INIT_START    := ==> Inicjalizacja projektu Ada / Alire (setup-project)...
-MSG_INIT_ALR      :=   [1/6] Manifest skrzynki Alire (alr init)...
+MSG_INIT_START    := ==> Inicjalizacja nowego projektu Ada / Alire (setup-project)...
+MSG_INIT_ALR      :=   [1/6] Inicjalizacja skrzynki Alire (alr init)...
 MSG_INIT_DIRS     :=   [2/6] Tworzenie architektury katalogów (src/, data/, tests/, doc/)...
 MSG_INIT_TPL      :=   [3/6] Wdrażanie szablonów konfiguracyjnych i dokumentacji...
 MSG_INIT_ADC      :=   [4/6] Wdrażanie 4 plików pragm GNAT (data/configs/)...
@@ -30,7 +30,7 @@ setup-project:
 	CRATE_SUGG="$$(printf '%s' "$$DIR_NAME" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9_]/_/g; s/^_*//; s/_*$$//')"; \
 	N="$(NAME)"; \
 	if [ -z "$$N" ]; then \
-		printf "Nazwa skrzynki Alire / pliku binarnego [%s]: " "$$CRATE_SUGG"; \
+		printf "  1. Nazwa skrzynki Alire / pliku binarnego [%s]: " "$$CRATE_SUGG"; \
 		read -r N || N=""; \
 		if [ -z "$$N" ]; then N="$$CRATE_SUGG"; fi; \
 	fi; \
@@ -40,23 +40,26 @@ setup-project:
 	DEFAULT_GPR="$${FIRST_C}$${REST_C}"; \
 	GPR_ID="$(GPR_NAME)"; \
 	if [ -z "$$GPR_ID" ]; then \
-		printf "Nazwa jednostki Ada / pliku GNAT [%s]: " "$$DEFAULT_GPR"; \
+		printf "  2. Nazwa jednostki Ada / pliku GNAT [%s]: " "$$DEFAULT_GPR"; \
 		read -r GPR_ID || GPR_ID=""; \
 		if [ -z "$$GPR_ID" ]; then GPR_ID="$$DEFAULT_GPR"; fi; \
 	fi; \
 	AUTH="$(AUTHOR)"; \
-	printf "Autor projektu [%s]: " "$$AUTH"; \
+	printf "  3. Autor projektu [%s]: " "$$AUTH"; \
 	read -r INPUT_AUTH || INPUT_AUTH=""; \
 	if [ -n "$$INPUT_AUTH" ]; then AUTH="$$INPUT_AUTH"; fi; \
 	MAIL="$(EMAIL)"; \
-	printf "Adres e-mail [%s]: " "$$MAIL"; \
+	printf "  4. Adres e-mail [%s]: " "$$MAIL"; \
 	read -r INPUT_MAIL || INPUT_MAIL=""; \
 	if [ -n "$$INPUT_MAIL" ]; then MAIL="$$INPUT_MAIL"; fi; \
 	GH_USR="$(GITHUB_USER)"; \
-	printf "Użytkownik GitHub [%s]: " "$$GH_USR"; \
+	printf "  5. Użytkownik GitHub [%s]: " "$$GH_USR"; \
 	read -r INPUT_GH || INPUT_GH=""; \
 	if [ -n "$$INPUT_GH" ]; then GH_USR="$$INPUT_GH"; fi; \
-	GH_URL="https://github.com/$$GH_USR"; \
+	DEFAULT_URL="https://github.com/$$GH_USR"; \
+	printf "  6. Adres URL serwisu GitHub [%s]: " "$$DEFAULT_URL"; \
+	read -r INPUT_URL || INPUT_URL=""; \
+	if [ -n "$$INPUT_URL" ]; then GH_URL="$$INPUT_URL"; else GH_URL="$$DEFAULT_URL"; fi; \
 	CURR_DATE="$$(date +%Y-%m-%d)"; \
 	CURR_YEAR="$$(date +%Y)"; \
 	LANG_VAL="$$(grep '^LANG=' "$(AMU_DIR)/.amu-meta" 2>/dev/null | cut -d= -f2 || echo "pl")"; \
@@ -93,7 +96,7 @@ setup-project:
 			echo "        [OK] $$d"; \
 		fi; \
 	done; \
-	if [ -f "$$TDIR/alire.toml.tpl" ] && [ ! -f alire.toml.done ]; then \
+	if [ -f "$$TDIR/alire.toml.tpl" ]; then \
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
 		    -e "s|@YEAR@|$$CURR_YEAR|g" -e "s|@DATE@|$$CURR_DATE|g" \
 		    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
@@ -143,10 +146,9 @@ setup-project:
 			echo "        [OK] $$td"; \
 		done; \
 	fi; \
-	echo "$(C_GREEN)$(MSG_INIT_DONE)$(C_RESET)"; \
-	echo "$(C_YELLOW)Następny krok: make git-init -> make build -> make test-aunit$(C_RESET)"
+	echo "$(C_GREEN)$(MSG_INIT_DONE)$(C_RESET)"
 
-## git-init: Inicjalizuje repozytorium Git (main) i instaluje hooki AMU
+## git-init: Inicjalizuje repozytorium Git (main), tworzy commit startowy i pyta o GitHub
 git-init:
 	$(call print_banner,make git-init)
 	@if [ -d .git ]; then \
@@ -165,7 +167,20 @@ git-init:
 		cp "$$HDIR/pre-push.githook" .git/hooks/pre-push && chmod +x .git/hooks/pre-push; \
 		echo "-> Zainstalowano hook .git/hooks/pre-push (Read-Only Quality Gate)"; \
 	fi; \
-	echo "$(C_GREEN)$(MSG_GIT_INIT_OK)$(C_RESET)"
+	if ! git rev-parse --verify HEAD >/dev/null 2>&1; then \
+		echo "-> Tworzenie pierwszego commitu startowego w projekcie..."; \
+		git add -A && git commit -m "feat: Inicjalizacja projektu $(PROJECT_NAME) ze szkieletu AMU" >/dev/null 2>&1 || true; \
+		echo "-> Commit startowy został utworzony."; \
+	fi; \
+	echo "$(C_GREEN)$(MSG_GIT_INIT_OK)$(C_RESET)"; \
+	if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then \
+		printf "\nCzy chcesz utworzyć zdalne repozytorium na GitHubie (gh repo create via SSH)? [t/N]: "; \
+		read -r make_gh || make_gh=""; \
+		case "$$make_gh" in \
+			t|T|tak|Tak|y|Y|yes) $(MAKE) --no-print-directory gh-repo ;; \
+			*) echo "Pominięto tworzenie repozytorium na GitHubie. Możesz to zrobić później: make gh-repo" ;; \
+		esac; \
+	fi
 
 ## gh-repo: Tworzy repozytorium na GitHubie przez gh (SSH) i wysyła kod
 gh-repo:
@@ -224,6 +239,5 @@ init-all:
 	$(call print_banner,make init-all)
 	@$(MAKE) --no-print-directory setup-project
 	@$(MAKE) --no-print-directory git-init
-	@$(MAKE) --no-print-directory gh-repo
 
 .PHONY: setup-project git-init gh-repo new-module header-ada init-all
