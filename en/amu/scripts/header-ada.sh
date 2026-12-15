@@ -2,8 +2,8 @@
 set -euo pipefail
 
 # =============================================================================
-# Generator nagłówków plików źródłowych Ada (.adb / .ads)
-# Standard stylu 3-spacjowego, wyrównanie metadanych do kolumny 23 (80 znaków)
+# Ada source file header generator (.adb / .ads)
+# 3-space indentation style standard, metadata column 23 alignment (80 cols)
 # =============================================================================
 
 ROOT_DIR=""
@@ -43,12 +43,12 @@ GITHUB_URL="${GITHUB_URL:-https://github.com/PyCoder-Gabryl}"
 LICENSE="${LICENSE:-Apache License 2.0}"
 
 if [[ -z "$FILE" ]]; then
-    printf 'Ścieżka pliku Ada (.adb / .ads): '
+    printf 'Ada source file path (.adb / .ads): '
     IFS= read -r FILE || FILE=""
 fi
 
 if [[ -z "$FILE" ]]; then
-    printf 'ANULOWANO: Nie podano ścieżki pliku.\n' >&2
+    printf 'ABORTED: No file path provided.\n' >&2
     exit 1
 fi
 
@@ -57,14 +57,14 @@ if [[ "$FILE" != /* ]]; then
 fi
 
 if [[ ! -f "$FILE" ]]; then
-    printf 'BŁĄD: Plik nie istnieje: %s\n' "$FILE" >&2
+    printf 'ERROR: File does not exist: %s\n' "$FILE" >&2
     exit 1
 fi
 
 case "$FILE" in
     *.adb|*.ads) ;;
     *)
-        printf 'BŁĄD: Obsługiwane są wyłącznie pliki .adb i .ads.\n' >&2
+        printf 'ERROR: Only .adb and .ads files are supported.\n' >&2
         exit 1
         ;;
 esac
@@ -72,10 +72,10 @@ esac
 FILE_ABS="$(cd "$(dirname "$FILE")" && pwd -P)/$(basename "$FILE")"
 case "$FILE_ABS" in
     "$ROOT_ABS"/*) FILE_PATH="${FILE_ABS#"$ROOT_ABS"/}" ;;
-    *) printf 'BŁĄD: Plik musi znajdować się wewnątrz projektu.\n' >&2; exit 1 ;;
+    *) printf 'ERROR: File must reside inside project root.\n' >&2; exit 1 ;;
 esac
 
-printf 'Wklej DESCRIPTION (zakończ pustą linią [Enter] lub Ctrl+D; sam Enter = brak opisu):\n'
+printf 'Paste DESCRIPTION (finish with empty line [Enter] or Ctrl+D; Enter alone = no description):\n'
 DESC_LINES=()
 while IFS= read -r line || [[ -n "$line" ]]; do
     [[ -z "$line" ]] && break
@@ -136,4 +136,4 @@ trap cleanup EXIT
 } > "$TEMP_FILE"
 
 cat "$TEMP_FILE" > "$FILE_ABS"
-printf '\nNagłówek dodany pomyślnie do: %s\n' "$FILE_PATH"
+printf '\nHeader prepended successfully to: %s\n' "$FILE_PATH"
