@@ -82,11 +82,17 @@ format:
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> Formatowanie kodu źródłowego Ada w src/ (gnatpp)...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Reguły: wcięcie 3 spacje, szerokość 120 znaków, UTF-8 (-W8)$(C_RESET)\n"
-	@FILES=$$(find src -type f \( -name "*.ads" -o -name "*.adb" \) 2>/dev/null); \
-	if [ -n "$$FILES" ]; then \
-		alr exec gnatpp -- -P $(GPR_FILE) -rf -W8 $$FILES; \
+	@SRC_FILES=$$(find src -type f \( -name "*.ads" -o -name "*.adb" \) 2>/dev/null); \
+	if [ -n "$$SRC_FILES" ]; then \
+		alr exec gnatpp -- -P $(GPR_FILE) -rf -W8 $$SRC_FILES; \
 	fi
-	@find src -type f -name "*.npp" -delete 2>/dev/null || true
+	@if [ -f "$(TEST_GPR)" ]; then \
+		TST_FILES=$$(find tests -type f \( -name "*.ads" -o -name "*.adb" \) 2>/dev/null); \
+		if [ -n "$$TST_FILES" ]; then \
+			alr exec gnatpp -- -P $(TEST_GPR) -rf -W8 $$TST_FILES; \
+		fi; \
+	fi
+	@find src tests -type f -name "*.npp" -delete 2>/dev/null || true
 	@printf "$(C_GREEN)==> Formatowanie kodu źródłowego zakończone pomyślnie.$(C_RESET)\n"
 	@printf "$(C_YELLOW)Następny krok: make format-check lub make build$(C_RESET)\n"
 
@@ -175,4 +181,24 @@ bump:
 	printf "$(C_GREEN)==> Numer wersji podbity: %s -> %s$(C_RESET)\n" "$$V" "$$NV"; \
 	printf "$(C_YELLOW)Następny krok: git commit -am 'release: Wersja %s' && git tag v%s$(C_RESET)\n" "$$NV" "$$NV"
 
-.PHONY: doctor syntax format format-check check metrics mt stats-ada stats-data stats todos bump
+
+## release: Pełne wydanie (verify -> bump -> commit -> tag) o LEVEL=patch|minor|major
+release:
+	$(call print_banner,make release)
+	@case "$(LEVEL)" in patch|minor|major) : ;; *) \
+		printf "$(C_RED)Błąd: Użycie: make release LEVEL=patch|minor|major$(C_RESET)\n"; exit 1 ;; esac; \
+	if [ ! -d .git ]; then printf "$(C_RED)Błąd: Brak repozytorium Git.$(C_RESET)\n"; exit 1; fi; \
+	if [ -n "$$(git status --porcelain)" ]; then \
+		printf "$(C_RED)Błąd: Katalog roboczy ma niezatwierdzone zmiany. Najpierw zrób commit.$(C_RESET)\n"; exit 1; \
+	fi; \
+	printf "$(C_BLUE)==> Rozpoczynanie procedury wydania (LEVEL=$(LEVEL))...$(C_RESET)\n"; \
+	$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 verify; \
+	$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 bump LEVEL=$(LEVEL); \
+	NV=$$(cat VERSION); \
+	git add VERSION alire.toml .cz.toml 2>/dev/null || git add VERSION; \
+	git commit -m "release: Wydanie wersji v$$NV"; \
+	git tag -a "v$$NV" -m "Wydanie v$$NV"; \
+	printf "$(C_GREEN)==> Wydanie v%s gotowe!$(C_RESET)\n" "$$NV"; \
+	printf "$(C_YELLOW)Następny krok: git push --follow-tags origin main$(C_RESET)\n"
+
+.PHONY: doctor syntax format format-check check metrics mt stats-ada stats-data stats todos bump release

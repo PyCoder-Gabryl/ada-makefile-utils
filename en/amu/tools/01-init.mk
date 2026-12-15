@@ -192,6 +192,11 @@ setup-project:
 			printf "      • %-25s $(C_GREEN)[OK]$(C_RESET)\n" "$$td"; \
 		done; \
 	fi; \
+	if [ -f "$$TDIR/github/ci.yml.tpl" ] && [ ! -f ".github/workflows/ci.yml" ]; then \
+		mkdir -p .github/workflows; \
+		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" "$$TDIR/github/ci.yml.tpl" > .github/workflows/ci.yml; \
+		printf "      • %-25s $(C_GREEN)[OK]$(C_RESET)\n" ".github/workflows/ci.yml"; \
+	fi; \
 	printf "\n$(C_CYAN)======================================================================$(C_RESET)\n"; \
 	printf "$(C_CYAN)  GENERATED PROJECT STRUCTURE '%s' (%s) [%s]$(C_RESET)\n" "$$N" "$$GPR_ID" "$$PTYPE"; \
 	printf "$(C_CYAN)======================================================================$(C_RESET)\n"; \
@@ -206,6 +211,7 @@ setup-project:
 	printf "├── LICENSE / NOTICE            $(C_GRAY)# Apache License 2.0 and legal notice$(C_RESET)\n"; \
 	printf "├── .cz.toml                    $(C_GRAY)# Commitizen automatic versioning config$(C_RESET)\n"; \
 	printf "├── .editorconfig/.clang-format $(C_GRAY)# Editor formatting rules (3 spaces for .ads/.adb, UTF-8, LF)$(C_RESET)\n"; \
+	printf "├── .github/workflows/ci.yml    $(C_GRAY)# Automated GitHub Actions CI/CD workflow$(C_RESET)\n"; \
 	printf "├── .gitignore / .gitmodules    $(C_GRAY)# Ignore rules for GNAT, Alire, IDE artifacts, and submodule template$(C_RESET)\n"; \
 	printf "├── $(C_BLUE)amu/$(C_RESET)                        $(C_GRAY)# Installed AMU engine (tools/, hooks/, scripts/, misc/, SHA-256)$(C_RESET)\n"; \
 	printf "├── $(C_BLUE)data/$(C_RESET)\n"; \
@@ -315,33 +321,89 @@ git-reset:
 ## new-module: Creates a new Ada module in src/DIR/NAME.ad[sb] (NAME=name DIR=core)
 new-module:
 	$(call print_banner,make new-module)
-	@N="$(NAME)"; D="$(DIR)"; \
-	if [ -z "$$N" ]; then \
+	@if [ -z "$(NAME)" ]; then \
 		printf "Usage: make new-module NAME=name [DIR=core|app|driver|...]\n"; exit 1; \
-	fi; \
-	$(call check_gpr); \
-	P_UPPER="$(PROJECT_NAME)"; P_LOWER="$$(printf '%s' "$$P_UPPER" | tr 'A-Z' 'a-z')"; \
+	fi
+	$(call check_gpr)
+	@N="$(NAME)"; D="$(DIR)"; \
+	P_LOWER="$$(printf '%s' "$(PROJECT_NAME)" | tr 'A-Z' 'a-z')"; \
+	P_PASCAL="$$(printf '%s' "$$P_LOWER" | awk -F_ '{for(i=1;i<=NF;i++) $$i=toupper(substr($$i,1,1)) substr($$i,2)}1' OFS=_)"; \
 	N_LOWER="$$(printf '%s' "$$N" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9_]/_/g')"; \
-	N_PASCAL="$$(printf '%s' "$$N_LOWER" | awk '{print toupper(substr($$0,1,1)) substr($$0,2)}')"; \
+	N_PASCAL="$$(printf '%s' "$$N_LOWER" | awk -F_ '{for(i=1;i<=NF;i++) $$i=toupper(substr($$i,1,1)) substr($$i,2)}1' OFS=_)"; \
 	D_LOWER="$$(printf '%s' "$$D" | tr 'A-Z' 'a-z')"; \
-	D_PASCAL="$$(printf '%s' "$$D_LOWER" | awk '{print toupper(substr($$0,1,1)) substr($$0,2)}')"; \
+	D_PASCAL="$$(printf '%s' "$$D_LOWER" | awk -F_ '{for(i=1;i<=NF;i++) $$i=toupper(substr($$i,1,1)) substr($$i,2)}1' OFS=_)"; \
 	TARGET_DIR="src/$$D_LOWER"; mkdir -p "$$TARGET_DIR"; \
-	FILE_BASE="$$TARGET_DIR/$$P_LOWER-$$D_LOWER-$$N_LOWER"; \
-	PKG_NAME="$$P_UPPER.$$D_PASCAL.$$N_PASCAL"; \
+	if [ ! -f "src/$$P_LOWER.ads" ]; then \
+		( printf -- "--  ============================================================================\n"; \
+		  printf -- "--  PACKAGE:          %s (root namespace)\n" "$$P_PASCAL"; \
+		  printf -- "--  ----------------------------------------------------------------------------\n"; \
+		  printf -- "package %s is\n   pragma Pure;\nend %s;\n" "$$P_PASCAL" "$$P_PASCAL"; ) > "src/$$P_LOWER.ads"; \
+		printf "$(C_GREEN)==> Created root package: %s (src/%s.ads)$(C_RESET)\n" "$$P_PASCAL" "$$P_LOWER"; \
+	fi; \
+	if [ -n "$$D_LOWER" ] && [ ! -f "$$TARGET_DIR/$$P_LOWER-$$D_LOWER.ads" ]; then \
+		( printf -- "--  ============================================================================\n"; \
+		  printf -- "--  PACKAGE:          %s.%s (subsystem %s)\n" "$$P_PASCAL" "$$D_PASCAL" "$$D_LOWER"; \
+		  printf -- "--  ----------------------------------------------------------------------------\n"; \
+		  printf -- "package %s.%s is\n   pragma Pure;\nend %s.%s;\n" "$$P_PASCAL" "$$D_PASCAL" "$$P_PASCAL" "$$D_PASCAL"; ) > "$$TARGET_DIR/$$P_LOWER-$$D_LOWER.ads"; \
+		printf "$(C_GREEN)==> Created parent package: %s.%s (%s/%s-%s.ads)$(C_RESET)\n" "$$P_PASCAL" "$$D_PASCAL" "$$TARGET_DIR" "$$P_LOWER" "$$D_LOWER"; \
+	fi; \
+	if [ -n "$$D_LOWER" ]; then \
+		FILE_BASE="$$TARGET_DIR/$$P_LOWER-$$D_LOWER-$$N_LOWER"; \
+		PKG_NAME="$$P_PASCAL.$$D_PASCAL.$$N_PASCAL"; \
+	else \
+		FILE_BASE="src/$$P_LOWER-$$N_LOWER"; \
+		PKG_NAME="$$P_PASCAL.$$N_PASCAL"; \
+	fi; \
 	if [ -f "$$FILE_BASE.ads" ]; then \
 		printf "$(C_YELLOW)File already exists: %s.ads$(C_RESET)\n" "$$FILE_BASE"; exit 1; \
 	fi; \
 	( printf -- "--  ============================================================================\n"; \
 	  printf -- "--  PACKAGE:          %s\n" "$$PKG_NAME"; \
 	  printf -- "--  ----------------------------------------------------------------------------\n"; \
-	  printf -- "package %s is\n   pragma SPARK_Mode (On);\n\nend %s;\n" "$$PKG_NAME" "$$PKG_NAME"; ) > "$$FILE_BASE.ads"; \
+	  printf -- "package %s is\n   pragma SPARK_Mode (On);\n   pragma Elaborate_Body;\n\nend %s;\n" "$$PKG_NAME" "$$PKG_NAME"; ) > "$$FILE_BASE.ads"; \
 	( printf -- "package body %s is\n\nend %s;\n" "$$PKG_NAME" "$$PKG_NAME"; ) > "$$FILE_BASE.adb"; \
 	printf "$(C_GREEN)==> Module created: %s (%s.ad[sb])$(C_RESET)\n" "$$PKG_NAME" "$$FILE_BASE"; \
 	printf "$(C_YELLOW)Next step: make header-ada FILE=%s.ads$(C_RESET)\n" "$$FILE_BASE"
 
+## new-test: Creates a new AUnit test case skeleton in tests/ (NAME=name)
+new-test:
+	$(call print_banner,make new-test)
+	@if [ -z "$(NAME)" ]; then \
+		printf "Usage: make new-test NAME=name (e.g. make new-test NAME=parser)\n"; exit 1; \
+	fi
+	$(call check_gpr)
+	@N="$(NAME)"; \
+	N_LOWER="$$(printf '%s' "$$N" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9_]/_/g; s/^test_//')"; \
+	N_PASCAL="$$(printf '%s' "$$N_LOWER" | awk '{print toupper(substr($$0,1,1)) substr($$0,2)}')"; \
+	PKG="Test_$$N_PASCAL"; \
+	FILE_BASE="tests/test_$$N_LOWER"; \
+	mkdir -p tests; \
+	if [ -f "$$FILE_BASE.ads" ]; then \
+		printf "$(C_YELLOW)Test file already exists: %s.ads$(C_RESET)\n" "$$FILE_BASE"; exit 1; \
+	fi; \
+	( printf "with AUnit;\nwith AUnit.Test_Cases;\n\npackage %s is\n\n" "$$PKG"; \
+	  printf "   type Test_Case is new AUnit.Test_Cases.Test_Case with null record;\n\n"; \
+	  printf "   overriding procedure Register_Tests (T : in out Test_Case);\n\n"; \
+	  printf "   overriding function Name (T : Test_Case) return AUnit.Message_String;\n\n"; \
+	  printf "end %s;\n" "$$PKG"; ) > "$$FILE_BASE.ads"; \
+	( printf "with AUnit.Assertions;\n\npackage body %s is\n\n" "$$PKG"; \
+	  printf "   procedure Test_Basic (T : in out AUnit.Test_Cases.Test_Case'Class) is\n"; \
+	  printf "      pragma Unreferenced (T);\n   begin\n"; \
+	  printf "      AUnit.Assertions.Assert (True, \"Basic test %s\");\n   end Test_Basic;\n\n" "$$PKG"; \
+	  printf "   procedure Register_Tests (T : in out Test_Case) is\n   begin\n"; \
+	  printf "      AUnit.Test_Cases.Registration.Register_Routine\n"; \
+	  printf "        (T, Test_Basic'Access, \"%s: Basic test\");\n   end Register_Tests;\n\n" "$$PKG"; \
+	  printf "   function Name (T : Test_Case) return AUnit.Message_String is\n"; \
+	  printf "      pragma Unreferenced (T);\n   begin\n"; \
+	  printf "      return AUnit.Format (\"%s\");\n   end Name;\n\n" "$$PKG"; \
+	  printf "end %s;\n" "$$PKG"; ) > "$$FILE_BASE.adb"; \
+	printf "$(C_GREEN)==> AUnit test case created: %s (%s.ad[sb])$(C_RESET)\n" "$$PKG" "$$FILE_BASE"; \
+	printf "$(C_YELLOW)Next step: register 'with %s;' and 'Ret.Add_Test (new %s.Test_Case);' in tests/test_runner.adb$(C_RESET)\n" "$$PKG" "$$PKG"
+
 ## header-ada: Launches Ada file header generator (FILE=path)
 header-ada:
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/en/amu/scripts"; \
+	AUTHOR="$(AUTHOR)" EMAIL="$(EMAIL)" GITHUB_URL="$(GITHUB_URL)" LICENSE="$(LICENSE)" \
 	bash "$$SDIR/header-ada.sh" "$(CURDIR)" "$(FILE)"
 
 ## init-all: Full initialization process for a new project (setup -> git)
@@ -350,4 +412,4 @@ init-all:
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 setup-project
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 git-init
 
-.PHONY: setup-project git-init gh-repo git-reset new-module header-ada init-all
+.PHONY: setup-project git-init gh-repo git-reset new-module new-test header-ada init-all

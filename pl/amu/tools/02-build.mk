@@ -102,7 +102,7 @@ clean-logs:
 clean-reports:
 	$(call print_banner,make clean-reports)
 	@printf "$(C_YELLOW)==> Czyszczenie raportów (dump-txt/reports/)...$(C_RESET)\n"
-	@$(RM) dump-txt/reports/*
+	@$(RM) dump-txt/reports/* 2>/dev/null || true
 	@printf "$(C_GREEN)==> Raporty zostały wyczyszczone.$(C_RESET)\n"
 
 ## clean-all: Gruntowne czyszczenie (clean -> clean-logs -> clean-reports -> zrzuty/config)

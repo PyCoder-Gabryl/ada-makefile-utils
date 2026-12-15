@@ -98,7 +98,5 @@ ada_toml = "*"         # Parser plików konfiguracyjnych TOML
 #  Użycie: alr build -- -XBUILD_MODE=release
 BUILD_MODE = ["debug", "release", "validation"]
 
-BIELIK_MODE = ["terminal", "graphical"]
-BIELIK_TERM_DRIVER = ["ansi", "ncurses", "trendy"]
 
 SPARK_MODE = ["Off", "On"]

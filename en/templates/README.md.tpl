@@ -1,55 +1,58 @@
 # @PROJECT@
 
-> Projekt Ada / SPARK / Alire utworzony z szablonu make-templ (@YEAR@).
+> Ada 2022 / SPARK / Alire project created with Ada Makefile Utils Framework (AMU, @YEAR@).
 
-## Opis
+## Description
 
-<!-- Jeden akapit: co robi projekt, dla kogo i po co. -->
+<!-- One paragraph: what this project does, for whom, and why. -->
 
-## Wymagania
+## Requirements
 
-- GNAT + GNATprove (SPARK) - np. wydanie FSF przez Alire
-- Alire (`alr`) - zależności i budowanie
-- opcjonalnie: GNATcov (pokrycie), GNATtest (szkielety testów), `gh` (GitHub CLI), `zip`
+- GNAT + GNATprove (SPARK) and Alire (`alr`)
+- optional: GNATcov (code coverage), `gh` (GitHub CLI), `fzf` (TUI browser)
 
-## Szybki start
+## Quick Start
 
 ```bash
-make help         # plaska lista polecen
-make workflow     # przewodnik po 4 metasekcjach cyklu zycia
-make doctor       # diagnostyka narzedzi i sciezek
-make build        # kompilacja debug
-make run          # uruchomienie przez alr
-make test-aunit   # testy jednostkowe AUnit
-make prove-l1     # analiza SPARK (poziom 1)
-make coverage     # pokrycie kodu (raport XCOV/HTML)
+make help         # grouped command cockpit
+make help-all     # alphabetical list of all targets
+make wf           # project lifecycle guide
+make wft          # 4-level testing procedure
+make check        # diagnostics + syntax + style check
+make build        # development build (debug)
+make run          # launch application (CLI programs)
+make test-aunit   # AUnit unit tests
+make prove-l1     # SPARK data flow analysis (L1)
+make verify       # full quality gate before merging to main
 ```
 
-## Struktura katalogów
+## Directory Layout
 
-| Katalog       | Rola                                            |
-|---------------|-------------------------------------------------|
-| `src/config`  | konfiguracja aplikacji (TOML + fallback w kodzie) |
-| `src/core`    | logika dziedzinowa bez I/O                      |
-| `src/i18n`    | teksty, komunikaty, tłumaczenia                 |
-| `src/logging` | rejestrowanie zdarzeń                           |
-| `src/app`     | kompozycja i orkiestracja aplikacji             |
-| `src/driver`  | sterowniki i integracje zewnętrzne              |
-| `src/ui`      | warstwa prezentacji                             |
-| `tests`       | uprząż AUnit (`tests/gen`, `tests/harness` = GNATtest) |
-| `doc`         | dokumentacja projektowa                         |
-| `make-templ`  | szablony plików + kanoniczny Makefile           |
+| Directory | Role |
+| :--- | :--- |
+| `src/app/` | Application orchestration and main loop |
+| `src/configs/` | Configuration loading (TOML + safe in-code fallback) |
+| `src/core/` | Pure domain logic (`SPARK_Mode On`, zero I/O) |
+| `src/dbase/` | Repositories and data access layer |
+| `src/driver/` | System drivers and external integrations |
+| `src/example/` | Starter package with SPARK (safe to remove) |
+| `src/i18n/` | Localization and UI message layer |
+| `data/` | GNAT `.adc` pragmas, TOML/JSON configs, assets |
+| `tests/` | Standalone AUnit test harness |
+| `doc/` | Project documentation |
+| `amu/` | Installed AMU automation engine |
 
-## Konwencje
+## Conventions
 
-- commity i wersjonowanie: `CONTRIBUTING.md`
-- kamienie milowe: `ROADMAP.md.tpl`
-- nowy moduł: `make new-module NAME=nazwa DIR=core`
+- commits & versioning: `CONTRIBUTING.md`
+- milestones: `ROADMAP.md`
+- new module: `make new-module NAME=name DIR=core`
+- new test: `make new-test NAME=name`
 
-## Licencja
+## License
 
-Apache License 2.0 - patrz plik `LICENSE`.
+Apache License 2.0 - see `LICENSE`.
 
-## Autor
+## Author
 
 @AUTHOR@ <@EMAIL@>

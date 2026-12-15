@@ -23,6 +23,7 @@ help:
 	@printf "    ├─ git-init          - Initializes Git (main) + commit-msg & pre-push hooks\n"
 	@printf "    └─ gh-repo           - Creates GitHub repo (SSH) and pushes code\n"
 	@printf "  make new-module        - Creates Ada package in src/DIR/ (NAME=x DIR=core)\n"
+	@printf "  make new-test          - Creates AUnit test case in tests/ (NAME=x)\n"
 	@printf "  make header-ada        - Prepends project header to file (FILE=path)\n"
 	@printf "  make git-reset         - Removes .git and resets VERSION to 0.1.0 (CONFIRM=1)\n\n"
 	@printf "$(C_YELLOW)--- [2] BUILD, CLEANUP & EXECUTION ---$(C_RESET)\n"
@@ -45,7 +46,7 @@ help:
 	@printf "  make format / check    - Format code (gnatpp) / verify style (-gnaty)\n"
 	@printf "  make metrics (mt)      - McCabe complexity and SPARK contracts (gnatmetric)\n"
 	@printf "  make stats / todos     - Source/asset stats / scan for TODO & FIXME\n"
-	@printf "  make bump LEVEL=x      - Bump SemVer version (patch|minor|major)\n\n"
+	@printf "  make bump / release    - Bump version / full release (LEVEL=patch|minor|major)\n\n"
 	@printf "$(C_YELLOW)--- [5] AI CONTEXT DUMPS (dump-txt/) ---$(C_RESET)\n"
 	@printf "  $(C_GREEN)make dump$(C_RESET)              - Interactive context dump menu\n"
 	@printf "  make dump-full         - src/ + alire.toml + *.gpr + *.adc (COMPACT=1)\n"
@@ -102,6 +103,8 @@ help-init:
 	@printf "    $(C_GRAY)Creates remote repository on GitHub via 'gh' CLI (SSH) and pushes code.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make new-module NAME=name [DIR=core]$(C_RESET)\n"
 	@printf "    $(C_GRAY)Generates .ads/.adb pair in src/DIR/ with pragma SPARK_Mode (On).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make new-test NAME=name$(C_RESET)\n"
+	@printf "    $(C_GRAY)Generates AUnit test skeleton tests/test_name.ad[sb] ready for test_runner.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make header-ada FILE=src/path/file.ads$(C_RESET)\n"
 	@printf "    $(C_GRAY)Prepends standard 80-col project header to the target Ada file.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make git-reset CONFIRM=1$(C_RESET)\n"
@@ -159,8 +162,8 @@ help-utils:
 	@printf "    $(C_GRAY)Formats src/ via gnatpp (3 spaces, 120 cols) or checks style in Read-Only mode (-gnaty).$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make metrics$(C_RESET) (mt) / $(C_CYAN)make stats$(C_RESET) / $(C_CYAN)make todos$(C_RESET)\n"
 	@printf "    $(C_GRAY)McCabe cyclomatic complexity (gnatmetric), src/ & data/ stats, and TODO/FIXME scan.$(C_RESET)\n\n"
-	@printf "  $(C_CYAN)make bump LEVEL=patch|minor|major$(C_RESET)\n"
-	@printf "    $(C_GRAY)Bumps SemVer version in VERSION, alire.toml, and .cz.toml.$(C_RESET)\n"
+	@printf "  $(C_CYAN)make bump LEVEL=patch|minor|major$(C_RESET) / $(C_CYAN)make release LEVEL=...$(C_RESET)\n"
+	@printf "    $(C_GRAY)Bumps SemVer version or runs full release (verify -> bump -> commit -> tag).$(C_RESET)\n"
 
 ## help-dump: Detailed help for context dump subsystem (06-dump.mk)
 help-dump:

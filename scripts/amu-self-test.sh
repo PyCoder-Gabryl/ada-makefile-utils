@@ -45,7 +45,7 @@ INPUT
 }
 
 printf "    Weryfikacja wygenerowanej struktury plików..."
-for f in Makefile autotest.gpr alire.toml src/main.adb "src/example/autotest_example.ads" "src/example/autotest_example.adb" "data/configs/autotest.adc" "data/configs/debug.adc" "data/configs/spark.adc"; do
+for f in Makefile autotest.gpr alire.toml src/main.adb "src/example/autotest_example.ads" "src/example/autotest_example.adb" "data/configs/autotest.adc" "data/configs/debug.adc" "data/configs/spark.adc" ".github/workflows/ci.yml"; do
     if [[ ! -f "$TEST_DIR/$f" ]]; then
         printf "\n\033[31mBŁĄD: Brak oczekiwanego pliku: %s\033[0m\n" "$f" >&2
         exit 1

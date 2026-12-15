@@ -1,5 +1,5 @@
 # ==============================================================================
-# PROJECT:          Blue Dragon Framework
+# PROJECT:          @PROJECT@
 # AUTHOR:           PyCoder Gabryl
 # EMAIL:            pycoder.gabryl@gmail.com
 # GITHUB:           https://github.com/PyCoder-Gabryl/
@@ -12,8 +12,8 @@
 # ------------------------------------------------------------------------------
 # PATH:             .editorconfig
 # FILE VERSION:     0.1.0
-# CREATED:          2026-07-07
-# UPDATED:          2026-07-07
+# CREATED:          @DATE@
+# UPDATED:          @DATE@
 # ==============================================================================
 
 

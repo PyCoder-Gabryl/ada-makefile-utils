@@ -25,7 +25,7 @@ Dozwolone prefiksy:
 
 Przykłady:
 
-- `add: moduł bielik-core-config (odczyt TOML z fallbackiem)`
+- `add: moduł @PROJECT_LOWER@-core-config (odczyt TOML z fallbackiem)`
 - `fix: obsługa braku pliku logger.toml w src/logging`
 - `docs: aktualizacja roadmapy m2`
 
@@ -45,8 +45,8 @@ Przykłady:
   na interfejsach publicznych
 - 1 plik = 1 odpowiedzialność; moduły w `src/<podkatalog>`
 - nowy moduł: `make new-module NAME=nazwa DIR=core`
-- testy: własna uprząż AUnit w `../../tests`; szkielety może wygenerować
-  `make test-gen`
+- testy: własna uprząż AUnit w `tests/`; nowy przypadek wygeneruje
+  `make new-test NAME=nazwa`
 - przed commitem: `make syntax` + `make test-aunit`; przy zmianie kontraktów
   `make prove-l2`
 

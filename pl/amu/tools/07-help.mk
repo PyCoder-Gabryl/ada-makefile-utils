@@ -23,6 +23,7 @@ help:
 	@printf "    ├─ git-init          - Tworzy repo Git (main) + hooki commit-msg i pre-push\n"
 	@printf "    └─ gh-repo           - Tworzy repozytorium na GitHubie (SSH) i wysyła kod\n"
 	@printf "  make new-module        - Tworzy pakiet Ada w src/DIR/ (NAME=x DIR=core)\n"
+	@printf "  make new-test          - Tworzy test AUnit w tests/ (NAME=x)\n"
 	@printf "  make header-ada        - Dodaje nagłówek projektu do pliku (FILE=sciezka)\n"
 	@printf "  make git-reset         - Usuwa .git i cofa wersję do 0.1.0 (CONFIRM=1)\n\n"
 	@printf "$(C_YELLOW)--- [2] BUDOWANIE, CZYSZCZENIE I URUCHAMIANIE ---$(C_RESET)\n"
@@ -45,7 +46,7 @@ help:
 	@printf "  make format / check    - Formatowanie kodu (gnatpp) / kontrola stylu (-gnaty)\n"
 	@printf "  make metrics (mt)      - Złożoność McCabe'a i kontrakty (gnatmetric)\n"
 	@printf "  make stats / todos     - Statystyki kodu i zasobów / znaczniki TODO/FIXME\n"
-	@printf "  make bump LEVEL=x      - Podbicie wersji projektu (patch|minor|major)\n\n"
+	@printf "  make bump / release    - Podbicie wersji / pełne wydanie (LEVEL=patch|minor|major)\n\n"
 	@printf "$(C_YELLOW)--- [5] ZRZUTY KONTEKSTU DLA AI (dump-txt/) ---$(C_RESET)\n"
 	@printf "  $(C_GREEN)make dump$(C_RESET)              - Interaktywne menu zrzutu projektu\n"
 	@printf "  make dump-full         - Kod src/ + alire.toml + *.gpr + *.adc (COMPACT=1)\n"
@@ -102,6 +103,8 @@ help-init:
 	@printf "    $(C_GRAY)Tworzy zdalne repozytorium na GitHubie przez CLI 'gh' (SSH) i wypycha kod.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make new-module NAME=nazwa [DIR=core]$(C_RESET)\n"
 	@printf "    $(C_GRAY)Generuje parę plików .ads/.adb w src/DIR/ z pragma SPARK_Mode (On).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make new-test NAME=nazwa$(C_RESET)\n"
+	@printf "    $(C_GRAY)Generuje szkielet testu AUnit tests/test_nazwa.ad[sb] gotowy pod test_runner.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make header-ada FILE=src/sciezka/plik.ads$(C_RESET)\n"
 	@printf "    $(C_GRAY)Dodaje standardowy 80-znakowy nagłówek projektu do wskazanego pliku Ada.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make git-reset CONFIRM=1$(C_RESET)\n"
@@ -159,8 +162,8 @@ help-utils:
 	@printf "    $(C_GRAY)Automatyczne formatowanie src/ przez gnatpp (3 spacje, 120 znaków) lub kontrola stylu (-gnaty).$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make metrics$(C_RESET) (mt) / $(C_CYAN)make stats$(C_RESET) / $(C_CYAN)make todos$(C_RESET)\n"
 	@printf "    $(C_GRAY)Złożoność cyklomatyczna McCabe'a (gnatmetric), statystyki src/ i data/ oraz lista TODO/FIXME.$(C_RESET)\n\n"
-	@printf "  $(C_CYAN)make bump LEVEL=patch|minor|major$(C_RESET)\n"
-	@printf "    $(C_GRAY)Podbija numer SemVer w VERSION, alire.toml i .cz.toml.$(C_RESET)\n"
+	@printf "  $(C_CYAN)make bump LEVEL=patch|minor|major$(C_RESET) / $(C_CYAN)make release LEVEL=...$(C_RESET)\n"
+	@printf "    $(C_GRAY)Podbija numer SemVer lub robi pełne wydanie (verify -> bump -> commit -> tag).$(C_RESET)\n"
 
 ## help-dump: Szczegółowa pomoc dla podsystemu zrzutów kontekstu (06-dump.mk)
 help-dump:

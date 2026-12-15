@@ -25,6 +25,8 @@ project Tests is
    package Compiler is
       for Default_Switches ("Ada") use
         ("-gnat2022",
+         "-gnatec=" & Tests'Project_Dir & "../data/configs/@PROJECT_LOWER@.adc",
+         "-gnatW8",
          "-g",
          "-gnata",
          "-gnatwa",
@@ -35,5 +37,11 @@ project Tests is
       for Executable ("test_runner.adb") use "test_runner";
       for Switches ("Ada") use ("-j0", "-s");
    end Builder;
+
+   package Pretty_Printer is
+      for Switches ("Ada") use
+        ("-i3", "-W8", "-M120", "-cl3", "-nD", "-c3",
+         "-A1", "-A2", "-A3", "-A4", "-kL", "-aM", "-pM", "-rnb");
+   end Pretty_Printer;
 
 end Tests;

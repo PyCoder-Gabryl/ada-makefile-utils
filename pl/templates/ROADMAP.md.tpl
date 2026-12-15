@@ -5,7 +5,7 @@ dowodem SPARK co najmniej poziomu 1.
 
 ## m0 - Fundament
 
-- [x] struktura katalogow + Makefile (szablon make-templ)
+- [x] struktura katalogow + Makefile (Ada Makefile Utils Framework - AMU)
 - [x] repozytorium Git + hook commit-msg
 - [ ] repozytorium na GitHubie (`make gh-repo`)
 - [ ] uzupelniony manifest `alire.toml` (authors, licenses, tags)
