@@ -32,7 +32,7 @@
 6. [Wielopoziomowy system pomocy i edukacji](#-wielopoziomowy-system-pomocy-i-edukacji)
    - [Kokpit główny i nawigacja](#kokpit-główny-i-nawigacja)
    - [Przewodniki cyklu życia (workflow)](#przewodniki-cyklu-życia-workflow)
-7. [Katalog poleceń Make (42 cele)](#-katalog-poleceń-make-42-cele)
+7. [Katalog poleceń Make (44 cele)](#-katalog-poleceń-make-42-cele)
 8. [Dyscyplina Git i workflow wielomaszynowy](#-dyscyplina-git-i-workflow-wielomaszynowy)
 9. [Podsystem zrzutów kontekstu dla AI (dump-txt/)](#-podsystem-zrzutów-kontekstu-dla-ai-dump-txt)
 10. [Licencja i autor](#-licencja-i-autor)
@@ -69,7 +69,7 @@ Cienki plik `Makefile` automatycznie wykrywa kontekst uruchomienia:
        │     TRYB ROZWOJOWY AMU          │   │      ZAINSTALOWANY PROJEKT      │
        │                                 │   │                                 │
        │  Ładuje: scripts/amu-dev.mk     │   │  Ładuje: amu/tools/00..08.mk    │
-       │  Cele: amu-install, amu-clone,  │   │  Cele: 42 cele wytwórcze,       │
+       │  Cele: amu-install, amu-clone,  │   │  Cele: 44 cele wytwórcze,       │
        │        amu-status, test-pl/en,  │   │        testowe, jakościowe,     │
        │        check-parity             │   │        SPARK, zrzuty i pomoc    │
        └─────────────────────────────────┘   └─────────────────────────────────┘
@@ -161,6 +161,7 @@ ada-makefile-utils/
 │       ├── release.adc.tpl  # Pragmy produkcyjne
 │       ├── spark.adc.tpl    # Pragmy SPARK
 │       ├── example/         # Starter Ada 2022 ze SPARK
+│       ├── github/          # Szablon GitHub Actions CI/CD (ci.yml.tpl)
 │       └── tests/           # Uprząż AUnit (tests.gpr, runner, sample)
 ├── en/                      # Angielska wersja językowa (100% parzystości z pl/)
 └── scripts/                 # Narzędzia developerskie repozytorium AMU
@@ -217,6 +218,7 @@ Gdy w kroku `[5/5]` potwierdzisz chęć utworzenia projektu Ady (`[T/n]`), AMU z
 ├── ROADMAP.md                  # Plan kamieni milowych (m0..mN)
 ├── CONTRIBUTING.md             # Standard commitów i workflow
 ├── LICENSE / NOTICE            # Licencja Apache 2.0 i nota prawna
+├── .github/workflows/ci.yml    # Automatyczne testy CI/CD na GitHub Actions
 ├── .cz.toml                    # Wersjonowanie Commitizen
 ├── .editorconfig / .clang-fmt  # Reguły edytora (3 spacje, LF, UTF-8)
 ├── .gitignore / .gitmodules    # Wykluczenia kompilatora, Alire i IDE
@@ -286,7 +288,7 @@ AMU posiada 4 uzupełniające się warstwy dokumentacji wbudowane bezpośrednio 
 
 ```bash
 make help             # [1] Zgrupowany, kolorowy kokpit poleceń z sekcjami [1]..[7]
-make help-all         # [2] Pełna alfabetyczna lista WSZYSTKICH 42 poleceń
+make help-all         # [2] Pełna alfabetyczna lista WSZYSTKICH 44 poleceń
 make help-tui         # [3] Interaktywna wyszukiwarka TUI oparta o fzf z podglądem na żywo
 make help-all-paged   # [4] Ciągły wydruk całej dokumentacji przez pager (less -RFX)
 ```
@@ -310,7 +312,7 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
   1. *Start i synchronizacja* (`git-getsync` -> `git-branch` -> `doctor`)
   2. *Codzienne wytwarzanie* (`new-module` -> `build` -> `run` -> `git-push-inprogress`)
   3. *Weryfikacja jakości* (`test-aunit` -> `prove-l1` -> `verify` -> `coverage`)
-  4. *Diagnostyka i wydanie* (`dump-full` -> `metrics` -> `bump`)
+  4. *Diagnostyka i wydanie* (`dump-full` -> `metrics` -> `bump` -> `release`)
 - **`make workflow-test` (alias: `make wft`)** — 4 poziomy procedury testowej:
   - *Poziom 1 (co kilka minut):* `make syntax && make build && make test-aunit`
   - *Poziom 2 (przed commitem):* `make format-check && make build && make test-all`
@@ -319,7 +321,7 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 
 ---
 
-## 📋 Katalog poleceń Make (42 cele)
+## 📋 Katalog poleceń Make (44 cele)
 
 ### 🔹 [01-init] Inicjacja projektu i modułów
 | Polecenie | Opis |
@@ -329,6 +331,7 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 | `make git-init` | Inicjalizuje Git (gałąź `main`) i instaluje hooki `commit-msg` oraz `pre-push` |
 | `make gh-repo` | Tworzy repozytorium zdalne na GitHubie przez GitHub CLI (`gh`) po SSH |
 | `make new-module` | Generuje parę plików `.ads`/`.adb` ze SPARK (`NAME=nazwa [DIR=core]`) |
+| `make new-test` | Generuje szkielet testu AUnit w `tests/test_nazwa.ad[sb]` (`NAME=nazwa`) |
 | `make header-ada` | Dodaje standardowy 80-znakowy nagłówek do pliku (`FILE=sciezka`) |
 | `make git-reset` | Awaryjnie usuwa repozytorium `.git` i cofa wersję do 0.1.0 (`CONFIRM=1`) |
 
@@ -366,7 +369,7 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 | `make check` | Szybki przegląd jakości w trybie Read-Only: `doctor` -> `syntax` -> `format-check` |
 | `make doctor` | Diagnostyka obecności narzędzi systemowych, Alire, toolchainu GNAT i SDK |
 | `make syntax` | Szybka kontrola poprawności semantycznej i typowania Ada 2022 (`gnatc`) |
-| `make format` | Automatyczne formatowanie kodu w `src/` przez `gnatpp` (3 spacje, UTF-8) |
+| `make format` | Automatyczne formatowanie kodu w `src/` i `tests/` przez `gnatpp` (3 spacje, UTF-8) |
 | `make format-check` | Kontrola stylu bez modyfikacji plików (`-gnatyM120`, traktuje błędy stylu jako błędy) |
 | `make metrics` | Analiza metryk kodu i złożoności cyklomatycznej McCabe'a (`gnatmetric`) |
 | `make stats` | Łączne statystyki linii kodu Ada oraz zasobów katalogu `data/` |
@@ -374,6 +377,7 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 | `make stats-data` | Statystyka rozmiaru i liczby plików w `data/` |
 | `make todos` | Skanowanie kodu źródłowego i testów pod kątem znaczników `TODO` oraz `FIXME` |
 | `make bump` | Podbicie numeru wersji SemVer w `VERSION`, `alire.toml` i `.cz.toml` (`LEVEL=patch|minor|major`) |
+| `make release` | Pełne wydanie: `verify` -> `bump` -> `git commit` -> `git tag` (`LEVEL=patch|minor|major`) |
 
 ### 🔹 [05-git] Codzienny przepływ pracy z Git
 | Polecenie | Opis |

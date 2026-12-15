@@ -32,7 +32,7 @@
 6. [Multi-Level Help and Education System](#-multi-level-help-and-education-system)
    - [Main Cockpit and Navigation](#main-cockpit-and-navigation)
    - [Lifecycle Guides (workflow)](#lifecycle-guides-workflow)
-7. [Make Targets Catalog (42 Targets)](#-make-targets-catalog-42-targets)
+7. [Make Targets Catalog (44 Targets)](#-make-targets-catalog-42-targets)
 8. [Git Discipline and Multi-Machine Workflow](#-git-discipline-and-multi-machine-workflow)
 9. [AI Context Dump Subsystem (dump-txt/)](#-ai-context-dump-subsystem-dump-txt)
 10. [License and Author](#-license-and-author)
@@ -69,7 +69,7 @@ The thin `Makefile` automatically detects the execution context:
        │      AMU DEVELOPMENT MODE       │   │        INSTALLED PROJECT        │
        │                                 │   │                                 │
        │  Loads: scripts/amu-dev.mk      │   │  Loads: amu/tools/00..08.mk     │
-       │  Targets: amu-install,          │   │  Targets: 42 build, test,       │
+       │  Targets: amu-install,          │   │  Targets: 44 build, test,       │
        │           amu-clone, amu-status │   │           quality, SPARK,       │
        │           test-pl/en,           │   │           dump, and help        │
        │           check-parity          │   │           targets               │
@@ -165,6 +165,7 @@ ada-makefile-utils/
 │       ├── release.adc.tpl  # Production pragmas
 │       ├── spark.adc.tpl    # SPARK pragmas
 │       ├── example/         # Ada 2022 starter with SPARK
+│       ├── github/          # GitHub Actions CI/CD template (ci.yml.tpl)
 │       └── tests/           # AUnit harness (tests.gpr, runner, sample)
 └── scripts/                 # AMU repository development tools
     ├── amu-dev.mk           # Source repository Makefile
@@ -220,6 +221,7 @@ When you confirm Ada project creation at Step `[5/5]` (`[Y/n]`), AMU prompts for
 ├── ROADMAP.md                  # Milestones plan (m0..mN)
 ├── CONTRIBUTING.md             # Commit conventions and workflow
 ├── LICENSE / NOTICE            # Apache 2.0 license and legal notice
+├── .github/workflows/ci.yml    # Automated GitHub Actions CI/CD workflow
 ├── .cz.toml                    # Commitizen versioning config
 ├── .editorconfig / .clang-fmt  # Editor rules (3 spaces, LF, UTF-8)
 ├── .gitignore / .gitmodules    # Compiler, Alire, and IDE ignore rules
@@ -289,7 +291,7 @@ AMU provides 4 complementary documentation layers directly in your terminal:
 
 ```bash
 make help             # [1] Grouped, color-coded command cockpit across sections [1]..[7]
-make help-all         # [2] Complete alphabetical list of ALL 42 targets
+make help-all         # [2] Complete alphabetical list of ALL 44 targets
 make help-tui         # [3] Interactive fzf TUI browser with live preview
 make help-all-paged   # [4] Continuous paged printout via less -RFX
 ```
@@ -313,7 +315,7 @@ AMU teaches good engineering habits through built-in workflow guides:
   1. *Start & Sync* (`git-getsync` -> `git-branch` -> `doctor`)
   2. *Daily Development* (`new-module` -> `build` -> `run` -> `git-push-inprogress`)
   3. *Quality Verification* (`test-aunit` -> `prove-l1` -> `verify` -> `coverage`)
-  4. *Diagnostics & Release* (`dump-full` -> `metrics` -> `bump`)
+  4. *Diagnostics & Release* (`dump-full` -> `metrics` -> `bump` -> `release`)
 - **`make workflow-test` (alias: `make wft`)** — 4-level testing procedure:
   - *Level 1 (every few minutes):* `make syntax && make build && make test-aunit`
   - *Level 2 (before commit):* `make format-check && make build && make test-all`
@@ -322,7 +324,7 @@ AMU teaches good engineering habits through built-in workflow guides:
 
 ---
 
-## 📋 Make Targets Catalog (42 Targets)
+## 📋 Make Targets Catalog (44 Targets)
 
 ### 🔹 [01-init] Project Initialization & Modules
 | Command | Description |
@@ -332,6 +334,7 @@ AMU teaches good engineering habits through built-in workflow guides:
 | `make git-init` | Initializes Git (`main` branch) and installs `commit-msg` and `pre-push` hooks |
 | `make gh-repo` | Creates remote GitHub repository via `gh` CLI (SSH) and pushes code |
 | `make new-module` | Generates `.ads`/`.adb` pair with SPARK (`NAME=name [DIR=core]`) |
+| `make new-test` | Generates AUnit test skeleton in `tests/test_name.ad[sb]` (`NAME=name`) |
 | `make header-ada` | Prepends standard 80-col project header to file (`FILE=path`) |
 | `make git-reset` | Removes `.git` and resets version to 0.1.0 (`CONFIRM=1`) |
 
@@ -369,7 +372,7 @@ AMU teaches good engineering habits through built-in workflow guides:
 | `make check` | Safe Read-Only review: `doctor` -> `syntax` -> `format-check` |
 | `make doctor` | Diagnoses system tools, Alire, GNAT toolchain, and platform SDK |
 | `make syntax` | Fast Ada 2022 semantic and type check (`gnatc`) |
-| `make format` | Automatic code formatting in `src/` via `gnatpp` (3 spaces, UTF-8) |
+| `make format` | Automatic code formatting in `src/` and `tests/` via `gnatpp` (3 spaces, UTF-8) |
 | `make format-check` | Read-Only style check (`-gnatyM120`, style warnings treated as errors) |
 | `make metrics` | Code metrics and McCabe cyclomatic complexity (`gnatmetric`) |
 | `make stats` | Combined Ada source and `data/` resource statistics |
@@ -377,6 +380,7 @@ AMU teaches good engineering habits through built-in workflow guides:
 | `make stats-data` | File count and size statistics for `data/` |
 | `make todos` | Scans `src/` and `tests/` for `TODO` and `FIXME` markers |
 | `make bump` | Bumps SemVer version in `VERSION`, `alire.toml`, `.cz.toml` (`LEVEL=patch|minor|major`) |
+| `make release` | Full release: `verify` -> `bump` -> `git commit` -> `git tag` (`LEVEL=patch|minor|major`) |
 
 ### 🔹 [05-git] Daily Git Workflow
 | Command | Description |
