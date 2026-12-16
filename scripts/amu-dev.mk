@@ -50,6 +50,9 @@ amu-global-install:
 		printf "\033[33mUwaga: dodaj %s do PATH (np. export PATH=\"%s:\$PATH\" w ~/.zshrc)\033[0m\n" "$$BIN_DIR" "$$BIN_DIR" ;; \
 	esac
 
+amu-workhelp amu-how:
+	@bash scripts/amu-workhelp.sh
+
 amu-status:
 	@bash scripts/amu-status.sh "$(TARGET)"
 
@@ -65,4 +68,4 @@ check-parity:
 clean:
 	@rm -rf dump/ dump-txt/ logs/ tmp/ context.txt *.log
 
-.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone amu-global-install amu-status test-pl test-en check-parity clean
+.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone amu-global-install amu-workhelp amu-how amu-status test-pl test-en check-parity clean

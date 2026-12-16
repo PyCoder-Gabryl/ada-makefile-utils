@@ -51,6 +51,7 @@ for f in Makefile autotest.gpr alire.toml src/main.adb "src/example/autotest_exa
         exit 1
     fi
 done
+if [[ -d "$TEST_DIR/CHANGELOG" ]]; then printf "\n\033[31mBŁĄD: Katalog CHANGELOG nie został usunięty!\033[0m\n" >&2; exit 1; fi
 printf " \033[32m[OK]\033[0m\n"
 
 if command -v alr >/dev/null 2>&1; then

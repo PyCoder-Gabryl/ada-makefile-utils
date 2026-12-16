@@ -83,7 +83,7 @@ cp -Rf "$SRC_LANG_DIR/amu/scripts/"* "$TARGET_DIR/amu/scripts/" 2>/dev/null || t
 cp -Rf "$SRC_LANG_DIR/amu/misc/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
 cp -f "$SRC_LANG_DIR/amu/VERSION" "$TARGET_DIR/amu/VERSION"
 
-for eng in amu-install.sh amu-update.sh amu-reinstall.sh amu-clone.sh amu-status.sh amu-check-update.py amu-config-update.py; do
+for eng in amu-install.sh amu-update.sh amu-reinstall.sh amu-clone.sh amu-status.sh amu-check-update.py amu-config-update.py amu-workhelp.sh; do
     cp -f "$TEMP_WORK_DIR/scripts/$eng" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
 done
 
@@ -142,3 +142,5 @@ fi
 )
 
 printf "\033[32m==> Sukces: Narzędzia AMU zostały pomyślnie zaktualizowane do wersji %s.\033[0m\n" "$NEW_VER"
+printf "    • Zaktualizowano: amu/tools/, amu/hooks/, amu/scripts/, amu/misc/, amu-config.toml, SHA-256\n"
+printf "    • Zachowano nietknięte: src/, tests/, data/, Makefile, *.gpr, alire.toml\n"

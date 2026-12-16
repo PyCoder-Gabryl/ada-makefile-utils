@@ -86,7 +86,7 @@ if [[ "$SELECTED_LANG" == "pl" ]]; then
         printf "  \033[90mZakres kroków    :\033[0m\n"
         printf "    • [1/5] zapis kopii szablonów w lokalnym cache (~/.amu)\n"
         printf "    • [2/5] instalacja modułów narzędziowych w amu/\n"
-        printf "    • [3/5] zapis metadanych (.amu-meta) i sum SHA-256\n"
+        printf "    • [3/5] zapis metadanych (.amu-meta), konfiguracji (amu-config.toml) i sum SHA-256\n"
         printf "    • [4/5] konfiguracja Makefile i uprzątnięcie plików repo AMU\n"
         printf "    • [5/5] opcjonalne utworzenie szkieletu projektu Ada (pytanie po instalacji AMU)\n"
     else
@@ -105,7 +105,7 @@ else
         printf "  \033[90mPlanned steps    :\033[0m\n"
         printf "    • [1/5] update local template cache (~/.amu)\n"
         printf "    • [2/5] install AMU modules into amu/\n"
-        printf "    • [3/5] write metadata (.amu-meta) and SHA-256 checksums\n"
+        printf "    • [3/5] write metadata (.amu-meta), config (amu-config.toml) and SHA-256 checksums\n"
         printf "    • [4/5] configure Makefile and clean AMU repo files\n"
         printf "    • [5/5] optional Ada project scaffolding (prompted after AMU install)\n"
     else
@@ -185,6 +185,7 @@ if [[ "$SCRIPT_DIR" != "$TARGET_DIR/amu/scripts" ]]; then
     cp -f "$SCRIPT_DIR/amu-status.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
     cp -f "$SCRIPT_DIR/amu-check-update.py" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
     cp -f "$SCRIPT_DIR/amu-config-update.py" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
+    cp -f "$SCRIPT_DIR/amu-workhelp.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
 fi
 
 chmod +x "$TARGET_DIR/amu/hooks/"* 2>/dev/null || true
@@ -263,9 +264,11 @@ CHK_COUNT="$(wc -l < "$TARGET_DIR/amu/.amu-checksums" 2>/dev/null | tr -d ' ' ||
 
 if [[ "$SELECTED_LANG" == "pl" ]]; then
     printf "      • Zapisano amu/.amu-meta (LANG=%s, VERSION=%s) \033[1;32m[OK]\033[0m\n" "$SELECTED_LANG" "$VERSION_VAL"
+    printf "      • Zapisano amu/config-amu/amu-config.toml (auto_check=true, co 7 dni) \033[1;32m[OK]\033[0m\n"
     printf "      • Wygenerowano sumy SHA-256 dla %s plików (.amu-checksums) \033[1;32m[OK]\033[0m\n" "$CHK_COUNT"
 else
     printf "      • Saved amu/.amu-meta (LANG=%s, VERSION=%s) \033[1;32m[OK]\033[0m\n" "$SELECTED_LANG" "$VERSION_VAL"
+    printf "      • Saved amu/config-amu/amu-config.toml (auto_check=true, every 7 days) \033[1;32m[OK]\033[0m\n"
     printf "      • Generated SHA-256 checksums for %s files (.amu-checksums) \033[1;32m[OK]\033[0m\n" "$CHK_COUNT"
 fi
 
@@ -296,18 +299,18 @@ fi
 
 if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     rm -f "$TARGET_DIR/.amu-repo" "$TARGET_DIR/feat:" 2>/dev/null || true
-    rm -rf "$TARGET_DIR/.git"
+    rm -rf "$TARGET_DIR/.git" "$TARGET_DIR/CHANGELOG"
     rm -f "$TARGET_DIR/VERSION" "$TARGET_DIR/README.md" "$TARGET_DIR/README_EN.md" \
           "$TARGET_DIR/NOTICE" "$TARGET_DIR/LICENSE" "$TARGET_DIR/.gitignore" \
           "$TARGET_DIR/CONTRIBUTING.md" "$TARGET_DIR/.cz.toml" 2>/dev/null || true
 
     if [[ "$SELECTED_LANG" == "pl" ]]; then
-        printf "      • Usunięto pliki źródłowego repozytorium AMU (.amu-repo, .git, README*, LICENSE, VERSION) \033[1;32m[OK]\033[0m\n"
+        printf "      • Usunięto pliki źródłowego repozytorium AMU (.amu-repo, .git, CHANGELOG/, README*, LICENSE, VERSION) \033[1;32m[OK]\033[0m\n"
         printf "\n\033[1;32m======================================================================\033[0m\n"
         printf "\033[1;32m  Narzędzia AMU (v%s, %s) zostały poprawnie zainstalowane!\033[0m\n" "$VERSION_VAL" "$SELECTED_LANG"
         printf "\033[1;32m======================================================================\033[0m\n"
     else
-        printf "      • Removed AMU source repo files (.amu-repo, .git, README*, LICENSE, VERSION) \033[1;32m[OK]\033[0m\n"
+        printf "      • Removed AMU source repo files (.amu-repo, .git, CHANGELOG/, README*, LICENSE, VERSION) \033[1;32m[OK]\033[0m\n"
         printf "\n\033[1;32m======================================================================\033[0m\n"
         printf "\033[1;32m  AMU tooling (v%s, %s) installed successfully!\033[0m\n" "$VERSION_VAL" "$SELECTED_LANG"
         printf "\033[1;32m======================================================================\033[0m\n"
@@ -393,6 +396,7 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
         printf "  \033[90mLokalizacja     :\033[0m %s\n" "$TARGET_DIR"
         printf "  \033[90mWersja AMU      :\033[0m v%s (%s)\n" "$VERSION_VAL" "$SELECTED_LANG"
         printf "  \033[90mCodzienna praca :\033[0m \033[36mmake check -> make build -> make test-aunit -> make run\033[0m\n"
+        printf "  \033[90mAktualizacje    :\033[0m \033[36mmake amu-status\033[0m | \033[36mmake amu-config-update\033[0m | \033[36mmake amu-workhelp\033[0m\n"
         printf "  \033[90mPrzewodnik      :\033[0m \033[36mmake wf\033[0m | \033[36mmake help\033[0m\n\n"
     else
         printf "║  SUCCESS: Ada project has been created and initialized!              ║\n"
@@ -400,6 +404,7 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
         printf "  \033[90mLocation        :\033[0m %s\n" "$TARGET_DIR"
         printf "  \033[90mAMU version     :\033[0m v%s (%s)\n" "$VERSION_VAL" "$SELECTED_LANG"
         printf "  \033[90mDaily workflow  :\033[0m \033[36mmake check -> make build -> make test-aunit -> make run\033[0m\n"
+        printf "  \033[90mAMU updates     :\033[0m \033[36mmake amu-status\033[0m | \033[36mmake amu-config-update\033[0m | \033[36mmake amu-workhelp\033[0m\n"
         printf "  \033[90mGuide           :\033[0m \033[36mmake wf\033[0m | \033[36mmake help\033[0m\n\n"
     fi
     (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make workflow 2>/dev/null) || true

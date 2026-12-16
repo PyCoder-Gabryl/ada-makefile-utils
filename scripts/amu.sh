@@ -105,6 +105,15 @@ case "$CMD" in
         fi
         printf "\033[32m==> Sukces: Globalne 'amu' zaktualizowane do v%s.\033[0m\n" "$(cat "$CACHE_DIR/VERSION")"
         ;;
+    workhelp|how)
+        if [[ -f "$PWD/amu/scripts/amu-workhelp.sh" ]]; then
+            exec bash "$PWD/amu/scripts/amu-workhelp.sh"
+        elif [[ -f "$CACHE_DIR/scripts/amu-workhelp.sh" ]]; then
+            exec bash "$CACHE_DIR/scripts/amu-workhelp.sh"
+        else
+            exec bash "$SCRIPT_DIR/amu-workhelp.sh"
+        fi
+        ;;
     help|-h|--help)
         printf "\033[1;36mAda Makefile Utils (AMU) — Globalne CLI\033[0m\n\n"
         printf "Użycie:\n"
@@ -113,7 +122,8 @@ case "$CMD" in
         printf "  \033[32mamu status\033[0m             Status AMU w projekcie lub globalnego CLI\n"
         printf "  \033[32mamu update\033[0m             Aktualizuje AMU w bieżącym projekcie\n"
         printf "  \033[32mamu config\033[0m             Konfiguruje interwał aktualizacji (lub profil ~/.amu)\n"
-        printf "  \033[32mamu self-update\033[0m        Aktualizuje globalne CLI 'amu' i cache ~/.amu\n"
+        printf "  \033[32mamu workhelp\033[0m           Wyjaśnia 3 tryby pracy (copy, install, update)
+  \033[32mamu self-update\033[0m        Aktualizuje globalne CLI 'amu' i cache ~/.amu\n"
         ;;
     *)
         printf "\033[31mNieznane polecenie: '%s'. Użyj: amu help\033[0m\n" "$CMD" >&2

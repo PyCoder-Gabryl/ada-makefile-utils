@@ -63,7 +63,8 @@ help:
 	@printf "  make amu-status        - Version, language, and SHA-256 checksum audit\n"
 	@printf "  make amu-update        - Update AMU from GitHub (Alias: amu-upgrade)\n"
 	@printf "  make amu-reinstall     - Reinstall or switch AMU language (pl <-> en)\n"
-	@printf "  make amu-config-update - Update check interval (7/14/30 days or off)\n\n"
+	@printf "  make amu-config-update - Update check interval (7/14/30 days or off)\n"
+	@printf "  make amu-workhelp      - How copy, install, and update modes work (Alias: amu-how)\n\n"
 	@printf "$(C_CYAN)======================================================================$(C_RESET)\n"
 	@printf "$(C_CYAN)  DETAILED HELP & GUIDES:$(C_RESET)\n"
 	@printf "  • Alphabetical list of ALL commands : $(C_GREEN)make help-all$(C_RESET)\n"
@@ -209,7 +210,9 @@ help-amu:
 	@printf "  $(C_CYAN)make amu-reinstall$(C_RESET)\n"
 	@printf "    $(C_GRAY)Reinstalls AMU tooling or switches language (pl <-> en).$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make amu-config-update$(C_RESET)\n"
-	@printf "    $(C_GRAY)Configures auto-check frequency in amu/config-amu/amu-config.toml.$(C_RESET)\n"
+	@printf "    $(C_GRAY)Configures auto-check frequency in amu/config-amu/amu-config.toml.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make amu-workhelp$(C_RESET) (Alias: amu-how)\n"
+	@printf "    $(C_GRAY)Guide to the 3 AMU modes: copy/clone, install, and update.$(C_RESET)\n"
 
 ## help-tui: Interactive fzf browser for all help sections
 help-tui:
