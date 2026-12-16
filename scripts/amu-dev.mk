@@ -15,7 +15,7 @@
 
 help-amu-dev help:
 	@printf "\033[36m╔══════════════════════════════════════════════════════════════════════════════╗\n"
-	@printf "║             Ada Makefile Utils Framework (AMU)  v. 2.0.0 – 2026              ║\n"
+	@printf "║             Ada Makefile Utils Framework (AMU)  v. 2.1.0 – 2026              ║\n"
 	@printf "║                    [TRYB DEVELOPERSKI FRAMEWORKA]                            ║\n"
 	@printf "╚══════════════════════════════════════════════════════════════════════════════╝\033[0m\n\n"
 	@printf "Dostępne cele w repozytorium frameworka AMU:\n"
@@ -40,6 +40,16 @@ amu-reinstall:
 amu-clone:
 	@bash scripts/amu-clone.sh "$(DEST)"
 
+amu-global-install:
+	@BIN_DIR="$${BIN_DIR:-$$HOME/.local/bin}"; mkdir -p "$$BIN_DIR" "$$HOME/.amu/scripts"; \
+	cp -Rf pl en scripts Makefile VERSION "$$HOME/.amu/"; \
+	chmod +x "$$HOME/.amu/scripts/"*.sh "$$HOME/.amu/scripts/"*.py 2>/dev/null || true; \
+	cp -f scripts/amu.sh "$$BIN_DIR/amu" && chmod +x "$$BIN_DIR/amu"; \
+	printf "\033[32m==> Zainstalowano globalne polecenie: %s/amu\033[0m\n" "$$BIN_DIR"; \
+	case ":$$PATH:" in *":$$BIN_DIR:"*) : ;; *) \
+		printf "\033[33mUwaga: dodaj %s do PATH (np. export PATH=\"%s:\$PATH\" w ~/.zshrc)\033[0m\n" "$$BIN_DIR" "$$BIN_DIR" ;; \
+	esac
+
 amu-status:
 	@bash scripts/amu-status.sh "$(TARGET)"
 
@@ -55,4 +65,4 @@ check-parity:
 clean:
 	@rm -rf dump/ dump-txt/ logs/ tmp/ context.txt *.log
 
-.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone amu-status test-pl test-en check-parity clean
+.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone amu-global-install amu-status test-pl test-en check-parity clean

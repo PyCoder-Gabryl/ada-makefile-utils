@@ -11,7 +11,7 @@
 #  CREATED:          2026-12-14
 #  =============================================================================
 
-## amu-status: Shows AMU version, language, and verifies SHA-256 checksums
+## amu-status: Shows version, settings, SHA-256 checksums, and checks GitHub updates
 amu-status:
 	$(call print_banner,make amu-status)
 	@printf "$(C_BLUE)==> Checking AMU framework status and integrity...$(C_RESET)\n"
@@ -29,15 +29,18 @@ amu-status:
 	else \
 		printf "  $(C_GRAY)[No .amu-checksums file — skipping verification]$(C_RESET)\n"; \
 	fi
+	@if [ -f "$(AMU_SCRIPTS_DIR)/amu-check-update.py" ] && command -v python3 >/dev/null 2>&1; then \
+		python3 "$(AMU_SCRIPTS_DIR)/amu-check-update.py" --project-dir "$(CURDIR)" --mode status; \
+	fi
 
-## amu-update: Updates AMU tooling modules from GitHub (Alias: amu-upgrade)
+## amu-update: Updates AMU tooling modules from GitHub (Alias: amu-upgrade, FORCE=1)
 amu-update amu-upgrade:
 	$(call print_banner,make amu-update)
 	@printf "$(C_BLUE)==> Updating AMU framework from GitHub...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Fetches latest release to /tmp and updates amu/ preserving language in .amu-meta$(C_RESET)\n"
+	@printf "    $(C_GRAY)Compares versions, fetches update to /tmp, never touches src/$(C_RESET)\n"
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/scripts"; \
 	if [ -f "$$SDIR/amu-update.sh" ]; then \
-		bash "$$SDIR/amu-update.sh" "$(CURDIR)" "$(SRC)"; \
+		AMU_FORCE_UPDATE="$(FORCE)" bash "$$SDIR/amu-update.sh" "$(CURDIR)" "$(SRC)"; \
 	else \
 		printf "$(C_RED)Error: Missing amu-update.sh in %s$(C_RESET)\n" "$$SDIR"; exit 1; \
 	fi
@@ -53,4 +56,14 @@ amu-reinstall:
 		printf "$(C_RED)Error: Missing amu-reinstall.sh in %s$(C_RESET)\n" "$$SDIR"; exit 1; \
 	fi
 
-.PHONY: amu-status amu-update amu-upgrade amu-reinstall
+## amu-config-update: Configures AMU update check interval (7/14/30 days or disabled)
+amu-config-update:
+	$(call print_banner,make amu-config-update)
+	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/scripts"; \
+	if [ -f "$$SDIR/amu-config-update.py" ] && command -v python3 >/dev/null 2>&1; then \
+		python3 "$$SDIR/amu-config-update.py" --project-dir "$(CURDIR)"; \
+	else \
+		printf "$(C_RED)Error: Missing amu-config-update.py in %s$(C_RESET)\n" "$$SDIR"; exit 1; \
+	fi
+
+.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-config-update

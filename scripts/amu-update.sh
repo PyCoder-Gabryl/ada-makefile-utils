@@ -4,11 +4,13 @@ set -euo pipefail
 #  =============================================================================
 #  PROJECT:          Ada Makefile Utils Framework
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Bezpieczny aktualizator AMU z GitHuba / lokalnego cache.
+#  DESCRIPTION:      Bezpieczny aktualizator AMU z weryfikacją wersji,
+#                    obsługą CHANGELOG, ochroną MAJOR i konfiguracją TOML.
 #  =============================================================================
 
 TARGET_DIR="${1:-$(pwd -P)}"
 SRC_OVERRIDE="${2:-}"
+FORCE_UPDATE="${AMU_FORCE_UPDATE:-${FORCE:-0}}"
 
 if [[ ! -d "$TARGET_DIR/amu" ]]; then
     printf "\033[31mBŁĄD: W katalogu %s nie znaleziono podkatalogu amu/.\033[0m\n" "$TARGET_DIR" >&2
@@ -21,7 +23,37 @@ if [[ -f "$META_FILE" ]]; then
     CURRENT_LANG="$(grep '^LANG=' "$META_FILE" | cut -d= -f2 || echo "pl")"
 fi
 
-printf "\033[36m==> Aktualizacja Ada Makefile Utils Framework (język: %s)...\033[0m\n" "$CURRENT_LANG"
+CHECK_SCRIPT="$TARGET_DIR/amu/scripts/amu-check-update.py"
+if [[ -z "$SRC_OVERRIDE" && -f "$CHECK_SCRIPT" ]] && command -v python3 >/dev/null 2>&1; then
+    CMP_RES="$(python3 "$CHECK_SCRIPT" --project-dir "$TARGET_DIR" --mode compare-only || echo "OFFLINE|unknown")"
+    STATUS_TAG="$(printf '%s' "$CMP_RES" | cut -d'|' -f1)"
+    LOC_VER="$(printf '%s' "$CMP_RES" | cut -d'|' -f2)"
+    REM_VER="$(printf '%s' "$CMP_RES" | cut -d'|' -f3)"
+
+    if [[ "$STATUS_TAG" == "OFFLINE" ]]; then
+        printf "\033[33mUWAGA: Nie udało się połączyć z GitHubem (brak sieci lub timeout).\033[0m\n" >&2
+        printf "Istniejące pliki narzędziowe w amu/ pozostały nietknięte.\n" >&2
+        exit 1
+    elif [[ "$STATUS_TAG" == "UP_TO_DATE" && "$FORCE_UPDATE" != "1" ]]; then
+        printf "\033[32m==> AMU jest już w najnowszej wersji (v%s). Brak aktualizacji do pobrania.\033[0m\n" "$LOC_VER"
+        exit 0
+    elif [[ "$STATUS_TAG" == "MAJOR_JUMP" && "$FORCE_UPDATE" != "1" ]]; then
+        printf "\033[1;31mUWAGA — WYDANIE GŁÓWNE (MAJOR): v%s -> v%s!\033[0m\n" "$LOC_VER" "$REM_VER"
+        printf "Aktualizacja głównej wersji może wprowadzać zmiany niekompatybilne (wymagana migracja).\n"
+        python3 "$CHECK_SCRIPT" --project-dir "$TARGET_DIR" --mode show-changelog --version "$REM_VER" || true
+        printf "\033[1;36mAby wymusić migrację, wpisz MIGRUJ (lub uruchom: make amu-update FORCE=1): \033[0m"
+        read -r mig_ans || mig_ans=""
+        if [[ "$mig_ans" != "MIGRUJ" ]]; then
+            printf "Aktualizacja anulowana. Obecne pliki pozostały bez zmian.\n"
+            exit 0
+        fi
+    elif [[ "$STATUS_TAG" == "UPDATE_OK" ]]; then
+        printf "\033[36m==> Wykryto nową wersję AMU: v%s -> v%s\033[0m\n" "$LOC_VER" "$REM_VER"
+        python3 "$CHECK_SCRIPT" --project-dir "$TARGET_DIR" --mode show-changelog --version "$REM_VER" || true
+    fi
+fi
+
+printf "\033[36m==> Pobieranie i instalacja aktualizacji AMU (język: %s)...\033[0m\n" "$CURRENT_LANG"
 
 TEMP_WORK_DIR="$(mktemp -d /tmp/amu-update-XXXXXX)"
 cleanup() {
@@ -32,11 +64,10 @@ trap cleanup EXIT
 if [[ -n "$SRC_OVERRIDE" && -d "$SRC_OVERRIDE" ]]; then
     cp -Rf "$SRC_OVERRIDE"/* "$TEMP_WORK_DIR/"
 else
-    printf "    Pobieranie najnowszego wydania z GitHuba...\n"
-    git clone --depth=1 https://github.com/PyCoder-Gabryl/ada-makefile-utils.git "$TEMP_WORK_DIR/repo" >/dev/null 2>&1 || {
-        printf "\033[31mBŁĄD: Nie udało się pobrać aktualizacji z GitHuba. Sprawdź połączenie z siecią.\033[0m\n" >&2
+    if ! git clone --depth=1 https://github.com/PyCoder-Gabryl/ada-makefile-utils.git "$TEMP_WORK_DIR/repo" >/dev/null 2>&1; then
+        printf "\033[31mBŁĄD: Nie udało się pobrać aktualizacji z GitHuba. Sprawdź sieć.\033[0m\n" >&2
         exit 1
-    }
+    fi
     cp -Rf "$TEMP_WORK_DIR/repo"/* "$TEMP_WORK_DIR/"
 fi
 
@@ -46,19 +77,15 @@ if [[ ! -d "$SRC_LANG_DIR/amu" ]]; then
     exit 1
 fi
 
-# Aktualizacja plików narzędziowych
 cp -Rf "$SRC_LANG_DIR/amu/tools/"*.mk "$TARGET_DIR/amu/tools/"
 cp -Rf "$SRC_LANG_DIR/amu/hooks/"* "$TARGET_DIR/amu/hooks/"
 cp -Rf "$SRC_LANG_DIR/amu/scripts/"* "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
 cp -Rf "$SRC_LANG_DIR/amu/misc/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
 cp -f "$SRC_LANG_DIR/amu/VERSION" "$TARGET_DIR/amu/VERSION"
 
-# Aktualizacja skryptów silnika
-cp -f "$TEMP_WORK_DIR/scripts/amu-install.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
-cp -f "$TEMP_WORK_DIR/scripts/amu-update.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
-cp -f "$TEMP_WORK_DIR/scripts/amu-reinstall.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
-cp -f "$TEMP_WORK_DIR/scripts/amu-clone.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
-cp -f "$TEMP_WORK_DIR/scripts/amu-status.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
+for eng in amu-install.sh amu-update.sh amu-reinstall.sh amu-clone.sh amu-status.sh amu-check-update.py amu-config-update.py; do
+    cp -f "$TEMP_WORK_DIR/scripts/$eng" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
+done
 
 chmod +x "$TARGET_DIR/amu/hooks/"* 2>/dev/null || true
 chmod +x "$TARGET_DIR/amu/scripts/"* 2>/dev/null || true
@@ -71,6 +98,47 @@ UPSTREAM=https://github.com/PyCoder-Gabryl/ada-makefile-utils.git
 UPDATED_DATE=$(date +%Y-%m-%d)
 META
 
-(cd "$TARGET_DIR/amu" && find tools scripts hooks -type f -exec shasum -a 256 {} + > .amu-checksums 2>/dev/null || true)
+mkdir -p "$TARGET_DIR/amu/config-amu"
+CFG_FILE="$TARGET_DIR/amu/config-amu/amu-config.toml"
+if [[ ! -f "$CFG_FILE" ]]; then
+    cat <<CFG >| "$CFG_FILE"
+# =============================================================================
+# Konfiguracja automatycznych aktualizacji frameworka AMU
+# =============================================================================
+version = "$NEW_VER"
+auto_check = true
+check_interval_days = 7
+last_check_date = "$(date +%Y-%m-%d)"
+clock_warned_date = ""
+upstream_url = "https://github.com/PyCoder-Gabryl/ada-makefile-utils.git"
+raw_base_url = "https://raw.githubusercontent.com/PyCoder-Gabryl/ada-makefile-utils/main"
+CFG
+else
+    python3 -c '
+from pathlib import Path
+p = Path("'"$CFG_FILE"'")
+t = p.read_text(encoding="utf-8")
+lines = []
+for l in t.splitlines():
+    if l.startswith("version = "):
+        lines.append("version = "'"$NEW_VER"'"")
+    elif l.startswith("last_check_date = "):
+        lines.append("last_check_date = "'"$(date +%Y-%m-%d)"'"")
+    else:
+        lines.append(l)
+p.write_text("
+".join(lines) + "
+", encoding="utf-8")
+' 2>/dev/null || true
+fi
+
+(
+    cd "$TARGET_DIR/amu"
+    if command -v shasum >/dev/null 2>&1; then
+        find tools scripts hooks -type f | sort | xargs shasum -a 256 > .amu-checksums 2>/dev/null || true
+    elif command -v sha256sum >/dev/null 2>&1; then
+        find tools scripts hooks -type f | sort | xargs sha256sum > .amu-checksums 2>/dev/null || true
+    fi
+)
 
 printf "\033[32m==> Sukces: Narzędzia AMU zostały pomyślnie zaktualizowane do wersji %s.\033[0m\n" "$NEW_VER"

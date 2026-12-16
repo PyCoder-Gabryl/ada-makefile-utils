@@ -118,6 +118,8 @@ check:
 	@printf "$(C_GREEN)==> Przegląd jakości (make check) zakończony sukcesem.$(C_RESET)\n"
 	@printf "$(C_YELLOW)Następny krok: make build && make test-aunit$(C_RESET)\n"
 
+	$(call check_amu_updates)
+
 ## metrics: Analiza metryk kodu i złożoności McCabe'a (gnatmetric) (Alias: mt)
 metrics mt:
 	$(call print_banner,make metrics)

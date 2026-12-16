@@ -62,7 +62,8 @@ help:
 	@printf "$(C_YELLOW)--- [7] ZARZĄDZANIE FRAMEWORKIEM AMU ---$(C_RESET)\n"
 	@printf "  make amu-status        - Wersja, język i weryfikacja sum SHA-256 narzędzi AMU\n"
 	@printf "  make amu-update        - Aktualizacja AMU z GitHuba (Alias: amu-upgrade)\n"
-	@printf "  make amu-reinstall     - Reinstalacja lub zmiana języka AMU (pl <-> en)\n\n"
+	@printf "  make amu-reinstall     - Reinstalacja lub zmiana języka AMU (pl <-> en)\n"
+	@printf "  make amu-config-update - Częstotliwość sprawdzania aktualizacji (7/14/30 dni lub off)\n\n"
 	@printf "$(C_CYAN)======================================================================$(C_RESET)\n"
 	@printf "$(C_CYAN)  SZCZEGÓŁOWA POMOC I PRZEWODNIKI:$(C_RESET)\n"
 	@printf "  • Spis alfabetyczny WSZYSTKICH poleceń : $(C_GREEN)make help-all$(C_RESET)\n"
@@ -71,6 +72,8 @@ help:
 	@printf "      $(C_CYAN)make help-init$(C_RESET) | $(C_CYAN)help-build$(C_RESET) | $(C_CYAN)help-test$(C_RESET) | $(C_CYAN)help-utils$(C_RESET) | $(C_CYAN)help-dump$(C_RESET) | $(C_CYAN)help-git$(C_RESET) | $(C_CYAN)help-amu$(C_RESET)\n"
 	@printf "  • Przewodnik pracy i testów         : $(C_GREEN)make workflow (wf)$(C_RESET) | $(C_GREEN)make workflow-test (wft)$(C_RESET)\n"
 	@printf "$(C_CYAN)======================================================================$(C_RESET)\n"
+
+	$(call check_amu_updates)
 
 ## help-all: Pełny alfabetyczny spis absolutnie wszystkich poleceń make w projekcie
 help-all:
@@ -204,7 +207,9 @@ help-amu:
 	@printf "  $(C_CYAN)make amu-update$(C_RESET) (Alias: amu-upgrade) [SRC=/lokalna/sciezka]\n"
 	@printf "    $(C_GRAY)Aktualizuje moduły amu/ z GitHuba (zachowując wybrany język i bez nadpisywania src/).$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make amu-reinstall$(C_RESET)\n"
-	@printf "    $(C_GRAY)Reinstaluje narzędzia AMU lub przełącza język frameworka (pl <-> en).$(C_RESET)\n"
+	@printf "    $(C_GRAY)Reinstaluje narzędzia AMU lub przełącza język frameworka (pl <-> en).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make amu-config-update$(C_RESET)\n"
+	@printf "    $(C_GRAY)Zarządza polityką auto-sprawdzania w amu/config-amu/amu-config.toml.$(C_RESET)\n"
 
 ## help-tui: Interaktywna przeglądarka całej dokumentacji pomocy w fzf
 help-tui:

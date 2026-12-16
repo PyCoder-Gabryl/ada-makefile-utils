@@ -10,7 +10,7 @@ set -euo pipefail
 TARGET_DIR="${1:-$(pwd -P)}"
 
 printf "\033[36m======================================================================\n"
-printf "                STATUS FRAMEWORKA AMU (v2.0.0)                        \n"
+printf "                STATUS FRAMEWORKA AMU (v2.1.0)                        \n"
 printf "======================================================================\033[0m\n"
 
 if [[ -f "$TARGET_DIR/.amu-repo" ]]; then

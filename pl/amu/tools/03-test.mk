@@ -94,6 +94,8 @@ verify:
 	@printf "$(C_GREEN)==> BRAMKA JAKOŚCI ZALICZONA: Kod spełnia wymogi dla gałęzi main.$(C_RESET)\n"
 	@printf "$(C_GREEN)======================================================================$(C_RESET)\n"
 
+	$(call check_amu_updates)
+
 ## coverage: Analiza pokrycia kodu testami jednostkowymi AUnit (GNATcov)
 coverage cov:
 	$(call print_banner,make coverage)

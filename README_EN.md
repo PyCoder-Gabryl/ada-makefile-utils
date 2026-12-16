@@ -5,7 +5,7 @@
 [![Alire](https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge)](https://alire.ada.dev/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-macOS_%7C_Linux_%7C_Windows-lightgrey.svg?style=for-the-badge)](#)
-[![Version](https://img.shields.io/badge/Version-2.0.0-brightgreen.svg?style=for-the-badge)](VERSION)
+[![Version](https://img.shields.io/badge/Version-2.1.0-brightgreen.svg?style=for-the-badge)](VERSION)
 
 > **Ada Makefile Utils Framework (AMU)** is a modular engineering system, project scaffolder, and build/quality automation hub for **Ada 2022** and **SPARK**.
 > Designed for maximum technical rigor, formal Absence of Run-Time Errors (AoRTE) proofs, strict Git discipline, and safe multi-machine workflows.
@@ -32,7 +32,7 @@
 6. [Multi-Level Help and Education System](#-multi-level-help-and-education-system)
    - [Main Cockpit and Navigation](#main-cockpit-and-navigation)
    - [Lifecycle Guides (workflow)](#lifecycle-guides-workflow)
-7. [Make Targets Catalog (44 Targets)](#-make-targets-catalog-42-targets)
+7. [Make Targets Catalog (45 Targets)](#-make-targets-catalog-42-targets)
 8. [Git Discipline and Multi-Machine Workflow](#-git-discipline-and-multi-machine-workflow)
 9. [AI Context Dump Subsystem (dump-txt/)](#-ai-context-dump-subsystem-dump-txt)
 10. [License and Author](#-license-and-author)
@@ -69,7 +69,7 @@ The thin `Makefile` automatically detects the execution context:
        │      AMU DEVELOPMENT MODE       │   │        INSTALLED PROJECT        │
        │                                 │   │                                 │
        │  Loads: scripts/amu-dev.mk      │   │  Loads: amu/tools/00..08.mk     │
-       │  Targets: amu-install,          │   │  Targets: 44 build, test,       │
+       │  Targets: amu-install,          │   │  Targets: 45 build, test,       │
        │           amu-clone, amu-status │   │           quality, SPARK,       │
        │           test-pl/en,           │   │           dump, and help        │
        │           check-parity          │   │           targets               │
@@ -80,64 +80,52 @@ The thin `Makefile` automatically detects the execution context:
 
 ## 🚀 Installation, Cloning, and Updating
 
-### 1. Cloning the Framework (`amu-clone`)
+### Operations Matrix (When, Where, and Effect)
 
-Creates a fresh, clean copy of the framework in a target directory with a three-stage safety guard and automatic path normalization:
+| Command | Where to Run | Behavior & Effect |
+| :--- | :--- | :--- |
+| `make amu-clone` | AMU repo (or outside) | Inside repo: checks GitHub for newer version (2s timeout) and offers to pull first. Outside repo: clones from GitHub to `/tmp`, copies to target, cleans `/tmp`, launches installer. |
+| `make amu-install` | Target directory | Installs modules into `amu/`, creates `amu/config-amu/amu-config.toml`, SHA-256 checksums, and `~/.amu/` cache; step `[5/5]` optionally scaffolds the Ada project. |
+| `make amu-status` | Installed project | Audits SHA-256 checksums, displays `amu-config.toml` settings, checks GitHub version, shows `CHANGELOG`, and asks whether to update. |
+| `make amu-update` | Installed project | Compares local vs GitHub version; if newer (same `MAJOR`), updates **only `amu/`** without touching `src/`, `tests/`, or `data/`. |
+| `make amu-config-update` | Installed project | Interactively changes auto-check interval (7 / 14 / 30 days or disabled) in `amu/config-amu/amu-config.toml`. |
+| `make amu-reinstall` | Installed project | Repairs tooling or switches framework language (`pl` ⟷ `en`). |
+| `amu new <dir>` | Anywhere on system | Global CLI (via `make amu-global-install`): fetches latest AMU from GitHub (or `~/.amu` offline), validates path, and initializes a new Ada project. |
+
+### 1. Cloning (`amu-clone`) and Global CLI (`amu`)
 
 ```bash
-# Interactive mode (prompts for directory, suggesting ada-app-XXX):
+# Inside AMU repo (checks GH updates first, then clones):
 make amu-clone
-
-# Direct target path:
 make amu-clone DEST=../my-new-project
+
+# Install global system command 'amu' once (into ~/.local/bin/amu):
+make amu-global-install
+
+# Then from anywhere on disk:
+amu new ../another-project       # fetches from GH (or cache) and runs installer
+amu config                       # configures default author/email in ~/.amu/user-config.toml
+amu self-update                  # updates global 'amu' CLI and ~/.amu cache
 ```
 
-The cloner validates write permissions, normalizes relative paths (`..`), filters out working artifacts (`.git`, `.idea`, `dump-txt/`, `.DS_Store`), and asks whether to launch the installer immediately.
-
-### 2. Installing the Framework (`amu-install`)
-
-Run inside the target directory:
+### 2. Installing Framework (`amu-install`)
 
 ```bash
 make amu-install
 ```
 
-The installer runs in two clear stages:
-1. **Language selection:** `[1] Polski` (default) or `[2] English` (with `[0] Abort`).
-2. **Installation plan preview and confirmation `[Y/n]`.**
-3. **Step [1/5]:** Updates the local template cache in `~/.amu/`.
-4. **Step [2/5]:** Copies tooling modules into `amu/tools/`, `amu/hooks/`, `amu/scripts/`, `amu/misc/`.
-5. **Step [3/5]:** Writes `amu/.amu-meta` and generates SHA-256 checksums (`.amu-checksums`).
-6. **Step [4/5]:** Configures `Makefile` and cleans up AMU source repository files.
-7. **Step [5/5]:** Prompts to scaffold a new Ada project (see [Stage 2](#-project-state-after-ada-project-initialization-stage-2)).
+1. **Language selection (`[1] pl`, `[2] en`, `[0] Abort`)** and plan confirmation.
+2. **Step [1/5]:** Updates local template cache in `~/.amu/`.
+3. **Step [2/5]:** Installs tooling modules into `amu/tools/`, `hooks/`, `scripts/`, `misc/`.
+4. **Step [3/5]:** Writes `.amu-meta`, `amu/config-amu/amu-config.toml`, and SHA-256 checksums.
+5. **Step [4/5]:** Configures thin `Makefile` and removes AMU source repo files.
+6. **Step [5/5]:** Prompts to scaffold Ada project (uses `~/.amu/user-config.toml` defaults if set).
 
-### 3. Version and Integrity Audit (`amu-status`)
+### 3. Smart Updates, `CHANGELOG/`, and `MAJOR` Protection
 
-Verifies SHA-256 checksums of all tooling files and reports any local modifications:
-
-```bash
-make amu-status
-```
-
-### 4. Updating from GitHub (`amu-update`)
-
-Safely fetches the latest AMU release into `/tmp`, updates `amu/` while preserving your selected language (`.amu-meta`), and **never touches your code in `src/`**:
-
-```bash
-make amu-update
-# or alias:
-make amu-upgrade
-```
-
-### 5. Reinstallation and Language Switching (`amu-reinstall`)
-
-Repairs tooling or switches the framework language (`pl` ⟷ `en`):
-
-```bash
-make amu-reinstall
-```
-
----
+- **Passive non-blocking check:** On the first interactive `make` command of the day (when `auto_check = true` and `check_interval_days` has elapsed, default 7), AMU performs a 1.5s check. If offline or system clock is behind `last_check_date`, it safely skips without blocking work.
+- **When an update exists:** The current command completes first, then AMU notifies you, offers to display `CHANGELOG/changelog-x.y.z.txt`, and asks whether to run `make amu-update`.
+- **Major version protection:** If `MAJOR` increments (e.g. `2.x.x` -> `3.0.0`), automatic overwrite is blocked as a migration requiring review (`FORCE=1` / typing `MIGRUJ`).
 
 ## 📦 What Is Inside the AMU Repository?
 
@@ -145,7 +133,8 @@ make amu-reinstall
 ada-makefile-utils/
 ├── Makefile                 # Thin wrapper detecting execution mode
 ├── .amu-repo                # AMU source repository marker
-├── VERSION                  # Framework version (2.0.0)
+├── VERSION                  # Framework version (2.1.0)
+├── CHANGELOG/               # Release changelogs (changelog-1.0.0.txt .. 2.1.0.txt)
 ├── LICENSE / NOTICE         # Apache 2.0 license and legal notice
 ├── pl/                      # Polish language version of the framework
 │   ├── amu/                 # Tooling modules, hooks, and scripts
@@ -173,7 +162,10 @@ ada-makefile-utils/
     ├── amu-install.sh       # Universal installer
     ├── amu-update.sh        # GitHub updater
     ├── amu-reinstall.sh     # Reinstaller / language switcher
+    ├── amu.sh               # Global system CLI (amu new, clone, self-update)
     ├── amu-status.sh        # SHA-256 auditor
+    ├── amu-check-update.py  # Passive update & CHANGELOG checker
+    ├── amu-config-update.py # Configurator for amu-config.toml & user-config.toml
     ├── amu-self-test.sh     # Automated tests in /tmp
     └── amu-check-parity.sh  # pl/ <-> en/ parity checker
 ```
@@ -188,7 +180,9 @@ If you answer `n` at Step `[5/5]` (skipping immediate Ada project generation), t
 project-directory/
 ├── Makefile                 # Main automation entry point (loads amu/tools/*.mk)
 └── amu/                     # Isolated AMU framework subsystem
-    ├── .amu-meta            # Metadata (LANG=en, VERSION=2.0.0, UPSTREAM)
+    ├── config-amu/
+    │   └── amu-config.toml  # Update policy (auto_check, interval, last check)
+    ├── .amu-meta            # Metadata (LANG=en, VERSION=2.1.0, UPSTREAM)
     ├── .amu-checksums       # SHA-256 checksums for tooling files
     ├── VERSION              # Installed tooling version
     ├── tools/               # 9 Makefile modules (00-core.mk .. 08-amu.mk)
@@ -291,7 +285,7 @@ AMU provides 4 complementary documentation layers directly in your terminal:
 
 ```bash
 make help             # [1] Grouped, color-coded command cockpit across sections [1]..[7]
-make help-all         # [2] Complete alphabetical list of ALL 44 targets
+make help-all         # [2] Complete alphabetical list of ALL 45 targets
 make help-tui         # [3] Interactive fzf TUI browser with live preview
 make help-all-paged   # [4] Continuous paged printout via less -RFX
 ```
@@ -324,7 +318,7 @@ AMU teaches good engineering habits through built-in workflow guides:
 
 ---
 
-## 📋 Make Targets Catalog (44 Targets)
+## 📋 Make Targets Catalog (45 Targets)
 
 ### 🔹 [01-init] Project Initialization & Modules
 | Command | Description |
@@ -429,6 +423,7 @@ AMU teaches good engineering habits through built-in workflow guides:
 | `make amu-status` | Version, language, and SHA-256 checksum integrity audit |
 | `make amu-update` | Updates AMU modules from GitHub (alias: `amu-upgrade`) |
 | `make amu-reinstall` | Reinstalls tooling or switches language (`pl` ⟷ `en`) |
+| `make amu-config-update` | Configures update check interval (7/14/30 days or off) |
 
 ---
 
@@ -471,7 +466,7 @@ make dump-full COMPACT=1
 
 ## 📄 License and Author
 
-- **Project:** Ada Makefile Utils Framework (AMU v2.0.0)
+- **Project:** Ada Makefile Utils Framework (AMU v2.1.0)
 - **Author:** PyCoder Gabryl (PyCoder Labs)
 - **E-mail:** `pycoder.gabryl@gmail.com`
 - **GitHub:** [https://github.com/PyCoder-Gabryl](https://github.com/PyCoder-Gabryl)

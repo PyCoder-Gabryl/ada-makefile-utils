@@ -1,0 +1,33 @@
+================================================================================
+  ADA MAKEFILE UTILS FRAMEWORK (AMU) — CHANGELOG WERSJI 2.1.0
+  Data wydania: 2026-12-16
+================================================================================
+
+NOWE FUNKCJONALNOŚCI:
+  * Konfiguracja aktualizacji w projekcie: amu/config-amu/amu-config.toml
+    (wersja AMU, włącznik auto_check, interwał 7/14/30 dni, data checku).
+  * Nowe polecenie: make amu-config-update — interaktywne zarządzanie
+    częstotliwością sprawdzania aktualizacji lub ich wyłączenie.
+  * Nieblokujące, ciche sprawdzanie nowszej wersji raz na X dni przy
+    pierwszym poleceniu make danego dnia (z ochroną przed cofniętym zegarem
+    systemowym oraz krótkim timeoutem sieciowym 2s — zero przestojów offline).
+  * Integracja CHANGELOG w terminalu: make amu-status oraz wykryta
+    aktualizacja prezentują listę zmian (changelog-x.y.z.txt) i pytają
+    o pobranie aktualizacji; amu-update pomija pobieranie, gdy wersja
+    lokalna jest już aktualna.
+  * Ochrona przed niezgodną aktualizacją MAJOR (Breaking Changes): blokada
+    automatycznej podmiany przy skoku głównej wersji (wymagana migracja).
+  * Globalny profil użytkownika w ~/.amu/user-config.toml (domyślny autor,
+    e-mail i GitHub używane automatycznie w setup-project).
+  * Globalne polecenie systemowe 'amu' (scripts/amu.sh + make amu-global-install):
+    - amu new <katalog>     : pobiera z GitHuba (lub cache ~/.amu) i inicjuje projekt
+    - amu clone [katalog]   : klonuje z repozytorium lub z sieci (z auto-update)
+    - amu status / update   : szybki status lub aktualizacja w projekcie
+    - amu config            : konfiguracja profilu ~/.amu/user-config.toml
+    - amu self-update       : aktualizacja samego globalnego narzędzia 'amu'
+
+KOMPATYBILNOŚĆ I ZAGROŻENIA:
+  * W 100% kompatybilna wstecz z projektami utworzonymi w AMU 2.0.0.
+  * Projekty 2.0.0 mogą zaktualizować się bezpiecznie przez: make amu-update
+    (plik amu/config-amu/amu-config.toml zostanie utworzony automatycznie).
+  * Brak zmian łamiących strukturę src/, tests/, data/ ani *.gpr.

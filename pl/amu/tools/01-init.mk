@@ -61,15 +61,22 @@ setup-project:
 			*) PTYPE="program" ;; \
 		esac; \
 	fi; \
-	AUTH="$(AUTHOR)"; \
+	USER_CFG="$$HOME/.amu/user-config.toml"; \
+	DEF_AUTH="$(AUTHOR)"; DEF_MAIL="$(EMAIL)"; DEF_GH="$(GITHUB_USER)"; \
+	if [ -f "$$USER_CFG" ]; then \
+		C_A="$$(grep '^author =' "$$USER_CFG" | cut -d'"' -f2)"; [ -n "$$C_A" ] && DEF_AUTH="$$C_A"; \
+		C_M="$$(grep '^email =' "$$USER_CFG" | cut -d'"' -f2)"; [ -n "$$C_M" ] && DEF_MAIL="$$C_M"; \
+		C_G="$$(grep '^github_user =' "$$USER_CFG" | cut -d'"' -f2)"; [ -n "$$C_G" ] && DEF_GH="$$C_G"; \
+	fi; \
+	AUTH="$$DEF_AUTH"; \
 	printf "$(C_CYAN)  1. Autor projektu [%s]: $(C_RESET)" "$$AUTH"; \
 	read -r INPUT_AUTH || INPUT_AUTH=""; \
 	if [ -n "$$INPUT_AUTH" ]; then AUTH="$$INPUT_AUTH"; fi; \
-	MAIL="$(EMAIL)"; \
+	MAIL="$$DEF_MAIL"; \
 	printf "$(C_CYAN)  2. Adres e-mail [%s]: $(C_RESET)" "$$MAIL"; \
 	read -r INPUT_MAIL || INPUT_MAIL=""; \
 	if [ -n "$$INPUT_MAIL" ]; then MAIL="$$INPUT_MAIL"; fi; \
-	GH_USR="$(GITHUB_USER)"; \
+	GH_USR="$$DEF_GH"; \
 	printf "$(C_CYAN)  3. Użytkownik GitHub [%s]: $(C_RESET)" "$$GH_USR"; \
 	read -r INPUT_GH || INPUT_GH=""; \
 	if [ -n "$$INPUT_GH" ]; then GH_USR="$$INPUT_GH"; fi; \

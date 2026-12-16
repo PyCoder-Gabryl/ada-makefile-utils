@@ -183,6 +183,8 @@ if [[ "$SCRIPT_DIR" != "$TARGET_DIR/amu/scripts" ]]; then
     cp -f "$SCRIPT_DIR/amu-reinstall.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
     cp -f "$SCRIPT_DIR/amu-clone.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
     cp -f "$SCRIPT_DIR/amu-status.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
+    cp -f "$SCRIPT_DIR/amu-check-update.py" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
+    cp -f "$SCRIPT_DIR/amu-config-update.py" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
 fi
 
 chmod +x "$TARGET_DIR/amu/hooks/"* 2>/dev/null || true
@@ -222,6 +224,32 @@ VERSION=$VERSION_VAL
 UPSTREAM=https://github.com/PyCoder-Gabryl/ada-makefile-utils.git
 INSTALLED_DATE=$(date +%Y-%m-%d)
 META
+
+mkdir -p "$TARGET_DIR/amu/config-amu"
+if [[ ! -f "$TARGET_DIR/amu/config-amu/amu-config.toml" ]]; then
+    cat <<CFG >| "$TARGET_DIR/amu/config-amu/amu-config.toml"
+# =============================================================================
+# Konfiguracja automatycznych aktualizacji frameworka AMU
+# =============================================================================
+version = "$VERSION_VAL"
+auto_check = true
+check_interval_days = 7
+last_check_date = "$(date +%Y-%m-%d)"
+clock_warned_date = ""
+upstream_url = "https://github.com/PyCoder-Gabryl/ada-makefile-utils.git"
+raw_base_url = "https://raw.githubusercontent.com/PyCoder-Gabryl/ada-makefile-utils/main"
+CFG
+else
+    python3 -c '
+from pathlib import Path
+p = Path("'"$TARGET_DIR"'/amu/config-amu/amu-config.toml")
+t = p.read_text(encoding="utf-8")
+lines = [("version = "'"$VERSION_VAL"'"" if l.startswith("version = ") else l) for l in t.splitlines()]
+p.write_text("
+".join(lines) + "
+", encoding="utf-8")
+' 2>/dev/null || true
+fi
 
 (
     cd "$TARGET_DIR/amu"

@@ -4,16 +4,135 @@ set -euo pipefail
 #  =============================================================================
 #  PROJECT:          Ada Makefile Utils Framework
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Inteligentne klonowanie AMU z autoinkrementacją ada-app-XXX
-#                    oraz walidacją ścieżki i bezpiecznikiem niepustego katalogu.
+#  DESCRIPTION:      Inteligentne klonowanie AMU:
+#                    - wykrywa tryb repozytorium AMU vs wywołanie z zewnątrz (pobiera z GH)
+#                    - sprawdza nowszą wersję na GitHubie (z timeoutem 2s) i proponuje update
+#                    - waliduje ścieżki i zabezpiecza niepuste katalogi (tree + KASUJ)
 #  =============================================================================
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-AMU_ROOT="$(cd "$SCRIPT_DIR/.." && pwd -P)"
-PARENT_DIR="$(cd "$AMU_ROOT/.." && pwd -P)"
+CANDIDATE_ROOT="$(cd "$SCRIPT_DIR/.." && pwd -P)"
+RAW_BASE_URL="https://raw.githubusercontent.com/PyCoder-Gabryl/ada-makefile-utils/main"
+UPSTREAM_GIT="https://github.com/PyCoder-Gabryl/ada-makefile-utils.git"
+CACHE_DIR="$HOME/.amu"
 
-# Domyślnie poziom wyżej od repozytorium AMU (można nadpisać zmienną AMU_WORKSPACE)
-WORKSPACE="${AMU_WORKSPACE:-$PARENT_DIR}"
+TEMP_CLONE_SRC=""
+cleanup_src() {
+    if [[ -n "$TEMP_CLONE_SRC" && -d "$TEMP_CLONE_SRC" ]]; then
+        rm -rf "$TEMP_CLONE_SRC"
+    fi
+}
+trap cleanup_src EXIT
+
+# Pomocnicza funkcja porównująca SemVer w Pythonie (timeout 2s)
+check_remote_version() {
+    local local_ver="$1"
+    python3 - "$local_ver" "$RAW_BASE_URL/VERSION" <<'PY'
+import sys, urllib.request, re
+local_v = sys.argv[1].strip()
+url = sys.argv[2]
+def parse(v):
+    p = v.split("+")[0].split("-")[0].split(".")
+    return tuple(int(re.sub(r"[^0-9]", "", p[i])) if i < len(p) else 0 for i in range(3))
+try:
+    req = urllib.request.Request(url, headers={"User-Agent": "AMU-Cloner/2.1"})
+    with urllib.request.urlopen(req, timeout=2.0) as r:
+        remote_v = r.read().decode("utf-8", errors="replace").strip().splitlines()[0].strip()
+    if parse(remote_v) > parse(local_v):
+        print(f"UPDATE|{local_v}|{remote_v}")
+    else:
+        print(f"CURRENT|{local_v}|{remote_v}")
+except Exception:
+    print(f"OFFLINE|{local_v}|")
+PY
+}
+
+# Sprawdzenie, czy pracujemy w pełnym repozytorium źródłowym AMU
+if [[ -f "$CANDIDATE_ROOT/.amu-repo" && -d "$CANDIDATE_ROOT/pl/templates" && -d "$CANDIDATE_ROOT/en/templates" ]]; then
+    AMU_ROOT="$CANDIDATE_ROOT"
+    PARENT_DIR="$(cd "$AMU_ROOT/.." && pwd -P)"
+    WORKSPACE="${AMU_WORKSPACE:-$PARENT_DIR}"
+    LOCAL_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.1.0")"
+
+    if command -v python3 >/dev/null 2>&1; then
+        printf "\033[90m==> Sprawdzanie aktualności lokalnego repozytorium AMU (v%s) na GitHubie...\033[0m\n" "$LOCAL_VER"
+        RES="$(check_remote_version "$LOCAL_VER" || echo "OFFLINE|$LOCAL_VER|")"
+        ST="$(printf '%s' "$RES" | cut -d'|' -f1)"
+        REM_V="$(printf '%s' "$RES" | cut -d'|' -f3)"
+
+        if [[ "$ST" == "CURRENT" ]]; then
+            printf "\033[32m    [OK] Lokalne źródła AMU są aktualne (v%s = GitHub v%s).\033[0m\n" "$LOCAL_VER" "$REM_V"
+        elif [[ "$ST" == "UPDATE" ]]; then
+            printf "\n\033[1;33mUWAGA: Na GitHubie jest nowsza wersja AMU!\033[0m (lokalna: v%s -> GitHub: v%s)\n" "$LOCAL_VER" "$REM_V"
+            python3 -c "
+import urllib.request
+try:
+    with urllib.request.urlopen('$RAW_BASE_URL/CHANGELOG/changelog-$REM_V.txt', timeout=2.0) as r:
+        print('\n\033[36m' + r.read().decode('utf-8', errors='replace').strip() + '\033[0m\n')
+except Exception:
+    pass
+" 2>/dev/null || true
+            if [[ -d "$AMU_ROOT/.git" ]] && [[ -z "$(git -C "$AMU_ROOT" status --porcelain 2>/dev/null)" ]]; then
+                printf "\033[1;36mCzy zaktualizować lokalne repozytorium (git pull --rebase) przed klonowaniem? [T/n]: \033[0m"
+                read -r upd_repo || upd_repo=""
+                case "$upd_repo" in
+                    n|N|nie|no) printf "    Pominięto aktualizację — klonowanie wersji v%s.\n" "$LOCAL_VER" ;;
+                    *)
+                        if git -C "$AMU_ROOT" pull --rebase origin main; then
+                            printf "\033[32m    [OK] Repozytorium zaktualizowane do v%s.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "$REM_V")"
+                        else
+                            printf "\033[33m    [UWAGA] Aktualizacja nie powiodła się — klonowanie z lokalnej wersji v%s.\033[0m\n" "$LOCAL_VER"
+                        fi
+                        ;;
+                esac
+            else
+                printf "\033[33m    Uwaga: repozytorium ma niezatwierdzone zmiany — automatyczny pull pominięty.\033[0m\n"
+                printf "\033[1;36mCzy klonować mimo to z lokalnej wersji (v%s)? [T/n]: \033[0m" "$LOCAL_VER"
+                read -r cont_dirty || cont_dirty=""
+                case "$cont_dirty" in
+                    n|N|nie|no) printf "Przerwano.\n"; exit 0 ;;
+                esac
+            fi
+        else
+            printf "\033[33m    [UWAGA] Brak połączenia z GitHubem lub timeout — nie można sprawdzić nowszej wersji.\033[0m\n"
+            printf "\033[1;36mCzy klonować z obecnej lokalnej wersji (v%s)? [T/n]: \033[0m" "$LOCAL_VER"
+            read -r cont_off || cont_off=""
+            case "$cont_off" in
+                n|N|nie|no) printf "Przerwano.\n"; exit 0 ;;
+            esac
+        fi
+    fi
+else
+    # Wywołanie spoza źródłowego repozytorium AMU (np. z zainstalowanego projektu lub globalnie)
+    WORKSPACE="${AMU_WORKSPACE:-$PWD}"
+    printf "\n\033[33mInformacja:\033[0m Nie znajdujesz się w repozytorium źródłowym AMU z GitHuba.\n"
+    printf "\033[36m==> Pobieranie najnowszej wersji AMU z GitHuba do katalogu tymczasowego...\033[0m\n"
+    TEMP_CLONE_SRC="$(mktemp -d /tmp/amu-src-XXXXXX)"
+
+    if GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_GIT" "$TEMP_CLONE_SRC" >/dev/null 2>&1; then
+        AMU_ROOT="$TEMP_CLONE_SRC"
+        printf "\033[32m    [OK] Pobrano AMU v%s z GitHuba.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.1.0")"
+    elif [[ -d "$CACHE_DIR/pl/templates" && -d "$CACHE_DIR/en/templates" ]]; then
+        printf "\033[33m    [UWAGA] Nie udało się pobrać z GitHuba (brak sieci).\033[0m\n"
+        CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "cache")"
+        printf "\033[1;36mCzy sklonować z lokalnego cache ~/.amu (v%s)? [T/n]: \033[0m" "$CACHE_VER"
+        read -r use_cache || use_cache=""
+        case "$use_cache" in
+            n|N|nie|no) printf "Przerwano.\n"; exit 0 ;;
+        esac
+        cp -Rf "$CACHE_DIR/pl" "$TEMP_CLONE_SRC/"
+        cp -Rf "$CACHE_DIR/en" "$TEMP_CLONE_SRC/"
+        cp -f "$CACHE_DIR/VERSION" "$TEMP_CLONE_SRC/VERSION" 2>/dev/null || echo "$CACHE_VER" > "$TEMP_CLONE_SRC/VERSION"
+        mkdir -p "$TEMP_CLONE_SRC/scripts"
+        cp -f "$CACHE_DIR/pl/amu/scripts/"* "$TEMP_CLONE_SRC/scripts/" 2>/dev/null || true
+        [[ -f "$CACHE_DIR/Makefile" ]] && cp -f "$CACHE_DIR/Makefile" "$TEMP_CLONE_SRC/Makefile"
+        printf 'AMU_REPO=1\nAMU_VERSION=%s\n' "$CACHE_VER" > "$TEMP_CLONE_SRC/.amu-repo"
+        AMU_ROOT="$TEMP_CLONE_SRC"
+    else
+        printf "\033[31mBŁĄD: Brak sieci oraz brak lokalnego cache w ~/.amu.\033[0m\n" >&2
+        exit 1
+    fi
+fi
 
 normalize_path() {
     local path="$1"
@@ -73,14 +192,12 @@ while true; do
         DEST_RAW="${input:-$DEFAULT_DEST}"
     fi
 
-    # Usunięcie skrajnych spacji
     DEST_RAW="$(printf '%s' "$DEST_RAW" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
     if [[ -z "$DEST_RAW" ]]; then
         printf "\n\033[31mBŁĄD: Ścieżka nie może być pusta.\033[0m\n" >&2
         continue
     fi
 
-    # 1. Rozwinięcie ~ oraz klasyfikacja: pełna / względna / sama nazwa
     if [[ "$DEST_RAW" == "~" ]]; then
         DEST_EXPANDED="$HOME"
     elif [[ "$DEST_RAW" == "~/"* ]]; then
@@ -93,7 +210,6 @@ while true; do
         DEST_EXPANDED="$WORKSPACE/$DEST_RAW"
     fi
 
-    # 2. Normalizacja leksykalna i rozwiązanie symlinków na istniejącym przodku
     DEST_NORM="$(normalize_path "$DEST_EXPANDED")"
     ANC="$DEST_NORM"
     SUFFIX=""
@@ -123,7 +239,6 @@ while true; do
         DEST_ABS="$ANC_REAL"
     fi
 
-    # 3. Walidacja celu (plik, uprawnienia zapisu, ścieżki chronione)
     if [[ -e "$DEST_ABS" && ! -d "$DEST_ABS" ]]; then
         printf "\n\033[31mBŁĄD: '%s' istnieje i nie jest katalogiem.\033[0m\n" "$DEST_ABS" >&2
         continue
@@ -139,7 +254,6 @@ while true; do
         continue
     fi
 
-    # 4. Bezpiecznik niepustego katalogu
     NEED_NEW_PATH=0
     WAS_CLEANED=0
     REMOVED_COUNT=0
@@ -155,21 +269,13 @@ while true; do
                 printf "\n\033[90m--- Zawartość: %s ---\033[0m\n" "$DEST_ABS"
                 if command -v tree >/dev/null 2>&1; then
                     case "$expand_ans" in
-                        t|T|tak|Tak|y|Y|yes)
-                            tree -a --dirsfirst "$DEST_ABS" || true
-                            ;;
-                        *)
-                            tree -a -L 1 --dirsfirst "$DEST_ABS" || true
-                            ;;
+                        t|T|tak|Tak|y|Y|yes) tree -a --dirsfirst "$DEST_ABS" || true ;;
+                        *)                   tree -a -L 1 --dirsfirst "$DEST_ABS" || true ;;
                     esac
                 else
                     case "$expand_ans" in
-                        t|T|tak|Tak|y|Y|yes)
-                            find "$DEST_ABS" -mindepth 1 | sort || true
-                            ;;
-                        *)
-                            find "$DEST_ABS" -mindepth 1 -maxdepth 1 | sort || true
-                            ;;
+                        t|T|tak|Tak|y|Y|yes) find "$DEST_ABS" -mindepth 1 | sort || true ;;
+                        *)                   find "$DEST_ABS" -mindepth 1 -maxdepth 1 | sort || true ;;
                     esac
                 fi
                 printf "\033[90m%s\033[0m\n\n" "--------------------------------------------------------"
@@ -205,30 +311,18 @@ while true; do
                         continue
                     fi
                     ;;
-                2)
-                    NEED_NEW_PATH=1
-                    break
-                    ;;
-                0|q|Q|exit|abort|przerwij)
-                    printf "\nPrzerwano działanie.\n"
-                    exit 0
-                    ;;
-                *)
-                    printf "\033[33mNieprawidłowy wybór '%s'. Wybierz 1, 2 lub 0.\033[0m\n\n" "$act"
-                    continue
-                    ;;
+                2) NEED_NEW_PATH=1; break ;;
+                0|q|Q|exit|abort|przerwij) printf "\nPrzerwano działanie.\n"; exit 0 ;;
+                *) printf "\033[33mNieprawidłowy wybór '%s'. Wybierz 1, 2 lub 0.\033[0m\n\n" "$act"; continue ;;
             esac
         done
     fi
 
-    if [[ "$NEED_NEW_PATH" -eq 1 ]]; then
-        continue
-    fi
-
+    [[ "$NEED_NEW_PATH" -eq 1 ]] && continue
     break
 done
 
-AMU_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.0.0")"
+AMU_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.1.0")"
 if [[ "$WAS_CLEANED" -eq 1 ]]; then
     CLONE_MODE="Nadpisanie po wyczyszczeniu ($REMOVED_COUNT poz.: $REMOVED_PREVIEW)"
 elif [[ -d "$DEST_ABS" ]]; then
@@ -329,7 +423,7 @@ read -r run_inst || run_inst=""
 case "$run_inst" in
     n|N|nie|no)
         printf "\n\033[1;33mNastępny krok (skopiuj i uruchom w terminalu):\033[0m\n"
-        printf "  \033[1;32mcd "%s" && make amu-install\033[0m\n\n" "$DEST_ABS"
+        printf "  \033[1;32mcd \"%s\" && make amu-install\033[0m\n\n" "$DEST_ABS"
         ;;
     *)
         printf "\n\033[36m==> Uruchamianie instalatora w katalogu docelowym...\033[0m\n\n"
@@ -337,6 +431,6 @@ case "$run_inst" in
         printf "\n\033[90m----------------------------------------------------------------------\033[0m\n"
         printf "\033[33mUwaga terminala:\033[0m okno terminala pozostało w katalogu: %s\n" "$PWD"
         printf "\033[1;36mAby przejść do nowego projektu, wklej:\033[0m\n"
-        printf "  \033[1;32mcd "%s"\033[0m\n\n" "$DEST_ABS"
+        printf "  \033[1;32mcd \"%s\"\033[0m\n\n" "$DEST_ABS"
         ;;
 esac

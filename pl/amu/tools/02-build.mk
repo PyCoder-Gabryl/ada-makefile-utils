@@ -30,6 +30,8 @@ build:
 		printf "$(C_YELLOW)Następny krok: make run lub make test-aunit$(C_RESET)\n"; \
 	fi
 
+	$(call check_amu_updates)
+
 ## build-release: Buduje zoptymalizowaną wersję produkcyjną (-O2, -gnatwe, -gnatn)
 build-release build-prod:
 	$(call print_banner,make build-release)

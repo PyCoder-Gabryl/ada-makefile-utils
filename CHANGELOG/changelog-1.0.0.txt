@@ -1,0 +1,26 @@
+================================================================================
+  ADA MAKEFILE UTILS (AMU) — CHANGELOG WERSJI 1.0.0
+  Okres: 2026-09-05 .. 2026-12-10 (geneza w projekcie Teneb / make-tools)
+================================================================================
+
+NOWE FUNKCJONALNOŚCI I ARCHITEKTURA:
+  * Inicjalizacja uniwersalnego systemu Makefile Ada Utils (e4d5797)
+    i rozbicie monolitu na moduły make-tools/modules/01..05.mk.
+  * Generator projektu (setup-project): integracja z Alire (alr init),
+    katalogi src/, tests/, data/, doc/ oraz szablony .tpl.
+  * Automatyzacja Git i GitHub (git-init, gh-repo przez SSH, git-reset,
+    git-getsync, git-branch, git-push-inprogress z --no-verify).
+  * Konfiguracja rygoru Ada 2022 i SPARK: flagi -gnatwe, styl 3 spacje,
+    formatowanie gnatpp, metryki gnatmetric do logs/txt/.
+  * Uprząż testowa AUnit (tests/tests.gpr) i wielowątkowe dowodzenie
+    formalne SPARK (prove-l1..l3 z bezpiecznym timeoutem 15s/30s).
+  * Analiza pokrycia kodu GNATcov (--no-subprojects, --dump-trigger=atexit)
+    oraz przeglądarka TUI raportów .xcov w fzf.
+  * Interaktywny generator 80-znakowych nagłówków Ada (header-ada.sh)
+    z wieloliniowym DESCRIPTION i wyrównaniem do kolumny 23.
+  * Statystyki kodu Ada i zasobów data/ (project-stats.py, data-stats.py).
+
+KOMPATYBILNOŚĆ I UWAGI:
+  * Wydanie 1.0.0 było wbudowane bezpośrednio w repozytorium projektu
+    docelowego (katalog make-tools/) i wspierało wyłącznie język polski
+    oraz aplikacje wykonywalne (CLI).

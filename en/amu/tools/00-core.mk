@@ -5,7 +5,7 @@
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      AMU core module. Defines ANSI terminal colors, AMU v2.0.0
+#  DESCRIPTION:      AMU core module. Defines ANSI terminal colors, AMU v2.1.0
 #                    banner macros, step tracking, and execution timing.
 #  -----------------------------------------------------------------------------
 #  PATH:             en/amu/tools/00-core.mk
@@ -23,7 +23,7 @@ C_GRAY   := \033[90m
 define print_banner
 	@if [ -z "$$AMU_BANNER_SHOWN" ] && [ -z "$$BANNER_SHOWN" ]; then \
 		printf "$(C_CYAN)╔══════════════════════════════════════════════════════════════════════════════╗\n"; \
-		printf "║             Ada Makefile Utils Framework (AMU)  v. 2.0.0 – 2026              ║\n"; \
+		printf "║             Ada Makefile Utils Framework (AMU)  v. 2.1.0 – 2026              ║\n"; \
 		printf "╚══════════════════════════════════════════════════════════════════════════════╝$(C_RESET)\n"; \
 		printf "$(C_GREEN)TARGET:$(C_RESET) $(C_BLUE)%s$(C_RESET)\n\n" "$1"; \
 		export AMU_BANNER_SHOWN=1; \
@@ -39,3 +39,9 @@ define check_gpr
 endef
 
 IS_LIBRARY := $(shell grep -qi '^[[:space:]]*library[[:space:]]\+project' "$(GPR_FILE)" 2>/dev/null && echo 1 || echo 0)
+
+define check_amu_updates
+	@if [ -z "$$AMU_BANNER_SHOWN" ] && [ -z "$$BANNER_SHOWN" ] && [ -t 0 ] && [ -t 1 ] && [ -f "$(AMU_SCRIPTS_DIR)/amu-check-update.py" ] && command -v python3 >/dev/null 2>&1; then \
+		python3 "$(AMU_SCRIPTS_DIR)/amu-check-update.py" --project-dir "$(CURDIR)" --mode passive || true; \
+	fi
+endef

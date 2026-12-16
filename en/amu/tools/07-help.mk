@@ -62,7 +62,8 @@ help:
 	@printf "$(C_YELLOW)--- [7] AMU FRAMEWORK MANAGEMENT ---$(C_RESET)\n"
 	@printf "  make amu-status        - Version, language, and SHA-256 checksum audit\n"
 	@printf "  make amu-update        - Update AMU from GitHub (Alias: amu-upgrade)\n"
-	@printf "  make amu-reinstall     - Reinstall or switch AMU language (pl <-> en)\n\n"
+	@printf "  make amu-reinstall     - Reinstall or switch AMU language (pl <-> en)\n"
+	@printf "  make amu-config-update - Update check interval (7/14/30 days or off)\n\n"
 	@printf "$(C_CYAN)======================================================================$(C_RESET)\n"
 	@printf "$(C_CYAN)  DETAILED HELP & GUIDES:$(C_RESET)\n"
 	@printf "  • Alphabetical list of ALL commands : $(C_GREEN)make help-all$(C_RESET)\n"
@@ -71,6 +72,8 @@ help:
 	@printf "      $(C_CYAN)make help-init$(C_RESET) | $(C_CYAN)help-build$(C_RESET) | $(C_CYAN)help-test$(C_RESET) | $(C_CYAN)help-utils$(C_RESET) | $(C_CYAN)help-dump$(C_RESET) | $(C_CYAN)help-git$(C_RESET) | $(C_CYAN)help-amu$(C_RESET)\n"
 	@printf "  • Workflow & testing guides         : $(C_GREEN)make workflow (wf)$(C_RESET) | $(C_GREEN)make workflow-test (wft)$(C_RESET)\n"
 	@printf "$(C_CYAN)======================================================================$(C_RESET)\n"
+
+	$(call check_amu_updates)
 
 ## help-all: Full alphabetical list of every available make target in project
 help-all:
@@ -204,7 +207,9 @@ help-amu:
 	@printf "  $(C_CYAN)make amu-update$(C_RESET) (Alias: amu-upgrade) [SRC=/local/path]\n"
 	@printf "    $(C_GRAY)Updates amu/ modules from GitHub (preserving language, never touches src/).$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make amu-reinstall$(C_RESET)\n"
-	@printf "    $(C_GRAY)Reinstalls AMU tooling or switches language (pl <-> en).$(C_RESET)\n"
+	@printf "    $(C_GRAY)Reinstalls AMU tooling or switches language (pl <-> en).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make amu-config-update$(C_RESET)\n"
+	@printf "    $(C_GRAY)Configures auto-check frequency in amu/config-amu/amu-config.toml.$(C_RESET)\n"
 
 ## help-tui: Interactive fzf browser for all help sections
 help-tui:

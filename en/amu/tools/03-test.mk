@@ -94,6 +94,8 @@ verify:
 	@printf "$(C_GREEN)==> QUALITY GATE PASSED: Code meets main branch requirements.$(C_RESET)\n"
 	@printf "$(C_GREEN)======================================================================$(C_RESET)\n"
 
+	$(call check_amu_updates)
+
 ## coverage: Code coverage analysis using AUnit test harness (GNATcov)
 coverage cov:
 	$(call print_banner,make coverage)

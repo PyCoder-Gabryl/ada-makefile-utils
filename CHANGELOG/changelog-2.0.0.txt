@@ -1,0 +1,36 @@
+================================================================================
+  ADA MAKEFILE UTILS FRAMEWORK (AMU) — CHANGELOG WERSJI 2.0.0
+  Data wydania: 2026-12-15
+================================================================================
+
+PRZEŁOMOWE ZMIANY ARCHITEKTONICZNE (BREAKING CHANGES względem 1.0.0):
+  * Wydzielenie AMU do niezależnego repozytorium frameworka (.amu-repo)
+    z dwutrybowym cienkim plikiem Makefile (tryb dev AMU vs projekt Ada).
+  * Przeniesienie narzędzi projektu docelowego do izolowanego katalogu amu/
+    (moduły tools/00..08.mk, hooks/, scripts/, misc/) z sumami SHA-256.
+  * Pełna dwujęzyczność frameworka (pl/ oraz en/) z automatycznym testem
+    parzystości struktury i celów (make check-parity) oraz autotestami /tmp.
+
+NOWE FUNKCJONALNOŚCI:
+  * Uniwersalny, dwuetapowy instalator amu-install.sh (baza ~/.amu/),
+    inteligentny kloner amu-clone.sh, aktualizator z GitHuba amu-update.sh,
+    reinstalator amu-reinstall.sh i audytor integralności amu-status.sh.
+  * Wybór profilu przy inicjalizacji projektu: [1] Program (CLI) albo
+    [2] Biblioteka (dedykowany library.gpr.tpl, lib/, bez main.adb).
+  * Kwartet pragm GNAT w data/configs/: bazowy, debug.adc, release.adc,
+    spark.adc (Unevaluated_Use_Of_Old).
+  * Nowoczesny podsystem zrzutów kontekstu dla AI (06-dump.mk, 14 wariantów
+    w dump-txt/, szacowanie tokenów AI, COMPACT=1).
+  * Nowe cele inżynieryjne: bramka jakości make verify (5 etapów),
+    make new-module z automatycznymi pakietami nadrzędnymi Pure,
+    make new-test (szkielety AUnit), make release oraz formatowanie tests/.
+  * Szablon GitHub Actions CI/CD (.github/workflows/ci.yml.tpl).
+  * Wielopoziomowy system pomocy (07-help.mk): kokpit help, pełna lista
+    alfabetyczna help-all (44 cele), help-tui (fzf), help-all-paged,
+    szczegółowe help-* oraz przewodniki workflow (wf) i workflow-test (wft).
+
+NAPRAWIONE BŁĘDY:
+  * Usunięto przestarzałą flagę -D1M z gnatbind (kompatybilność macOS ARM64).
+  * Naprawiono szablony example/ (znaki Latin-1, SPARK_Mode => Off dla Run).
+  * Naprawiono maskowanie błędów przez '| tee' w 03-test.mk (pipefail).
+  * Oczyszczono szablony z historycznych pozostałości (Bielik, make-templ).
