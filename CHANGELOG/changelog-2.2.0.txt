@@ -1,0 +1,28 @@
+================================================================================
+  ADA MAKEFILE UTILS FRAMEWORK (AMU) — CHANGELOG WERSJI 2.2.0
+  Data wydania: 2026-12-16
+================================================================================
+
+NOWA ARCHITEKTURA POJĘCIOWA:
+  * Wprowadzenie oficjalnego podziału na:
+    - AMU Framework : nadrzędna marka, standard inżynierski i metodologia.
+    - AMU Builder   : dystrybucja źródłowa / kreator projektów z GitHuba
+                      (wyróżniony czerwonym bannerem [AMU BUILDER]).
+    - AMU Engine    : lekki silnik automatyzacji wbudowany w projekt docelowy
+                      (wyróżniony zielonym bannerem [AMU ENGINE]).
+    - AMU CLI       : globalne narzędzie systemowe w ~/.local/bin/amu
+                      (wyróżnione błękitnym bannerem [AMU CLI]).
+
+NOWE MECHANIZMY I TESTY:
+  * Nowy cel: make amu-self-test (alias: make amu-test) w AMU Engine:
+    - weryfikuje składnię Make wszystkich 9 modułów amu/tools/*.mk (dry-run)
+    - sprawdza składnię skryptów powłoki (*.sh) przez bash -n oraz prawa +x
+    - kompiluje skrypty Pythona (*.py) weryfikując brak błędów składniowych
+    - weryfikuje integralność konfiguracji amu-config.toml i .amu-meta
+    - przeprowadza audyt modyfikacji lokalnych względem .amu-checksums
+      i precyzyjnie raportuje wprowadzone przez programistę zmiany robocze.
+  * Rozbudowa autotestu Buildera (scripts/amu-self-test.sh / make test-pl / test-en):
+    - pełna automatyczna weryfikacja profilu Program (CLI) oraz Biblioteka (Library)
+    - uruchamianie make amu-self-test na nowo wygenerowanym projekcie w /tmp.
+  * Nowe polecenie make amu-workhelp (alias: amu-how) w AMU Builderze i Engine.
+  * Pełne oczyszczenie szkieletu projektu z katalogu CHANGELOG/ podczas instalacji.

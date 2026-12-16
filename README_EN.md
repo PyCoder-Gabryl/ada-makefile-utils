@@ -5,7 +5,7 @@
 [![Alire](https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge)](https://alire.ada.dev/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-macOS_%7C_Linux_%7C_Windows-lightgrey.svg?style=for-the-badge)](#)
-[![Version](https://img.shields.io/badge/Version-2.1.0-brightgreen.svg?style=for-the-badge)](VERSION)
+[![Version](https://img.shields.io/badge/Version-2.2.0-brightgreen.svg?style=for-the-badge)](VERSION)
 
 > **Ada Makefile Utils Framework (AMU)** is a modular engineering system, project scaffolder, and build/quality automation hub for **Ada 2022** and **SPARK**.
 > Designed for maximum technical rigor, formal Absence of Run-Time Errors (AoRTE) proofs, strict Git discipline, and safe multi-machine workflows.
@@ -32,7 +32,7 @@
 6. [Multi-Level Help and Education System](#-multi-level-help-and-education-system)
    - [Main Cockpit and Navigation](#main-cockpit-and-navigation)
    - [Lifecycle Guides (workflow)](#lifecycle-guides-workflow)
-7. [Make Targets Catalog (45 Targets)](#-make-targets-catalog-42-targets)
+7. [Make Targets Catalog (46 Targets)](#-make-targets-catalog-42-targets)
 8. [Git Discipline and Multi-Machine Workflow](#-git-discipline-and-multi-machine-workflow)
 9. [AI Context Dump Subsystem (dump-txt/)](#-ai-context-dump-subsystem-dump-txt)
 10. [License and Author](#-license-and-author)
@@ -69,7 +69,7 @@ The thin `Makefile` automatically detects the execution context:
        │      AMU DEVELOPMENT MODE       │   │        INSTALLED PROJECT        │
        │                                 │   │                                 │
        │  Loads: scripts/amu-dev.mk      │   │  Loads: amu/tools/00..08.mk     │
-       │  Targets: amu-install,          │   │  Targets: 45 build, test,       │
+       │  Targets: amu-install,          │   │  Targets: 46 build, test,       │
        │           amu-clone, amu-status │   │           quality, SPARK,       │
        │           test-pl/en,           │   │           dump, and help        │
        │           check-parity          │   │           targets               │
@@ -133,8 +133,8 @@ make amu-install
 ada-makefile-utils/
 ├── Makefile                 # Thin wrapper detecting execution mode
 ├── .amu-repo                # AMU source repository marker
-├── VERSION                  # Framework version (2.1.0)
-├── CHANGELOG/               # Release changelogs (changelog-1.0.0.txt .. 2.1.0.txt)
+├── VERSION                  # Framework version (2.2.0)
+├── CHANGELOG/               # Release changelogs (changelog-1.0.0.txt .. 2.2.0.txt)
 ├── LICENSE / NOTICE         # Apache 2.0 license and legal notice
 ├── pl/                      # Polish language version of the framework
 │   ├── amu/                 # Tooling modules, hooks, and scripts
@@ -182,7 +182,7 @@ project-directory/
 └── amu/                     # Isolated AMU framework subsystem
     ├── config-amu/
     │   └── amu-config.toml  # Update policy (auto_check, interval, last check)
-    ├── .amu-meta            # Metadata (LANG=en, VERSION=2.1.0, UPSTREAM)
+    ├── .amu-meta            # Metadata (LANG=en, VERSION=2.2.0, UPSTREAM)
     ├── .amu-checksums       # SHA-256 checksums for tooling files
     ├── VERSION              # Installed tooling version
     ├── tools/               # 9 Makefile modules (00-core.mk .. 08-amu.mk)
@@ -285,7 +285,7 @@ AMU provides 4 complementary documentation layers directly in your terminal:
 
 ```bash
 make help             # [1] Grouped, color-coded command cockpit across sections [1]..[7]
-make help-all         # [2] Complete alphabetical list of ALL 45 targets
+make help-all         # [2] Complete alphabetical list of ALL 46 targets
 make help-tui         # [3] Interactive fzf TUI browser with live preview
 make help-all-paged   # [4] Continuous paged printout via less -RFX
 ```
@@ -318,7 +318,7 @@ AMU teaches good engineering habits through built-in workflow guides:
 
 ---
 
-## 📋 Make Targets Catalog (45 Targets)
+## 📋 Make Targets Catalog (46 Targets)
 
 ### 🔹 [01-init] Project Initialization & Modules
 | Command | Description |
@@ -466,7 +466,7 @@ make dump-full COMPACT=1
 
 ## 📄 License and Author
 
-- **Project:** Ada Makefile Utils Framework (AMU v2.1.0)
+- **Project:** Ada Makefile Utils Framework (AMU v2.2.0)
 - **Author:** PyCoder Gabryl (PyCoder Labs)
 - **E-mail:** `pycoder.gabryl@gmail.com`
 - **GitHub:** [https://github.com/PyCoder-Gabryl](https://github.com/PyCoder-Gabryl)

@@ -5,7 +5,7 @@
 [![Alire](https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge)](https://alire.ada.dev/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-macOS_%7C_Linux_%7C_Windows-lightgrey.svg?style=for-the-badge)](#)
-[![Version](https://img.shields.io/badge/Version-2.1.0-brightgreen.svg?style=for-the-badge)](VERSION)
+[![Version](https://img.shields.io/badge/Version-2.2.0-brightgreen.svg?style=for-the-badge)](VERSION)
 
 > **Ada Makefile Utils Framework (AMU)** to modułowy system inżynierski, generator szablonów oraz centrum automatyzacji budowania i weryfikacji jakości kodu dla języka **Ada 2022** i **SPARK**.
 > Zaprojektowany z myślą o najwyższym rygorze technicznym, formalnym dowodzeniu braku błędów czasu wykonania (AoRTE), pełnej dyscyplinie Git oraz bezpiecznej pracy wielostanowiskowej.
@@ -32,7 +32,7 @@
 6. [Wielopoziomowy system pomocy i edukacji](#-wielopoziomowy-system-pomocy-i-edukacji)
    - [Kokpit główny i nawigacja](#kokpit-główny-i-nawigacja)
    - [Przewodniki cyklu życia (workflow)](#przewodniki-cyklu-życia-workflow)
-7. [Katalog poleceń Make (45 celów)](#-katalog-poleceń-make-42-cele)
+7. [Katalog poleceń Make (46 celów)](#-katalog-poleceń-make-42-cele)
 8. [Dyscyplina Git i workflow wielomaszynowy](#-dyscyplina-git-i-workflow-wielomaszynowy)
 9. [Podsystem zrzutów kontekstu dla AI (dump-txt/)](#-podsystem-zrzutów-kontekstu-dla-ai-dump-txt)
 10. [Licencja i autor](#-licencja-i-autor)
@@ -69,7 +69,7 @@ Cienki plik `Makefile` automatycznie wykrywa kontekst uruchomienia:
        │     TRYB ROZWOJOWY AMU          │   │      ZAINSTALOWANY PROJEKT      │
        │                                 │   │                                 │
        │  Ładuje: scripts/amu-dev.mk     │   │  Ładuje: amu/tools/00..08.mk    │
-       │  Cele: amu-install, amu-clone,  │   │  Cele: 45 celów wytwórcze,       │
+       │  Cele: amu-install, amu-clone,  │   │  Cele: 46 celów wytwórcze,       │
        │        amu-status, test-pl/en,  │   │        testowe, jakościowe,     │
        │        check-parity             │   │        SPARK, zrzuty i pomoc    │
        └─────────────────────────────────┘   └─────────────────────────────────┘
@@ -133,8 +133,8 @@ Instalator przeprowadza proces w 5 czytelnych krokach:
 ada-makefile-utils/
 ├── Makefile                 # Cienki wrapper wykrywający tryb pracy
 ├── .amu-repo                # Znacznik repozytorium źródłowego frameworka
-├── VERSION                  # Wersja frameworka (2.1.0)
-├── CHANGELOG/               # Dzienniki zmian dla wersji (changelog-1.0.0.txt .. 2.1.0.txt)
+├── VERSION                  # Wersja frameworka (2.2.0)
+├── CHANGELOG/               # Dzienniki zmian dla wersji (changelog-1.0.0.txt .. 2.2.0.txt)
 ├── LICENSE / NOTICE         # Licencja Apache 2.0 i nota prawna
 ├── pl/                      # Polska wersja językowa frameworka
 │   ├── amu/                 # Moduły narzędziowe, hooki i skrypty
@@ -180,7 +180,7 @@ katalog-projektu/
 └── amu/                     # Izolowany podsystem frameworka AMU
     ├── config-amu/
     │   └── amu-config.toml  # Polityka aktualizacji (auto_check, interwał, data)
-    ├── .amu-meta            # Metadane (LANG=pl, VERSION=2.1.0, UPSTREAM)
+    ├── .amu-meta            # Metadane (LANG=pl, VERSION=2.2.0, UPSTREAM)
     ├── .amu-checksums       # Sumy SHA-256 modułów narzędziowych
     ├── VERSION              # Wersja zainstalowanych narzędzi
     ├── tools/               # 9 modułów Makefile (00-core.mk .. 08-amu.mk)
@@ -283,7 +283,7 @@ AMU posiada 4 uzupełniające się warstwy dokumentacji wbudowane bezpośrednio 
 
 ```bash
 make help             # [1] Zgrupowany, kolorowy kokpit poleceń z sekcjami [1]..[7]
-make help-all         # [2] Pełna alfabetyczna lista WSZYSTKICH 45 poleceń
+make help-all         # [2] Pełna alfabetyczna lista WSZYSTKICH 46 poleceń
 make help-tui         # [3] Interaktywna wyszukiwarka TUI oparta o fzf z podglądem na żywo
 make help-all-paged   # [4] Ciągły wydruk całej dokumentacji przez pager (less -RFX)
 ```
@@ -316,7 +316,7 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 
 ---
 
-## 📋 Katalog poleceń Make (45 celów)
+## 📋 Katalog poleceń Make (46 celów)
 
 ### 🔹 [01-init] Inicjacja projektu i modułów
 | Polecenie | Opis |
@@ -464,7 +464,7 @@ make dump-full COMPACT=1
 
 ## 📄 Licencja i autor
 
-- **Projekt:** Ada Makefile Utils Framework (AMU v2.1.0)
+- **Projekt:** Ada Makefile Utils Framework (AMU v2.2.0)
 - **Autor:** PyCoder Gabryl (PyCoder Labs)
 - **E-mail:** `pycoder.gabryl@gmail.com`
 - **GitHub:** [https://github.com/PyCoder-Gabryl](https://github.com/PyCoder-Gabryl)

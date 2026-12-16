@@ -185,7 +185,8 @@ if [[ "$SCRIPT_DIR" != "$TARGET_DIR/amu/scripts" ]]; then
     cp -f "$SCRIPT_DIR/amu-status.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
     cp -f "$SCRIPT_DIR/amu-check-update.py" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
     cp -f "$SCRIPT_DIR/amu-config-update.py" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
-    cp -f "$SCRIPT_DIR/amu-workhelp.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
+    cp -f "$SCRIPT_DIR/amu-workhelp.sh" "$TARGET_DIR/amu/scripts/"
+    cp -f "$SCRIPT_DIR/amu-engine-test.py" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
 fi
 
 chmod +x "$TARGET_DIR/amu/hooks/"* 2>/dev/null || true

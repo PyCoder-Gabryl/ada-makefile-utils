@@ -68,9 +68,20 @@ amu-config-update:
 
 
 ## amu-workhelp: Explains the 3 AMU modes (copy/clone, install, update) (Alias: amu-how)
-amu-workhelp amu-how:
+amu-workhelp amu-how amu-self-test amu-test:
 	$(call print_banner,make amu-workhelp)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/en/amu/scripts"; \
 	bash "$$SDIR/amu-workhelp.sh"
 
-.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-config-update amu-workhelp amu-how
+
+## amu-self-test: Health self-test of AMU Engine and audit of local modifications (Alias: amu-test)
+amu-self-test amu-test:
+	$(call print_banner,make amu-self-test)
+	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/en/amu/scripts"; \
+	if [ -f "$$SDIR/amu-engine-test.py" ] && command -v python3 >/dev/null 2>&1; then \
+		python3 "$$SDIR/amu-engine-test.py" --project-dir "$(CURDIR)"; \
+	else \
+		printf "$(C_RED)Error: Missing amu-engine-test.py in %s$(C_RESET)\n" "$$SDIR"; exit 1; \
+	fi
+
+.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-config-update amu-workhelp amu-how amu-self-test amu-test

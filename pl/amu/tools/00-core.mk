@@ -6,7 +6,7 @@
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
 #  DESCRIPTION:      Moduł rdzenia AMU. Definiuje kolory terminala, makra
-#                    bannera AMU v2.1.0, kroki łańcucha oraz pomiary czasu.
+#                    bannera AMU v2.2.0, kroki łańcucha oraz pomiary czasu.
 #  -----------------------------------------------------------------------------
 #  PATH:             pl/amu/tools/00-core.mk
 #  CREATED:          2026-12-14
@@ -29,7 +29,7 @@ C_GRAY   := \033[90m
 define print_banner
 	@if [ -z "$$AMU_BANNER_SHOWN" ] && [ -z "$$BANNER_SHOWN" ]; then \
 		printf "$(C_CYAN)╔══════════════════════════════════════════════════════════════════════════════╗\n"; \
-		printf "║             Ada Makefile Utils Framework (AMU)  v. 2.1.0 – 2026              ║\n"; \
+		printf "║             Ada Makefile Utils Framework (AMU)  v. 2.2.0 – 2026              ║\n"; \
 		printf "╚══════════════════════════════════════════════════════════════════════════════╝$(C_RESET)\n"; \
 		printf "$(C_GREEN)CEL:$(C_RESET) $(C_BLUE)%s$(C_RESET)\n\n" "$1"; \
 		export AMU_BANNER_SHOWN=1; \

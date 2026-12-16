@@ -15,7 +15,7 @@
 
 help-amu-dev help:
 	@printf "\033[36m╔══════════════════════════════════════════════════════════════════════════════╗\n"
-	@printf "║             Ada Makefile Utils Framework (AMU)  v. 2.1.0 – 2026              ║\n"
+	@printf "║             Ada Makefile Utils Framework (AMU)  v. 2.2.0 – 2026              ║\n"
 	@printf "║                    [TRYB DEVELOPERSKI FRAMEWORKA]                            ║\n"
 	@printf "╚══════════════════════════════════════════════════════════════════════════════╝\033[0m\n\n"
 	@printf "Dostępne cele w repozytorium frameworka AMU:\n"

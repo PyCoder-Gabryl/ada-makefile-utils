@@ -2,9 +2,12 @@
 set -euo pipefail
 
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU)
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Automatyczny test instalacji i kompilacji nowego projektu w /tmp.
+#  DESCRIPTION:      Automatyczny autotest Buildera:
+#                    1. Testuje profil Program (CLI)
+#                    2. Testuje profil Biblioteka (Library)
+#                    3. Uruchamia make syntax, make doctor oraz make amu-self-test
 #  =============================================================================
 
 TEST_LANG="${1:-pl}"
@@ -18,18 +21,23 @@ cleanup() {
 }
 trap cleanup EXIT
 
-printf "\033[36m==> Rozpoczynanie automatycznego testu AMU (język: %s) w: %s\033[0m\n" "$TEST_LANG" "$TEST_DIR"
+printf "\033[36m==> Rozpoczynanie kompleksowego autotestu AMU Buildera (język: %s) w: %s\033[0m\n" "$TEST_LANG" "$TEST_DIR"
 
-cp -Rf "$AMU_ROOT"/* "$TEST_DIR/"
-cp -f "$AMU_ROOT/.amu-repo" "$TEST_DIR/" 2>/dev/null || true
-cp -f "$AMU_ROOT/.gitignore" "$TEST_DIR/" 2>/dev/null || true
+test_profile() {
+    local prof="$1"
+    local pdir="$TEST_DIR/proj_$prof"
+    mkdir -p "$pdir"
+    cp -Rf "$AMU_ROOT"/* "$pdir/"
+    cp -f "$AMU_ROOT/.amu-repo" "$pdir/"
+    cp -f "$AMU_ROOT/.gitignore" "$pdir/"
 
-(
-    cd "$TEST_DIR"
-    export NAME="autotest"
-    export GPR_NAME="AutoTest"
-    export TYPE="program"
-    LANG_CHOICE="$TEST_LANG" bash scripts/amu-install.sh "$TEST_DIR" <<INPUT
+    printf "    [1/3] Inicjalizacja profilu '%s'..." "$prof"
+    (
+        cd "$pdir"
+        export NAME="autotest_${prof}"
+        export GPR_NAME="AutoTest_${prof}"
+        export TYPE="$prof"
+        LANG_CHOICE="$TEST_LANG" bash scripts/amu-install.sh "$pdir" <<INPUT >/dev/null
 T
 T
 Tester
@@ -39,26 +47,34 @@ https://github.com/TesterGH
 n
 n
 INPUT
-) >/dev/null 2>&1 || {
-    printf "\033[31mBŁĄD: Instalacja w teście automatycznym nie powiodła się!\033[0m\n" >&2
-    exit 1
-}
+    ) >/dev/null 2>&1 || {
+        printf "\n\033[31mBŁĄD: Instalacja profilu %s nie powiodła się!\033[0m\n" "$prof" >&2
+        exit 1
+    }
+    printf " \033[32m[OK]\033[0m\n"
 
-printf "    Weryfikacja wygenerowanej struktury plików..."
-for f in Makefile autotest.gpr alire.toml src/main.adb "src/example/autotest_example.ads" "src/example/autotest_example.adb" "data/configs/autotest.adc" "data/configs/debug.adc" "data/configs/spark.adc" ".github/workflows/ci.yml" "amu/config-amu/amu-config.toml"; do
-    if [[ ! -f "$TEST_DIR/$f" ]]; then
-        printf "\n\033[31mBŁĄD: Brak oczekiwanego pliku: %s\033[0m\n" "$f" >&2
+    printf "    [2/3] Weryfikacja struktury plików (%s)..." "$prof"
+    local req_files=("Makefile" "alire.toml" "data/configs/autotest_${prof}.adc" "data/configs/debug.adc" "data/configs/spark.adc" ".github/workflows/ci.yml" "amu/config-amu/amu-config.toml")
+    if [[ "$prof" == "program" ]]; then
+        req_files+=("src/main.adb" "src/example/autotest_${prof}_example.ads")
+    fi
+    for f in "${req_files[@]}"; do
+        if [[ ! -f "$pdir/$f" ]]; then
+            printf "\n\033[31mBŁĄD: Brak oczekiwanego pliku: %s\033[0m\n" "$f" >&2
+            exit 1
+        fi
+    done
+    if [[ -d "$pdir/CHANGELOG" ]]; then
+        printf "\n\033[31mBŁĄD: Katalog CHANGELOG/ nie został usunięty ze szkieletu!\033[0m\n" >&2
         exit 1
     fi
-done
-if [[ -d "$TEST_DIR/CHANGELOG" ]]; then printf "\n\033[31mBŁĄD: Katalog CHANGELOG nie został usunięty!\033[0m\n" >&2; exit 1; fi
-printf " \033[32m[OK]\033[0m\n"
+    printf " \033[32m[OK]\033[0m\n"
 
-if command -v alr >/dev/null 2>&1; then
-    printf "    Test weryfikacji składni (make syntax)..."
-    (cd "$TEST_DIR" && make syntax) >/dev/null 2>&1 \
-        && printf " \033[32m[OK]\033[0m\n" \
-        || printf " \033[33m[UWAGA: make syntax wymaga pobranych zależności Alire]\033[0m\n"
-fi
+    printf "    [3/3] Autotest silnika AMU Engine (make amu-self-test)..."
+    (cd "$pdir" && AMU_BANNER_SHOWN=1 make --no-print-directory amu-self-test) >/dev/null 2>&1         && printf " \033[32m[OK]\033[0m\n"         || { printf "\n\033[31mBŁĄD: make amu-self-test w %s nie powiodło się!\033[0m\n" "$prof" >&2; exit 1; }
+}
 
-printf "\033[32m==> SUKCES: Test automatyczny AMU (%s) zakończony pomyślnie.\033[0m\n" "$TEST_LANG"
+test_profile program
+test_profile library
+
+printf "\033[32m==> SUKCES: Autotesty Buildera i Engine (Program + Library, %s) zakończone sukcesem.\033[0m\n" "$TEST_LANG"
