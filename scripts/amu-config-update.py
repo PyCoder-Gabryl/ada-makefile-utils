@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Interaktywny konfigurator amu-config.toml oraz ~/.amu/user-config.toml.
+#  -----------------------------------------------------------------------------
+#  PATH:             scripts/amu-config-update.py
+#  CREATED:          2026-12-14
+#  =============================================================================
+
 """Interaktywny konfigurator polityki aktualizacji (amu-config.toml) oraz profilu ~/.amu/user-config.toml."""
 
 import argparse

@@ -1,9 +1,22 @@
 #!/usr/bin/env python3
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Tester zdrowia i audytor modyfikacji lokalnych dla AMU Engine.
+#  -----------------------------------------------------------------------------
+#  PATH:             scripts/amu-engine-test.py
+#  CREATED:          2026-12-14
+#  =============================================================================
+
 """Kompleksowy tester zdrowia i audytor modyfikacji lokalnych dla AMU Engine."""
 
 import argparse
 import os
-import py_compile
+import ast
 import subprocess
 import sys
 from pathlib import Path
@@ -26,9 +39,9 @@ def test_engine(proj_dir: Path) -> int:
 
     print("\n\033[1;36m╔══════════════════════════════════════════════════════════════════════════════╗\033[0m")
     if lang == "pl":
-        print(f"\033[1;36m║   AUTOTEST ZDROWIA I AUDYT MODYFIKACJI LOKALNYCH — \033[1;32m[AMU ENGINE v{version}]\033[1;36m   ║\033[0m")
+        print(f"\033[1;36m║   AUTOTEST ZDROWIA I AUDYT MODYFIKACJI LOKALNYCH — \033[1;32m(AMU Engine) v{version}\033[1;36m   ║\033[0m")
     else:
-        print(f"\033[1;36m║   HEALTH SELF-TEST & LOCAL CUSTOMIZATION AUDIT — \033[1;32m[AMU ENGINE v{version}]\033[1;36m     ║\033[0m")
+        print(f"\033[1;36m║   HEALTH SELF-TEST & LOCAL CUSTOMIZATION AUDIT — \033[1;32m(AMU Engine) v{version}\033[1;36m     ║\033[0m")
     print("\033[1;36m╚══════════════════════════════════════════════════════════════════════════════╝\033[0m\n")
 
     errors = 0
@@ -73,9 +86,9 @@ def test_engine(proj_dir: Path) -> int:
     print("\n\033[1;34m[3/6] Kompilacja i weryfikacja składni skryptów Pythona (*.py)...\033[0m")
     for py in sorted(scripts_dir.glob("*.py")):
         try:
-            py_compile.compile(str(py), doraise=True)
+            ast.parse(py.read_text(encoding="utf-8"), filename=str(py))
             print(f"      • {py.name:<24} \033[1;32m[OK]\033[0m")
-        except py_compile.PyCompileError as pe:
+        except SyntaxError as pe:
             print(f"      • \033[31m[BŁĄD SKŁADNI PYTHON] {py.name}: {pe}\033[0m")
             errors += 1
 

@@ -1,5 +1,5 @@
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
 #  AUTHOR:           PyCoder Gabryl
 #  EMAIL:            pycoder.gabryl@gmail.com
 #  GITHUB:           https://github.com/PyCoder-Gabryl
@@ -39,9 +39,12 @@ prove-l1:
 	$(call print_banner,make prove-l1)
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> SPARK Level 1: Data Flow analysis...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Checking: uninitialized reads, Global/Depends contracts -> $(REPORTS_DIR)/spark_l1.txt$(C_RESET)\n"
+	@printf "    $(C_GRAY)Checking: uninitialized reads, Global/Depends contracts -> "; \
+	printf "$(REPORTS_DIR)/spark_l1.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@bash -o pipefail -c 'alr exec gnatprove -- -P $(GPR_FILE) --no-subprojects --level=1 -j0 -XSPARK_MODE=On --timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l1.txt'
+	@bash -o pipefail -c 'alr exec gnatprove -- -P $(GPR_FILE) \
+		--no-subprojects --level=1 -j0 -XSPARK_MODE=On \
+		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l1.txt'
 	@printf "$(C_GREEN)==> SPARK L1: Data Flow analysis passed.$(C_RESET)\n"
 	@printf "$(C_YELLOW)Next step: make prove-l2 (Absence of Run-Time Errors proof)$(C_RESET)\n"
 
@@ -50,20 +53,27 @@ prove-l2 prove:
 	$(call print_banner,make prove-l2)
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> SPARK Level 2: Absence of Run-Time Errors (AoRTE) proof...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Proving: no buffer overflows, division by zero, or range violations -> $(REPORTS_DIR)/spark_l2.txt$(C_RESET)\n"
+	@printf "    $(C_GRAY)Proving: no buffer overflows, division by zero, or range violations -> "; \
+	printf "$(REPORTS_DIR)/spark_l2.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@bash -o pipefail -c 'alr exec gnatprove -- -P $(GPR_FILE) --no-subprojects --level=2 -j0 -XSPARK_MODE=On --timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l2.txt'
+	@bash -o pipefail -c 'alr exec gnatprove -- -P $(GPR_FILE) \
+		--no-subprojects --level=2 -j0 -XSPARK_MODE=On \
+		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l2.txt'
 	@printf "$(C_GREEN)==> SPARK L2: Absence of run-time errors formally proven.$(C_RESET)\n"
-	@printf "$(C_YELLOW)Next step: make prove-l3 (Pre/Post contract proof) or make verify$(C_RESET)\n"
+	@printf "$(C_YELLOW)Next step: make prove-l3 (Pre/Post contract proof) or make "; \
+	printf "verify$(C_RESET)\n"
 
 ## prove-l3: SPARK Level 3 — Functional Pre/Post contract verification
 prove-l3:
 	$(call print_banner,make prove-l3)
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> SPARK Level 3: Functional Pre/Post contract verification...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Proving: full implementation compliance with Pre/Post contracts -> $(REPORTS_DIR)/spark_l3.txt$(C_RESET)\n"
+	@printf "    $(C_GRAY)Proving: full implementation compliance with Pre/Post contracts -> "; \
+	printf "$(REPORTS_DIR)/spark_l3.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@bash -o pipefail -c 'alr exec gnatprove -- -P $(GPR_FILE) --no-subprojects --level=3 -j0 -XSPARK_MODE=On --timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l3.txt'
+	@bash -o pipefail -c 'alr exec gnatprove -- -P $(GPR_FILE) \
+		--no-subprojects --level=3 -j0 -XSPARK_MODE=On \
+		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l3.txt'
 	@printf "$(C_GREEN)==> SPARK L3: Functional contracts proven successfully.$(C_RESET)\n"
 
 ## test-all: Compound fast verification (test-aunit -> prove-l1)
@@ -76,7 +86,7 @@ test-all:
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 prove-l1
 	@printf "$(C_GREEN)==> Compound test-all suite passed.$(C_RESET)\n"
 
-## verify: Quality gate before merging to main (syntax -> rebuild -> build-release -> aunit -> prove-l2)
+## verify: Quality gate before main (syntax -> rebuild -> release -> aunit -> l2)
 verify:
 	$(call print_banner,make verify)
 	@printf "$(C_BLUE)==> Strict quality gate (5 stages before merging to main)...$(C_RESET)\n"
@@ -132,8 +142,10 @@ coverage-app:
 	$(call print_banner,make coverage-app)
 	$(call check_gpr)
 	@if [ "$(IS_LIBRARY)" = "1" ]; then \
-		printf "$(C_YELLOW)==> Project $(PROJECT_NAME) is a LIBRARY / PACKAGE (no standalone binary).$(C_RESET)\n"; \
-		printf "    The 'make coverage-app' target does not apply — run: $(C_CYAN)make coverage$(C_RESET)\n"; \
+		printf "$(C_YELLOW)==> Project $(PROJECT_NAME) is a LIBRARY / PACKAGE (no standalone "; \
+		printf "binary).$(C_RESET)\n"; \
+		printf "    The 'make coverage-app' target does not apply — run: $(C_CYAN)make "; \
+		printf "coverage$(C_RESET)\n"; \
 		exit 0; \
 	fi
 	@printf "$(C_BLUE)==> Coverage analysis via manual application execution...$(C_RESET)\n"
@@ -149,7 +161,8 @@ coverage-app:
 		GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
 		gprbuild -P $(GPR_FILE) -j0 --src-subdirs=gnatcov-instr \
 		--implicit-with=gnatcov_rts.gpr -cargs:Ada -gnatwn -gnatyN'
-	@printf "$(C_YELLOW)Instruction: Exercise the application in terminal and exit cleanly.$(C_RESET)\n"
+	@printf "$(C_YELLOW)Instruction: Exercise the application in terminal and exit "; \
+	printf "cleanly.$(C_RESET)\n"
 	@alr exec -- sh -c 'GNATCOV_TRACE_FILE="$(CURDIR)/$(PROJECT_NAME).srctrace" ./bin/$(EXE_NAME)'
 	@alr exec -- sh -c '\
 		GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
@@ -166,7 +179,8 @@ coverage-summary cov-sum:
 		printf "$(C_RED)No reports in $$COV_PATH. Run: make coverage$(C_RESET)\n"; exit 1; \
 	fi; \
 	printf "\n$(C_BLUE)======================================================================$(C_RESET)\n"; \
-	printf "$(C_BLUE)              CODE COVERAGE SUMMARY (GNATcov)                         $(C_RESET)\n"; \
+	printf "$(C_BLUE)              CODE COVERAGE SUMMARY (GNATcov)                         "; \
+	printf "$(C_RESET)\n"; \
 	printf "$(C_BLUE)======================================================================$(C_RESET)\n"; \
 	printf "  %-36s %8s %8s %10s\n" "SOURCE FILE" "COVERED" "MISS" "COVERAGE"; \
 	printf "  %s\n" "------------------------------------------------------------------"; \
@@ -187,8 +201,10 @@ coverage-summary cov-sum:
 		fi; \
 	done; \
 	printf "  %s\n" "------------------------------------------------------------------"; \
-	printf "  $(C_GRAY)Legend: (+) covered | (-/!) missed | .ads without executable code$(C_RESET)\n"; \
-	printf "$(C_YELLOW)TUI preview line by line: make show-coverage (alias: make cov-view)$(C_RESET)\n\n"
+	printf "  $(C_GRAY)Legend: (+) covered | (-/!) missed | .ads without executable "; \
+	printf "code$(C_RESET)\n"; \
+	printf "$(C_YELLOW)TUI preview line by line: make show-coverage (alias: make "; \
+	printf "cov-view)$(C_RESET)\n\n"
 
 ## show-coverage: Interactive fzf TUI browser for .xcov coverage reports
 show-coverage cov-view:

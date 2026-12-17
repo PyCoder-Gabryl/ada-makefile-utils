@@ -1,26 +1,23 @@
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
 #  AUTHOR:           PyCoder Gabryl
 #  EMAIL:            pycoder.gabryl@gmail.com
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Reguły ignorowania plików dla repozytorium źródłowego AMU.
-#                    Obejmuje pliki IDE, systemów operacyjnych, pamięć podręczną
-#                    Pythona oraz tymczasowe zrzuty i logi robocze.
+#  DESCRIPTION:      Reguły ignorowania plików dla repozytorium źródłowego AMU Builder.
+#                    Obejmuje pliki IDE, systemów operacyjnych, Pythona i zrzuty robocze.
 #  -----------------------------------------------------------------------------
 #  PATH:             .gitignore
 #  CREATED:          2026-12-14
 #  =============================================================================
 
 #  -----------------------------------------------------------------------------
-#  SEKCJA: Środowiska IDE i edytory kodu
+#  SEKCJA: Środowiska IDE i edytory kodu (JetBrains / VS Code / edytory)
 #  -----------------------------------------------------------------------------
 .idea/
 *.iml
-*.iws
-out/
-cmake-build-*/
+*.ipr
 
 .vscode/
 .history/
@@ -37,11 +34,16 @@ cmake-build-*/
 #  SEKCJA: Systemy operacyjne (macOS / Linux / Windows)
 #  -----------------------------------------------------------------------------
 .DS_Store
+._*
 .AppleDouble
 .LSOverride
+.Spotlight-V100
+.Trashes
+.directory
 .cache/
 .nfs*
 Thumbs.db
+ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 
@@ -49,9 +51,10 @@ $RECYCLE.BIN/
 #  SEKCJA: Skrypty Python i narzędzia pomocnicze
 #  -----------------------------------------------------------------------------
 __pycache__/
-*.pyc
-*.pyo
-.pytest_cache/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
 
 #  -----------------------------------------------------------------------------
 #  SEKCJA: Zrzuty robocze, logi i pliki tymczasowe AMU
@@ -68,12 +71,15 @@ context.txt
 .amu-env
 
 #  -----------------------------------------------------------------------------
-#  SEKCJA: Zabezpieczenie przed przypadkową kompilacją w korzeniu repozytorium
+#  SEKCJA: Zabezpieczenie przed przypadkową kompilacją Ada w korzeniu repozytorium
 #  -----------------------------------------------------------------------------
 /obj/
 /bin/
+/lib/
 /alire/
 /config/
+/gnatcov_rts/
+gnatcov_rts.gpr
 alire.lock
 *.o
 *.ali

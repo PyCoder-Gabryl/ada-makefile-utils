@@ -1,32 +1,42 @@
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
 #  AUTHOR:           PyCoder Gabryl
 #  EMAIL:            pycoder.gabryl@gmail.com
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Moduł deweloperski AMU (aktywny wyłącznie w repozytorium AMU).
+#  DESCRIPTION:      Moduł deweloperski AMU Builder (aktywny w repozytorium źródłowym).
 #  -----------------------------------------------------------------------------
 #  PATH:             scripts/amu-dev.mk
 #  CREATED:          2026-12-14
 #  =============================================================================
 
+AMU_DEV_VER := $(shell cat VERSION 2>/dev/null || echo "2.2.2")
+
 .DEFAULT_GOAL := help-amu-dev
 
 help-amu-dev help:
 	@printf "\033[36m╔══════════════════════════════════════════════════════════════════════════════╗\n"
-	@printf "║             Ada Makefile Utils Framework (AMU)  v. 2.2.1 – 2026              ║\n"
+	@printf "║     Ada Makefile Utils Framework (AMU Builder)  v%-5s – 2026                ║\n" "$(AMU_DEV_VER)"
 	@printf "║                    [TRYB DEVELOPERSKI FRAMEWORKA]                            ║\n"
 	@printf "╚══════════════════════════════════════════════════════════════════════════════╝\033[0m\n\n"
 	@printf "Dostępne cele w repozytorium frameworka AMU:\n"
-	@printf "  \033[33mmake amu-install\033[0m            - Instalacja frameworka (nowy projekt lub TARGET=/sciezka)\n"
-	@printf "  \033[33mmake amu-clone DEST=x\033[0m       - Klonowanie czystego AMU do nowego wskazanego katalogu\n"
-	@printf "  \033[33mmake amu-status\033[0m             - Sprawdzenie wersji i integralności plików AMU\n"
-	@printf "  \033[33mmake test-pl\033[0m                - Test automatyczny generatora wersji polskiej w /tmp\n"
-	@printf "  \033[33mmake test-en\033[0m                - Test automatyczny generatora wersji angielskiej w /tmp\n"
-	@printf "  \033[33mmake check-parity\033[0m           - Weryfikacja zgodności struktury i celów między pl/ a en/\n"
-	@printf "  \033[33mmake clean\033[0m                  - Czyszczenie tymczasowych zrzutów i logów deweloperskich\n"
-	@printf "  \033[90m(Pełny \047make help\047 projektu Ada działa w katalogu sklonowanego i zainstalowanego projektu)\033[0m\n\n"
+	@printf "  \033[33mmake amu-install\033[0m            - Instalacja frameworka (nowy projekt "; \
+	printf "lub TARGET=/sciezka)\n"
+	@printf "  \033[33mmake amu-clone DEST=x\033[0m       - Klonowanie czystego AMU do nowego "; \
+	printf "wskazanego katalogu\n"
+	@printf "  \033[33mmake amu-status\033[0m             - Sprawdzenie wersji i integralności "; \
+	printf "plików AMU\n"
+	@printf "  \033[33mmake test-pl\033[0m                - Test automatyczny generatora wersji "; \
+	printf "polskiej w /tmp\n"
+	@printf "  \033[33mmake test-en\033[0m                - Test automatyczny generatora wersji "; \
+	printf "angielskiej w /tmp\n"
+	@printf "  \033[33mmake check-parity\033[0m           - Weryfikacja zgodności struktury i "; \
+	printf "celów między pl/ a en/\n"
+	@printf "  \033[33mmake clean\033[0m                  - Czyszczenie tymczasowych zrzutów i "; \
+	printf "logów deweloperskich\n"
+	@printf "  \033[90m(Pełny \047make help\047 projektu Ada działa w katalogu sklonowanego i "; \
+	printf "zainstalowanego projektu)\033[0m\n\n"
 
 amu-install:
 	@bash scripts/amu-install.sh "$(TARGET)"

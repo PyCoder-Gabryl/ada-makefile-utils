@@ -1,13 +1,16 @@
 --  ============================================================================
---  PROJECT:          @PROJECT@ Release Configuration Pragmas
+--  PROJECT:          @PROJECT@
+--  AUTHOR:           @AUTHOR@
+--  EMAIL:            @EMAIL@
+--  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
 --  ----------------------------------------------------------------------------
---  DESCRIPTION:      Pragmy optymalizacyjne dla trybu produkcyjnego "release".
---                    Wyłącza instrukcje diagnostyczne pragma Debug.
+--  DESCRIPTION:      Optimization pragmas for "release" production mode.
+--                    Strips diagnostic pragma Debug statements.
 --  ----------------------------------------------------------------------------
 --  PATH:             data/configs/release.adc
 --  CREATED:          @DATE@
 --  ============================================================================
 
---  Ignorowanie pragm Debug (...) w zoptymalizowanym kodzie produkcyjnym.
+--  Ignore pragma Debug (...) statements in optimized production builds.
 pragma Debug_Policy (Ignore);

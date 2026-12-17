@@ -1,28 +1,48 @@
-# Roadmapa - @PROJECT@
+<!--
+================================================================================
+PROJECT:          @PROJECT@
+AUTHOR:           @AUTHOR@
+EMAIL:            @EMAIL@
+GITHUB:           @GITHUB@/@PROJECT_LOWER@
+LICENSE:          Apache License 2.0
+--------------------------------------------------------------------------------
+DESCRIPTION:      Plan kamieni milowych projektu @PROJECT@.
+--------------------------------------------------------------------------------
+PATH:             ROADMAP.md
+CREATED:          @DATE@
+================================================================================
+-->
 
-Konwencja: kamienie milowe m0..mN. Kazdy kamien konczy sie dzialajacym budowaniem, przechodzacymi testami AUnit i
-dowodem SPARK co najmniej poziomu 1.
+# Roadmapa — @PROJECT@
 
-## m0 - Fundament
+<p align="center">
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-0.1.0-brightgreen.svg?style=for-the-badge" alt="Version"></a>
+  <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-L1..L3-green.svg?style=for-the-badge" alt="SPARK"></a>
+</p>
 
-- [x] struktura katalogow + Makefile (Ada Makefile Utils Framework - AMU)
-- [x] repozytorium Git + hook commit-msg
+Konwencja: kamienie milowe `m0..mN`. Każdy kamień kończy się działającym
+budowaniem, przechodzącymi testami AUnit oraz dowodem SPARK co najmniej poziomu 1.
+
+## m0 — Fundament
+
+- [x] struktura katalogów + Makefile (Ada Makefile Utils Framework — AMU)
+- [x] repozytorium Git + hooki jakości (`commit-msg`, `pre-push`)
 - [ ] repozytorium na GitHubie (`make gh-repo`)
-- [ ] uzupelniony manifest `alire.toml` (authors, licenses, tags)
+- [ ] uzupełniony manifest `alire.toml` (`authors`, `licenses`, `tags`)
 
-## m1 - Rdzen dziedziny
+## m1 — Rdzeń dziedziny
 
-- [ ] pakiet (y) w `src/core` z kontraktami Pre/Post
-- [ ] testy AUnit dla core
-- [ ] `make prove-l2` bez czerwonych dowodow
+- [ ] pakiet(y) w `src/core` z kontraktami `Pre`/`Post`
+- [ ] testy jednostkowe AUnit dla modułów `core`
+- [ ] `make prove-l2` bez czerwonych dowodów
 
-## m2 - ...
+## m2 — Rozbudowa funkcjonalna
 
-- [ ] ...
+- [ ] kolejne funkcjonalności i moduły projektu
 
-## Zasady techniczne (obowiazujace w kazdym kamieniu)
+## Zasady techniczne (obowiązujące w każdym kamieniu)
 
-- 1 plik = 1 odpowiedzialnosc; nowy modul przez `make new-module`
+- 1 plik = 1 odpowiedzialność; nowy moduł przez `make new-module`
 - `pragma SPARK_Mode (On)` + kontrakty na interfejsach publicznych
-- kazdy modul dziedzinowy ma testy w `tests/`
+- każdy moduł dziedzinowy ma testy w `tests/`
 - commity wg `CONTRIBUTING.md`; wersje przez `make bump LEVEL=...`

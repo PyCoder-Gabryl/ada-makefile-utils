@@ -4,10 +4,10 @@
 --  EMAIL:            @EMAIL@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
---  ============================================================================
---  DESCRIPTION:      Główny punkt wejścia aplikacji @PROJECT@.
---                    Inicjalizuje środowisko i uruchamia procedurę startową.
---  ============================================================================
+--  ----------------------------------------------------------------------------
+--  DESCRIPTION:      Main entry point for @PROJECT@.
+--                    Initializes runtime and launches the starter procedure.
+--  ----------------------------------------------------------------------------
 --  PATH:             src/@MAIN_FILE@
 --  CREATED:          @DATE@
 --  ============================================================================

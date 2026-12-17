@@ -1,4 +1,17 @@
 #!/usr/bin/env bash
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Przewodnik po 3 trybach pracy AMU (COPY/CLONE, INSTALL, UPDATE).
+#  -----------------------------------------------------------------------------
+#  PATH:             pl/amu/scripts/amu-workhelp.sh
+#  CREATED:          2026-12-14
+#  =============================================================================
+
 set -euo pipefail
 
 #  =============================================================================
@@ -38,7 +51,7 @@ printf "    • \033[1;37mCo staje się z AMU po inicjacji projektu Ada (krok [5
 printf "      Po wygenerowaniu Twojego projektu (Program CLI lub Biblioteka: src/,\n"
 printf "      data/configs/*.adc, tests/, ci.yml, Git + hooki) \033[36mAMU przestaje być\033[0m\n"
 printf "      \033[36minstalatorem, a staje się wbudowanym silnikiem automatyzacji\033[0m w amu/.\n"
-printf "      Udostępnia 45 poleceń 'make': budowanie, AUnit, SPARK L1-L3, GNATcov,\n"
+printf "      Udostępnia 84 poleceń 'make': budowanie, AUnit, SPARK L1-L3, GNATcov,\n"
 printf "      zrzuty dla AI, workflow Git, wydania 'make release' i auto-aktualizacje.\n\n"
 
 printf "\033[1;36m  ▸ TRYB UPDATE (Bezpieczna aktualizacja w projekcie):\033[0m\n"

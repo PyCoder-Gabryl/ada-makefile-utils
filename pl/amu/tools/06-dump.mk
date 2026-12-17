@@ -1,5 +1,5 @@
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
 #  AUTHOR:           PyCoder Gabryl
 #  EMAIL:            pycoder.gabryl@gmail.com
 #  GITHUB:           https://github.com/PyCoder-Gabryl
@@ -90,8 +90,10 @@ dump-full dump-all:
 	$(call print_banner,make dump-full)
 	@mkdir -p $(DUMP_CODE_DIR)
 	@OUT="$(DUMP_CODE_DIR)/full.txt"; rm -f "$$OUT"; \
-	printf "$(C_BLUE)==> Generowanie pełnego zrzutu kodu i konfiguracji (COMPACT=$(COMPACT))...$(C_RESET)\n"; \
-	printf "    $(C_GRAY)Zawiera: alire.toml, *.gpr, data/configs/*.adc oraz wszystkie pliki src/$(C_RESET)\n"; \
+	printf "$(C_BLUE)==> Generowanie pełnego zrzutu kodu i konfiguracji "; \
+	printf "(COMPACT=$(COMPACT))...$(C_RESET)\n"; \
+	printf "    $(C_GRAY)Zawiera: alire.toml, *.gpr, data/configs/*.adc oraz wszystkie pliki "; \
+	printf "src/$(C_RESET)\n"; \
 	printf "=== WZORZEC NAGŁÓWKA PLIKU ADA (RAMKA 80 ZNAKÓW) ===\n" >> "$$OUT"; \
 	printf -- "--  ============================================================================\n" >> "$$OUT"; \
 	printf -- "--  PROJECT:          %s\n" "$(PROJECT_NAME)" >> "$$OUT"; \
@@ -212,7 +214,8 @@ dump-tests:
 dump-data:
 	$(call print_banner,make dump-data)
 	@mkdir -p $(DUMP_PROJ_DIR); OUT="$(DUMP_PROJ_DIR)/data.txt"; rm -f "$$OUT"; \
-	printf "$(C_BLUE)==> Generowanie zrzutu konfiguracji i zasobów tekstowych (data/)...$(C_RESET)\n"; \
+	printf "$(C_BLUE)==> Generowanie zrzutu konfiguracji i zasobów tekstowych "; \
+	printf "(data/)...$(C_RESET)\n"; \
 	find data -type f \( -name "*.adc" -o -name "*.toml" -o -name "*.json" -o -name "*.sql" -o -name "*.md" -o -name "*.txt" \) 2>/dev/null | sort | while read -r f; do \
 		printf "================================================================================\n" >> "$$OUT"; \
 		printf "FILE: %s\n" "$$f" >> "$$OUT"; \

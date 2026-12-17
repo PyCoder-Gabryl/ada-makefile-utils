@@ -1,4 +1,17 @@
 #!/usr/bin/env bash
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Aktualizator modułów AMU z ochroną MAJOR i obsługą CHANGELOG.
+#  -----------------------------------------------------------------------------
+#  PATH:             pl/amu/scripts/amu-update.sh
+#  CREATED:          2026-12-14
+#  =============================================================================
+
 set -euo pipefail
 
 #  =============================================================================
@@ -134,6 +147,28 @@ for l in p.read_text(encoding="utf-8").splitlines():
 p.write_text("\n".join(lines) + "\n", encoding="utf-8")
 PY
 fi
+
+python3 - "$TARGET_DIR/amu" <<'PY' || true
+import sys
+from pathlib import Path
+amu_dir = Path(sys.argv[1])
+src_tag = "(AMU " + "Builder)"
+dst_tag = "(AMU " + "Engine)"
+for item in amu_dir.rglob("*"):
+    if item.is_file() and item.suffix in (".mk", ".sh", ".py", ".githook", ".md", ""):
+        try:
+            txt = item.read_text(encoding="utf-8")
+        except Exception:
+            continue
+        nt = (
+            txt.replace(src_tag, dst_tag)
+            .replace("PATH:             pl/amu/", "PATH:             amu/")
+            .replace("PATH:             en/amu/", "PATH:             amu/")
+            .replace("PATH:             scripts/", "PATH:             amu/scripts/")
+        )
+        if nt != txt:
+            item.write_text(nt, encoding="utf-8")
+PY
 
 (
     cd "$TARGET_DIR/amu"

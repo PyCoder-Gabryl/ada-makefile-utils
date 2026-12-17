@@ -1,20 +1,16 @@
-#  ==============================================================================
+#  =============================================================================
 #  PROJECT:          @PROJECT@
 #  AUTHOR:           @AUTHOR@
 #  EMAIL:            @EMAIL@
 #  GITHUB:           @GITHUB@
 #  LICENSE:          Apache License 2.0
-#  ------------------------------------------------------------------------------
+#  -----------------------------------------------------------------------------
 #  DESCRIPTION:      Manifest projektu Alire dla @PROJECT@.
-#                    Zarządza metadanymi, zależnościami (TOML, SPARK, AUnit)
-#                    oraz konfiguruje izolowane środowisko budowania.
-#                    Zawiera specyficzne poprawki dla konsolidatora macOS
-#                    oraz definicje profili kompilacji (debug/release).
-#  ------------------------------------------------------------------------------
+#                    Zarządza zależnościami (ada_toml, aunit, gnatprove, gnatcov) i OS.
+#  -----------------------------------------------------------------------------
 #  PATH:             alire.toml
 #  CREATED:          @DATE@
-#  ==============================================================================
-
+#  =============================================================================
 
 #  ============================================================================
 #  METADANE PROJEKTU

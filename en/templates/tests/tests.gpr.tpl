@@ -4,10 +4,10 @@
 --  EMAIL:            @EMAIL@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
---  ============================================================================
---  DESCRIPTION:      Projekt GNAT dla testów jednostkowych AUnit projektu @PROJECT@.
---                    Kompiluje i uruchamia niezależną uprząż testową test_runner.
---  ============================================================================
+--  ----------------------------------------------------------------------------
+--  DESCRIPTION:      GNAT project for AUnit unit tests of @PROJECT@.
+--                    Compiles and links standalone test_runner harness.
+--  ----------------------------------------------------------------------------
 --  PATH:             tests/tests.gpr
 --  CREATED:          @DATE@
 --  ============================================================================

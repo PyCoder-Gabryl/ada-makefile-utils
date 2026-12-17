@@ -1,5 +1,5 @@
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
 #  AUTHOR:           PyCoder Gabryl
 #  EMAIL:            pycoder.gabryl@gmail.com
 #  GITHUB:           https://github.com/PyCoder-Gabryl
@@ -16,7 +16,8 @@ build:
 	$(call print_banner,make build)
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> Building development target for $(PROJECT_NAME) (debug)...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Configuration : debug symbols (-g), assertions (-gnata), no optimization (-O0)$(C_RESET)\n"
+	@printf "    $(C_GRAY)Configuration : debug symbols (-g), assertions (-gnata), no "; \
+	printf "optimization (-O0)$(C_RESET)\n"
 	@if [ "$(IS_LIBRARY)" = "1" ]; then \
 		printf "    $(C_GRAY)Output target : library in lib/$(C_RESET)\n"; \
 	else \
@@ -37,7 +38,8 @@ build-release build-prod:
 	$(call print_banner,make build-release)
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> Building release target for $(PROJECT_NAME) (release)...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Configuration : optimization (-O2), inlining (-gnatn), warnings as errors (-gnatwe)$(C_RESET)\n"
+	@printf "    $(C_GRAY)Configuration : optimization (-O2), inlining (-gnatn), warnings as "; \
+	printf "errors (-gnatwe)$(C_RESET)\n"
 	@alr build --release -- -j0 -XBUILD_MODE=release
 	@printf "$(C_GREEN)==> Release build completed successfully.$(C_RESET)\n"
 	@if [ "$(IS_LIBRARY)" != "1" ]; then \
@@ -58,9 +60,11 @@ run:
 	$(call print_banner,make run)
 	$(call check_gpr)
 	@if [ "$(IS_LIBRARY)" = "1" ]; then \
-		printf "$(C_YELLOW)==> Project $(PROJECT_NAME) is a LIBRARY / PACKAGE (no binary).$(C_RESET)\n"; \
+		printf "$(C_YELLOW)==> Project $(PROJECT_NAME) is a LIBRARY / PACKAGE (no "; \
+		printf "binary).$(C_RESET)\n"; \
 		printf "    The 'make run' target does not apply here.\n"; \
-		printf "    Use: $(C_CYAN)make test-aunit$(C_RESET) | $(C_CYAN)make prove-l1$(C_RESET) | $(C_CYAN)make coverage$(C_RESET)\n"; \
+		printf "    Use: $(C_CYAN)make test-aunit$(C_RESET) | $(C_CYAN)make prove-l1$(C_RESET) | "; \
+		printf "$(C_CYAN)make coverage$(C_RESET)\n"; \
 	else \
 		printf "$(C_BLUE)==> Running $(PROJECT_NAME) via Alire (alr run)...$(C_RESET)\n"; \
 		alr run; \
@@ -71,7 +75,8 @@ run-bin:
 	$(call print_banner,make run-bin)
 	$(call check_gpr)
 	@if [ "$(IS_LIBRARY)" = "1" ]; then \
-		printf "$(C_YELLOW)==> Project $(PROJECT_NAME) is a LIBRARY / PACKAGE (no binary in bin/).$(C_RESET)\n"; \
+		printf "$(C_YELLOW)==> Project $(PROJECT_NAME) is a LIBRARY / PACKAGE (no binary in "; \
+		printf "bin/).$(C_RESET)\n"; \
 		printf "    The 'make run-bin' target does not apply here.\n"; \
 		printf "    Use: $(C_CYAN)make test-aunit$(C_RESET) | $(C_CYAN)make coverage$(C_RESET)\n"; \
 	else \
@@ -88,7 +93,8 @@ run-bin:
 clean:
 	$(call print_banner,make clean)
 	@printf "$(C_YELLOW)==> Cleaning build artifacts and test traces...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Removing: obj/, bin/, lib/, tests/obj/, tests/bin/, *.trace, *.map, *.npp$(C_RESET)\n"
+	@printf "    $(C_GRAY)Removing: obj/, bin/, lib/, tests/obj/, tests/bin/, *.trace, *.map, "; \
+	printf "*.npp$(C_RESET)\n"
 	@find . ~/.local/share/alire/builds -type f \
 		\( -name "*.stdout" -o -name "*.stderr" -o -name "*.cswi" -o -name "*.lexch" \) \
 		-delete 2>/dev/null || true

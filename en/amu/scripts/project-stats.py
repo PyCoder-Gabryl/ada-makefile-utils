@@ -1,5 +1,19 @@
 #!/usr/bin/env python3
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Ada source code and unit test statistics analyzer (src/ and tests/).
+#  -----------------------------------------------------------------------------
+#  PATH:             en/amu/scripts/project-stats.py
+#  CREATED:          2026-12-14
+#  =============================================================================
+
 from pathlib import Path
+
 
 def count_ada(root: Path):
     files = sorted([p for p in root.rglob("*") if p.suffix in (".ads", ".adb")])
@@ -19,8 +33,15 @@ def count_ada(root: Path):
                 code_lines += 1
     return len(files), total_lines, code_lines, comment_lines, spark_units
 
+
 src_stats = count_ada(Path("src")) if Path("src").is_dir() else (0, 0, 0, 0, 0)
 tst_stats = count_ada(Path("tests")) if Path("tests").is_dir() else (0, 0, 0, 0, 0)
 
-print(f"  Kod Ada (src/)   : {src_stats[0]} plików | {src_stats[1]} linii (kod: {src_stats[2]}, kom.: {src_stats[3]}, SPARK: {src_stats[4]})")
-print(f"  Testy (tests/)   : {tst_stats[0]} plików | {tst_stats[1]} linii (kod: {tst_stats[2]}, kom.: {tst_stats[3]})")
+print(
+    f"  Ada src (src/)   : {src_stats[0]} files | {src_stats[1]} lines "
+    f"(code: {src_stats[2]}, comments: {src_stats[3]}, SPARK: {src_stats[4]})"
+)
+print(
+    f"  Tests (tests/)   : {tst_stats[0]} files | {tst_stats[1]} lines "
+    f"(code: {tst_stats[2]}, comments: {tst_stats[3]})"
+)

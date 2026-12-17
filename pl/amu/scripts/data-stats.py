@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Kalkulator statystyk liczby plików i rozmiaru zasobów w data/.
+#  -----------------------------------------------------------------------------
+#  PATH:             pl/amu/scripts/data-stats.py
+#  CREATED:          2026-12-14
+#  =============================================================================
+
 from pathlib import Path
 
 data_dir = Path("data")

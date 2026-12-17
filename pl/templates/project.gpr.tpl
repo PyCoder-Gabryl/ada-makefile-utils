@@ -4,11 +4,10 @@
 --  EMAIL:            @EMAIL@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
---  ============================================================================
+--  ----------------------------------------------------------------------------
 --  DESCRIPTION:      Główny plik projektu GNAT (GPRbuild) dla @PROJECT@.
---                    Zarządza kompilacją Ada 2022, standardem stylu (3 spacje),
---                    weryfikacją SPARK, konfiguracją OS oraz profilami budowania.
---  ============================================================================
+--                    Zarządza kompilacją Ada 2022, stylem (3 spacje), SPARK i OS.
+--  ----------------------------------------------------------------------------
 --  PATH:             @PROJECT_LOWER@.gpr
 --  CREATED:          @DATE@
 --  ============================================================================
@@ -121,7 +120,8 @@ project @PROJECT@ is
    --  =========================================================================
 
    package Builder is
-      for Global_Compilation_Switches ("Ada") use ("-fno-strict-aliasing", "-gnatwW");
+      for Global_Compilation_Switches ("Ada") use
+        ("-fno-strict-aliasing", "-gnatwW");
       for Executable ("main.adb") use "@PROJECT_LOWER@";
       for Switches ("Ada") use ("-j0", "-k", "-s", "-m", "-gnatQ");
 

@@ -1,12 +1,14 @@
 #  =============================================================================
-#  PLIK KONFIGURACYJNY SUBMODUŁÓW GIT (WZORZEC)
+#  PROJECT:          @PROJECT@
+#  AUTHOR:           @AUTHOR@
+#  EMAIL:            @EMAIL@
+#  GITHUB:           @GITHUB@
+#  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  Aby dodać submoduł do projektu, użyj w terminalu polecenia:
-#    git submodule add <URL_REPOZYTORIUM> <SCIEZKA_LOKALNA>
-#
-#  Przykład użycia:
-#    [submodule "my_submodule"]
-#        path = external/my_submodule
-#        url = https://github.com/example/my_submodule.git
-#        ignore = all
+#  DESCRIPTION:      Szablon konfiguracji submodułów Git dla projektu @PROJECT@.
+#  -----------------------------------------------------------------------------
+#  PATH:             .gitmodules
+#  CREATED:          @DATE@
 #  =============================================================================
+
+

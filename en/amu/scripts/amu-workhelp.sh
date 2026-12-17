@@ -1,56 +1,54 @@
 #!/usr/bin/env bash
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Guide to the 3 AMU lifecycle modes (COPY/CLONE, INSTALL, UPDATE).
+#  -----------------------------------------------------------------------------
+#  PATH:             en/amu/scripts/amu-workhelp.sh
+#  CREATED:          2026-12-14
+#  =============================================================================
+
 set -euo pipefail
 
-#  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
-#  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Przewodnik architektoniczny po trybach pracy instalatora
-#                    i cyklu życia AMU (COPY/CLONE, INSTALL, UPDATE).
-#  =============================================================================
-
 printf "\n\033[1;36m======================================================================\033[0m\n"
-printf "\033[1;36m  JAK DZIAŁA AMU FRAMEWORK — 3 TRYBY PRACY I CYKL ŻYCIA               \033[0m\n"
+printf "\033[1;36m  HOW AMU FRAMEWORK WORKS — 3 MODES & LIFECYCLE                       \033[0m\n"
 printf "\033[1;36m======================================================================\033[0m\n\n"
 
-# BLOK 1: Przegląd trybów pracy
-printf "\033[1;34m[BLOK 1/3] TRZY TRYBY PRACY INSTALATORA I ZARZĄDZANIA AMU:\033[0m\n"
+printf "\033[1;34m[BLOCK 1/3] THREE AMU OPERATION MODES:\033[0m\n"
 printf "  1. \033[1;33mCOPY / CLONE\033[0m  (make amu-clone | amu new | amu clone)\n"
-printf "     Tworzy nowy, czysty katalog ze źródłami AMU gotowymi do instalacji.\n"
+printf "     Creates a clean target directory with AMU sources ready to install.\n"
 printf "  2. \033[1;32mINSTALL\033[0m       (make amu-install)\n"
-printf "     Wdraża silnik AMU do katalogu i opcjonalnie buduje cały projekt Ady.\n"
+printf "     Deploys AMU Engine into a directory and optionally scaffolds an Ada project.\n"
 printf "  3. \033[1;36mUPDATE\033[0m        (make amu-update | make amu-upgrade)\n"
-printf "     Odświeża narzędzia w istniejącym projekcie z GitHuba bez dotykania kodu.\n\n"
+printf "     Refreshes tooling inside an existing project from GitHub without touching src/.\n\n"
 
-# BLOK 2: Dokładne działanie i efekty każdego trybu
-printf "\033[1;34m[BLOK 2/3] SZCZEGÓŁOWY PRZEBIEG I EFEKT KAŻDEGO TRYBU:\033[0m\n"
-printf "\033[1;33m  ▸ TRYB COPY / CLONE (Klonowanie szkieletu):\033[0m\n"
-printf "    • W repozytorium AMU sprawdza GitHuba (timeout 2s) i proponuje pull,\n"
-printf "      gdy pojawiła się nowsza wersja; poza repo pobiera AMU z GitHuba do /tmp.\n"
-printf "    • Waliduje ścieżkę, pokazuje zawartość przez 'tree' gdy katalog nie jest\n"
-printf "      pusty, odfiltrowuje śmieci (.git, .idea, dump/) i sprząta pliki /tmp.\n"
-printf "    • \033[32mEfekt:\033[0m świeży katalog gotowy na uruchomienie 'make amu-install'.\n\n"
+printf "\033[1;34m[BLOCK 2/3] DETAILED FLOW AND EFFECT OF EACH MODE:\033[0m\n"
+printf "\033[1;33m  ▸ COPY / CLONE MODE:\033[0m\n"
+printf "    • Inside AMU repo checks GitHub (2s timeout) and offers pull if newer;\n"
+printf "      outside repo clones latest AMU from GitHub into /tmp.\n"
+printf "    • Validates target path, previews non-empty folders via 'tree', strips .git/.idea.\n"
+printf "    • \033[32mResult:\033[0m fresh directory ready for 'make amu-install'.\n\n"
 
-printf "\033[1;32m  ▸ TRYB INSTALL (Instalacja i inicjalizacja projektu Ady):\033[0m\n"
-printf "    • Zapisuje cache w ~/.amu/, kopiuje moduły do amu/, tworzy .amu-meta,\n"
-printf "      amu/config-amu/amu-config.toml (auto-check co 7 dni) oraz sumy SHA-256.\n"
-printf "    • Usuwa pliki źródłowe samego repozytorium AMU (CHANGELOG/, .amu-repo).\n"
-printf "    • \033[1;37mCo staje się z AMU po inicjacji projektu Ada (krok [5/5]):\033[0m\n"
-printf "      Po wygenerowaniu Twojego projektu (Program CLI lub Biblioteka: src/,\n"
-printf "      data/configs/*.adc, tests/, ci.yml, Git + hooki) \033[36mAMU przestaje być\033[0m\n"
-printf "      \033[36minstalatorem, a staje się wbudowanym silnikiem automatyzacji\033[0m w amu/.\n"
-printf "      Udostępnia 45 poleceń 'make': budowanie, AUnit, SPARK L1-L3, GNATcov,\n"
-printf "      zrzuty dla AI, workflow Git, wydania 'make release' i auto-aktualizacje.\n\n"
+printf "\033[1;32m  ▸ INSTALL MODE:\033[0m\n"
+printf "    • Updates ~/.amu/ cache, installs modules into amu/, writes .amu-meta,\n"
+printf "      amu/config-amu/amu-config.toml (7-day auto-check), and SHA-256 checksums.\n"
+printf "    • Removes AMU source repo files (CHANGELOG/, .amu-repo) and switches to (AMU Engine).\n"
+printf "    • \033[1;37mAfter Ada scaffolding (Step [5/5]):\033[0m\n"
+printf "      Once your project is generated (Program or Library: src/, data/configs/*.adc,\n"
+printf "      tests/, ci.yml, Git + hooks), \033[36mAMU operates as an embedded automation engine\033[0m\n"
+printf "      providing 84 'make' targets: builds, AUnit, SPARK L1-L3, GNATcov, AI dumps.\n\n"
 
-printf "\033[1;36m  ▸ TRYB UPDATE (Bezpieczna aktualizacja w projekcie):\033[0m\n"
-printf "    • Porównuje wersję lokalną z GitHubem, pokazuje CHANGELOG nowej wersji\n"
-printf "      i blokuje niekompatybilny skok MAJOR bez potwierdzenia migracji.\n"
-printf "    • Pobiera nową wersję do /tmp i podmienia wyłącznie katalog amu/.\n"
-printf "    • \033[32mEfekt:\033[0m najnowsze narzędzia AMU i sumy SHA-256 — Twój kod w src/,\n"
-printf "      testy w tests/, dane w data/ oraz *.gpr pozostają w 100%% nietknięte.\n\n"
+printf "\033[1;36m  ▸ UPDATE MODE:\033[0m\n"
+printf "    • Compares local vs GitHub version, shows CHANGELOG, blocks unconfirmed MAJOR jumps.\n"
+printf "    • Fetches release to /tmp and updates ONLY amu/.\n"
+printf "    • \033[32mResult:\033[0m latest AMU Engine & SHA-256 — src/, tests/, data/, *.gpr stay untouched.\n\n"
 
-# BLOK 3: Szybka ściągawka sterowania
-printf "\033[1;34m[BLOK 3/3] PRZYDATNE POLECENIA UTRZYMANIA:\033[0m\n"
-printf "  • \033[36mmake amu-status\033[0m        — weryfikacja SHA-256, ustawień i wersji na GitHubie\n"
-printf "  • \033[36mmake amu-config-update\033[0m — zmiana interwału (7/14/30 dni lub wyłączenie)\n"
-printf "  • \033[36mmake amu-reinstall\033[0m     — naprawa modułów lub przełączenie języka (pl/en)\n"
+printf "\033[1;34m[BLOCK 3/3] USEFUL MAINTENANCE COMMANDS:\033[0m\n"
+printf "  • \033[36mmake amu-status\033[0m        — verify SHA-256 checksums, settings, and GH version\n"
+printf "  • \033[36mmake amu-config-update\033[0m — change check interval (7/14/30 days or disable)\n"
+printf "  • \033[36mmake amu-reinstall\033[0m     — repair modules or switch language (pl/en)\n"
 printf "\033[1;36m======================================================================\033[0m\n\n"

@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Nieblokujący sprawdzacz aktualizacji AMU z obsługą TOML i CHANGELOG.
+#  -----------------------------------------------------------------------------
+#  PATH:             scripts/amu-check-update.py
+#  CREATED:          2026-12-14
+#  =============================================================================
+
 """Nieblokujący sprawdzacz aktualizacji AMU z obsługą TOML, zegara i CHANGELOG."""
 
 import argparse

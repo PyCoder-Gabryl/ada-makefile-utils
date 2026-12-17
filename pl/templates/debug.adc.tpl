@@ -1,10 +1,12 @@
 --  ============================================================================
---  PROJECT:          @PROJECT@ Debug Configuration Pragmas
+--  PROJECT:          @PROJECT@
+--  AUTHOR:           @AUTHOR@
+--  EMAIL:            @EMAIL@
+--  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
 --  ----------------------------------------------------------------------------
 --  DESCRIPTION:      Pragmy diagnostyczne dla trybów "debug" oraz "validation".
---                    Wymusza deterministyczną inicjalizację skalarów oraz
---                    włącza pragmy Debug w kodzie źródłowym.
+--                    Inicjalizacja skalarów oraz włączenie instrukcji pragma Debug.
 --  ----------------------------------------------------------------------------
 --  PATH:             data/configs/debug.adc
 --  CREATED:          @DATE@

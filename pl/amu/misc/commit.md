@@ -1,7 +1,28 @@
+<!--
+================================================================================
+PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+AUTHOR:           PyCoder Gabryl
+EMAIL:            pycoder.gabryl@gmail.com
+GITHUB:           https://github.com/PyCoder-Gabryl/ada-makefile-utils
+LICENSE:          Apache License 2.0
+--------------------------------------------------------------------------------
+DESCRIPTION:      Konwencje commitów i wersjonowanie SemVer dla AMU.
+--------------------------------------------------------------------------------
+PATH:             pl/amu/misc/commit.md
+CREATED:          2026-12-14
+================================================================================
+-->
+
 # Conventional Commits & Semantic Versioning (SemVer)
 
-**Conventional Commits** to ogólnoświatowy standard formatowania wiadomości w systemie kontroli wersji Git. Pozwala na automatyczne generowanie rejestru zmian
-(*Changelog*) oraz bezobsługowe wyliczanie numeru wersji projektu zgodnie ze standardem **Semantic Versioning (SemVer)**.
+<p align="center">
+  <a href="https://www.conventionalcommits.org/"><img src="https://img.shields.io/badge/Conventional-Commits-blue.svg?style=for-the-badge" alt="Conventional Commits"></a>
+  <a href="https://semver.org/"><img src="https://img.shields.io/badge/SemVer-2.0.0-teal.svg?style=for-the-badge" alt="SemVer"></a>
+</p>
+
+**Conventional Commits** to ustandaryzowany format wiadomości w systemie kontroli
+wersji Git. Pozwala na czytelne rejestry zmian (*Changelog*) oraz spójne
+wersjonowanie projektu zgodnie ze standardem **Semantic Versioning (SemVer)**.
 
 ---
 
@@ -10,71 +31,57 @@
 Składnia pojedynczej wiadomości wygląda następująco:
 
 ```text
-<typ>(<opcjonalny_zakres>): <krótki_opis_zmiany>
+<prefiks>: <krótki_opis_zmiany>
 
 [opcjonalna_treść_rozwinięcia]
 
 [opcjonalna_stopka]
 ```
 
-### Przykłady:
+### Przykłady zgodne z hookiem `commit-msg`:
 
-* `feat: dodanie parsera plików TOML`
-* `fix(logger): naprawa dławienia logów w trybie multi-threading`
-* `docs: aktualizacja instrukcji instalacji w README`
-* `feat!: zmiana architektury API modułu sterowania` *(Breaking Change)*
-
----
-
-## 2. Tabela typów commitów i ich wpływ na wersję (SemVer)
-
-Standard **SemVer** zapisujemy w formacie **`MAJOR.MINOR.PATCH`** (w naszym projekcie z metadanymi Gita: `MAJOR.MINOR.PATCH+git.<hash>`).
-
-### Podstawowe typy (Standardowe):
-
-| Typ commitu              | Nazwa pełna              | Opis zastosowania                                                                                        | Wpływ na SemVer                |
-|:-------------------------|:-------------------------|:---------------------------------------------------------------------------------------------------------|:-------------------------------|
-| **`feat`**               | *Feature*                | Dodanie nowej funkcjonalności dla użytkownika / systemu.                                                 | **MINOR** (`0.1.0` -> `0.2.0`) |
-| **`fix`**                | *Bug Fix*                | Naprawa istniejącego błędu w kodzie źródłowym.                                                           | **PATCH** (`0.1.0` -> `0.1.1`) |
-| **`feat!`** / **`fix!`** | *Breaking Change*        | Zmiana wycofująca wsteczną kompatybilność (wymaga użycia wykrzyknika`!`).                                | **MAJOR** (`0.1.0` -> `1.0.0`) |
-| **`docs`**               | *Documentation*          | Modyfikacja dokumentacji (README, docstringi, pliki`.md`).                                               | Brak zmiany wersji             |
-| **`style`**              | *Formatting*             | Zmiany formatowania (spacje, wcięcia, autopep8/Black) – bez wpływu na logikę.                            | Brak zmiany wersji             |
-| **`refactor`**           | *Refactoring*            | Przebudowa struktury kodu bez zmiany jego działania i bez naprawy błędów.                                | Brak zmiany wersji             |
-| **`perf`**               | *Performance*            | Zmiana zoptymalizowana pod kątem wydajności (np. wektoryzacja NumPy, redukcja alokacji).                 | Brak zmiany wersji             |
-| **`test`**               | *Testing*                | Dodanie brakujących testów jednostkowych lub ich poprawa.                                                | Brak zmiany wersji             |
-| **`build`**              | *Build System*           | Zmiany w systemie budowania lub zewnętrznych zależnościach (`alire.toml.tpl`, `../../Makefile`, `pyproject.toml`). | Brak zmiany wersji             |
-| **`ci`**                 | *Continuous Integration* | Zmiany w skryptach automatyzacji CI/CD (np. GitHub Actions).                                             | Brak zmiany wersji             |
-| **`chore`**              | *Chore*                  | Rutynowe prace porządkowe nieprzystające do innych typów (np. zmiana`.gitignore.tpl`).                       | Brak zmiany wersji             |
-
-### Dodatkowe popularne typy rozszerzone:
-
-| Typ commitu                | Nazwa pełna        | Opis zastosowania                                                                                  | Wpływ na SemVer                             |
-|:---------------------------|:-------------------|:---------------------------------------------------------------------------------------------------|:--------------------------------------------|
-| **`add`**                  | *Add*              | Jawne dodanie nowych zasobów, modułów lub plików do projektu (często stosowane zamiennie z`feat`). | Brak zmiany (chyba że zmodyfikujesz reguły) |
-| **`revert`**               | *Revert*           | Cofnięcie zmian wprowadzonych przez wcześniejszy commit.                                           | Brak (lub zależny od cofanego typu)         |
-| **`deps`**                 | *Dependencies*     | Dodanie, usunięcie lub aktualizacja bibliotek i zależności zewnętrznych.                           | Brak zmiany                                 |
-| **`sec`** / **`security`** | *Security*         | Poprawka podatności i łatek bezpieczeństwa.                                                        | **PATCH** (jeśli ustawione jak `fix`)       |
-| **`types`**                | *Type Hints*       | Uzupełnienie lub zmiana adnotacji typów w kodzie (np. pod mypy).                                   | Brak zmiany                                 |
-| **`config`**               | *Configuration*    | Edycja plików konfiguracyjnych aplikacji (np.`logger.toml`, `.env`).                               | Brak zmiany                                 |
-| **`wip`**                  | *Work In Progress* | Tymczasowy commit roboczy w trakcie prac (stosowany tylko na gałęziach typu*feature*).             | Brak zmiany                                 |
+* `add: parser konfiguracji TOML z fallbackiem w src/configs`
+* `fix: obsługa pustego wejścia w module parsera`
+* `docs: aktualizacja instrukcji uruchomienia w README`
+* `refactor: wydzielenie czystej logiki domenowej do src/core`
 
 ---
 
-## 3. Zasady działania Semantic Versioning (SemVer)
+## 2. Tabela prefiksów commitów i wpływ na wersję (SemVer)
 
-Format wersji: **`MAJOR.MINOR.PATCH`**
+Standard **SemVer** zapisujemy w formacie **`MAJOR.MINOR.PATCH`** (np. `0.1.0`).
 
-1. **`MAJOR` (Główna wersja):** Podbijana, gdy wprowadzasz zmiany niekompatybilne z poprzednimi wersjami (*Breaking Changes*).
-2. **`MINOR` (Mniejsza wersja):** Podbijana, gdy dodajesz nową funkcjonalność (`feat`), która nie psuje istniejącego działania kodu.
-3. **`PATCH` (Poprawka):** Podbijana przy naprawie błędów (`fix`), które nie zmieniają sposobu korzystania z systemu.
+| Prefiks      | Znaczenie                | Zastosowanie w projekcie Ada / AMU                                      | Wpływ na SemVer |
+|:-------------|:-------------------------|:------------------------------------------------------------------------|:----------------|
+| **`add`**    | *Add / Feature*          | Dodanie nowego modułu, funkcji lub zasobu do projektu.                  | **MINOR**       |
+| **`fix`**    | *Bug Fix*                | Naprawa błędu w kodzie, kontraktach SPARK lub testach.                  | **PATCH**       |
+| **`docs`**   | *Documentation*          | Modyfikacja dokumentacji (`README`, `ROADMAP`, komentarze, `doc/`).     | Brak            |
+| **`test`**   | *Testing*                | Dodanie lub poprawa testów jednostkowych AUnit w `tests/`.              | Brak            |
+| **`refactor`** | *Refactoring*          | Przebudowa struktury kodu bez zmiany jego zachowania zewnętrznego.      | Brak            |
+| **`style`**  | *Formatting*             | Formatowanie (`make format` / `gnatpp`), 3 spacje, szerokość linii.     | Brak            |
+| **`perf`**   | *Performance*            | Optymalizacja wydajności lub ograniczenie zużycia stosu/pamięci.        | Brak            |
+| **`build`**  | *Build System*           | Zmiany w `Makefile`, `*.gpr`, `alire.toml` oraz konfiguracjach `.adc`.  | Brak            |
+| **`ci`**     | *Continuous Integration* | Zmiany w `.github/workflows/ci.yml` lub hookach Git.                    | Brak            |
+| **`chore`**  | *Chore*                  | Rutynowe porządki poza kodem (np. `.gitignore`, `.editorconfig`).       | Brak            |
+| **`revert`** | *Revert*                 | Cofnięcie zmian wprowadzonych przez wcześniejszy commit.                | Zależny         |
+| **`release`**| *Release*                | Wydanie nowej wersji (`make release LEVEL=patch|minor|major`).          | Zależny         |
+| **`bump`**   | *Version Bump*           | Podbicie numeru wersji w `VERSION`, `alire.toml` i `.cz.toml`.          | Techniczny      |
 
 ---
 
-## 4. Ściągawka skrótów JetBrains & macOS
+## 3. Zasady Semantic Versioning (SemVer)
 
-* **`Cmd + K`** – Otwórz okno Commit w PyCharm.
-* **`Cmd + Enter`** – Wykonaj commit (gdy fokus znajduje się w oknie Commit).
-* **`Cmd + Option + K`** – Wykonaj Commit i przejdź od razu do okna Push.
-* **`Option + F12`** – Otwórz / Zamknij terminal w PyCharm.
-* **`Cmd + Shift + O`** – Szybkie otwieranie dowolnego pliku (w tym ukrytych, np. `.git/hooks/post-commit`).
-* **`Cmd + Shift + K`** – Wyślij commity na zdalne repozytorium (*Push*) – pamiętaj o zaznaczeniu opcji **Push Tags**.
+1. **`MAJOR` (wersja główna):** podbijana przy zmianach łamiących wsteczną kompatybilność.
+2. **`MINOR` (wersja mniejsza):** podbijana przy dodaniu nowej funkcjonalności bez psucia API.
+3. **`PATCH` (poprawka):** podbijana przy naprawach błędów wstecznie kompatybilnych.
+
+---
+
+## 4. Ściągawka skrótów JetBrains (macOS)
+
+* **`Cmd + K`** — otwórz okno Commit.
+* **`Cmd + Enter`** — zatwierdź commit (gdy fokus jest w oknie Commit).
+* **`Cmd + Option + K`** — wykonaj Commit i przejdź do okna Push.
+* **`Option + F12`** — otwórz / zamknij wbudowany terminal.
+* **`Cmd + Shift + O`** — szybkie otwieranie dowolnego pliku (w tym ukrytych).
+* **`Cmd + Shift + K`** — wyślij commity na zdalne repozytorium (*Push*).

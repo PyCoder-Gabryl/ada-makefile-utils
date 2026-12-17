@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-set -euo pipefail
-
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Weryfikator parzystości strukturalnej i celów (pl/ vs en/).
+#  DESCRIPTION:      Weryfikator parzystości strukturalnej i celów Make (pl/ <-> en/).
+#  -----------------------------------------------------------------------------
+#  PATH:             scripts/amu-check-parity.sh
+#  CREATED:          2026-12-14
 #  =============================================================================
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -19,9 +24,9 @@ printf "======================================================================\0
 
 ERRORS=0
 
-printf "  [1/2] Porównanie drzewa plików...\n"
-PL_FILES=$(cd "$PL_DIR" && find . -type f | sort)
-EN_FILES=$(cd "$EN_DIR" && find . -type f | sort)
+printf "  [1/3] Porównanie drzewa plików...\n"
+PL_FILES=$(cd "$PL_DIR" && find . -type f ! -path '*/__pycache__/*' ! -name '*.pyc' ! -name '.DS_Store' | sort)
+EN_FILES=$(cd "$EN_DIR" && find . -type f ! -path '*/__pycache__/*' ! -name '*.pyc' ! -name '.DS_Store' | sort)
 
 DIFF_FILES=$(comm -3 <(echo "$PL_FILES") <(echo "$EN_FILES") || true)
 if [[ -z "$DIFF_FILES" ]]; then
@@ -31,7 +36,7 @@ else
     ERRORS=$((ERRORS + 1))
 fi
 
-printf "  [2/2] Porównanie celów Makefile w modułach tools/...\n"
+printf "  [2/3] Porównanie celów Makefile w modułach tools/...\n"
 PL_TARGETS=$(grep -h '^## ' "$PL_DIR/amu/tools/"*.mk | cut -d: -f1 | sed 's/^## //' | sort -u)
 EN_TARGETS=$(grep -h '^## ' "$EN_DIR/amu/tools/"*.mk | cut -d: -f1 | sed 's/^## //' | sort -u)
 
@@ -43,10 +48,38 @@ else
     ERRORS=$((ERRORS + 1))
 fi
 
+printf "  [3/3] Kontrola składni skryptów (.sh/.py) oraz nagłówków (AMU Builder)...\n"
+BAD_SCRIPTS=0
+while IFS= read -r shf; do
+    if ! bash -n "$shf" >/dev/null 2>&1; then
+        printf "        \033[31m[BŁĄD bash -n] %s\033[0m\n" "$shf"
+        BAD_SCRIPTS=$((BAD_SCRIPTS + 1))
+    fi
+done < <(find "$AMU_ROOT/scripts" "$PL_DIR/amu/scripts" "$EN_DIR/amu/scripts" -name "*.sh" | sort)
+
+while IFS= read -r pyf; do
+    if ! python3 -B -c "import ast, sys; ast.parse(open(sys.argv[1], encoding='utf-8').read())" "$pyf" >/dev/null 2>&1; then
+        printf "        \033[31m[BŁĄD ast.parse] %s\033[0m\n" "$pyf"
+        BAD_SCRIPTS=$((BAD_SCRIPTS + 1))
+    fi
+done < <(find "$AMU_ROOT/scripts" "$PL_DIR/amu/scripts" "$EN_DIR/amu/scripts" -name "*.py" | sort)
+
+ENG_PAT="^#[[:space:]]+PROJECT:.*\(AMU ""Engine\)"
+if grep -rnE "$ENG_PAT" "$AMU_ROOT/scripts" "$PL_DIR/amu" "$EN_DIR/amu" >/dev/null 2>&1; then
+    printf "        \033[31m[BŁĄD] Wykryto nagłówek (AMU Engine) w źródłach Buildera!\033[0m\n"
+    BAD_SCRIPTS=$((BAD_SCRIPTS + 1))
+fi
+
+if [[ $BAD_SCRIPTS -eq 0 ]]; then
+    printf "        \033[32m[OK] Składnia skryptów i nagłówki (AMU Builder) poprawne.\033[0m\n"
+else
+    ERRORS=$((ERRORS + BAD_SCRIPTS))
+fi
+
 echo "----------------------------------------------------------------------"
 if [[ $ERRORS -eq 0 ]]; then
-    printf "\033[32m==> SUKCES: Pełna zgodność parzystości między wersją PL i EN.\033[0m\n"
+    printf "\033[32m==> SUKCES: Pełna zgodność parzystości i składni PL/EN.\033[0m\n"
 else
-    printf "\033[31m==> BŁĄD: Wykryto niespójności w parzystości językowej!\033[0m\n" >&2
+    printf "\033[31m==> BŁĄD: Wykryto niespójności (liczba błędów: %s)!\033[0m\n" "$ERRORS" >&2
     exit 1
 fi

@@ -1,5 +1,5 @@
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
 #  AUTHOR:           PyCoder Gabryl
 #  EMAIL:            pycoder.gabryl@gmail.com
 #  GITHUB:           https://github.com/PyCoder-Gabryl
@@ -17,7 +17,8 @@ REPORTS_DIR := $(DUMP_DIR)/reports
 doctor:
 	$(call print_banner,make doctor)
 	@printf "$(C_BLUE)==> Diagnosing Ada / Alire development environment...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Checking system tools, GNAT toolchain, Git hooks, and platform SDK$(C_RESET)\n"
+	@printf "    $(C_GRAY)Checking system tools, GNAT toolchain, Git hooks, and platform "; \
+	printf "SDK$(C_RESET)\n"
 	@MISS=0; \
 	for t in alr git gh python3 fzf zip; do \
 		if command -v $$t >/dev/null 2>&1; then \
@@ -100,8 +101,10 @@ format:
 format-check:
 	$(call print_banner,make format-check)
 	$(call check_gpr)
-	@printf "$(C_BLUE)==> Verifying code style in Read-Only mode (-gnatyM120 + -gnatwe)...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Checking 3-space indent, comment spacing, and casing without editing files$(C_RESET)\n"
+	@printf "$(C_BLUE)==> Verifying code style in Read-Only mode (-gnatyM120 + "; \
+	printf "-gnatwe)...$(C_RESET)\n"
+	@printf "    $(C_GRAY)Checking 3-space indent, comment spacing, and casing without editing "; \
+	printf "files$(C_RESET)\n"
 	@alr exec gprbuild -- -u -f -c -P $(GPR_FILE) -cargs:Ada -gnatc -gnatwe
 	@printf "$(C_GREEN)==> Source code style matches project standards.$(C_RESET)\n"
 
@@ -125,7 +128,8 @@ metrics mt:
 	$(call print_banner,make metrics)
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> Analyzing code metrics and McCabe complexity (gnatmetric)...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Measuring lines, comments, and SPARK contracts -> $(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt$(C_RESET)\n"
+	@printf "    $(C_GRAY)Measuring lines, comments, and SPARK contracts -> "; \
+	printf "$(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
 	@alr exec gnatmetric -- -P $(GPR_FILE) --no-subprojects
 	@if [ -f "obj/debug/$(PROJECT_NAME)_metrics.txt" ]; then \
@@ -134,7 +138,8 @@ metrics mt:
 		mv -f "$(PROJECT_NAME)_metrics.txt" "$(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt"; \
 	fi
 	@cp -f obj/debug/metrix.xml "$(REPORTS_DIR)/metrix.xml" 2>/dev/null || true
-	@printf "$(C_GREEN)==> Metrics report saved to $(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt$(C_RESET)\n"
+	@printf "$(C_GREEN)==> Metrics report saved to "; \
+	printf "$(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt$(C_RESET)\n"
 
 ## stats-ada: Ada source code statistics in src/ and tests/
 stats-ada:

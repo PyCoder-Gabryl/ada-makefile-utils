@@ -1,13 +1,12 @@
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
 #  AUTHOR:           PyCoder Gabryl
 #  EMAIL:            pycoder.gabryl@gmail.com
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
 #  DESCRIPTION:      Główny, cienki plik Makefile (wspólny punkt wejścia PL/EN).
-#                    Main thin Makefile (shared PL/EN entry point).
-#                    Wykrywa tryb repozytorium AMU lub zainstalowany projekt Ady.
+#                    Wykrywa tryb repozytorium AMU Builder lub zainstalowany projekt Ady.
 #  -----------------------------------------------------------------------------
 #  PATH:             Makefile
 #  CREATED:          2026-12-14

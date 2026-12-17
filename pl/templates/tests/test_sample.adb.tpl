@@ -4,10 +4,10 @@
 --  EMAIL:            @EMAIL@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
---  ============================================================================
+--  ----------------------------------------------------------------------------
 --  DESCRIPTION:      Wzorcowy przypadek testowy AUnit dla @PROJECT@ (implementacja).
---                    Zawiera domyślną zieloną asercję weryfikującą uprząż.
---  ============================================================================
+--                    Zawiera domyślną asercję weryfikującą działanie uprzęży.
+--  ----------------------------------------------------------------------------
 --  PATH:             tests/test_sample.adb
 --  CREATED:          @DATE@
 --  ============================================================================

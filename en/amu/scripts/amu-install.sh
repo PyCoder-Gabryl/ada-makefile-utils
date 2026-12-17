@@ -1,4 +1,17 @@
 #!/usr/bin/env bash
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Universal bilingual AMU framework installer (PL/EN).
+#  -----------------------------------------------------------------------------
+#  PATH:             en/amu/scripts/amu-install.sh
+#  CREATED:          2026-12-14
+#  =============================================================================
+
 set -euo pipefail
 
 #  =============================================================================
@@ -16,8 +29,10 @@ TARGET_DIR="$(cd "$RAW_TARGET" && pwd -P)"
 CACHE_DIR="$HOME/.amu"
 VERSION_VAL="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.0.0")"
 
+AMU_ROLE_LBL="AMU Engine"
+[[ -f "$AMU_ROOT/.amu-repo" ]] && AMU_ROLE_LBL="AMU Builder"
 printf "\033[1;36m╔══════════════════════════════════════════════════════════════════════════════╗\n"
-printf "║               Ada Makefile Utils Framework (AMU v%s)                      ║\n" "$VERSION_VAL"
+printf "║         Ada Makefile Utils Framework (%-11s)  v%-5s                 ║\n" "$AMU_ROLE_LBL" "$VERSION_VAL"
 printf "║         Uniwersalny instalator / Universal Framework Installer               ║\n"
 printf "╚══════════════════════════════════════════════════════════════════════════════╝\033[0m\n\n"
 
@@ -253,6 +268,34 @@ p.write_text("\n".join(lines) + "\n", encoding="utf-8")
 PY
 fi
 
+python3 - "$TARGET_DIR/amu" "$TARGET_DIR/Makefile" <<'PY' || true
+import sys
+from pathlib import Path
+amu_dir = Path(sys.argv[1])
+mk_file = Path(sys.argv[2])
+src_tag = "(AMU " + "Builder)"
+dst_tag = "(AMU " + "Engine)"
+def conv(fp: Path, is_root: bool = False) -> None:
+    if not fp.is_file():
+        return
+    try:
+        txt = fp.read_text(encoding="utf-8")
+    except Exception:
+        return
+    nt = txt.replace(src_tag, dst_tag)
+    if not is_root:
+        nt = nt.replace("PATH:             pl/amu/", "PATH:             amu/")
+        nt = nt.replace("PATH:             en/amu/", "PATH:             amu/")
+        nt = nt.replace("PATH:             scripts/", "PATH:             amu/scripts/")
+    if nt != txt:
+        fp.write_text(nt, encoding="utf-8")
+for item in amu_dir.rglob("*"):
+    if item.is_file() and item.suffix in (".mk", ".sh", ".py", ".githook", ".md", ""):
+        conv(item)
+if mk_file.is_file() and not (mk_file.parent / '.amu-repo').is_file():
+    conv(mk_file, is_root=True)
+PY
+
 (
     cd "$TARGET_DIR/amu"
     if command -v shasum >/dev/null 2>&1; then
@@ -302,7 +345,7 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     rm -f "$TARGET_DIR/.amu-repo" "$TARGET_DIR/feat:" 2>/dev/null || true
     rm -rf "$TARGET_DIR/.git" "$TARGET_DIR/CHANGELOG"
     rm -f "$TARGET_DIR/VERSION" "$TARGET_DIR/README.md" "$TARGET_DIR/ROADMAP.md" "$TARGET_DIR/ROADMAP_EN.md" "$TARGET_DIR/road.md" "$TARGET_DIR/README_EN.md" \
-          "$TARGET_DIR/NOTICE" "$TARGET_DIR/LICENSE" "$TARGET_DIR/.gitignore" \
+          "$TARGET_DIR/NOTICE" "$TARGET_DIR/LICENSE" "$TARGET_DIR/LICENSE_PL.md" "$TARGET_DIR/.gitignore" \
           "$TARGET_DIR/CONTRIBUTING.md" "$TARGET_DIR/.cz.toml" 2>/dev/null || true
 
     if [[ "$SELECTED_LANG" == "pl" ]]; then
@@ -396,7 +439,7 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
 Data operacji   : $(date '+%Y-%m-%d %H:%M:%S')
 Katalog projektu: $TARGET_DIR
 Wersja AMU      : v$VERSION_VAL ($SELECTED_LANG)
-Typ projektu    : $(grep -qi '^[[:space:]]*library[[:space:]]\+project' "$TARGET_DIR"/*.gpr 2>/dev/null && echo "library" || echo "program")
+Typ projektu    : $(grep -qiE '^[[:space:]]*library[[:space:]]+project' "$TARGET_DIR"/*.gpr 2>/dev/null && echo "library" || echo "program")
 INSTREP
     printf "\n\033[1;32m╔══════════════════════════════════════════════════════════════════════╗\n"
     if [[ "$SELECTED_LANG" == "pl" ]]; then

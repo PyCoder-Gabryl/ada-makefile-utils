@@ -1,5 +1,8 @@
 --  ============================================================================
---  PROJECT:          @PROJECT@ SPARK Configuration Pragmas
+--  PROJECT:          @PROJECT@
+--  AUTHOR:           @AUTHOR@
+--  EMAIL:            @EMAIL@
+--  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
 --  ----------------------------------------------------------------------------
 --  DESCRIPTION:      Pragmy formalnej weryfikacji SPARK (gnatprove).

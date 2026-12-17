@@ -1,11 +1,30 @@
+<!--
+================================================================================
+PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+AUTHOR:           PyCoder Gabryl
+EMAIL:            pycoder.gabryl@gmail.com
+GITHUB:           https://github.com/PyCoder-Gabryl/ada-makefile-utils
+LICENSE:          Apache License 2.0
+--------------------------------------------------------------------------------
+DESCRIPTION:      Główna dokumentacja frameworka AMU Builder (PL).
+--------------------------------------------------------------------------------
+PATH:             README.md
+CREATED:          2026-12-14
+================================================================================
+-->
+
+<p align="right">🇵🇱 <strong>Polski</strong> &nbsp;|&nbsp; <a href="README_EN.md">🇬🇧 English</a></p>
+
 # Ada Makefile Utils Framework (AMU)
 
-[![Ada 2022](https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada)](https://learn.adacore.com/)
-[![SPARK](https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge)](https://www.adacore.com/about-spark)
-[![Alire](https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge)](https://alire.ada.dev/)
-[![License](https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-macOS_%7C_Linux_%7C_Windows-lightgrey.svg?style=for-the-badge)](#)
-[![Version](https://img.shields.io/badge/Version-2.2.1-brightgreen.svg?style=for-the-badge)](VERSION)
+<p align="center">
+  <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a>
+  <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a><br>
+  <a href="https://alire.ada.dev/"><img src="https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge" alt="Alire"></a>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.2.2-brightgreen.svg?style=for-the-badge" alt="Version 2.2.2"></a><br>
+  <a href="#-wymagania-i-platformy"><img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux_(Win_WIP)-lightgrey.svg?style=for-the-badge" alt="Platform"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
+</p>
 
 > **Ada Makefile Utils Framework (AMU)** to modułowy system inżynierski, generator szablonów oraz centrum automatyzacji budowania i weryfikacji jakości kodu dla języka **Ada 2022** i **SPARK**.
 > Zaprojektowany z myślą o najwyższym rygorze technicznym, formalnym dowodzeniu braku błędów czasu wykonania (AoRTE), pełnej dyscyplinie Git oraz bezpiecznej pracy wielostanowiskowej.
@@ -32,10 +51,18 @@
 6. [Wielopoziomowy system pomocy i edukacji](#-wielopoziomowy-system-pomocy-i-edukacji)
    - [Kokpit główny i nawigacja](#kokpit-główny-i-nawigacja)
    - [Przewodniki cyklu życia (workflow)](#przewodniki-cyklu-życia-workflow)
-7. [Katalog poleceń Make (46 celów)](#-katalog-poleceń-make-42-cele)
+7. [Katalog poleceń Make (84 celów)](#-katalog-poleceń-make-84-celów)
 8. [Dyscyplina Git i workflow wielomaszynowy](#-dyscyplina-git-i-workflow-wielomaszynowy)
 9. [Podsystem zrzutów kontekstu dla AI (dump-txt/)](#-podsystem-zrzutów-kontekstu-dla-ai-dump-txt)
 10. [Licencja i autor](#-licencja-i-autor)
+
+---
+
+## 🖥 Wymagania i platformy
+
+- **W pełni wspierane:** **macOS** (ARM64 / Intel) oraz **Linux**.
+- **W trakcie prac (WIP):** **Windows** (obsługa PowerShell/MSYS2, `.exe`, sum kontrolnych i flag linkera wymaga dopracowania — szczegóły w [ROADMAP.md](ROADMAP.md)).
+- **Narzędzia podstawowe:** `alr` (Alire), `gprbuild`, `gnatprove`, `git`, `python3`, `make`; opcjonalnie: `gnatcov`, `gnatpp`, `gnatmetric`, `gh`, `fzf`, `tree`.
 
 ---
 
@@ -49,7 +76,7 @@ AMU Framework powstał z potrzeby przeniesienia sprawdzonych, rygorystycznych wz
 - **Styl i formatowanie:** Rygorystyczny standard 3 spacji wcięcia (`-gnaty3`), zakaz tabulacji (`-gnatyh`), limit linii 120 znaków (`-gnatyM120`), czysty UTF-8 (`-gnatW8`).
 - **Dyscyplina kompilatora:** Traktowanie ostrzeżeń jako błędów krytycznych (`-gnatwe`), pełna walidacja zmiennych (`-gnatVa`), sprawdzanie stosu (`-fstack-check`).
 - **Separacja odpowiedzialności:** Ścisły podział na publiczne specyfikacje (`.ads`) i implementacje (`.adb`), zero I/O w modułach czystej domeny (`src/core/`).
-- **Wieloplatformowość:** Natywna obsługa macOS (Apple Silicon ARM64 / Intel, LLDB, automatyczne flagi CommandLineTools SDK), Linuxa (GDB, GNU ld) oraz Windowsa.
+- **Wieloplatformowość:** Natywna i w pełni przetestowana obsługa **macOS** (Apple Silicon ARM64 / Intel, LLDB, flagi CommandLineTools SDK) oraz **Linuxa** (GDB, GNU ld). *Wsparcie **Windowsa** jest obecnie eksperymentalne (WIP) i wymaga dalszego dopracowania (patrz [ROADMAP.md](ROADMAP.md)).*
 
 ### Architektura dwutrybowa
 
@@ -69,7 +96,7 @@ Cienki plik `Makefile` automatycznie wykrywa kontekst uruchomienia:
        │     TRYB ROZWOJOWY AMU          │   │      ZAINSTALOWANY PROJEKT      │
        │                                 │   │                                 │
        │  Ładuje: scripts/amu-dev.mk     │   │  Ładuje: amu/tools/00..08.mk    │
-       │  Cele: amu-install, amu-clone,  │   │  Cele: 46 celów wytwórcze,       │
+       │  Cele: amu-install, amu-clone,  │   │  Cele: 84 celów wytwórczych,       │
        │        amu-status, test-pl/en,  │   │        testowe, jakościowe,     │
        │        check-parity             │   │        SPARK, zrzuty i pomoc    │
        └─────────────────────────────────┘   └─────────────────────────────────┘
@@ -283,7 +310,7 @@ AMU posiada 4 uzupełniające się warstwy dokumentacji wbudowane bezpośrednio 
 
 ```bash
 make help             # [1] Zgrupowany, kolorowy kokpit poleceń z sekcjami [1]..[7]
-make help-all         # [2] Pełna alfabetyczna lista WSZYSTKICH 46 poleceń
+make help-all         # [2] Pełna alfabetyczna lista WSZYSTKICH 84 poleceń
 make help-tui         # [3] Interaktywna wyszukiwarka TUI oparta o fzf z podglądem na żywo
 make help-all-paged   # [4] Ciągły wydruk całej dokumentacji przez pager (less -RFX)
 ```
@@ -316,7 +343,7 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 
 ---
 
-## 📋 Katalog poleceń Make (46 celów)
+## 📋 Katalog poleceń Make (84 celów)
 
 ### 🔹 [01-init] Inicjacja projektu i modułów
 | Polecenie | Opis |
@@ -464,8 +491,11 @@ make dump-full COMPACT=1
 
 ## 📄 Licencja i autor
 
-- **Projekt:** Ada Makefile Utils Framework (AMU v2.2.1)
-- **Autor:** PyCoder Gabryl (PyCoder Labs)
-- **E-mail:** `pycoder.gabryl@gmail.com`
-- **GitHub:** [https://github.com/PyCoder-Gabryl](https://github.com/PyCoder-Gabryl)
-- **Licencja:** Apache License 2.0 — szczegóły w pliku [LICENSE](LICENSE) oraz [NOTICE](NOTICE).
+| Atrybut | Szczegóły |
+| :--- | :--- |
+| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.2.2` |
+| **Autor** | PyCoder Gabryl *(PyCoder Labs)* |
+| **E-mail** | `pycoder.gabryl@gmail.com` |
+| **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |
+| **Licencja** | [Apache License 2.0](LICENSE) · [Tłumaczenie PL (informacyjne)](LICENSE_PL.md) · [NOTICE](NOTICE) |
+| **Wsparcie OS** | macOS (Apple Silicon / Intel) · Linux *(Windows: w fazie rozwojowej / WIP)* |

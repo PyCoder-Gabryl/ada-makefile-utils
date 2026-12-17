@@ -1,4 +1,17 @@
 #!/usr/bin/env bash
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Smart AMU framework cloner (from local repository, GitHub, or cache).
+#  -----------------------------------------------------------------------------
+#  PATH:             en/amu/scripts/amu-clone.sh
+#  CREATED:          2026-12-14
+#  =============================================================================
+
 set -euo pipefail
 
 #  =============================================================================
@@ -68,15 +81,15 @@ if [[ -f "$CANDIDATE_ROOT/.amu-repo" && -d "$CANDIDATE_ROOT/pl/templates" && -d 
     LOCAL_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.2.2")"
 
     if command -v python3 >/dev/null 2>&1; then
-        printf "\033[90m==> Sprawdzanie aktualności lokalnego repozytorium AMU (v%s) na GitHubie...\033[0m\n" "$LOCAL_VER"
+        printf "\033[90m==> Checking local AMU repository (v%s) against GitHub...\033[0m\n" "$LOCAL_VER"
         RES="$(check_remote_version "$LOCAL_VER" || echo "OFFLINE|$LOCAL_VER|")"
         ST="$(printf '%s' "$RES" | cut -d'|' -f1)"
         REM_V="$(printf '%s' "$RES" | cut -d'|' -f3)"
 
         if [[ "$ST" == "CURRENT" ]]; then
-            printf "\033[32m    [OK] Lokalne źródła AMU są aktualne (v%s = GitHub v%s).\033[0m\n" "$LOCAL_VER" "$REM_V"
+            printf "\033[32m    [OK] Local AMU sources are up to date (v%s = GitHub v%s).\033[0m\n" "$LOCAL_VER" "$REM_V"
         elif [[ "$ST" == "UPDATE" ]]; then
-            printf "\n\033[1;33mUWAGA: Na GitHubie jest nowsza wersja AMU!\033[0m (lokalna: v%s -> GitHub: v%s)\n" "$LOCAL_VER" "$REM_V"
+            printf "\n\033[1;33mNOTICE: A newer AMU version is available on GitHub!\033[0m (local: v%s -> GitHub: v%s)\n" "$LOCAL_VER" "$REM_V"
             python3 - "$RAW_BASE_URL/CHANGELOG/changelog-$REM_V.txt" <<'PY' 2>/dev/null || true
 import sys, urllib.request, ssl, subprocess
 url = sys.argv[1]
@@ -95,52 +108,52 @@ if txt:
     print('\n\033[36m' + txt + '\033[0m\n')
 PY
             if [[ -d "$AMU_ROOT/.git" ]] && [[ -z "$(git -C "$AMU_ROOT" status --porcelain 2>/dev/null)" ]]; then
-                printf "\033[1;36mCzy zaktualizować lokalne repozytorium (git pull --rebase) przed klonowaniem? [T/n]: \033[0m"
+                printf "\033[1;36mUpdate local repository (git pull --rebase) before cloning? [Y/n]: \033[0m"
                 read -r upd_repo || upd_repo=""
                 case "$upd_repo" in
-                    n|N|nie|no) printf "    Pominięto aktualizację — klonowanie wersji v%s.\n" "$LOCAL_VER" ;;
+                    n|N|nie|no) printf "    Update skipped — cloning local v%s.\n" "$LOCAL_VER" ;;
                     *)
                         if git -C "$AMU_ROOT" pull --rebase origin main; then
-                            printf "\033[32m    [OK] Repozytorium zaktualizowane do v%s.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "$REM_V")"
+                            printf "\033[32m    [OK] Repository updated to v%s.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "$REM_V")"
                         else
-                            printf "\033[33m    [UWAGA] Aktualizacja nie powiodła się — klonowanie z lokalnej wersji v%s.\033[0m\n" "$LOCAL_VER"
+                            printf "\033[33m    [WARN] Pull failed — cloning local v%s.\033[0m\n" "$LOCAL_VER"
                         fi
                         ;;
                 esac
             else
-                printf "\033[33m    Uwaga: repozytorium ma niezatwierdzone zmiany — automatyczny pull pominięty.\033[0m\n"
-                printf "\033[1;36mCzy klonować mimo to z lokalnej wersji (v%s)? [T/n]: \033[0m" "$LOCAL_VER"
+                printf "\033[33m    Note: repository has uncommitted changes — auto-pull skipped.\033[0m\n"
+                printf "\033[1;36mClone from local version (v%s) anyway? [Y/n]: \033[0m" "$LOCAL_VER"
                 read -r cont_dirty || cont_dirty=""
                 case "$cont_dirty" in
-                    n|N|nie|no) printf "Przerwano.\n"; exit 0 ;;
+                    n|N|nie|no) printf "Aborted.\n"; exit 0 ;;
                 esac
             fi
         else
-            printf "\033[33m    [UWAGA] Brak połączenia z GitHubem lub timeout — nie można sprawdzić nowszej wersji.\033[0m\n"
-            printf "\033[1;36mCzy klonować z obecnej lokalnej wersji (v%s)? [T/n]: \033[0m" "$LOCAL_VER"
+            printf "\033[33m    [WARN] Offline or GitHub timeout — cannot check remote version.\033[0m\n"
+            printf "\033[1;36mClone from current local version (v%s)? [Y/n]: \033[0m" "$LOCAL_VER"
             read -r cont_off || cont_off=""
             case "$cont_off" in
-                n|N|nie|no) printf "Przerwano.\n"; exit 0 ;;
+                n|N|nie|no) printf "Aborted.\n"; exit 0 ;;
             esac
         fi
     fi
 else
     # Wywołanie spoza źródłowego repozytorium AMU (np. z zainstalowanego projektu lub globalnie)
     WORKSPACE="${AMU_WORKSPACE:-$PWD}"
-    printf "\n\033[33mInformacja:\033[0m Nie znajdujesz się w repozytorium źródłowym AMU z GitHuba.\n"
-    printf "\033[36m==> Pobieranie najnowszej wersji AMU z GitHuba do katalogu tymczasowego...\033[0m\n"
+    printf "\n\033[33mInfo:\033[0m You are outside the AMU GitHub source repository.\n"
+    printf "\033[36m==> Fetching latest AMU from GitHub into temporary directory...\033[0m\n"
     TEMP_CLONE_SRC="$(mktemp -d /tmp/amu-src-XXXXXX)"
 
     if GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_GIT" "$TEMP_CLONE_SRC" >/dev/null 2>&1; then
         AMU_ROOT="$TEMP_CLONE_SRC"
-        printf "\033[32m    [OK] Pobrano AMU v%s z GitHuba.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.2.2")"
+        printf "\033[32m    [OK] Fetched AMU v%s from GitHub.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.2.2")"
     elif [[ -d "$CACHE_DIR/pl/templates" && -d "$CACHE_DIR/en/templates" ]]; then
-        printf "\033[33m    [UWAGA] Nie udało się pobrać z GitHuba (brak sieci).\033[0m\n"
+        printf "\033[33m    [WARN] Failed to fetch from GitHub (offline).\033[0m\n"
         CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "cache")"
-        printf "\033[1;36mCzy sklonować z lokalnego cache ~/.amu (v%s)? [T/n]: \033[0m" "$CACHE_VER"
+        printf "\033[1;36mClone from local ~/.amu cache (v%s)? [Y/n]: \033[0m" "$CACHE_VER"
         read -r use_cache || use_cache=""
         case "$use_cache" in
-            n|N|nie|no) printf "Przerwano.\n"; exit 0 ;;
+            n|N|nie|no) printf "Aborted.\n"; exit 0 ;;
         esac
         cp -Rf "$CACHE_DIR/pl" "$TEMP_CLONE_SRC/"
         cp -Rf "$CACHE_DIR/en" "$TEMP_CLONE_SRC/"
@@ -151,7 +164,7 @@ else
         printf 'AMU_REPO=1\nAMU_VERSION=%s\n' "$CACHE_VER" > "$TEMP_CLONE_SRC/.amu-repo"
         AMU_ROOT="$TEMP_CLONE_SRC"
     else
-        printf "\033[31mBŁĄD: Brak sieci oraz brak lokalnego cache w ~/.amu.\033[0m\n" >&2
+        printf "\033[31mERROR: Offline and no local cache found in ~/.amu.\033[0m\n" >&2
         exit 1
     fi
 fi
@@ -205,10 +218,10 @@ while true; do
         DEST_RAW="$DEST_ARG"
         DEST_ARG=""
     else
-        printf "\n\033[1;36mKatalog nowego projektu / New project directory:\033[0m\n"
-        printf "  \033[90m• sama nazwa (np. moj-proj)  -> utworzy w %s/\033[0m\n" "$WORKSPACE"
-        printf "  \033[90m• ścieżka względna (np. ../x) -> względem %s\033[0m\n" "$PWD"
-        printf "  \033[90m• pełna ścieżka (np. /tmp/x)  -> bezpośrednio lub [Enter]\033[0m\n"
+        printf "\n\033[1;36mNew project directory:\033[0m\n"
+        printf "  \033[90m• name only (e.g. my-proj)   -> created in %s/\033[0m\n" "$WORKSPACE"
+        printf "  \033[90m• relative path (e.g. ../x)  -> relative to %s\033[0m\n" "$PWD"
+        printf "  \033[90m• full path (e.g. /tmp/x)    -> directly or [Enter]\033[0m\n"
         printf "\033[1;36m  [%s]: \033[0m" "$DEFAULT_DEST"
         read -r input || input=""
         DEST_RAW="${input:-$DEFAULT_DEST}"
@@ -216,7 +229,7 @@ while true; do
 
     DEST_RAW="$(printf '%s' "$DEST_RAW" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
     if [[ -z "$DEST_RAW" ]]; then
-        printf "\n\033[31mBŁĄD: Ścieżka nie może być pusta.\033[0m\n" >&2
+        printf "\n\033[31mERROR: Path cannot be empty.\033[0m\n" >&2
         continue
     fi
 
@@ -246,7 +259,7 @@ while true; do
     done
 
     if [[ ! -d "$ANC" ]]; then
-        printf "\n\033[31mBŁĄD: Ścieżka nadrzędna '%s' nie jest katalogiem.\033[0m\n" "$ANC" >&2
+        printf "\n\033[31mERROR: Parent path '%s' is not a directory.\033[0m\n" "$ANC" >&2
         continue
     fi
 
@@ -262,17 +275,17 @@ while true; do
     fi
 
     if [[ -e "$DEST_ABS" && ! -d "$DEST_ABS" ]]; then
-        printf "\n\033[31mBŁĄD: '%s' istnieje i nie jest katalogiem.\033[0m\n" "$DEST_ABS" >&2
+        printf "\n\033[31mERROR: '%s' exists and is not a directory.\033[0m\n" "$DEST_ABS" >&2
         continue
     fi
 
     if [[ ! -d "$DEST_ABS" && ! -w "$ANC_REAL" ]]; then
-        printf "\n\033[31mBŁĄD: Brak uprawnień zapisu w katalogu '%s' (niepoprawna ścieżka docelowa '%s').\033[0m\n" "$ANC_REAL" "$DEST_ABS" >&2
+        printf "\n\033[31mERROR: No write permission in '%s' (invalid target '%s').\033[0m\n" "$ANC_REAL" "$DEST_ABS" >&2
         continue
     fi
 
     if [[ "$DEST_ABS" == "/" || "$DEST_ABS" == "$HOME" || "$DEST_ABS" == "$HOME/Documents" || "$DEST_ABS" == "$HOME/Desktop" || "$DEST_ABS" == "$WORKSPACE" || "$DEST_ABS" == "$AMU_ROOT" || "$DEST_ABS" == "$AMU_ROOT"/* ]]; then
-        printf "\n\033[31mBŁĄD KRYTYCZNY: Ścieżka '%s' jest chroniona lub leży wewnątrz źródłowego AMU! Operacja zablokowana.\033[0m\n" "$DEST_ABS" >&2
+        printf "\n\033[31mCRITICAL ERROR: Path '%s' is protected or inside AMU source! Operation blocked.\033[0m\n" "$DEST_ABS" >&2
         continue
     fi
 
@@ -281,14 +294,14 @@ while true; do
     REMOVED_COUNT=0
     REMOVED_PREVIEW=""
     if [[ -d "$DEST_ABS" ]] && [[ -n "$(ls -A "$DEST_ABS" 2>/dev/null)" ]]; then
-        printf "\n\033[33m⚠️  UWAGA: Katalog nie jest pusty:\033[0m %s\n" "$DEST_ABS"
-        printf "\033[1;36mCzy wyświetlić jego zawartość? [t/N]: \033[0m"
+        printf "\n\033[33m⚠️  WARNING: Directory is not empty:\033[0m %s\n" "$DEST_ABS"
+        printf "\033[1;36mDisplay directory contents? [y/N]: \033[0m"
         read -r show_ans || show_ans=""
         case "$show_ans" in
             t|T|tak|Tak|y|Y|yes)
-                printf "\033[1;36mCzy rozwinąć zawartość podkatalogów? [t/N]: \033[0m"
+                printf "\033[1;36mExpand subdirectories? [y/N]: \033[0m"
                 read -r expand_ans || expand_ans=""
-                printf "\n\033[90m--- Zawartość: %s ---\033[0m\n" "$DEST_ABS"
+                printf "\n\033[90m--- Contents: %s ---\033[0m\n" "$DEST_ABS"
                 if command -v tree >/dev/null 2>&1; then
                     case "$expand_ans" in
                         t|T|tak|Tak|y|Y|yes) tree -a --dirsfirst "$DEST_ABS" || true ;;
@@ -305,17 +318,17 @@ while true; do
         esac
 
         while true; do
-            printf "\033[1;36mWybierz działanie:\033[0m\n"
-            printf "  \033[31m[1]\033[0m Wyczyść katalog CAŁKOWICIE i nadpisz (skopiuj tu AMU)\n"
-            printf "  \033[32m[2]\033[0m Wybierz inny katalog\n"
+            printf "\033[1;36mChoose an action:\033[0m\n"
+            printf "  \033[31m[1]\033[0m Wipe directory COMPLETELY and overwrite (copy AMU here)\n"
+            printf "  \033[32m[2]\033[0m Choose another directory\n"
             printf "  \033[90m--------------------------------------------------------\033[0m\n"
-            printf "  \033[90m[0]\033[0m Przerwij działanie\n"
-            printf "\033[1;36mWybór [1]: \033[0m"
+            printf "  \033[90m[0]\033[0m Abort\n"
+            printf "\033[1;36mChoice [1]: \033[0m"
             read -r act || act=""
             act="${act:-1}"
             case "$act" in
                 1)
-                    printf "\n\033[1;31mAby potwierdzić CAŁKOWITE USUNIĘCIE, wpisz KASUJ lub DELETE:\033[0m "
+                    printf "\n\033[1;31mTo confirm COMPLETE WIPE, type DELETE or KASUJ:\033[0m "
                     read -r confirm || confirm=""
                     if [[ "$confirm" == "KASUJ" || "$confirm" == "DELETE" ]]; then
                         WAS_CLEANED=1
@@ -329,13 +342,13 @@ while true; do
                         find "$DEST_ABS" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
                         break
                     else
-                        printf "\033[33mNie wpisano KASUJ — anulowano czyszczenie.\033[0m\n\n"
+                        printf "\033[33mConfirmation mismatch — wipe canceled.\033[0m\n\n"
                         continue
                     fi
                     ;;
                 2) NEED_NEW_PATH=1; break ;;
-                0|q|Q|exit|abort|przerwij) printf "\nPrzerwano działanie.\n"; exit 0 ;;
-                *) printf "\033[33mNieprawidłowy wybór '%s'. Wybierz 1, 2 lub 0.\033[0m\n\n" "$act"; continue ;;
+                0|q|Q|exit|abort|przerwij) printf "\nAborted.\n"; exit 0 ;;
+                *) printf "\033[33mInvalid choice '%s'. Select 1, 2, or 0.\033[0m\n\n" "$act"; continue ;;
             esac
         done
     fi
@@ -346,29 +359,29 @@ done
 
 AMU_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.2.2")"
 if [[ "$WAS_CLEANED" -eq 1 ]]; then
-    CLONE_MODE="Nadpisanie po wyczyszczeniu ($REMOVED_COUNT poz.: $REMOVED_PREVIEW)"
+    CLONE_MODE="Overwrite after wipe ($REMOVED_COUNT poz.: $REMOVED_PREVIEW)"
 elif [[ -d "$DEST_ABS" ]]; then
-    CLONE_MODE="Zapis do pustego katalogu"
+    CLONE_MODE="Write to empty directory"
 else
-    CLONE_MODE="Utworzenie nowego katalogu"
+    CLONE_MODE="Create new directory"
 fi
 
 printf "\n\033[1;36m======================================================================\033[0m\n"
-printf "\033[1;36m  KLONOWANIE FRAMEWORKA AMU (v%s)\033[0m\n" "$AMU_VER"
+printf "\033[1;36m  CLONING AMU FRAMEWORK (v%s)\033[0m\n" "$AMU_VER"
 printf "\033[1;36m======================================================================\033[0m\n"
-printf "  \033[90mŹródło :\033[0m %s\n" "$AMU_ROOT"
-printf "  \033[90mCel    :\033[0m \033[1;37m%s\033[0m\n" "$DEST_ABS"
-printf "  \033[90mTryb   :\033[0m %s\n" "$CLONE_MODE"
+printf "  \033[90mSource :\033[0m %s\n" "$AMU_ROOT"
+printf "  \033[90mTarget :\033[0m \033[1;37m%s\033[0m\n" "$DEST_ABS"
+printf "  \033[90mMode   :\033[0m %s\n" "$CLONE_MODE"
 printf "\033[90m----------------------------------------------------------------------\033[0m\n\n"
 
-printf "\033[1;34m[1/3] Przygotowanie katalogu docelowego...\033[0m\n"
+printf "\033[1;34m[1/3] Preparing target directory...\033[0m\n"
 if [[ "$WAS_CLEANED" -eq 1 ]]; then
-    printf "      • Usunięto starą zawartość (%s poz.: %s) \033[1;32m[OK]\033[0m\n" "$REMOVED_COUNT" "$REMOVED_PREVIEW"
+    printf "      • Removed old contents (%s poz.: %s) \033[1;32m[OK]\033[0m\n" "$REMOVED_COUNT" "$REMOVED_PREVIEW"
 fi
 mkdir -p "$DEST_ABS"
-printf "      • Katalog docelowy jest pusty i gotowy do zapisu \033[1;32m[OK]\033[0m\n\n"
+printf "      • Target directory is empty and ready \033[1;32m[OK]\033[0m\n\n"
 
-printf "\033[1;34m[2/3] Kopiowanie komponentów frameworka AMU...\033[0m\n"
+printf "\033[1;34m[2/3] Copying AMU framework components...\033[0m\n"
 SKIPPED_LIST=()
 ROOT_FILES=()
 for item in "$AMU_ROOT"/*; do
@@ -404,27 +417,27 @@ SCR_COUNT="$(find "$DEST_ABS/scripts" -type f 2>/dev/null | wc -l | tr -d ' ')"
 ROOT_STR="${ROOT_FILES[*]:-brak}"
 DOT_STR="${DOTFILES_COPIED[*]:-brak}"
 
-printf "      • \033[36m[pl/]\033[0m      moduły narzędziowe, hooki, skrypty i szablony (%s plików) \033[1;32m[OK]\033[0m\n" "$PL_COUNT"
-printf "      • \033[36m[en/]\033[0m      moduły narzędziowe, hooki, skrypty i szablony (%s plików) \033[1;32m[OK]\033[0m\n" "$EN_COUNT"
-printf "      • \033[36m[scripts/]\033[0m silnik instalatora, aktualizatora i autotesty (%s plików) \033[1;32m[OK]\033[0m\n" "$SCR_COUNT"
+printf "      • \033[36m[pl/]\033[0m      tooling modules, hooks, scripts, and templates (%s files) \033[1;32m[OK]\033[0m\n" "$PL_COUNT"
+printf "      • \033[36m[en/]\033[0m      tooling modules, hooks, scripts, and templates (%s files) \033[1;32m[OK]\033[0m\n" "$EN_COUNT"
+printf "      • \033[36m[scripts/]\033[0m installer, updater, and self-test scripts (%s files) \033[1;32m[OK]\033[0m\n" "$SCR_COUNT"
 printf "      • \033[36m[root]\033[0m     %s \033[1;32m[OK]\033[0m\n" "$ROOT_STR"
 printf "      • \033[36m[dotfiles]\033[0m %s \033[1;32m[OK]\033[0m\n" "$DOT_STR"
 if (( ${#SKIPPED_LIST[@]} > 0 )); then
     printf "      • \033[33m[pominięto]\033[0m .git, .idea, .DS_Store oraz robocze: %s\n\n" "${SKIPPED_LIST[*]}"
 else
-    printf "      • \033[33m[pominięto]\033[0m historia .git repozytorium AMU, .idea i .DS_Store\n\n"
+    printf "      • \033[33m[pominięto]\033[0m AMU .git history, .idea, and .DS_Store\n\n"
 fi
 
-printf "\033[1;34m[3/3] Weryfikacja spójności skopiowanej kopii...\033[0m\n"
+printf "\033[1;34m[3/3] Verifying copied structure...\033[0m\n"
 MISSING_KEY=0
 for kf in Makefile .amu-repo scripts/amu-install.sh pl/amu/VERSION en/amu/VERSION; do
     if [[ ! -f "$DEST_ABS/$kf" ]]; then
-        printf "      \033[1;31m• Brak wymaganego pliku: %s\033[0m\n" "$kf"
+        printf "      \033[1;31m• Missing required file: %s\033[0m\n" "$kf"
         MISSING_KEY=1
     fi
 done
 if [[ "$MISSING_KEY" -eq 1 ]]; then
-    printf "\n\033[1;31mBŁĄD: Skopiowana struktura AMU jest niekompletna!\033[0m\n" >&2
+    printf "\n\033[1;31mERROR: Copied AMU structure is incomplete!\033[0m\n" >&2
     exit 1
 fi
 
@@ -433,8 +446,8 @@ TOTAL_FILES="$(find "$DEST_ABS" -type f 2>/dev/null | wc -l | tr -d ' ')"
 TOTAL_KB="$(du -sk "$DEST_ABS" | awk '{print $1}')"
 TOTAL_SIZE="$(awk -v kb="$TOTAL_KB" 'BEGIN { if (kb >= 1024) printf "%.1f MB", kb/1024; else printf "%d KB", kb }')"
 
-printf "      • Kluczowe pliki startowe (Makefile, .amu-repo, scripts/amu-install.sh) \033[1;32m[OK]\033[0m\n"
-printf "      • Skopiowano łącznie: \033[1;37m%s\033[0m katalogów, \033[1;37m%s\033[0m plików (%s)\n\n" "$TOTAL_DIRS" "$TOTAL_FILES" "$TOTAL_SIZE"
+printf "      • Core bootstrap files (Makefile, .amu-repo, scripts/amu-install.sh) \033[1;32m[OK]\033[0m\n"
+printf "      • Copied total: \033[1;37m%s\033[0m directories, \033[1;37m%s\033[0m files (%s)\n\n" "$TOTAL_DIRS" "$TOTAL_FILES" "$TOTAL_SIZE"
 
 printf "\033[1;32m======================================================================\033[0m\n"
 mkdir -p "$DEST_ABS/dump-txt/reports"
@@ -445,24 +458,24 @@ Katalog źródłowy : $AMU_ROOT
 Katalog docelowy : $DEST_ABS
 Wersja AMU       : $AMU_VER
 Tryb klonowania  : $CLONE_MODE
-Skopiowano       : $TOTAL_DIRS katalogów, $TOTAL_FILES plików ($TOTAL_SIZE)
+Skopiowano       : $TOTAL_DIRS directories, $TOTAL_FILES files ($TOTAL_SIZE)
 CLONEREP
-printf "\033[1;32m  SUKCES: Framework AMU został poprawnie sklonowany!\033[0m\n"
+printf "\033[1;32m  SUCCESS: AMU Framework cloned successfully!\033[0m\n"
 printf "\033[1;32m======================================================================\033[0m\n\n"
 
-printf "\033[1;36mCzy chcesz teraz uruchomić instalator (make amu-install) w nowym katalogu? [T/n]: \033[0m"
+printf "\033[1;36mRun installer (make amu-install) in the new directory now? [Y/n]: \033[0m"
 read -r run_inst || run_inst=""
 case "$run_inst" in
     n|N|nie|no)
-        printf "\n\033[1;33mNastępny krok (skopiuj i uruchom w terminalu):\033[0m\n"
+        printf "\n\033[1;33mNext step (copy and run in terminal):\033[0m\n"
         printf "  \033[1;32mcd \"%s\" && make amu-install\033[0m\n\n" "$DEST_ABS"
         ;;
     *)
-        printf "\n\033[36m==> Uruchamianie instalatora w katalogu docelowym...\033[0m\n\n"
+        printf "\n\033[36m==> Launching installer in target directory...\033[0m\n\n"
         (cd "$DEST_ABS" && make amu-install)
         printf "\n\033[90m----------------------------------------------------------------------\033[0m\n"
-        printf "\033[33mUwaga terminala:\033[0m okno terminala pozostało w katalogu: %s\n" "$PWD"
-        printf "\033[1;36mAby przejść do nowego projektu, wklej:\033[0m\n"
+        printf "\033[33mTerminal note:\033[0m your shell remains in: %s\n" "$PWD"
+        printf "\033[1;36mTo enter the new project, run:\033[0m\n"
         printf "  \033[1;32mcd \"%s\"\033[0m\n\n" "$DEST_ABS"
         ;;
 esac

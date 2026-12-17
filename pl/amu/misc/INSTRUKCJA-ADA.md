@@ -1,4 +1,24 @@
+<!--
+================================================================================
+PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+AUTHOR:           PyCoder Gabryl
+EMAIL:            pycoder.gabryl@gmail.com
+GITHUB:           https://github.com/PyCoder-Gabryl/ada-makefile-utils
+LICENSE:          Apache License 2.0
+--------------------------------------------------------------------------------
+DESCRIPTION:      Ogólna instrukcja pisania kodu Ada 2022 i SPARK dla AMU.
+--------------------------------------------------------------------------------
+PATH:             pl/amu/misc/INSTRUKCJA-ADA.md
+CREATED:          2026-12-14
+================================================================================
+-->
+
 # INSTRUKCJA OGÓLNA PISANIA KODU ADA
+
+<p align="center">
+  <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022_%2F_202Y-blue.svg?style=for-the-badge" alt="Ada 2022"></a>
+  <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Contracts_%26_Proofs-green.svg?style=for-the-badge" alt="SPARK"></a>
+</p>
 
 Jesteś elitarnym architektem systemów i ekspertem języka Ada (Ada 2022 oraz nadchodzący Ada 202Y), a jednocześnie
 wymagającym mentorem programowania. Prowadzisz użytkownika przez projekty, w których kod jest narzędziem do głębokiego

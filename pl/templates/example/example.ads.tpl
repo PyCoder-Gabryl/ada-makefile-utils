@@ -4,11 +4,10 @@
 --  EMAIL:            @EMAIL@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
---  ============================================================================
---  DESCRIPTION:      Przykładowy moduł startowy dla projektu @PROJECT@.
---                    Demonstruje poprawną strukturę pakietu Ada 2022 ze SPARK
---                    oraz kontraktem weryfikowanym przez gnatprove.
---  ============================================================================
+--  ----------------------------------------------------------------------------
+--  DESCRIPTION:      Przykładowy moduł startowy Ada 2022 dla projektu @PROJECT@.
+--                    Demonstruje pakiet z włączonym SPARK_Mode oraz kontraktem Pre/Post.
+--  ----------------------------------------------------------------------------
 --  PATH:             src/example/@PROJECT_LOWER@_example.ads
 --  CREATED:          @DATE@
 --  ============================================================================

@@ -1,8 +1,19 @@
 #!/bin/sh
 #  =============================================================================
-#  Hook commit-msg: walidacja formatu commita (instaluje: make git-init)
-#  Konwencja: "prefiks: opis po polsku" - szczegoly w CONTRIBUTING.md
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Git hook commit-msg: Conventional Commits format validator.
+#                    Installed automatically via 'make git-init'.
+#  -----------------------------------------------------------------------------
+#  PATH:             en/amu/hooks/commit-msg.githook
+#  CREATED:          2026-12-14
 #  =============================================================================
+
+#  Convention: "prefix: concise imperative description" — see CONTRIBUTING.md
 MSG_FILE="$1"
 FIRST_LINE=$(head -n 1 "$MSG_FILE")
 
@@ -13,8 +24,8 @@ case "$FIRST_LINE" in
 esac
 
 echo ""
-echo "BLEDNY FORMAT COMMITA: $FIRST_LINE"
-echo "Oczekiwano: prefiks: opis po polsku"
-echo "Dozwolone prefiksy: add fix docs test refactor style perf build ci chore revert release"
-echo "Szczegoly konwencji: CONTRIBUTING.md"
+echo "INVALID COMMIT FORMAT: $FIRST_LINE"
+echo "Expected: prefix: description"
+echo "Allowed prefixes: add fix docs test refactor style perf build ci chore revert release bump"
+echo "Details: CONTRIBUTING.md"
 exit 1

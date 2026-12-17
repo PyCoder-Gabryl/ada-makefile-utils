@@ -4,11 +4,10 @@
 --  EMAIL:            @EMAIL@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
---  ============================================================================
---  DESCRIPTION:      Starter module for @PROJECT@.
---                    Demonstrates Ada 2022 package with SPARK mode enabled
---                    and formal contract verified by gnatprove.
---  ============================================================================
+--  ----------------------------------------------------------------------------
+--  DESCRIPTION:      Starter Ada 2022 module for @PROJECT@.
+--                    Demonstrates SPARK_Mode On and formal contracts verified by gnatprove.
+--  ----------------------------------------------------------------------------
 --  PATH:             src/example/@PROJECT_LOWER@_example.ads
 --  CREATED:          @DATE@
 --  ============================================================================

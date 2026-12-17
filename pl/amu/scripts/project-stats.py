@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Analizator statystyk kodu źródłowego Ada i testów (src/ oraz tests/).
+#  -----------------------------------------------------------------------------
+#  PATH:             pl/amu/scripts/project-stats.py
+#  CREATED:          2026-12-14
+#  =============================================================================
+
 from pathlib import Path
 
 def count_ada(root: Path):

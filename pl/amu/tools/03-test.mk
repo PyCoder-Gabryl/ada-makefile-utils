@@ -1,5 +1,5 @@
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
 #  AUTHOR:           PyCoder Gabryl
 #  EMAIL:            pycoder.gabryl@gmail.com
 #  GITHUB:           https://github.com/PyCoder-Gabryl
@@ -39,31 +39,42 @@ prove-l1:
 	$(call print_banner,make prove-l1)
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> SPARK Poziom 1: Analiza przepływu danych (Data Flow)...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Weryfikacja: brak niezainicjalizowanych zmiennych, spójność Global/Depends -> $(REPORTS_DIR)/spark_l1.txt$(C_RESET)\n"
+	@printf "    $(C_GRAY)Weryfikacja: brak niezainicjalizowanych zmiennych, spójność "; \
+	printf "Global/Depends -> $(REPORTS_DIR)/spark_l1.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@bash -o pipefail -c 'alr exec gnatprove -- -P $(GPR_FILE) --no-subprojects --level=1 -j0 -XSPARK_MODE=On --timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l1.txt'
+	@bash -o pipefail -c 'alr exec gnatprove -- -P $(GPR_FILE) \
+		--no-subprojects --level=1 -j0 -XSPARK_MODE=On \
+		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l1.txt'
 	@printf "$(C_GREEN)==> SPARK L1: Analiza przepływu danych zakończona pomyślnie.$(C_RESET)\n"
-	@printf "$(C_YELLOW)Następny krok: make prove-l2 (dowód braku błędów wykonania AoRTE)$(C_RESET)\n"
+	@printf "$(C_YELLOW)Następny krok: make prove-l2 (dowód braku błędów wykonania "; \
+	printf "AoRTE)$(C_RESET)\n"
 
 ## prove-l2: SPARK Poziom 2 — dowód braku błędów wykonania (AoRTE, Alias: prove)
 prove-l2 prove:
 	$(call print_banner,make prove-l2)
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> SPARK Poziom 2: Dowód braku błędów wykonania (AoRTE)...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Weryfikacja: brak przepełnień buforów, dzielenia przez zero i naruszeń zakresów -> $(REPORTS_DIR)/spark_l2.txt$(C_RESET)\n"
+	@printf "    $(C_GRAY)Weryfikacja: brak przepełnień buforów, dzielenia przez zero i naruszeń "; \
+	printf "zakresów -> $(REPORTS_DIR)/spark_l2.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@bash -o pipefail -c 'alr exec gnatprove -- -P $(GPR_FILE) --no-subprojects --level=2 -j0 -XSPARK_MODE=On --timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l2.txt'
+	@bash -o pipefail -c 'alr exec gnatprove -- -P $(GPR_FILE) \
+		--no-subprojects --level=2 -j0 -XSPARK_MODE=On \
+		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l2.txt'
 	@printf "$(C_GREEN)==> SPARK L2: Brak błędów wykonania udowodniony matematycznie.$(C_RESET)\n"
-	@printf "$(C_YELLOW)Następny krok: make prove-l3 (weryfikacja kontraktów Pre/Post) lub make verify$(C_RESET)\n"
+	@printf "$(C_YELLOW)Następny krok: make prove-l3 (weryfikacja kontraktów Pre/Post) lub make "; \
+	printf "verify$(C_RESET)\n"
 
 ## prove-l3: SPARK Poziom 3 — weryfikacja kontraktów funkcyjnych Pre/Post
 prove-l3:
 	$(call print_banner,make prove-l3)
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> SPARK Poziom 3: Weryfikacja kontraktów funkcyjnych Pre/Post...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Weryfikacja: formalna zgodność implementacji ze specyfikacją Pre/Post -> $(REPORTS_DIR)/spark_l3.txt$(C_RESET)\n"
+	@printf "    $(C_GRAY)Weryfikacja: formalna zgodność implementacji ze specyfikacją Pre/Post "; \
+	printf "-> $(REPORTS_DIR)/spark_l3.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@bash -o pipefail -c 'alr exec gnatprove -- -P $(GPR_FILE) --no-subprojects --level=3 -j0 -XSPARK_MODE=On --timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l3.txt'
+	@bash -o pipefail -c 'alr exec gnatprove -- -P $(GPR_FILE) \
+		--no-subprojects --level=3 -j0 -XSPARK_MODE=On \
+		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l3.txt'
 	@printf "$(C_GREEN)==> SPARK L3: Kontrakty funkcyjne udowodnione pomyślnie.$(C_RESET)\n"
 
 ## test-all: Zbiorcza szybka weryfikacja (test-aunit -> prove-l1)
@@ -76,10 +87,11 @@ test-all:
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 prove-l1
 	@printf "$(C_GREEN)==> Pakiet test-all zakończony pełnym sukcesem.$(C_RESET)\n"
 
-## verify: Bramka jakości przed merge na main (syntax -> rebuild -> build-release -> aunit -> prove-l2)
+## verify: Bramka jakości przed merge (syntax -> rebuild -> release -> aunit -> l2)
 verify:
 	$(call print_banner,make verify)
-	@printf "$(C_BLUE)==> Rygorystyczna bramka jakości (5 etapów przed scaleniem na main)...$(C_RESET)\n"
+	@printf "$(C_BLUE)==> Rygorystyczna bramka jakości (5 etapów przed scaleniem na "; \
+	printf "main)...$(C_RESET)\n"
 	@printf "$(C_BLUE)[1/5] Kontrola semantyki i reguł stylu (syntax)...$(C_RESET)\n"
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 syntax
 	@printf "$(C_BLUE)[2/5] Czysta kompilacja deweloperska (rebuild)...$(C_RESET)\n"
@@ -112,7 +124,8 @@ coverage cov:
 		gnatcov instrument -P $(GPR_FILE) --no-subprojects \
 		--level=$(COV_LEVEL) --dump-trigger=atexit \
 		--projects=$(PROJECT_NAME)'
-	@printf "    $(C_GRAY)[4/5] Kompilacja uprzęży testowej i zbieranie śladu wykonania...$(C_RESET)\n"
+	@printf "    $(C_GRAY)[4/5] Kompilacja uprzęży testowej i zbieranie śladu "; \
+	printf "wykonania...$(C_RESET)\n"
 	@alr exec -- sh -c '\
 		GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
 		gprbuild -P $(TEST_GPR) -j0 --src-subdirs=gnatcov-instr \
@@ -132,8 +145,10 @@ coverage-app:
 	$(call print_banner,make coverage-app)
 	$(call check_gpr)
 	@if [ "$(IS_LIBRARY)" = "1" ]; then \
-		printf "$(C_YELLOW)==> Projekt $(PROJECT_NAME) jest PAKIETEM / BIBLIOTEKĄ (brak aplikacji do uruchomienia).$(C_RESET)\n"; \
-		printf "    Polecenie 'make coverage-app' nie ma tu zastosowania — użyj: $(C_CYAN)make coverage$(C_RESET)\n"; \
+		printf "$(C_YELLOW)==> Projekt $(PROJECT_NAME) jest PAKIETEM / BIBLIOTEKĄ (brak aplikacji "; \
+		printf "do uruchomienia).$(C_RESET)\n"; \
+		printf "    Polecenie 'make coverage-app' nie ma tu zastosowania — użyj: $(C_CYAN)make "; \
+		printf "coverage$(C_RESET)\n"; \
 		exit 0; \
 	fi
 	@printf "$(C_BLUE)==> Analiza pokrycia przez manualne uruchomienie aplikacji...$(C_RESET)\n"
@@ -149,7 +164,8 @@ coverage-app:
 		GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
 		gprbuild -P $(GPR_FILE) -j0 --src-subdirs=gnatcov-instr \
 		--implicit-with=gnatcov_rts.gpr -cargs:Ada -gnatwn -gnatyN'
-	@printf "$(C_YELLOW)Instrukcja: Przetestuj działanie aplikacji w terminalu i zamknij ją czysto.$(C_RESET)\n"
+	@printf "$(C_YELLOW)Instrukcja: Przetestuj działanie aplikacji w terminalu i zamknij ją "; \
+	printf "czysto.$(C_RESET)\n"
 	@alr exec -- sh -c 'GNATCOV_TRACE_FILE="$(CURDIR)/$(PROJECT_NAME).srctrace" ./bin/$(EXE_NAME)'
 	@alr exec -- sh -c '\
 		GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
@@ -166,7 +182,8 @@ coverage-summary cov-sum:
 		printf "$(C_RED)Brak raportów w $$COV_PATH. Wykonaj najpierw: make coverage$(C_RESET)\n"; exit 1; \
 	fi; \
 	printf "\n$(C_BLUE)======================================================================$(C_RESET)\n"; \
-	printf "$(C_BLUE)              PODSUMOWANIE POKRYCIA KODU (GNATcov)                    $(C_RESET)\n"; \
+	printf "$(C_BLUE)              PODSUMOWANIE POKRYCIA KODU (GNATcov)                    "; \
+	printf "$(C_RESET)\n"; \
 	printf "$(C_BLUE)======================================================================$(C_RESET)\n"; \
 	printf "  %-36s %8s %8s %10s\n" "PLIK ŹRÓDŁOWY" "POKRYTE" "BRAK" "POKRYCIE"; \
 	printf "  %s\n" "------------------------------------------------------------------"; \
@@ -187,8 +204,10 @@ coverage-summary cov-sum:
 		fi; \
 	done; \
 	printf "  %s\n" "------------------------------------------------------------------"; \
-	printf "  $(C_GRAY)Legenda: (+) instrukcja wykonana | (-/!) brak pokrycia | .ads bez kodu$(C_RESET)\n"; \
-	printf "$(C_YELLOW)Podgląd TUI linia po linii: make show-coverage (alias: make cov-view)$(C_RESET)\n\n"
+	printf "  $(C_GRAY)Legenda: (+) instrukcja wykonana | (-/!) brak pokrycia | .ads bez "; \
+	printf "kodu$(C_RESET)\n"; \
+	printf "$(C_YELLOW)Podgląd TUI linia po linii: make show-coverage (alias: make "; \
+	printf "cov-view)$(C_RESET)\n\n"
 
 ## show-coverage: Przeglądarka TUI raportów pokrycia (.xcov) w fzf
 show-coverage cov-view:

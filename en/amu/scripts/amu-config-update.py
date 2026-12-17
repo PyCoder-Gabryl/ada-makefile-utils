@@ -1,5 +1,18 @@
 #!/usr/bin/env python3
-"""Interaktywny konfigurator polityki aktualizacji (amu-config.toml) oraz profilu ~/.amu/user-config.toml."""
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Interactive configurator for amu-config.toml and ~/.amu/user-config.toml.
+#  -----------------------------------------------------------------------------
+#  PATH:             en/amu/scripts/amu-config-update.py
+#  CREATED:          2026-12-14
+#  =============================================================================
+
+"""Interactive configurator for amu-config.toml and ~/.amu/user-config.toml."""
 
 import argparse
 import sys
@@ -18,7 +31,7 @@ spec.loader.exec_module(acu)
 def configure_project(proj_dir: Path) -> int:
     amu_dir = proj_dir / "amu"
     if not amu_dir.is_dir():
-        print("\033[31mBŁĄD: Brak zainstalowanego katalogu amu/ w bieżącym projekcie.\033[0m")
+        print("\033[31mERROR: No amu/ directory found in current project.\033[0m")
         return 1
 
     cfg_path = amu_dir / "config-amu" / "amu-config.toml"
@@ -110,16 +123,16 @@ def configure_user_profile() -> int:
     print("\n\033[1;36m======================================================================\033[0m")
     print("\033[1;36m  GLOBALNY PROFIL UŻYTKOWNIKA AMU (~/.amu/user-config.toml)\033[0m")
     print("\033[1;36m======================================================================\033[0m")
-    a = input(f"\033[1;36m  1. Domyślny Autor [{cur['author']}]: \033[0m").strip() or cur["author"]
-    e = input(f"\033[1;36m  2. Domyślny E-mail [{cur['email']}]: \033[0m").strip() or cur["email"]
-    g = input(f"\033[1;36m  3. Domyślny GitHub [{cur['github_user']}]: \033[0m").strip() or cur["github_user"]
+    a = input(f"\033[1;36m  1. Default Author [{cur['author']}]: \033[0m").strip() or cur["author"]
+    e = input(f"\033[1;36m  2. Default E-mail [{cur['email']}]: \033[0m").strip() or cur["email"]
+    g = input(f"\033[1;36m  3. Default GitHub [{cur['github_user']}]: \033[0m").strip() or cur["github_user"]
 
     user_cfg.parent.mkdir(parents=True, exist_ok=True)
     user_cfg.write_text(
         f'author = "{a}"\nemail = "{e}"\ngithub_user = "{g}"\n',
         encoding="utf-8",
     )
-    print(f"\033[32m==> Zapisano profil użytkownika w {user_cfg}.\033[0m\n")
+    print(f"\033[32m==> Saved user profile to {user_cfg}.\033[0m\n")
     return 0
 
 

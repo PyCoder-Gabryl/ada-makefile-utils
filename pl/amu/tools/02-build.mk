@@ -1,5 +1,5 @@
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
 #  AUTHOR:           PyCoder Gabryl
 #  EMAIL:            pycoder.gabryl@gmail.com
 #  GITHUB:           https://github.com/PyCoder-Gabryl
@@ -16,7 +16,8 @@ build:
 	$(call print_banner,make build)
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> Kompilacja deweloperska projektu $(PROJECT_NAME) (debug)...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Konfiguracja : symbole debuggera (-g), asercje (-gnata), brak optymalizacji (-O0)$(C_RESET)\n"
+	@printf "    $(C_GRAY)Konfiguracja : symbole debuggera (-g), asercje (-gnata), brak "; \
+	printf "optymalizacji (-O0)$(C_RESET)\n"
 	@if [ "$(IS_LIBRARY)" = "1" ]; then \
 		printf "    $(C_GRAY)Cel wyjściowy: biblioteka w lib/$(C_RESET)\n"; \
 	else \
@@ -37,11 +38,13 @@ build-release build-prod:
 	$(call print_banner,make build-release)
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> Kompilacja produkcyjna projektu $(PROJECT_NAME) (release)...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Konfiguracja : optymalizacja (-O2), inlining (-gnatn), ostrzeżenia jako błędy (-gnatwe)$(C_RESET)\n"
+	@printf "    $(C_GRAY)Konfiguracja : optymalizacja (-O2), inlining (-gnatn), ostrzeżenia "; \
+	printf "jako błędy (-gnatwe)$(C_RESET)\n"
 	@alr build --release -- -j0 -XBUILD_MODE=release
 	@printf "$(C_GREEN)==> Kompilacja produkcyjna zakończona sukcesem.$(C_RESET)\n"
 	@if [ "$(IS_LIBRARY)" != "1" ]; then \
-		printf "$(C_YELLOW)Następny krok: make run-bin (bezpośrednie uruchomienie ./bin/$(EXE_NAME))$(C_RESET)\n"; \
+		printf "$(C_YELLOW)Następny krok: make run-bin (bezpośrednie uruchomienie "; \
+		printf "./bin/$(EXE_NAME))$(C_RESET)\n"; \
 	fi
 
 ## rebuild: Czysta rekompilacja projektu (clean -> build)
@@ -58,11 +61,14 @@ run:
 	$(call print_banner,make run)
 	$(call check_gpr)
 	@if [ "$(IS_LIBRARY)" = "1" ]; then \
-		printf "$(C_YELLOW)==> Projekt $(PROJECT_NAME) jest PAKIETEM / BIBLIOTEKĄ (brak binarki).$(C_RESET)\n"; \
+		printf "$(C_YELLOW)==> Projekt $(PROJECT_NAME) jest PAKIETEM / BIBLIOTEKĄ (brak "; \
+		printf "binarki).$(C_RESET)\n"; \
 		printf "    Polecenie 'make run' nie ma tu zastosowania.\n"; \
-		printf "    Użyj: $(C_CYAN)make test-aunit$(C_RESET) | $(C_CYAN)make prove-l1$(C_RESET) | $(C_CYAN)make coverage$(C_RESET)\n"; \
+		printf "    Użyj: $(C_CYAN)make test-aunit$(C_RESET) | $(C_CYAN)make prove-l1$(C_RESET) | "; \
+		printf "$(C_CYAN)make coverage$(C_RESET)\n"; \
 	else \
-		printf "$(C_BLUE)==> Uruchamianie $(PROJECT_NAME) przez środowisko Alire (alr run)...$(C_RESET)\n"; \
+		printf "$(C_BLUE)==> Uruchamianie $(PROJECT_NAME) przez środowisko Alire (alr "; \
+		printf "run)...$(C_RESET)\n"; \
 		alr run; \
 	fi
 
@@ -71,7 +77,8 @@ run-bin:
 	$(call print_banner,make run-bin)
 	$(call check_gpr)
 	@if [ "$(IS_LIBRARY)" = "1" ]; then \
-		printf "$(C_YELLOW)==> Projekt $(PROJECT_NAME) jest PAKIETEM / BIBLIOTEKĄ (brak binarki w bin/).$(C_RESET)\n"; \
+		printf "$(C_YELLOW)==> Projekt $(PROJECT_NAME) jest PAKIETEM / BIBLIOTEKĄ (brak binarki w "; \
+		printf "bin/).$(C_RESET)\n"; \
 		printf "    Polecenie 'make run-bin' nie ma tu zastosowania.\n"; \
 		printf "    Użyj: $(C_CYAN)make test-aunit$(C_RESET) | $(C_CYAN)make coverage$(C_RESET)\n"; \
 	else \
@@ -88,7 +95,8 @@ run-bin:
 clean:
 	$(call print_banner,make clean)
 	@printf "$(C_YELLOW)==> Czyszczenie artefaktów kompilacji i śladów testowych...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Usuwanie: obj/, bin/, lib/, tests/obj/, tests/bin/, *.trace, *.map, *.npp$(C_RESET)\n"
+	@printf "    $(C_GRAY)Usuwanie: obj/, bin/, lib/, tests/obj/, tests/bin/, *.trace, *.map, "; \
+	printf "*.npp$(C_RESET)\n"
 	@find . ~/.local/share/alire/builds -type f \
 		\( -name "*.stdout" -o -name "*.stderr" -o -name "*.cswi" -o -name "*.lexch" \) \
 		-delete 2>/dev/null || true

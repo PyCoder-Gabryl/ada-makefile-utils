@@ -4,9 +4,9 @@
 --  EMAIL:            @EMAIL@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
---  ============================================================================
+--  ----------------------------------------------------------------------------
 --  DESCRIPTION:      Implementacja modułu startowego @PROJECT@_Example.
---  ============================================================================
+--  ----------------------------------------------------------------------------
 --  PATH:             src/example/@PROJECT_LOWER@_example.adb
 --  CREATED:          @DATE@
 --  ============================================================================
@@ -19,12 +19,13 @@ package body @PROJECT@_Example is
      with SPARK_Mode => Off
    is
    begin
-      Ada.Text_IO.Put_Line ("================================================================================");
+      Ada.Text_IO.Put_Line ((1 .. 80 => '='));
       Ada.Text_IO.Put_Line ("  Projekt : @PROJECT@ (@PROJECT_LOWER@)");
       Ada.Text_IO.Put_Line ("  Autor   : @AUTHOR@ <@EMAIL@>");
       Ada.Text_IO.Put_Line ("  GitHub  : @GITHUB@/@PROJECT_LOWER@");
-      Ada.Text_IO.Put_Line ("================================================================================");
-      Ada.Text_IO.Put_Line ("Aplikacja uruchomiona pomyslnie ze szkieletu Ada Makefile Utils Framework (AMU).");
+      Ada.Text_IO.Put_Line ((1 .. 80 => '='));
+      Ada.Text_IO.Put_Line
+        ("Aplikacja uruchomiona z Ada Makefile Utils Framework (AMU).");
       Ada.Text_IO.New_Line;
       Ada.Text_IO.Put_Line ("Domyslna architektura katalogow w src/:");
       Ada.Text_IO.Put_Line ("  - src/app      - orkiestracja i punkty wejscia procesow");
@@ -34,7 +35,7 @@ package body @PROJECT@_Example is
       Ada.Text_IO.Put_Line ("  - src/driver   - sterowniki systemowe i komunikacja zewnetrzna");
       Ada.Text_IO.Put_Line ("  - src/example  - przykladowy kod demonstracyjny (mozna usunac)");
       Ada.Text_IO.Put_Line ("  - src/i18n     - warstwa internacjonalizacji i tekstow");
-      Ada.Text_IO.Put_Line ("================================================================================");
+      Ada.Text_IO.Put_Line ((1 .. 80 => '='));
    end Run;
 
    function Add_Positive (A, B : in Natural) return Natural is

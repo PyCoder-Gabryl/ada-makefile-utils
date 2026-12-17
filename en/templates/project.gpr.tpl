@@ -4,11 +4,10 @@
 --  EMAIL:            @EMAIL@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
---  ============================================================================
---  DESCRIPTION:      Główny plik projektu GNAT (GPRbuild) dla @PROJECT@.
---                    Zarządza kompilacją Ada 2022, standardem stylu (3 spacje),
---                    weryfikacją SPARK, konfiguracją OS oraz profilami budowania.
---  ============================================================================
+--  ----------------------------------------------------------------------------
+--  DESCRIPTION:      Main GNAT project file (GPRbuild) for @PROJECT@.
+--                    Manages Ada 2022 build modes, 3-space style, SPARK, and OS linker.
+--  ----------------------------------------------------------------------------
 --  PATH:             @PROJECT_LOWER@.gpr
 --  CREATED:          @DATE@
 --  ============================================================================
@@ -18,7 +17,7 @@ with "ada_toml";
 project @PROJECT@ is
 
    --  =========================================================================
-   --  ZMIENNE ŚRODOWISKOWE I TRYBY BUDOWANIA
+   --  ENVIRONMENT VARIABLES AND BUILD MODES
    --  =========================================================================
 
    type Host_OS_Type is ("macos", "windows", "linux", "bsd", "others");
@@ -38,7 +37,7 @@ project @PROJECT@ is
    for Main use ("main.adb");
 
    --  =========================================================================
-   --  PAKIET COMPILER (Rygor techniczny i standard stylu)
+   --  COMPILER PACKAGE (Compiler rigor and style standard)
    --  =========================================================================
 
    package Compiler is
@@ -117,11 +116,12 @@ project @PROJECT@ is
    end Compiler;
 
    --  =========================================================================
-   --  PAKIET BUILDER (Wydajność budowania)
+   --  BUILDER PACKAGE (Build performance)
    --  =========================================================================
 
    package Builder is
-      for Global_Compilation_Switches ("Ada") use ("-fno-strict-aliasing", "-gnatwW");
+      for Global_Compilation_Switches ("Ada") use
+        ("-fno-strict-aliasing", "-gnatwW");
       for Executable ("main.adb") use "@PROJECT_LOWER@";
       for Switches ("Ada") use ("-j0", "-k", "-s", "-m", "-gnatQ");
 
@@ -132,7 +132,7 @@ project @PROJECT@ is
    end Builder;
 
    --  =========================================================================
-   --  PAKIET BINDER (Inicjalizacja i traceback)
+   --  BINDER PACKAGE (Elaboration and traceback)
    --  =========================================================================
 
    package Binder is
@@ -140,7 +140,7 @@ project @PROJECT@ is
    end Binder;
 
    --  =========================================================================
-   --  PAKIET LINKER (Konsolidacja i optymalizacja binarki)
+   --  LINKER PACKAGE (Linking and binary optimization)
    --  =========================================================================
 
    package Linker is
@@ -167,7 +167,7 @@ project @PROJECT@ is
    end Linker;
 
    --  =========================================================================
-   --  PAKIET PRETTY PRINTER (Formatowanie kodu gnatpp)
+   --  PRETTY PRINTER PACKAGE (gnatpp formatting)
    --  =========================================================================
 
    package Pretty_Printer is
@@ -187,7 +187,7 @@ project @PROJECT@ is
    end Pretty_Printer;
 
    --  =========================================================================
-   --  PAKIET PROVE (Weryfikacja formalna SPARK)
+   --  PROVE PACKAGE (SPARK formal verification)
    --  =========================================================================
 
    package Prove is
@@ -212,7 +212,7 @@ project @PROJECT@ is
    end Prove;
 
    --  =========================================================================
-   --  PAKIET METRICS (Metryki inżynieryjne gnatmetric)
+   --  METRICS PACKAGE (gnatmetric engineering metrics)
    --  =========================================================================
 
    package Metrics is
@@ -230,7 +230,7 @@ project @PROJECT@ is
    end Metrics;
 
    --  =========================================================================
-   --  PAKIET GNATTEST (Testy jednostkowe AUnit)
+   --  GNATTEST PACKAGE (AUnit unit tests)
    --  =========================================================================
 
    package Gnattest is
@@ -240,7 +240,7 @@ project @PROJECT@ is
    end Gnattest;
 
    --  =========================================================================
-   --  NARZĘDZIA POMOCNICZE (Clean i Gnatls)
+   --  UTILITY PACKAGES (Clean and Gnatls)
    --  =========================================================================
 
    package Clean is
@@ -252,7 +252,7 @@ project @PROJECT@ is
    end Gnatls;
 
    --  =========================================================================
-   --  PAKIET IDE (Integracja z JetBrains, GNAT Studio, VS Code)
+   --  IDE PACKAGE (JetBrains, GNAT Studio, VS Code)
    --  =========================================================================
 
    package Ide is
@@ -270,7 +270,7 @@ project @PROJECT@ is
    end Ide;
 
    --  =========================================================================
-   --  PAKIET INSTALL (Dystrybucja zasobów gprinstall)
+   --  INSTALL PACKAGE (gprinstall artifact distribution)
    --  =========================================================================
 
    package Install is

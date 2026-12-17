@@ -1,4 +1,17 @@
 #!/usr/bin/env bash
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Safe AMU module updater with MAJOR protection and CHANGELOG view.
+#  -----------------------------------------------------------------------------
+#  PATH:             en/amu/scripts/amu-update.sh
+#  CREATED:          2026-12-14
+#  =============================================================================
+
 set -euo pipefail
 
 #  =============================================================================
@@ -13,7 +26,7 @@ SRC_OVERRIDE="${2:-}"
 FORCE_UPDATE="${AMU_FORCE_UPDATE:-${FORCE:-0}}"
 
 if [[ ! -d "$TARGET_DIR/amu" ]]; then
-    printf "\033[31mBŁĄD: W katalogu %s nie znaleziono podkatalogu amu/.\033[0m\n" "$TARGET_DIR" >&2
+    printf "\033[31mERROR: Missing amu/ directory in %s.\033[0m\n" "$TARGET_DIR" >&2
     exit 1
 fi
 
@@ -31,29 +44,29 @@ if [[ -z "$SRC_OVERRIDE" && -f "$CHECK_SCRIPT" ]] && command -v python3 >/dev/nu
     REM_VER="$(printf '%s' "$CMP_RES" | cut -d'|' -f3)"
 
     if [[ "$STATUS_TAG" == "OFFLINE" ]]; then
-        printf "\033[33mUWAGA: Nie udało się połączyć z GitHubem (brak sieci lub timeout).\033[0m\n" >&2
-        printf "Istniejące pliki narzędziowe w amu/ pozostały nietknięte.\n" >&2
+        printf "\033[33mWARN: Could not reach GitHub (offline or timeout).\033[0m\n" >&2
+        printf "Existing tooling files in amu/ remain untouched.\n" >&2
         exit 1
     elif [[ "$STATUS_TAG" == "UP_TO_DATE" && "$FORCE_UPDATE" != "1" ]]; then
-        printf "\033[32m==> AMU jest już w najnowszej wersji (v%s). Brak aktualizacji do pobrania.\033[0m\n" "$LOC_VER"
+        printf "\033[32m==> AMU is already up to date (v%s).\033[0m\n" "$LOC_VER"
         exit 0
     elif [[ "$STATUS_TAG" == "MAJOR_JUMP" && "$FORCE_UPDATE" != "1" ]]; then
-        printf "\033[1;31mUWAGA — WYDANIE GŁÓWNE (MAJOR): v%s -> v%s!\033[0m\n" "$LOC_VER" "$REM_VER"
-        printf "Aktualizacja głównej wersji może wprowadzać zmiany niekompatybilne (wymagana migracja).\n"
+        printf "\033[1;31mWARNING — MAJOR RELEASE: v%s -> v%s!\033[0m\n" "$LOC_VER" "$REM_VER"
+        printf "Major version upgrade may introduce breaking changes (migration required).\n"
         python3 "$CHECK_SCRIPT" --project-dir "$TARGET_DIR" --mode show-changelog --version "$REM_VER" || true
-        printf "\033[1;36mAby wymusić migrację, wpisz MIGRUJ (lub uruchom: make amu-update FORCE=1): \033[0m"
+        printf "\033[1;36mType MIGRATE to confirm (or run: make amu-update FORCE=1): \033[0m"
         read -r mig_ans || mig_ans=""
-        if [[ "$mig_ans" != "MIGRUJ" ]]; then
-            printf "Aktualizacja anulowana. Obecne pliki pozostały bez zmian.\n"
+        if [[ "$mig_ans" != "MIGRATE" && "$mig_ans" != "MIGRUJ" ]]; then
+            printf "Update canceled. Existing files left untouched.\n"
             exit 0
         fi
     elif [[ "$STATUS_TAG" == "UPDATE_OK" ]]; then
-        printf "\033[36m==> Wykryto nową wersję AMU: v%s -> v%s\033[0m\n" "$LOC_VER" "$REM_VER"
+        printf "\033[36m==> New AMU version available: v%s -> v%s\033[0m\n" "$LOC_VER" "$REM_VER"
         python3 "$CHECK_SCRIPT" --project-dir "$TARGET_DIR" --mode show-changelog --version "$REM_VER" || true
     fi
 fi
 
-printf "\033[36m==> Pobieranie i instalacja aktualizacji AMU (język: %s)...\033[0m\n" "$CURRENT_LANG"
+printf "\033[36m==> Downloading and installing AMU update (lang: %s)...\033[0m\n" "$CURRENT_LANG"
 
 TEMP_WORK_DIR="$(mktemp -d /tmp/amu-update-XXXXXX)"
 cleanup() {
@@ -65,7 +78,7 @@ if [[ -n "$SRC_OVERRIDE" && -d "$SRC_OVERRIDE" ]]; then
     cp -Rf "$SRC_OVERRIDE"/* "$TEMP_WORK_DIR/"
 else
     if ! git clone --depth=1 https://github.com/PyCoder-Gabryl/ada-makefile-utils.git "$TEMP_WORK_DIR/repo" >/dev/null 2>&1; then
-        printf "\033[31mBŁĄD: Nie udało się pobrać aktualizacji z GitHuba. Sprawdź sieć.\033[0m\n" >&2
+        printf "\033[31mERROR: Failed to fetch update from GitHub. Check network.\033[0m\n" >&2
         exit 1
     fi
     cp -Rf "$TEMP_WORK_DIR/repo"/* "$TEMP_WORK_DIR/"
@@ -73,7 +86,7 @@ fi
 
 SRC_LANG_DIR="$TEMP_WORK_DIR/$CURRENT_LANG"
 if [[ ! -d "$SRC_LANG_DIR/amu" ]]; then
-    printf "\033[31mBŁĄD: Brak katalogu %s/amu w pobranej wersji.\033[0m\n" "$CURRENT_LANG" >&2
+    printf "\033[31mERROR: Missing %s/amu directory in downloaded archive.\033[0m\n" "$CURRENT_LANG" >&2
     exit 1
 fi
 
@@ -107,7 +120,7 @@ CFG_FILE="$TARGET_DIR/amu/config-amu/amu-config.toml"
 if [[ ! -f "$CFG_FILE" ]]; then
     cat <<CFG >| "$CFG_FILE"
 # =============================================================================
-# Konfiguracja automatycznych aktualizacji frameworka AMU
+# AMU Framework automatic update configuration
 # =============================================================================
 version = "$NEW_VER"
 auto_check = true
@@ -135,6 +148,28 @@ p.write_text("\n".join(lines) + "\n", encoding="utf-8")
 PY
 fi
 
+python3 - "$TARGET_DIR/amu" <<'PY' || true
+import sys
+from pathlib import Path
+amu_dir = Path(sys.argv[1])
+src_tag = "(AMU " + "Builder)"
+dst_tag = "(AMU " + "Engine)"
+for item in amu_dir.rglob("*"):
+    if item.is_file() and item.suffix in (".mk", ".sh", ".py", ".githook", ".md", ""):
+        try:
+            txt = item.read_text(encoding="utf-8")
+        except Exception:
+            continue
+        nt = (
+            txt.replace(src_tag, dst_tag)
+            .replace("PATH:             pl/amu/", "PATH:             amu/")
+            .replace("PATH:             en/amu/", "PATH:             amu/")
+            .replace("PATH:             scripts/", "PATH:             amu/scripts/")
+        )
+        if nt != txt:
+            item.write_text(nt, encoding="utf-8")
+PY
+
 (
     cd "$TARGET_DIR/amu"
     if command -v shasum >/dev/null 2>&1; then
@@ -144,6 +179,6 @@ fi
     fi
 )
 
-printf "\033[32m==> Sukces: Narzędzia AMU zostały pomyślnie zaktualizowane do wersji %s.\033[0m\n" "$NEW_VER"
-printf "    • Zaktualizowano: amu/tools/, amu/hooks/, amu/scripts/, amu/misc/, amu-config.toml, SHA-256\n"
-printf "    • Zachowano nietknięte: src/, tests/, data/, Makefile, *.gpr, alire.toml\n"
+printf "\033[32m==> Success: AMU tooling updated to v%s.\033[0m\n" "$NEW_VER"
+printf "    • Updated: amu/tools/, amu/hooks/, amu/scripts/, amu/misc/, amu-config.toml, SHA-256\n"
+printf "    • Preserved untouched: src/, tests/, data/, Makefile, *.gpr, alire.toml\n"

@@ -1,4 +1,17 @@
 #!/usr/bin/env bash
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Generator standardowych 80-znakowych nagłówków dla plików .ads/.adb.
+#  -----------------------------------------------------------------------------
+#  PATH:             pl/amu/scripts/header-ada.sh
+#  CREATED:          2026-12-14
+#  =============================================================================
+
 set -euo pipefail
 
 # =============================================================================
@@ -119,9 +132,9 @@ trap cleanup EXIT
 
     awk '
         BEGIN { in_header = 0; delim_count = 0; }
-        NR == 1 && /^--  ===\+/ { in_header = 1; delim_count = 1; next; }
+        NR == 1 && /^--  ===+/ { in_header = 1; delim_count = 1; next; }
         in_header {
-            if (/^--  ===\+/) {
+            if (/^--  ===+/) {
                 delim_count++;
                 if (delim_count >= 2) {
                     in_header = 0;

@@ -5,13 +5,13 @@
 #  GITHUB:           @GITHUB@
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Reguły ignorowania plików dla projektu @PROJECT@.
+#  DESCRIPTION:      Compiler, Alire, coverage, and IDE ignore rules for @PROJECT@.
 #  -----------------------------------------------------------------------------
 #  PATH:             .gitignore
 #  CREATED:          @DATE@
 #  =============================================================================
 
-#  Artefakty kompilatora GNAT i konsolidatora
+#  GNAT compiler and linker artifacts
 *.o
 *.obj
 *.ali
@@ -23,17 +23,17 @@
 *.gprc
 .gnat/
 
-#  Katalogi wyjściowe budowania
+#  Build output directories
 obj/
 bin/
 lib/
 dist/
 
-#  Obiekty i binaria uprzęży testowej AUnit
+#  AUnit test harness objects and binaries
 tests/obj/
 tests/bin/
 
-#  Narzędzia jakości kodu, pokrycie GNATcov i metryki
+#  Code quality tools, GNATcov coverage, and metrics
 *.trace
 *.srctrace
 *.map
@@ -42,7 +42,7 @@ gnatcov_rts/
 gnatcov_rts.gpr
 *_metrics.txt
 
-#  Środowisko Alire
+#  Alire workspace
 alire/
 .alr/
 .alire/
@@ -51,7 +51,7 @@ alr.lock
 /config/
 *_install_manifest.xml
 
-#  Zrzuty kontekstu dump-txt/ i pliki dziennika
+#  AI context dumps and logs
 dump-txt/
 context.txt
 /logs/
@@ -60,7 +60,7 @@ context.txt
 *.stderr
 *.npp
 
-#  Środowiska IDE i edytory
+#  IDEs and editors
 .idea/
 *.iml
 out/
@@ -75,7 +75,7 @@ cmake-build-*/
 *~
 *.orig
 
-#  Systemy operacyjne
+#  Operating systems
 .DS_Store
 .AppleDouble
 .LSOverride

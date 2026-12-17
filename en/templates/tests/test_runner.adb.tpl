@@ -4,10 +4,10 @@
 --  EMAIL:            @EMAIL@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
---  ============================================================================
---  DESCRIPTION:      Uprząż testowa AUnit dla projektu @PROJECT@.
---                    Buduje zestaw testów, uruchamia go i ustawia kod wyjścia.
---  ============================================================================
+--  ----------------------------------------------------------------------------
+--  DESCRIPTION:      AUnit test harness for @PROJECT@.
+--                    Builds suite, executes tests, and returns Unix exit status for CI/CD.
+--  ----------------------------------------------------------------------------
 --  PATH:             tests/test_runner.adb
 --  CREATED:          @DATE@
 --  ============================================================================

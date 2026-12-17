@@ -1,25 +1,20 @@
-# ==============================================================================
-# PROJECT:          @PROJECT@
-# AUTHOR:           PyCoder Gabryl
-# EMAIL:            pycoder.gabryl@gmail.com
-# GITHUB:           https://github.com/PyCoder-Gabryl/
-# LICENSE:          Apache License 2.0
-# ------------------------------------------------------------------------------
-#  DESCRIPTION:      Konfiguracja standardów formatowania tekstu dla projektu.
-#                    Definiuje zasady wcięć (3 spacje dla Ady), kodowanie znaków
-#                    oraz sposób kończenia linii, zapewniając identyczny wygląd
-#                    kodu na systemach Windows i macOS.
-# ------------------------------------------------------------------------------
-# PATH:             .editorconfig
-# FILE VERSION:     0.1.0
-# CREATED:          @DATE@
-# UPDATED:          @DATE@
-# ==============================================================================
-
+#  =============================================================================
+#  PROJECT:          @PROJECT@
+#  AUTHOR:           @AUTHOR@
+#  EMAIL:            @EMAIL@
+#  GITHUB:           @GITHUB@
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Text formatting rules for @PROJECT@.
+#                    Enforces 3-space Ada indentation, UTF-8 encoding, and LF endings.
+#  -----------------------------------------------------------------------------
+#  PATH:             .editorconfig
+#  CREATED:          @DATE@
+#  =============================================================================
 
 root = true
 
-#  Ustawienia globalne dla wszystkich plików
+#  Global settings for all files
 [*]
 charset = utf-8
 end_of_line = lf
@@ -28,20 +23,20 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 
-#  Specyficzne ustawienia dla języka Ada (standard 3 spacje)
+#  Ada-specific settings (3-space standard)
 [{*.ads,*.adb}]
 indent_size = 3
 max_line_length = 120
 
-#  Pliki projektu GPR i Makefile (spójność z projektem)
+#  GPRbuild project files and Makefile
 [{*.gpr,Makefile}]
 indent_size = 3
 
-#  Pliki konfiguracyjne (standard 2 spacje)
+#  Configuration files (2-space standard)
 [{*.toml,*.yaml,*.yml}]
 indent_size = 2
 
-#  Dokumentacja
+#  Markdown documentation
 [*.md]
 indent_size = 2
 trim_trailing_whitespace = false

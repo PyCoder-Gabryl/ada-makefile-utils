@@ -1,5 +1,5 @@
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
 #  AUTHOR:           PyCoder Gabryl
 #  EMAIL:            pycoder.gabryl@gmail.com
 #  GITHUB:           https://github.com/PyCoder-Gabryl
@@ -22,9 +22,11 @@ amu-status:
 	@printf "  Weryfikacja integralności plików narzędziowych...\n"
 	@if [ -f "$(AMU_DIR)/.amu-checksums" ]; then \
 		if (cd "$(AMU_DIR)" && { command -v shasum >/dev/null 2>&1 && shasum -a 256 -c .amu-checksums >/dev/null 2>&1 || sha256sum -c .amu-checksums >/dev/null 2>&1; }); then \
-			printf "  $(C_GREEN)[OK] Wszystkie pliki narzędziowe zgodne z sumami kontrolnymi SHA-256.$(C_RESET)\n"; \
+			printf "  $(C_GREEN)[OK] Wszystkie pliki narzędziowe zgodne z sumami kontrolnymi "; \
+			printf "SHA-256.$(C_RESET)\n"; \
 		else \
-			printf "  $(C_YELLOW)[UWAGA] Wykryto lokalne modyfikacje w plikach narzędziowych.$(C_RESET)\n"; \
+			printf "  $(C_YELLOW)[UWAGA] Wykryto lokalne modyfikacje w plikach "; \
+			printf "narzędziowych.$(C_RESET)\n"; \
 		fi; \
 	else \
 		printf "  $(C_GRAY)[Brak pliku .amu-checksums — pomijam sprawdzanie sum]$(C_RESET)\n"; \
@@ -37,7 +39,8 @@ amu-status:
 amu-update amu-upgrade:
 	$(call print_banner,make amu-update)
 	@printf "$(C_BLUE)==> Aktualizacja frameworka AMU z repozytorium GitHub...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Porównuje wersję, pobiera aktualizację do /tmp i chroni kod w src/$(C_RESET)\n"
+	@printf "    $(C_GRAY)Porównuje wersję, pobiera aktualizację do /tmp i chroni kod w "; \
+	printf "src/$(C_RESET)\n"
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/scripts"; \
 	if [ -f "$$SDIR/amu-update.sh" ]; then \
 		AMU_FORCE_UPDATE="$(FORCE)" bash "$$SDIR/amu-update.sh" "$(CURDIR)" "$(SRC)"; \
@@ -48,7 +51,8 @@ amu-update amu-upgrade:
 ## amu-reinstall: Reinstaluje AMU lub zmienia wersję językową (pl <-> en) w projekcie
 amu-reinstall:
 	$(call print_banner,make amu-reinstall)
-	@printf "$(C_BLUE)==> Reinstalacja / zmiana języka narzędzi AMU w bieżącym projekcie...$(C_RESET)\n"
+	@printf "$(C_BLUE)==> Reinstalacja / zmiana języka narzędzi AMU w bieżącym "; \
+	printf "projekcie...$(C_RESET)\n"
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/scripts"; \
 	if [ -f "$$SDIR/amu-reinstall.sh" ]; then \
 		bash "$$SDIR/amu-reinstall.sh" "$(CURDIR)"; \
@@ -56,7 +60,7 @@ amu-reinstall:
 		printf "$(C_RED)Błąd: Brak skryptu amu-reinstall.sh w %s$(C_RESET)\n" "$$SDIR"; exit 1; \
 	fi
 
-## amu-config-update: Konfiguruje częstotliwość sprawdzania aktualizacji AMU (7/14/30 dni lub off)
+## amu-config-update: Konfiguruje interwał sprawdzania aktualizacji (7/14/30 dni/off)
 amu-config-update:
 	$(call print_banner,make amu-config-update)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/scripts"; \
@@ -72,7 +76,7 @@ amu-workhelp amu-how:
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/pl/amu/scripts"; \
 	bash "$$SDIR/amu-workhelp.sh"
 
-## amu-self-test: Autotest zdrowia silnika AMU Engine i audyt lokalnych modyfikacji (Alias: amu-test)
+## amu-self-test: Autotest silnika AMU Engine i audyt modyfikacji (Alias: amu-test)
 amu-self-test amu-test:
 	$(call print_banner,make amu-self-test)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/pl/amu/scripts"; \
@@ -82,7 +86,7 @@ amu-self-test amu-test:
 		printf "$(C_RED)Błąd: Brak skryptu amu-engine-test.py w %s$(C_RESET)\n" "$$SDIR"; exit 1; \
 	fi
 
-## amu-clone: Klonuje framework AMU do nowego projektu z poziomu silnika Engine (DEST=sciezka)
+## amu-clone: Klonuje AMU do nowego projektu z poziomu Engine (DEST=sciezka)
 amu-clone:
 	$(call print_banner,make amu-clone)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/pl/amu/scripts"; \

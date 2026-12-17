@@ -1,4 +1,26 @@
+<!--
+================================================================================
+PROJECT:          @PROJECT@
+AUTHOR:           @AUTHOR@
+EMAIL:            @EMAIL@
+GITHUB:           @GITHUB@/@PROJECT_LOWER@
+LICENSE:          Apache License 2.0
+--------------------------------------------------------------------------------
+DESCRIPTION:      Zasady współpracy, commitów i kodu w projekcie @PROJECT@.
+--------------------------------------------------------------------------------
+PATH:             CONTRIBUTING.md
+CREATED:          @DATE@
+================================================================================
+-->
+
 # Konwencje współpracy - @PROJECT@
+
+<p align="center">
+  <a href="amu/misc/commit.md"><img src="https://img.shields.io/badge/Commits-Conventional-blue.svg?style=for-the-badge" alt="Conventional Commits"></a>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Versioning-SemVer-teal.svg?style=for-the-badge" alt="SemVer"></a><br>
+  <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada_Style-3_Spaces-blueviolet.svg?style=for-the-badge" alt="3 Spaces"></a>
+  <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK_Mode-On-green.svg?style=for-the-badge" alt="SPARK Mode On"></a>
+</p>
 
 ## Commity
 
@@ -33,10 +55,7 @@ Przykłady:
 
 - `make bump LEVEL=patch|minor|major` - ścieżka bez zależności
   (podbija VERSION + alire.toml + .cz.toml)
-- hook `post-commit`: jeśli jest zainstalowany commitizen (`cz`), po każdym
-  commicie sam zrobi `cz bump --files-only` i commit `bump: version -> X.Y.Z`
-  z sufiksem `+git.<hash>` w VERSION; bez `cz` hook tylko informuje i nie
-  przeszkadza
+- `make release LEVEL=patch|minor|major` — pełny łańcuch wydania (`verify` -> `bump` -> `commit` -> `tag`)
 - tagi w postaci `vX.Y.Z`
 
 ## Kod

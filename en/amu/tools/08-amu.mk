@@ -1,5 +1,5 @@
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
 #  AUTHOR:           PyCoder Gabryl
 #  EMAIL:            pycoder.gabryl@gmail.com
 #  GITHUB:           https://github.com/PyCoder-Gabryl
@@ -72,7 +72,7 @@ amu-workhelp amu-how:
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/en/amu/scripts"; \
 	bash "$$SDIR/amu-workhelp.sh"
 
-## amu-self-test: Health self-test of AMU Engine and audit of local modifications (Alias: amu-test)
+## amu-self-test: Health self-test & customization audit (Alias: amu-test)
 amu-self-test amu-test:
 	$(call print_banner,make amu-self-test)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/en/amu/scripts"; \

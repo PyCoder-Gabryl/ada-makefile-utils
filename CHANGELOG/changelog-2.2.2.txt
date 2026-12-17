@@ -1,0 +1,45 @@
+================================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v2.2.2
+  Data wydania: 2026-12-17
+================================================================================
+
+[fix] Krytyczne poprawki generatora i skryptów silnika:
+  • Naprawiono brakujące wyliczanie @MAIN_PROCEDURE@ oraz atrybutu Executable
+    w pl/amu/tools/01-init.mk, a także dynamiczną ścieżkę @MAIN_FILE@ w
+    szablonach main.adb.tpl oraz poprawiono wywołanie printf w gh-repo.
+  • Zablokowano cel make coverage-app dla projektów typu Biblioteka (obok run
+    i run-bin) z czytelnym komunikatem kierującym do testów i make coverage.
+  • Naprawiono błąd składni Pythona w amu-install.sh i amu-update.sh podczas
+    aktualizacji istniejącego pliku amu/config-amu/amu-config.toml.
+  • Wyeliminowano nadpisywanie angielskich skryptów w en/amu/scripts/ polskimi
+    kopiami z scripts/ przy instalacji i aktualizacji.
+  • Przywrócono sekwencje escape ANSI w amu-engine-test.py, dodano obsługę
+    sha256sum obok shasum w amu-status.sh oraz bezpieczny fallback UTF-8 w
+    Makefile.
+  • Zastąpiono py_compile przez ast.parse w amu-engine-test.py oraz w
+    amu-check-parity.sh, eliminując zaśmiecanie katalogami __pycache__/.
+
+[refactor] Identyfikacja (AMU Builder) vs (AMU Engine) i nagłówki:
+  • Rozdzielono jednoznacznie identyfikację w banerach oraz nagłówkach plików:
+    (AMU Builder) w repozytorium źródłowym, (AMU Engine) po wdrożeniu do
+    katalogu amu/ i Makefile projektu docelowego.
+  • Uzupełniono pełne 80-znakowe nagłówki we wszystkich skryptach scripts/,
+    {pl,en}/amu/scripts/, hookach oraz szablonach *.adc.tpl i *.tpl.
+
+[docs] Pełna parzystość EN, polskie znaki, licencje i dokumentacja:
+  • Przetłumaczono w 100% katalog en/ (en/amu/ oraz en/templates/).
+  • Uzupełniono polskie znaki diakrytyczne w polskich szablonach i hookach
+    (zachowując czysty alfabet łaciński w komunikatach UI kodu Ada).
+  • Dodano nieoficjalne tłumaczenie LICENSE_PL.md (z ostrzeżeniem prawnym i
+    podsumowaniem w punktach) oraz dwujęzyczny plik NOTICE z dzielnikiem ====.
+  • Odświeżono README/README_EN i ROADMAP/ROADMAP_EN: przełącznik języków do
+    prawej, 2-kolumnowe odznaki, jednolita stopka, informacja o priorytecie
+    macOS/Linux (Windows WIP) oraz ścieżki CLI/TUI/GUI i Biblioteka + example/.
+
+[style] Audyt szerokości linii:
+  • Połamano nadmiarowo szerokie linie w modułach Makefile, skryptach i
+    szablonach Ada/GPR pod limit ~100 znaków (twardy limit 120 znaków).
+
+[test] Weryfikacja i autotesty:
+  • Wzmocniono scripts/amu-self-test.sh (flaga AMU_SKIP_GH_PROMPT, test
+    konwersji AMU Engine, testy blokad Biblioteki) oraz scripts/amu-check-parity.sh.

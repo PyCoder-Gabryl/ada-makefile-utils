@@ -1,5 +1,5 @@
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
 #  AUTHOR:           PyCoder Gabryl
 #  EMAIL:            pycoder.gabryl@gmail.com
 #  GITHUB:           https://github.com/PyCoder-Gabryl
@@ -48,7 +48,8 @@ setup-project:
 	PTYPE="$(TYPE)"; \
 	if [ -z "$$PTYPE" ]; then \
 		printf "$(C_CYAN)  Ada project type:$(C_RESET)\n"; \
-		printf "    \033[32m[1]\033[0m Program (CLI executable application)  $(C_GRAY)[default]$(C_RESET)\n"; \
+		printf "    \033[32m[1]\033[0m Program (CLI / TUI / GUI executable application)  "; \
+		printf "$(C_GRAY)[default]$(C_RESET)\n"; \
 		printf "    \033[32m[2]\033[0m Library (static / shared library)\n"; \
 		printf "$(C_CYAN)  Choice [1]: $(C_RESET)"; \
 		read -r INPUT_TYPE || INPUT_TYPE=""; \
@@ -98,7 +99,8 @@ setup-project:
 		alr -n init --in-place --no-skel "$$N" >/dev/null 2>&1 || true; \
 		printf "      • Initialized Alire crate for '%s' $(C_GREEN)[OK]$(C_RESET)\n\n" "$$N"; \
 	elif [ -f alire.toml ]; then \
-		printf "      • alire.toml already exists — skipping alr init $(C_YELLOW)[exists]$(C_RESET)\n\n"; \
+		printf "      • alire.toml already exists — skipping alr init "; \
+		printf "$(C_YELLOW)[exists]$(C_RESET)\n\n"; \
 	else \
 		printf "      • 'alr' not found — skipping $(C_YELLOW)[skipped]$(C_RESET)\n\n"; \
 	fi; \
@@ -107,9 +109,12 @@ setup-project:
 	mkdir -p tests doc "data/configs" data/toml data/json data/dbase data/i18n data/text/md \
 		data/assets/images data/assets/audio data/assets/fonts dump-txt/reports; \
 	rm -f "src/$$N.adb"; \
-	printf "      • Ada source directories (src/app, configs, core, dbase, driver, example, i18n) $(C_GREEN)[OK]$(C_RESET)\n"; \
-	printf "      • Data directories (data/configs, toml, json, dbase, i18n, text/md, assets) $(C_GREEN)[OK]$(C_RESET)\n"; \
-	printf "      • Test, doc, and report directories (tests/, doc/, dump-txt/reports/) $(C_GREEN)[OK]$(C_RESET)\n\n"; \
+	printf "      • Ada source directories (src/app, configs, core, dbase, driver, example, "; \
+	printf "i18n) $(C_GREEN)[OK]$(C_RESET)\n"; \
+	printf "      • Data directories (data/configs, toml, json, dbase, i18n, text/md, assets) "; \
+	printf "$(C_GREEN)[OK]$(C_RESET)\n"; \
+	printf "      • Test, doc, and report directories (tests/, doc/, dump-txt/reports/) "; \
+	printf "$(C_GREEN)[OK]$(C_RESET)\n\n"; \
 	printf "$(C_BLUE)[3/6] $(MSG_INIT_TPL)$(C_RESET)\n"; \
 	for pair in ".editorconfig.tpl .editorconfig" ".clang-format.tpl .clang-format" \
 	            ".cz.toml.tpl .cz.toml" ".gitignore.tpl .gitignore" \
@@ -160,20 +165,27 @@ setup-project:
 		printf "      • %-16s — GNAT project [%s] (Ada 2022, 3 spaces) $(C_GREEN)[OK]$(C_RESET)\n" "$$N.gpr" "$$PTYPE"; \
 	fi; \
 	printf "\n$(C_BLUE)[4/6] $(MSG_INIT_ADC)$(C_RESET)\n"; \
-	sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
-	    -e "s|@DATE@|$$CURR_DATE|g" "$$TDIR/project.adc.tpl" > "data/configs/$$N.adc"; \
-	sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@DATE@|$$CURR_DATE|g" "$$TDIR/debug.adc.tpl" > "data/configs/debug.adc"; \
-	sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@DATE@|$$CURR_DATE|g" "$$TDIR/release.adc.tpl" > "data/configs/release.adc"; \
-	sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@DATE@|$$CURR_DATE|g" "$$TDIR/spark.adc.tpl" > "data/configs/spark.adc"; \
+	for adc_pair in "project.adc.tpl $$N.adc" "debug.adc.tpl debug.adc" \
+	                "release.adc.tpl release.adc" "spark.adc.tpl spark.adc"; do \
+		as="$$TDIR/$$(printf '%s' "$$adc_pair" | cut -d' ' -f1)"; \
+		ad="data/configs/$$(printf '%s' "$$adc_pair" | cut -d' ' -f2)"; \
+		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
+		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" \
+		    -e "s|@EMAIL@|$$MAIL|g" -e "s|@GITHUB@|$$GH_URL|g" "$$as" > "$$ad"; \
+	done; \
 	printf "      • data/configs/%s.adc  — base: assertions Check, no obsolescent, Overflow Minimized $(C_GREEN)[OK]$(C_RESET)\n" "$$N"; \
-	printf "      • data/configs/debug.adc   — debug/validation: Initialize_Scalars, Debug_Policy Check $(C_GREEN)[OK]$(C_RESET)\n"; \
-	printf "      • data/configs/release.adc — release: Debug_Policy Ignore $(C_GREEN)[OK]$(C_RESET)\n"; \
-	printf "      • data/configs/spark.adc   — SPARK proof: Unevaluated_Use_Of_Old (Allow) $(C_GREEN)[OK]$(C_RESET)\n\n"; \
+	printf "      • data/configs/debug.adc   — debug/validation: Initialize_Scalars, "; \
+	printf "Debug_Policy Check $(C_GREEN)[OK]$(C_RESET)\n"; \
+	printf "      • data/configs/release.adc — release: Debug_Policy Ignore "; \
+	printf "$(C_GREEN)[OK]$(C_RESET)\n"; \
+	printf "      • data/configs/spark.adc   — SPARK proof: Unevaluated_Use_Of_Old (Allow) "; \
+	printf "$(C_GREEN)[OK]$(C_RESET)\n\n"; \
 	MAIN_FILE_NAME="main.adb"; \
 	MAIN_PROC_NAME="Main"; \
 	if [ "$$PTYPE" != "library" ]; then \
 		printf "\n$(C_CYAN)  Select application entry point file in src/:$(C_RESET)\n"; \
-		printf "    \033[32m[1]\033[0m main.adb               $(C_GRAY)[standard, procedure Main]$(C_RESET)\n"; \
+		printf "    \033[32m[1]\033[0m main.adb               $(C_GRAY)[standard, procedure "; \
+		printf "Main]$(C_RESET)\n"; \
 		printf "    \033[32m[2]\033[0m %s.adb          $(C_GRAY)[matching crate name]$(C_RESET)\n" "$$N"; \
 		printf "    \033[32m[3]\033[0m Custom filename\n"; \
 		printf "$(C_CYAN)  Choice [1]: $(C_RESET)"; \
@@ -194,7 +206,8 @@ setup-project:
 	fi; \
 	printf "\n$(C_BLUE)[5/6] $(MSG_INIT_SRC)$(C_RESET)\n"; \
 	if [ "$$PTYPE" = "library" ]; then \
-		printf "      • src/main.adb                 — skipped in library mode $(C_YELLOW)[library]$(C_RESET)\n"; \
+		printf "      • src/main.adb                 — skipped in library mode "; \
+		printf "$(C_YELLOW)[library]$(C_RESET)\n"; \
 	elif [ -f "$$TDIR/main.adb.tpl" ]; then \
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
 		    -e "s|@MAIN_PROCEDURE@|$$MAIN_PROC_NAME|g" -e "s|@MAIN_FILE@|$$MAIN_FILE_NAME|g" \
@@ -226,55 +239,87 @@ setup-project:
 	fi; \
 	if [ -f "$$TDIR/github/ci.yml.tpl" ] && [ ! -f ".github/workflows/ci.yml" ]; then \
 		mkdir -p .github/workflows; \
-		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" "$$TDIR/github/ci.yml.tpl" > .github/workflows/ci.yml; \
+		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
+		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" \
+		    -e "s|@EMAIL@|$$MAIL|g" -e "s|@GITHUB@|$$GH_URL|g" \
+		    "$$TDIR/github/ci.yml.tpl" > .github/workflows/ci.yml; \
 		printf "      • %-25s $(C_GREEN)[OK]$(C_RESET)\n" ".github/workflows/ci.yml"; \
 	fi; \
 	printf "\n$(C_CYAN)======================================================================$(C_RESET)\n"; \
 	printf "$(C_CYAN)  GENERATED PROJECT STRUCTURE '%s' (%s) [%s]$(C_RESET)\n" "$$N" "$$GPR_ID" "$$PTYPE"; \
 	printf "$(C_CYAN)======================================================================$(C_RESET)\n"; \
 	printf ".\n"; \
-	printf "├── $(C_CYAN)Makefile$(C_RESET)                    $(C_GRAY)# Main automation entry point (make help, make wf)$(C_RESET)\n"; \
-	printf "├── $(C_CYAN)alire.toml$(C_RESET)                  $(C_GRAY)# Alire manifest: dependencies (ada_toml, aunit, gnatprove, gnatcov) & OS$(C_RESET)\n"; \
+	printf "├── $(C_CYAN)Makefile$(C_RESET)                    $(C_GRAY)# Main automation entry "; \
+	printf "point (make help, make wf)$(C_RESET)\n"; \
+	printf "├── $(C_CYAN)alire.toml$(C_RESET)                  $(C_GRAY)# Alire manifest: "; \
+	printf "dependencies (ada_toml, aunit, gnatprove, gnatcov) & OS$(C_RESET)\n"; \
 	printf "├── $(C_CYAN)%-27s$(C_RESET) $(C_GRAY)# Main GPRbuild project [%s] (Ada 2022, 3 spaces, SPARK)$(C_RESET)\n" "$$N.gpr" "$$PTYPE"; \
-	printf "├── VERSION                     $(C_GRAY)# Current project version (SemVer: 0.1.0)$(C_RESET)\n"; \
-	printf "├── README.md                   $(C_GRAY)# Project documentation and quick start$(C_RESET)\n"; \
+	printf "├── VERSION                     $(C_GRAY)# Current project version (SemVer: "; \
+	printf "0.1.0)$(C_RESET)\n"; \
+	printf "├── README.md                   $(C_GRAY)# Project documentation and quick "; \
+	printf "start$(C_RESET)\n"; \
 	printf "├── ROADMAP.md                  $(C_GRAY)# Milestones plan (m0..mN)$(C_RESET)\n"; \
-	printf "├── CONTRIBUTING.md             $(C_GRAY)# Commit conventions, branching, and Ada style$(C_RESET)\n"; \
-	printf "├── LICENSE / NOTICE            $(C_GRAY)# Apache License 2.0 and legal notice$(C_RESET)\n"; \
-	printf "├── .cz.toml                    $(C_GRAY)# Commitizen automatic versioning config$(C_RESET)\n"; \
-	printf "├── .editorconfig/.clang-format $(C_GRAY)# Editor formatting rules (3 spaces for .ads/.adb, UTF-8, LF)$(C_RESET)\n"; \
-	printf "├── .github/workflows/ci.yml    $(C_GRAY)# Automated GitHub Actions CI/CD workflow$(C_RESET)\n"; \
-	printf "├── .gitignore / .gitmodules    $(C_GRAY)# Ignore rules for GNAT, Alire, IDE artifacts, and submodule template$(C_RESET)\n"; \
-	printf "├── $(C_BLUE)amu/$(C_RESET)                        $(C_GRAY)# Installed AMU engine (tools/, hooks/, scripts/, misc/, SHA-256)$(C_RESET)\n"; \
+	printf "├── CONTRIBUTING.md             $(C_GRAY)# Commit conventions, branching, and Ada "; \
+	printf "style$(C_RESET)\n"; \
+	printf "├── LICENSE / NOTICE            $(C_GRAY)# Apache License 2.0 and legal "; \
+	printf "notice$(C_RESET)\n"; \
+	printf "├── .cz.toml                    $(C_GRAY)# Commitizen automatic versioning "; \
+	printf "config$(C_RESET)\n"; \
+	printf "├── .editorconfig/.clang-format $(C_GRAY)# Editor formatting rules (3 spaces for "; \
+	printf ".ads/.adb, UTF-8, LF)$(C_RESET)\n"; \
+	printf "├── .github/workflows/ci.yml    $(C_GRAY)# Automated GitHub Actions CI/CD "; \
+	printf "workflow$(C_RESET)\n"; \
+	printf "├── .gitignore / .gitmodules    $(C_GRAY)# Ignore rules for GNAT, Alire, IDE "; \
+	printf "artifacts, and submodule template$(C_RESET)\n"; \
+	printf "├── $(C_BLUE)amu/$(C_RESET)                        $(C_GRAY)# Installed AMU engine "; \
+	printf "(tools/, hooks/, scripts/, misc/, SHA-256)$(C_RESET)\n"; \
 	printf "├── $(C_BLUE)data/$(C_RESET)\n"; \
 	printf "│   ├── $(C_BLUE)configs/$(C_RESET)\n"; \
 	printf "│   │   ├── %-19s $(C_GRAY)# Base GNAT pragmas (loaded in all build modes)$(C_RESET)\n" "$$N.adc"; \
-	printf "│   │   ├── debug.adc           $(C_GRAY)# Diagnostic pragmas for debug / validation modes$(C_RESET)\n"; \
-	printf "│   │   ├── release.adc         $(C_GRAY)# Optimization pragmas for release mode$(C_RESET)\n"; \
-	printf "│   │   └── spark.adc           $(C_GRAY)# SPARK formal verification pragmas (gnatprove)$(C_RESET)\n"; \
-	printf "│   ├── toml/ json/ dbase/      $(C_GRAY)# TOML configs, JSON data, and SQL / SQLite databases$(C_RESET)\n"; \
-	printf "│   ├── i18n/ text/md/          $(C_GRAY)# Translation dictionaries and application Markdown texts$(C_RESET)\n"; \
-	printf "│   └── assets/                 $(C_GRAY)# Static assets (images/, audio/, fonts/)$(C_RESET)\n"; \
-	printf "├── $(C_BLUE)doc/$(C_RESET)                        $(C_GRAY)# Technical documentation (indexed by IDE/ALS)$(C_RESET)\n"; \
-	printf "├── $(C_BLUE)dump-txt/reports/$(C_RESET)           $(C_GRAY)# Test reports (aunit.txt), SPARK proofs, coverage, and metrics$(C_RESET)\n"; \
+	printf "│   │   ├── debug.adc           $(C_GRAY)# Diagnostic pragmas for debug / "; \
+	printf "validation modes$(C_RESET)\n"; \
+	printf "│   │   ├── release.adc         $(C_GRAY)# Optimization pragmas for release "; \
+	printf "mode$(C_RESET)\n"; \
+	printf "│   │   └── spark.adc           $(C_GRAY)# SPARK formal verification pragmas "; \
+	printf "(gnatprove)$(C_RESET)\n"; \
+	printf "│   ├── toml/ json/ dbase/      $(C_GRAY)# TOML configs, JSON data, and SQL / "; \
+	printf "SQLite databases$(C_RESET)\n"; \
+	printf "│   ├── i18n/ text/md/          $(C_GRAY)# Translation dictionaries and application "; \
+	printf "Markdown texts$(C_RESET)\n"; \
+	printf "│   └── assets/                 $(C_GRAY)# Static assets (images/, audio/, "; \
+	printf "fonts/)$(C_RESET)\n"; \
+	printf "├── $(C_BLUE)doc/$(C_RESET)                        $(C_GRAY)# Technical "; \
+	printf "documentation (indexed by IDE/ALS)$(C_RESET)\n"; \
+	printf "├── $(C_BLUE)dump-txt/reports/$(C_RESET)           $(C_GRAY)# Test reports "; \
+	printf "(aunit.txt), SPARK proofs, coverage, and metrics$(C_RESET)\n"; \
 	printf "├── $(C_BLUE)src/$(C_RESET)\n"; \
 	if [ "$$PTYPE" != "library" ]; then \
 		printf "│   ├── $(C_GREEN)%-23s$(C_RESET) $(C_GRAY)# Application entry point (calls %s_Example.Run)$(C_RESET)\n" "$$MAIN_FILE_NAME" "$$GPR_ID"; \
 	fi; \
-	printf "│   ├── $(C_BLUE)app/$(C_RESET)                    $(C_GRAY)# Application orchestration, main loop, and module composition$(C_RESET)\n"; \
-	printf "│   ├── $(C_BLUE)configs/$(C_RESET)                $(C_GRAY)# Configuration loading and validation (TOML with code fallback)$(C_RESET)\n"; \
-	printf "│   ├── $(C_BLUE)core/$(C_RESET)                   $(C_GRAY)# Pure domain logic (SPARK_Mode On, Pre/Post, zero I/O)$(C_RESET)\n"; \
-	printf "│   ├── $(C_BLUE)dbase/$(C_RESET)                  $(C_GRAY)# Data access layer and repositories$(C_RESET)\n"; \
-	printf "│   ├── $(C_BLUE)driver/$(C_RESET)                 $(C_GRAY)# System drivers and external integrations (OS / terminal)$(C_RESET)\n"; \
+	printf "│   ├── $(C_BLUE)app/$(C_RESET)                    $(C_GRAY)# Application "; \
+	printf "orchestration, main loop, and module composition$(C_RESET)\n"; \
+	printf "│   ├── $(C_BLUE)configs/$(C_RESET)                $(C_GRAY)# Configuration loading "; \
+	printf "and validation (TOML with code fallback)$(C_RESET)\n"; \
+	printf "│   ├── $(C_BLUE)core/$(C_RESET)                   $(C_GRAY)# Pure domain logic "; \
+	printf "(SPARK_Mode On, Pre/Post, zero I/O)$(C_RESET)\n"; \
+	printf "│   ├── $(C_BLUE)dbase/$(C_RESET)                  $(C_GRAY)# Data access layer and "; \
+	printf "repositories$(C_RESET)\n"; \
+	printf "│   ├── $(C_BLUE)driver/$(C_RESET)                 $(C_GRAY)# System drivers and "; \
+	printf "external integrations (OS / terminal)$(C_RESET)\n"; \
 	printf "│   ├── $(C_BLUE)example/$(C_RESET)\n"; \
 	printf "│   │   ├── $(C_GREEN)%-19s$(C_RESET) $(C_GRAY)# Sample Ada 2022 package specification with SPARK$(C_RESET)\n" "$${N}_example.ads"; \
 	printf "│   │   └── $(C_GREEN)%-19s$(C_RESET) $(C_GRAY)# Sample implementation of Run and Add_Positive$(C_RESET)\n" "$${N}_example.adb"; \
-	printf "│   └── $(C_BLUE)i18n/$(C_RESET)                   $(C_GRAY)# Internationalization and UI text layer$(C_RESET)\n"; \
+	printf "│   └── $(C_BLUE)i18n/$(C_RESET)                   $(C_GRAY)# Internationalization "; \
+	printf "and UI text layer$(C_RESET)\n"; \
 	printf "└── $(C_BLUE)tests/$(C_RESET)\n"; \
-	printf "    ├── $(C_GREEN)tests.gpr$(C_RESET)               $(C_GRAY)# Standalone GNAT project for AUnit unit tests$(C_RESET)\n"; \
-	printf "    ├── $(C_GREEN)test_runner.adb$(C_RESET)         $(C_GRAY)# Test suite runner returning exit status$(C_RESET)\n"; \
-	printf "    ├── $(C_GREEN)test_sample.ads$(C_RESET)         $(C_GRAY)# Sample Test_Sample case specification$(C_RESET)\n"; \
-	printf "    └── $(C_GREEN)test_sample.adb$(C_RESET)         $(C_GRAY)# Starter sanity-check test implementation$(C_RESET)\n\n"; \
+	printf "    ├── $(C_GREEN)tests.gpr$(C_RESET)               $(C_GRAY)# Standalone GNAT "; \
+	printf "project for AUnit unit tests$(C_RESET)\n"; \
+	printf "    ├── $(C_GREEN)test_runner.adb$(C_RESET)         $(C_GRAY)# Test suite runner "; \
+	printf "returning exit status$(C_RESET)\n"; \
+	printf "    ├── $(C_GREEN)test_sample.ads$(C_RESET)         $(C_GRAY)# Sample Test_Sample "; \
+	printf "case specification$(C_RESET)\n"; \
+	printf "    └── $(C_GREEN)test_sample.adb$(C_RESET)         $(C_GRAY)# Starter sanity-check "; \
+	printf "test implementation$(C_RESET)\n\n"; \
 	printf "$(C_GREEN)$(MSG_INIT_DONE)$(C_RESET)\n"
 
 ## git-init: Initializes Git repository (main), creates initial commit and asks about GitHub
@@ -284,35 +329,42 @@ git-init:
 	@printf "$(C_CYAN)  GIT REPOSITORY INITIALIZATION$(C_RESET)\n"
 	@printf "$(C_GRAY)----------------------------------------------------------------------$(C_RESET)\n"
 	@if [ -d .git ]; then \
-		printf "$(C_BLUE)[1/3]$(C_RESET) Git repository already exists $(C_YELLOW)[exists]$(C_RESET)\n"; \
+		printf "$(C_BLUE)[1/3]$(C_RESET) Git repository already exists "; \
+		printf "$(C_YELLOW)[exists]$(C_RESET)\n"; \
 	else \
 		git init -b main >/dev/null || exit 1; \
-		printf "$(C_BLUE)[1/3]$(C_RESET) Creating Git repository (default branch: main) $(C_GREEN)[OK]$(C_RESET)\n"; \
+		printf "$(C_BLUE)[1/3]$(C_RESET) Creating Git repository (default branch: main) "; \
+		printf "$(C_GREEN)[OK]$(C_RESET)\n"; \
 	fi
 	@mkdir -p .git/hooks
 	@printf "$(C_BLUE)[2/3]$(C_RESET) Installing quality hooks in .git/hooks/:\n"
 	@HDIR="$(AMU_HOOKS_DIR)"; [ -d "$$HDIR" ] || HDIR="$(CURDIR)/en/amu/hooks"; \
 	if [ -f "$$HDIR/commit-msg.githook" ]; then \
 		cp "$$HDIR/commit-msg.githook" .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg; \
-		printf "      • commit-msg — enforces Conventional Commits (add:, fix:, docs:...) $(C_GREEN)[OK]$(C_RESET)\n"; \
+		printf "      • commit-msg — enforces Conventional Commits (add:, fix:, docs:...) "; \
+		printf "$(C_GREEN)[OK]$(C_RESET)\n"; \
 	fi; \
 	if [ -f "$$HDIR/pre-push.githook" ]; then \
 		cp "$$HDIR/pre-push.githook" .git/hooks/pre-push && chmod +x .git/hooks/pre-push; \
-		printf "      • pre-push   — quality gate (make check && make test-all) before push to main $(C_GREEN)[OK]$(C_RESET)\n"; \
+		printf "      • pre-push   — quality gate (make check && make test-all) before push to "; \
+		printf "main $(C_GREEN)[OK]$(C_RESET)\n"; \
 	fi; \
 	if ! git rev-parse --verify HEAD >/dev/null 2>&1; then \
 		PNAME="$(PROJECT_NAME)"; [ -n "$$PNAME" ] || PNAME="$$(basename "$$PWD")"; \
 		if git add -A && git commit -m "add: Initialize project $$PNAME from AMU skeleton" >/dev/null 2>&1; then \
 			printf "$(C_BLUE)[3/3]$(C_RESET) Creating initial commit (\"add: Initialize project %s...\") $(C_GREEN)[OK]$(C_RESET)\n" "$$PNAME"; \
 		else \
-			printf "$(C_BLUE)[3/3]$(C_RESET) Initial commit skipped (check git config user.name / user.email) $(C_YELLOW)[skipped]$(C_RESET)\n"; \
+			printf "$(C_BLUE)[3/3]$(C_RESET) Initial commit skipped (check git config user.name / "; \
+			printf "user.email) $(C_YELLOW)[skipped]$(C_RESET)\n"; \
 		fi; \
 	else \
-		printf "$(C_BLUE)[3/3]$(C_RESET) Repository already has commit history $(C_YELLOW)[exists]$(C_RESET)\n"; \
+		printf "$(C_BLUE)[3/3]$(C_RESET) Repository already has commit history "; \
+		printf "$(C_YELLOW)[exists]$(C_RESET)\n"; \
 	fi; \
 	printf "$(C_GREEN)$(MSG_GIT_INIT_OK)$(C_RESET)\n"; \
-	if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then \
-		printf "\n$(C_CYAN)Do you want to create a remote GitHub repository (gh repo create via SSH)? [y/N]: $(C_RESET)"; \
+	if [ "$${AMU_SKIP_GH_PROMPT:-0}" != "1" ] && command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then \
+		printf "\n$(C_CYAN)Do you want to create a remote GitHub repository (gh repo create via "; \
+		printf "SSH)? [y/N]: $(C_RESET)"; \
 		read -r make_gh || make_gh=""; \
 		case "$$make_gh" in \
 			t|T|tak|Tak|y|Y|yes) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 gh-repo ;; \

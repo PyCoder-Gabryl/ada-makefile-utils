@@ -4,10 +4,10 @@
 --  EMAIL:            @EMAIL@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
---  ============================================================================
---  DESCRIPTION:      Wzorcowy przypadek testowy AUnit dla @PROJECT@ (implementacja).
---                    Zawiera domyślną zieloną asercję weryfikującą uprząż.
---  ============================================================================
+--  ----------------------------------------------------------------------------
+--  DESCRIPTION:      Sample AUnit test case body for @PROJECT@.
+--                    Contains a default sanity-check assertion verifying the test harness.
+--  ----------------------------------------------------------------------------
 --  PATH:             tests/test_sample.adb
 --  CREATED:          @DATE@
 --  ============================================================================
@@ -19,13 +19,13 @@ package body Test_Sample is
    procedure Test_Sanity (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      AUnit.Assertions.Assert (True, "Weryfikacja sprawnosci uprzezy testowej AUnit");
+      AUnit.Assertions.Assert (True, "Verify AUnit test harness works");
    end Test_Sanity;
 
    procedure Register_Tests (T : in out Test_Case) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Sanity'Access, "Test startowy srodowiska (Sanity Check)");
+        (T, Test_Sanity'Access, "Starter environment sanity check");
    end Register_Tests;
 
    function Name (T : Test_Case) return AUnit.Message_String is

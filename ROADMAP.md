@@ -1,4 +1,28 @@
-# Roadmapa rozwoju — Ada Makefile Utils Framework (AMU)
+<!--
+================================================================================
+PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+AUTHOR:           PyCoder Gabryl
+EMAIL:            pycoder.gabryl@gmail.com
+GITHUB:           https://github.com/PyCoder-Gabryl/ada-makefile-utils
+LICENSE:          Apache License 2.0
+--------------------------------------------------------------------------------
+DESCRIPTION:      Plan rozwoju i ścieżki badawczo-rozwojowe AMU Framework (PL).
+--------------------------------------------------------------------------------
+PATH:             ROADMAP.md
+CREATED:          2026-12-14
+================================================================================
+-->
+
+<p align="right">🇵🇱 <strong>Polski</strong> &nbsp;|&nbsp; <a href="ROADMAP_EN.md">🇬🇧 English</a></p>
+
+# Roadmapa rozwoju — Ada Makefile Utils Framework (AMU Builder)
+
+<p align="center">
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.2.2-brightgreen.svg?style=for-the-badge" alt="Version 2.2.2"></a>
+  <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a><br>
+  <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
+</p>
 
 > Dokument przedstawia zrealizowane etapy oraz potencjalne ścieżki badawczo-rozwojowe frameworka.
 > Przyszłe punkty stanowią otwarte propozycje architektoniczne, a nie sztywne zobowiązania terminowe.
@@ -8,20 +32,34 @@
 ## 🏁 Kamienie milowe zrealizowane
 
 - [x] **m0 (v1.0.0) — Geneza modularnego Makefile (projekt Teneb):**
-  Rozbicie monolitu na moduły 01..05.mk, standard stylu 3-spacjowego, uprząż AUnit,
-  podstawowe dowodzenie SPARK L1-L3, pomiar pokrycia GNATcov i Git workflow.
+  Rozbicie monolitu na moduły `01..05.mk`, standard stylu 3-spacjowego, uprząż AUnit,
+  podstawowe dowodzenie SPARK L1–L3, pomiar pokrycia GNATcov i Git workflow.
 - [x] **m1 (v2.0.0) — Architektura dystrybucyjna i dwujęzyczność:**
   Wydzielenie niezależnego repozytorium, podział na AMU Builder i AMU Engine,
-  pełna parzystość pl/ i en/, obsługa profili Program (CLI) vs Biblioteka (Library),
-  kwartet pragm .adc, modularny system zrzutów kontekstu dla AI (14 wariantów).
+  pełna parzystość `pl/` i `en/`, obsługa profili Program vs Biblioteka,
+  kwartet pragm `.adc`, modularny system zrzutów kontekstu dla AI (14 wariantów).
 - [x] **m2 (v2.1.0) — Inteligentne aktualizacje i ekosystem:**
-  Konfiguracja amu-config.toml, nieblokujący check aktualizacji w tle,
-  obsługa plików CHANGELOG, ochrona przed niekompatybilnym skokiem MAJOR,
-  szablon CI/CD GitHub Actions (.github/workflows/ci.yml) oraz CLI amu.
-- [x] **m3 (v2.2.0) — Autotesty, audyt modyfikacji i ujednolicenie:**
-  Cel make amu-self-test w Engine z detekcją zmian lokalnych programisty,
-  kompleksowy amu-self-test.sh Buildera (Program + Biblioteka), przewodnik amu-workhelp,
-  kolorystyczne wyróżnienie Buildera (czerwony), Engine (zielony) i CLI (błękitny).
+  Konfiguracja `amu-config.toml`, nieblokujący check aktualizacji w tle,
+  obsługa plików `CHANGELOG/`, ochrona przed niekompatybilnym skokiem `MAJOR`,
+  szablon CI/CD GitHub Actions (`.github/workflows/ci.yml`) oraz globalne CLI `amu`.
+- [x] **m3 (v2.2.0–2.2.1) — Autotesty, audyt modyfikacji i ujednolicenie:**
+  Cel `make amu-self-test` w Engine z detekcją zmian lokalnych programisty,
+  kompleksowy `amu-self-test.sh` Buildera (Program + Biblioteka), przewodnik `amu-workhelp`.
+- [x] **m4 (v2.2.2) — Szlify jakościowe, spójność Builder/Engine i pełne EN:**
+  Naprawa `@MAIN_PROCEDURE@` i `amu-config.toml`, blokady trybu Biblioteki (`run`, `run-bin`,
+  `coverage-app`), pełna translacja `en/`, ujednolicone 80-znakowe nagłówki `(AMU Builder)` /
+  `(AMU Engine)`, audyt szerokości linii (< 100/120), `LICENSE_PL.md` oraz dwujęzyczny `NOTICE`.
+
+---
+
+## 🚀 Zaplanowane etapy krótkoterminowe
+
+- [ ] **Etap 2 (v2.3.0) — Diagnostyka kontekstowa (`amu-info` / `amu-doctor`):**
+  Kontekstowe `make amu-info` w Builderze i Engine oraz `amu info` w globalnym CLI,
+  plus diagnostyka narzędzi Buildera (`make doctor` / `amu-doctor`).
+- [ ] **Etap 3 — Audyt historyczny (`teneb-makefile`):**
+  Porównanie obecnych modułów AMU z oryginalnym `make/` i `make-tools/` z projektu Teneb
+  w celu upewnienia się, że żadna użyteczna funkcja nie została pominięta ani przekłamana.
 
 ---
 
@@ -29,41 +67,57 @@
 
 ### Ścieżka A: Integracja ze środowiskami IDE (`make ide-setup`)
 - **Cel:** Generowanie gotowych konfiguracji uruchomieniowych XML dla JetBrains (IntelliJ IDEA)
-  oraz launch.json dla VS Code.
-- **Wartość:** Natychmiastowa gotowość debugowania przez LLDB na macOS ARM64 / GDB na Linuxie
-  bez ręcznego konfigurowania ścieżek SDK i flag środowiskowych.
+  oraz `launch.json` dla VS Code.
+- **Wartość:** Natychmiastowe debugowanie przez LLDB na macOS ARM64 / GDB na Linuxie.
 
 ### Ścieżka B: Profil kompilacji `sanitized` (AddressSanitizer / UBSan)
-- **Cel:** Czwarty profil budowania obok debug, release i validation w GPRbuild.
-- **Wartość:** Automatyczne wykrywanie wycieków pamięci, podwójnych zwolnień (double free)
-  i użycia po zwolnieniu (use-after-free) w kodzie wychodzącym poza SPARK (wskaźniki access, C bindings).
+- **Cel:** Czwarty profil budowania obok `debug`, `release` i `validation` w GPRbuild.
+- **Wartość:** Automatyczne wykrywanie wycieków pamięci i błędów wskaźnikowych poza SPARK.
 
-### Ścieżka C: Archetypy dziedzinowe projektów („Flavors”)
-- **Cel:** Opcjonalny wybór szablonu startowego w setup-project:
-  1. Fundament uniwersalny (obecny)
-  2. Aplikacja CLI (wbudowany parser argumentów Ada.Command_Line / GNAT.Command_Line)
-  3. Aplikacja TUI ANSI (sterownik sekwencji escape, pozycjonowanie kursora, bufor ekranu)
-  4. Czysta domena SPARK (rygorystyczne algorytmy matematyczne, zero I/O)
+### Ścieżka C: Podtypy Programu (CLI / TUI / GUI) oraz archetypy dziedzinowe
+- **Cel:** Podczas inicjalizacji projektu typu **Program** możliwość wyboru charakteru aplikacji:
+  1. **Terminal CLI** (opcjonalny parser argumentów)
+  2. **Terminal TUI ANSI** (sterownik escape ANSI, bufor ekranu, kolory)
+  3. **Aplikacja graficzna GUI** (opcjonalna instalacja rekomendowanej biblioteki GUI przez Alire, np. GtkAda / Gnoga / SDL)
+  4. **Czysta domena SPARK** (rygorystyczne algorytmy matematyczne, zero I/O)
 
 ### Ścieżka D: Generator dokumentacji technicznej (`make doc`)
-- **Cel:** Automatyczna ekstrakcja komentarzy ze specyfikacji pakietów (.ads) do HTML/Markdown.
-- **Wartość:** Generowanie statycznej strony dokumentacji API projektu w doc/html/ bez zewnętrznych narzędzi.
+- **Cel:** Automatyczna ekstrakcja komentarzy ze specyfikacji pakietów (`.ads`) do HTML/Markdown.
 
 ### Ścieżka E: Narzędzia pomiaru wydajności i mikrobenchmarki (`make bench`)
-- **Cel:** Dedykowany podkatalog bench/ oparty o zegar wysokiej rozdzielczości Ada.Real_Time.
-- **Wartość:** Precyzyjny pomiar nanosekund na operację dla algorytmów krytycznych czasowo
-  oraz raportowanie zysków z optymalizacji -O2/-gnatn względem trybu debug.
+- **Cel:** Dedykowany podkatalog `bench/` oparty o zegar wysokiej rozdzielczości `Ada.Real_Time`.
 
 ### Ścieżka F: Weryfikacja publikacji w ekosystemie Alire (`make alr-check`)
-- **Cel:** Audyt kompletności skrzynki przed udostępnieniem w Alire Community Index.
-- **Wartość:** Walidacja tagów, licencji, zależności i wykonanie alr publish --dry-run.
+- **Cel:** Audyt kompletności skrzynki przed udostępnieniem w Alire Community Index (`alr publish --dry-run`).
+
+### Ścieżka G: Pełne wsparcie systemu Windows (WIP)
+- **Cel:** Dopracowanie działania frameworka AMU na Windowsie (natywny PowerShell i MSYS2 / Git Bash),
+  obsługa rozszerzeń `.exe`, flag linkera Windows/MinGW, sum SHA-256 i testów CI na `windows-latest`.
+- **Status obecny:** Priorytetowo rozwijane i w pełni przetestowane są **macOS i Linux**; Windows wymaga osobnego dopracowania.
+
+### Ścieżka H: Biblioteka / Pakiet Ada + wbudowana aplikacja testowa `example/` (`SCOPE=example`)
+- **Problem:** Praca nad biblioteką/pakietem Ady wymaga aplikacji konsumenta, która używa tego pakietu w praktyce (obecnie wymaga to utrzymywania dwóch osobnych projektów).
+- **Koncepcja:** Wewnątrz repozytorium biblioteki, na równi z `src/`, utrzymujemy katalog `example/` (z własnym `.gpr`, `alire.toml` przypiętym przez `[[pins]]` do `..`, `src/` oraz `tests/`).
+- **Parametryzacja bez duplikowania celów `make`:** Zamiast mnożyć `build-example`, `run-example`, `test-example`, zwykłe cele (`make build`, `make run`, `make test-aunit`, `make verify`) przyjmują opcjonalny parametr kontekstu, np. `SCOPE=example` (delegacja `$(MAKE) -C example` lub przełączenie zmiennych GPR). W trybie bazowym biblioteki `make run` informuje o charakterze pakietu i wskazuje zarówno testy, jak i użycie `SCOPE=example`.
 
 ---
 
 ## ⚖️ Zasady kwalifikacji nowych funkcji
 
-Każda propozycja przed wdrożeniem musi spełnić filtr inżynierski:
-1. **Zero narzutu na czas codziennego budowania** — narzędzia pomocnicze nie mogą spowalniać pętli make build / make test.
-2. **100% przenośności** — identyczne działanie na macOS, Linuxie i Windowsie.
-3. **Pełna parzystość PL / EN** — każda funkcja i komunikat musi posiadać symetryczne wsparcie w obu językach.
-4. **Zasada fail-safe** — brak narzędzia opcjonalnego (np. fzf, zip, gnatcov) nie może blokować kompilacji ani testów.
+1. **Zero narzutu na czas codziennego budowania** — narzędzia nie mogą spowalniać `make build` / `make test`.
+2. **Przenośność** — priorytet macOS i Linux, docelowo pełna obsługa Windowsa.
+3. **Pełna parzystość PL / EN** — symetryczne wsparcie i testy `make check-parity`.
+4. **Zasada fail-safe** — brak narzędzia opcjonalnego (`fzf`, `zip`, `gnatcov`) nie blokuje kompilacji.
+
+---
+
+## 📄 Licencja i autor
+
+| Atrybut | Szczegóły |
+| :--- | :--- |
+| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.2.2` |
+| **Autor** | PyCoder Gabryl *(PyCoder Labs)* |
+| **E-mail** | `pycoder.gabryl@gmail.com` |
+| **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |
+| **Licencja** | [Apache License 2.0](LICENSE) · [Tłumaczenie PL (informacyjne)](LICENSE_PL.md) · [NOTICE](NOTICE) |
+| **Wsparcie OS** | macOS (Apple Silicon / Intel) · Linux *(Windows: w fazie rozwojowej / WIP)* |

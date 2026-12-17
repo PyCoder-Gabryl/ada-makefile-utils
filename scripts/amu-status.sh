@@ -1,4 +1,17 @@
 #!/usr/bin/env bash
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Audytor wersji, trybu pracy i integralności SHA-256 plików AMU.
+#  -----------------------------------------------------------------------------
+#  PATH:             scripts/amu-status.sh
+#  CREATED:          2026-12-14
+#  =============================================================================
+
 set -euo pipefail
 
 #  =============================================================================
@@ -11,7 +24,9 @@ TARGET_DIR="${1:-$(pwd -P)}"
 
 AMU_ST_VER="$(cat "$TARGET_DIR/amu/VERSION" 2>/dev/null || cat "$TARGET_DIR/VERSION" 2>/dev/null || echo "2.2.2")"
 printf "\033[36m======================================================================\n"
-printf "                STATUS FRAMEWORKA AMU (v%s)\n" "$AMU_ST_VER"
+AMU_ROLE_ST="AMU Engine"
+[[ -f "$TARGET_DIR/.amu-repo" ]] && AMU_ROLE_ST="AMU Builder"
+printf "      Ada Makefile Utils Framework (%-11s) — STATUS v%s\n" "$AMU_ROLE_ST" "$AMU_ST_VER"
 printf "======================================================================\033[0m\n"
 
 if [[ -f "$TARGET_DIR/.amu-repo" ]]; then

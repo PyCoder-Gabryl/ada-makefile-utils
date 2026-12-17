@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-set -euo pipefail
-
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework (AMU)
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Automatyczny autotest Buildera:
-#                    1. Testuje profil Program (CLI)
-#                    2. Testuje profil Biblioteka (Library)
-#                    3. Uruchamia make syntax, make doctor oraz make amu-self-test
+#  DESCRIPTION:      Automatyczny autotest Buildera dla profili Program oraz Biblioteka.
+#  -----------------------------------------------------------------------------
+#  PATH:             scripts/amu-self-test.sh
+#  CREATED:          2026-12-14
 #  =============================================================================
 
 TEST_LANG="${1:-pl}"
@@ -21,7 +23,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-printf "\033[36m==> Rozpoczynanie kompleksowego autotestu AMU Buildera (język: %s) w: %s\033[0m\n" "$TEST_LANG" "$TEST_DIR"
+printf "\033[36m==> Autotest AMU Buildera i Engine (język: %s) w: %s\033[0m\n" \
+    "$TEST_LANG" "$TEST_DIR"
 
 test_profile() {
     local prof="$1"
@@ -31,13 +34,27 @@ test_profile() {
     cp -f "$AMU_ROOT/.amu-repo" "$pdir/"
     cp -f "$AMU_ROOT/.gitignore" "$pdir/"
 
-    printf "    [1/3] Inicjalizacja profilu '%s'..." "$prof"
+    printf "    [1/4] Inicjalizacja profilu '%s'..." "$prof"
     (
         cd "$pdir"
         export NAME="autotest_${prof}"
         export GPR_NAME="AutoTest_${prof}"
         export TYPE="$prof"
-        LANG_CHOICE="$TEST_LANG" bash scripts/amu-install.sh "$pdir" <<INPUT >/dev/null
+        export AMU_SKIP_GH_PROMPT=1
+        export AMU_NO_UPDATE_PROMPT=1
+        if [[ "$prof" == "program" ]]; then
+            LANG_CHOICE="$TEST_LANG" bash scripts/amu-install.sh "$pdir" <<'INPUT' >/dev/null
+T
+T
+Tester
+tester@example.com
+TesterGH
+https://github.com/TesterGH
+1
+n
+INPUT
+        else
+            LANG_CHOICE="$TEST_LANG" bash scripts/amu-install.sh "$pdir" <<'INPUT' >/dev/null
 T
 T
 Tester
@@ -45,16 +62,24 @@ tester@example.com
 TesterGH
 https://github.com/TesterGH
 n
-n
 INPUT
+        fi
     ) >/dev/null 2>&1 || {
         printf "\n\033[31mBŁĄD: Instalacja profilu %s nie powiodła się!\033[0m\n" "$prof" >&2
         exit 1
     }
     printf " \033[32m[OK]\033[0m\n"
 
-    printf "    [2/3] Weryfikacja struktury plików (%s)..." "$prof"
-    local req_files=("Makefile" "alire.toml" "data/configs/autotest_${prof}.adc" "data/configs/debug.adc" "data/configs/spark.adc" ".github/workflows/ci.yml" "amu/config-amu/amu-config.toml")
+    printf "    [2/4] Weryfikacja struktury i nagłówków Engine (%s)..." "$prof"
+    local req_files=(
+        "Makefile"
+        "alire.toml"
+        "data/configs/autotest_${prof}.adc"
+        "data/configs/debug.adc"
+        "data/configs/spark.adc"
+        ".github/workflows/ci.yml"
+        "amu/config-amu/amu-config.toml"
+    )
     if [[ "$prof" == "program" ]]; then
         req_files+=("src/main.adb" "src/example/autotest_${prof}_example.ads")
     fi
@@ -65,16 +90,54 @@ INPUT
         fi
     done
     if [[ -d "$pdir/CHANGELOG" ]]; then
-        printf "\n\033[31mBŁĄD: Katalog CHANGELOG/ nie został usunięty ze szkieletu!\033[0m\n" >&2
+        printf "\n\033[31mBŁĄD: Katalog CHANGELOG/ nie został usunięty!\033[0m\n" >&2
+        exit 1
+    fi
+    if ! grep -q "(AMU Engine)" "$pdir/amu/tools/00-core.mk"; then
+        printf "\n\033[31mBŁĄD: Brak konwersji nagłówka na (AMU Engine)!\033[0m\n" >&2
+        exit 1
+    fi
+    if grep -q "AMU Builder" "$pdir/amu/tools/00-core.mk"; then
+        printf "\n\033[31mBŁĄD: W zainstalowanym Engine pozostał napis AMU Builder!\033[0m\n" >&2
+        exit 1
+    fi
+    if [[ "$prof" == "program" ]] && grep -q "@MAIN_PROCEDURE@" "$pdir/src/main.adb"; then
+        printf "\n\033[31mBŁĄD: Niepodmieniony @MAIN_PROCEDURE@ w main.adb!\033[0m\n" >&2
         exit 1
     fi
     printf " \033[32m[OK]\033[0m\n"
 
-    printf "    [3/3] Autotest silnika AMU Engine (make amu-self-test)..."
-    (cd "$pdir" && AMU_BANNER_SHOWN=1 make --no-print-directory amu-self-test) >/dev/null 2>&1         && printf " \033[32m[OK]\033[0m\n"         || { printf "\n\033[31mBŁĄD: make amu-self-test w %s nie powiodło się!\033[0m\n" "$prof" >&2; exit 1; }
+    printf "    [3/4] Test celów Engine (doctor, blokady Library, syntax)..."
+    (
+        cd "$pdir" || exit 1
+        AMU_BANNER_SHOWN=1 make --no-print-directory doctor >/dev/null || exit 1
+        if [[ "$prof" == "library" ]]; then
+            run_out="$(AMU_BANNER_SHOWN=1 make --no-print-directory run)" || exit 1
+            printf '%s' "$run_out" | grep -qiE "BIBLIOTEK|LIBRARY" || exit 1
+            cov_out="$(AMU_BANNER_SHOWN=1 make --no-print-directory coverage-app)" || exit 1
+            printf '%s' "$cov_out" | grep -qiE "BIBLIOTEK|LIBRARY" || exit 1
+        fi
+        if command -v alr >/dev/null 2>&1 && \
+           alr exec -- command -v gprbuild >/dev/null 2>&1; then
+            AMU_BANNER_SHOWN=1 make --no-print-directory syntax >/dev/null 2>&1 || true
+        fi
+    ) || {
+        printf "\n\033[31mBŁĄD: Test celów Engine w %s nie powiódł się!\033[0m\n" "$prof" >&2
+        exit 1
+    }
+    printf " \033[32m[OK]\033[0m\n"
+
+    printf "    [4/4] Autotest silnika (make amu-self-test)..."
+    (cd "$pdir" && AMU_BANNER_SHOWN=1 make --no-print-directory amu-self-test) >/dev/null 2>&1 \
+        && printf " \033[32m[OK]\033[0m\n" \
+        || {
+            printf "\n\033[31mBŁĄD: make amu-self-test w %s nie powiódło się!\033[0m\n" "$prof" >&2
+            exit 1
+        }
 }
 
 test_profile program
 test_profile library
 
-printf "\033[32m==> SUKCES: Autotesty Buildera i Engine (Program + Library, %s) zakończone sukcesem.\033[0m\n" "$TEST_LANG"
+printf "\033[32m==> SUKCES: Autotesty Buildera i Engine (Program + Library, %s) OK.\033[0m\n" \
+    "$TEST_LANG"

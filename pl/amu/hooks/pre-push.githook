@@ -1,8 +1,17 @@
 #!/bin/sh
-# ==============================================================================
-# Git Hook: pre-push
-# Weryfikuje jakość kodu przed wysłaniem na serwer zdalny (GitHub).
-# ==============================================================================
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Hook Git pre-push: bramka jakości przed wypchnięciem na gałąź main.
+#                    Uruchamia 'make check' oraz 'make test-all' w trybie Read-Only.
+#  -----------------------------------------------------------------------------
+#  PATH:             pl/amu/hooks/pre-push.githook
+#  CREATED:          2026-12-14
+#  =============================================================================
 
 remote="$1"
 url="$2"

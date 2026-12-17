@@ -1,4 +1,28 @@
-# Development Roadmap — Ada Makefile Utils Framework (AMU)
+<!--
+================================================================================
+PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+AUTHOR:           PyCoder Gabryl
+EMAIL:            pycoder.gabryl@gmail.com
+GITHUB:           https://github.com/PyCoder-Gabryl/ada-makefile-utils
+LICENSE:          Apache License 2.0
+--------------------------------------------------------------------------------
+DESCRIPTION:      Development roadmap and R&D exploration tracks for AMU Framework (EN).
+--------------------------------------------------------------------------------
+PATH:             ROADMAP_EN.md
+CREATED:          2026-12-14
+================================================================================
+-->
+
+<p align="right"><a href="ROADMAP.md">🇵🇱 Polski</a> &nbsp;|&nbsp; 🇬🇧 <strong>English</strong></p>
+
+# Development Roadmap — Ada Makefile Utils Framework (AMU Builder)
+
+<p align="center">
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.2.2-brightgreen.svg?style=for-the-badge" alt="Version 2.2.2"></a>
+  <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a><br>
+  <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
+</p>
 
 > This document outlines completed milestones and potential R&D exploration tracks for the framework.
 > Future points represent open architectural proposals rather than strict delivery commitments.
@@ -8,61 +32,88 @@
 ## 🏁 Completed Milestones
 
 - [x] **m0 (v1.0.0) — Genesis of modular Makefile (Teneb project):**
-  Monolith split into 01..05.mk modules, 3-space indentation style, AUnit test harness,
-  basic SPARK L1-L3 proof policies, GNATcov code coverage, and Git workflow.
+  Monolith split into `01..05.mk`, 3-space indentation standard, AUnit harness,
+  basic SPARK L1–L3 proofs, GNATcov coverage, and Git workflow.
 - [x] **m1 (v2.0.0) — Distribution architecture and bilingualism:**
-  Independent repository extraction, split into AMU Builder and AMU Engine,
-  100% pl/ and en/ parity, Program (CLI) vs Library project profiles,
-  GNAT pragma quartet (.adc), modular AI context dumping subsystem (14 variants).
+  Standalone repository, AMU Builder vs AMU Engine split, 100% `pl/` and `en/` parity,
+  Program vs Library profiles, GNAT `.adc` pragma quartet, AI context dump subsystem.
 - [x] **m2 (v2.1.0) — Smart updates and ecosystem:**
-  amu-config.toml configuration, non-blocking background update checks,
-  CHANGELOG integration, MAJOR version jump protection, and GitHub Actions CI/CD template.
-- [x] **m3 (v2.2.0) — Self-tests, local customization audit, and unification:**
-  make amu-self-test target in Engine with local tweak detection,
-  comprehensive amu-self-test.sh in Builder (Program + Library), amu-workhelp guide,
-  color-coded distinction: Builder (red), Engine (green), and CLI (cyan).
+  `amu-config.toml`, non-blocking background update check, `CHANGELOG/` support,
+  `MAJOR` jump protection, GitHub Actions CI template, and global `amu` CLI.
+- [x] **m3 (v2.2.0–2.2.1) — Self-tests, local customization audit, and unification:**
+  `make amu-self-test` in Engine with local diff detection, `amu-self-test.sh` in Builder,
+  `amu-workhelp` guide.
+- [x] **m4 (v2.2.2) — Quality polish, Builder/Engine headers, and full EN parity:**
+  Fixed `@MAIN_PROCEDURE@` and `amu-config.toml`, Library guards (`run`, `run-bin`,
+  `coverage-app`), full `en/` translation, unified 80-col `(AMU Builder)` / `(AMU Engine)`
+  headers, line-width audit (< 100/120), `LICENSE_PL.md`, and bilingual `NOTICE`.
+
+---
+
+## 🚀 Short-Term Planned Stages
+
+- [ ] **Stage 2 (v2.3.0) — Context-aware diagnostics (`amu-info` / `amu-doctor`):**
+  Context-aware `make amu-info` in Builder and Engine plus `amu info` in global CLI,
+  and Builder diagnostics (`make doctor` / `amu-doctor`).
+- [ ] **Stage 3 — Historical audit (`teneb-makefile`):**
+  Side-by-side comparison against the original Teneb `make/` and `make-tools/`
+  to verify no useful target or behavior was lost or altered.
 
 ---
 
 ## 🧭 Potential R&D Exploration Tracks
 
 ### Track A: IDE Environment Integration (`make ide-setup`)
-- **Goal:** Generating preconfigured run configuration XMLs for JetBrains (IntelliJ IDEA)
-  and launch.json for VS Code.
-- **Value:** Immediate out-of-the-box debugging via LLDB on macOS ARM64 / GDB on Linux
-  without manual SDK path or environment flag setup.
+- **Goal:** Generate ready-to-use run configuration XMLs for JetBrains (IntelliJ IDEA)
+  and `launch.json` for VS Code (LLDB on macOS ARM64 / GDB on Linux).
 
 ### Track B: `sanitized` Build Profile (AddressSanitizer / UBSan)
-- **Goal:** Fourth build profile alongside debug, release, and validation in GPRbuild.
-- **Value:** Automatic detection of memory leaks, double frees, and use-after-free bugs
-  in code extending beyond pure SPARK (access pointers, C bindings).
+- **Goal:** Fourth GPRbuild profile alongside `debug`, `release`, and `validation`.
 
-### Track C: Domain Project Archetypes ("Flavors")
-- **Goal:** Optional starter template choice during setup-project:
-  1. Universal foundation (current)
-  2. CLI Application (integrated Ada.Command_Line / GNAT.Command_Line argument parser)
-  3. ANSI TUI Application (escape sequence screen driver, cursor positioning, buffer)
-  4. Pure SPARK Domain (strict mathematical algorithms, zero I/O)
+### Track C: Program Subtypes (CLI / TUI / GUI) & Domain Flavors
+- **Goal:** When initializing a **Program** project, allow selecting the application kind:
+  1. **Terminal CLI** (argument parser starter)
+  2. **Terminal ANSI TUI** (escape sequences driver, screen buffer)
+  3. **Graphical GUI Application** (optional installation of a recommended GUI library via Alire, e.g., GtkAda / Gnoga / SDL)
+  4. **Pure SPARK Domain** (mathematical algorithms, zero I/O)
 
 ### Track D: Technical Documentation Generator (`make doc`)
-- **Goal:** Automatic extraction of package specification comments (.ads) into HTML/Markdown.
-- **Value:** Generating static API documentation pages in doc/html/ without external tools.
+- **Goal:** Automatic extraction of package specification comments (`.ads`) into HTML/Markdown.
 
 ### Track E: Performance Benchmarking Tools (`make bench`)
-- **Goal:** Dedicated bench/ subdirectory based on high-resolution Ada.Real_Time clocks.
-- **Value:** Precise nanosecond-per-operation measurements for time-critical algorithms
-  and performance gain reports of -O2/-gnatn versus debug mode.
+- **Goal:** Dedicated `bench/` subdirectory using high-resolution `Ada.Real_Time` clocks.
 
 ### Track F: Alire Ecosystem Publication Audit (`make alr-check`)
-- **Goal:** Completeness audit before publishing to the Alire Community Index.
-- **Value:** Tag, license, dependency validation, and alr publish --dry-run execution.
+- **Goal:** Crate completeness audit before publishing (`alr publish --dry-run`).
+
+### Track G: Full Windows Support (WIP)
+- **Goal:** Complete Windows compatibility (native PowerShell and MSYS2 / Git Bash),
+  `.exe` binary handling, Windows/MinGW linker flags, checksums, and `windows-latest` CI tests.
+- **Current status:** **macOS and Linux** are currently tested and prioritized; Windows support needs further refinement.
+
+### Track H: Ada Library / Package + Embedded `example/` Consumer App (`SCOPE=example`)
+- **Problem:** Developing an Ada library/package requires a consumer executable that exercises the package in real usage (currently requiring two separate repositories).
+- **Concept:** Inside the library repository alongside `src/`, maintain an `example/` directory (with its own `.gpr`, `alire.toml` pinned via `[[pins]]` to `..`, `src/`, and `tests/`).
+- **Zero-duplication Make parameterization:** Instead of duplicating targets (`build-example`, `run-example`), standard targets (`make build`, `make run`, `make test-aunit`, `make verify`) accept an optional scope parameter, e.g., `SCOPE=example` (delegating via `$(MAKE) -C example` or switching GPR context). At library root, `make run` informs the developer it's a package and points to tests and `SCOPE=example`.
 
 ---
 
 ## ⚖️ Feature Qualification Rules
 
-Every proposal must pass an engineering filter before implementation:
-1. **Zero build-time overhead** — utility tooling must never slow down the daily make build / make test loop.
-2. **100% portability** — identical behavior across macOS, Linux, and Windows.
-3. **Full PL / EN parity** — every feature and message must have symmetrical support in both languages.
-4. **Fail-safe principle** — absence of optional tooling (e.g. fzf, zip, gnatcov) must never block compilation or tests.
+1. **Zero build-time overhead** — utility tooling must never slow down `make build` / `make test`.
+2. **Portability** — macOS and Linux first, full Windows support as a target milestone.
+3. **Full PL / EN parity** — symmetrical support verified by `make check-parity`.
+4. **Fail-safe principle** — missing optional tools (`fzf`, `zip`, `gnatcov`) never block builds.
+
+---
+
+## 📄 License & Author
+
+| Attribute | Details |
+| :--- | :--- |
+| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.2.2` |
+| **Author** | PyCoder Gabryl *(PyCoder Labs)* |
+| **E-mail** | `pycoder.gabryl@gmail.com` |
+| **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |
+| **License** | [Apache License 2.0](LICENSE) · [Polish Info Translation](LICENSE_PL.md) · [NOTICE](NOTICE) |
+| **OS Support** | macOS (Apple Silicon / Intel) · Linux *(Windows: Work In Progress)* |

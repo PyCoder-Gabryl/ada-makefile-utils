@@ -1,5 +1,5 @@
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
 #  AUTHOR:           PyCoder Gabryl
 #  EMAIL:            pycoder.gabryl@gmail.com
 #  GITHUB:           https://github.com/PyCoder-Gabryl
@@ -17,7 +17,8 @@ REPORTS_DIR := $(DUMP_DIR)/reports
 doctor:
 	$(call print_banner,make doctor)
 	@printf "$(C_BLUE)==> Diagnostyka środowiska programistycznego Ada / Alire...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Sprawdzanie dostępności narzędzi systemowych, toolchainu GNAT, hooków Git i SDK$(C_RESET)\n"
+	@printf "    $(C_GRAY)Sprawdzanie dostępności narzędzi systemowych, toolchainu GNAT, hooków "; \
+	printf "Git i SDK$(C_RESET)\n"
 	@MISS=0; \
 	for t in alr git gh python3 fzf zip; do \
 		if command -v $$t >/dev/null 2>&1; then \
@@ -51,7 +52,8 @@ doctor:
 	if [ -f .git/hooks/commit-msg ] && [ -f .git/hooks/pre-push ]; then \
 		printf "  Hooki Git             : commit-msg, pre-push [OK]\n"; \
 	else \
-		printf "  Hooki Git             : $(C_YELLOW)niezainstalowane (uruchom: make git-init)$(C_RESET)\n"; \
+		printf "  Hooki Git             : $(C_YELLOW)niezainstalowane (uruchom: make "; \
+		printf "git-init)$(C_RESET)\n"; \
 	fi; \
 	if [ "$$(uname -s)" = "Darwin" ]; then \
 		if [ -d "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk" ]; then \
@@ -72,7 +74,8 @@ syntax:
 	$(call print_banner,make syntax)
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> Sprawdzanie składni i semantyki jednostek Ada (gnatc)...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Weryfikacja reguł Ada 2022 i ostrzeżeń (-gnatwe) bez generowania kodu maszynowego$(C_RESET)\n"
+	@printf "    $(C_GRAY)Weryfikacja reguł Ada 2022 i ostrzeżeń (-gnatwe) bez generowania kodu "; \
+	printf "maszynowego$(C_RESET)\n"
 	@alr exec gprbuild -- -c -gnatc -P $(GPR_FILE)
 	@printf "$(C_GREEN)==> Składnia i semantyka jednostek Ada są poprawne.$(C_RESET)\n"
 
@@ -101,14 +104,16 @@ format-check:
 	$(call print_banner,make format-check)
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> Weryfikacja stylu i formatowania (tryb Read-Only: -gnaty)...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Sprawdzanie wcięć (3 spacje), komentarzy (--  ) i wielkości liter bez nadpisywania plików$(C_RESET)\n"
+	@printf "    $(C_GRAY)Sprawdzanie wcięć (3 spacje), komentarzy (--  ) i wielkości liter bez "; \
+	printf "nadpisywania plików$(C_RESET)\n"
 	@alr exec gprbuild -- -u -f -c -P $(GPR_FILE) -cargs:Ada -gnatc -gnatwe
 	@printf "$(C_GREEN)==> Styl kodu źródłowego spełnia standardy projektu.$(C_RESET)\n"
 
 ## check: Zbiorczy przegląd jakości w trybie bezpiecznym (doctor -> syntax -> format-check)
 check:
 	$(call print_banner,make check)
-	@printf "$(C_BLUE)==> Zbiorczy przegląd jakości (doctor -> syntax -> format-check)...$(C_RESET)\n"
+	@printf "$(C_BLUE)==> Zbiorczy przegląd jakości (doctor -> syntax -> "; \
+	printf "format-check)...$(C_RESET)\n"
 	@printf "$(C_BLUE)[1/3] Diagnostyka środowiska (doctor)...$(C_RESET)\n"
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 doctor
 	@printf "$(C_BLUE)[2/3] Kontrola semantyki i składni (syntax)...$(C_RESET)\n"
@@ -124,8 +129,10 @@ check:
 metrics mt:
 	$(call print_banner,make metrics)
 	$(call check_gpr)
-	@printf "$(C_BLUE)==> Analiza metryk kodu i złożoności cyklomatycznej McCabe'a (gnatmetric)...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Pomiar linii kodu, komentarzy i kontraktów SPARK -> $(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt$(C_RESET)\n"
+	@printf "$(C_BLUE)==> Analiza metryk kodu i złożoności cyklomatycznej McCabe'a "; \
+	printf "(gnatmetric)...$(C_RESET)\n"
+	@printf "    $(C_GRAY)Pomiar linii kodu, komentarzy i kontraktów SPARK -> "; \
+	printf "$(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
 	@alr exec gnatmetric -- -P $(GPR_FILE) --no-subprojects
 	@if [ -f "obj/debug/$(PROJECT_NAME)_metrics.txt" ]; then \

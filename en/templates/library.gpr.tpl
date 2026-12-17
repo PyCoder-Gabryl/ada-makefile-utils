@@ -4,11 +4,10 @@
 --  EMAIL:            @EMAIL@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
---  ============================================================================
---  DESCRIPTION:      Główny plik projektu biblioteki GNAT (GPRbuild) dla @PROJECT@.
---                    Zarządza kompilacją biblioteki Ada 2022, stylem (3 spacje),
---                    weryfikacją formalną SPARK oraz dystrybucją gprinstall.
---  ============================================================================
+--  ----------------------------------------------------------------------------
+--  DESCRIPTION:      Main GNAT library project file (GPRbuild) for @PROJECT@.
+--                    Manages Ada 2022 library compilation, style, SPARK, and gprinstall.
+--  ----------------------------------------------------------------------------
 --  PATH:             @PROJECT_LOWER@.gpr
 --  CREATED:          @DATE@
 --  ============================================================================
@@ -100,30 +99,37 @@ library project @PROJECT@ is
    end Compiler;
 
    package Builder is
-      for Global_Compilation_Switches ("Ada") use ("-fno-strict-aliasing", "-gnatwW");
+      for Global_Compilation_Switches ("Ada") use
+        ("-fno-strict-aliasing", "-gnatwW");
       for Switches ("Ada") use ("-j0", "-k", "-s", "-m", "-gnatQ");
    end Builder;
 
    package Pretty_Printer is
       for Switches ("Ada") use
-        ("-i3", "-W8", "-M120", "-cl3", "-nD", "-c3", "-A1", "-A2", "-A3", "-A4", "-kL", "-aM", "-pM", "-rnb");
+        ("-i3", "-W8", "-M120", "-cl3", "-nD", "-c3",
+         "-A1", "-A2", "-A3", "-A4", "-kL", "-aM", "-pM", "-rnb");
    end Pretty_Printer;
 
    package Prove is
-      Prove_Switches := ("--report=all", "-j0", "--prover=z3,cvc5", "--counterexamples=on", "--checks-as-errors=on");
+      Prove_Switches :=
+        ("--report=all", "-j0", "--prover=z3,cvc5",
+         "--counterexamples=on", "--checks-as-errors=on");
 
       case Build_Mode is
          when "debug" | "validation" =>
-            for Proof_Switches ("Ada") use Prove_Switches & ("--level=1", "--timeout=15");
+            for Proof_Switches ("Ada") use
+              Prove_Switches & ("--level=1", "--timeout=15");
          when "release" =>
-            for Proof_Switches ("Ada") use Prove_Switches & ("--level=2", "--steps=1000");
+            for Proof_Switches ("Ada") use
+              Prove_Switches & ("--level=2", "--steps=1000");
       end case;
    end Prove;
 
    package Metrics is
       for Default_Switches ("Ada") use
         ("-v", "-x", "-og", "@PROJECT_LOWER@_metrics.txt",
-         "--complexity-all", "--lines-all", "--contract", "--post", "--contract-complexity", "--lines-spark");
+         "--complexity-all", "--lines-all", "--contract",
+         "--post", "--contract-complexity", "--lines-spark");
    end Metrics;
 
    package Gnattest is

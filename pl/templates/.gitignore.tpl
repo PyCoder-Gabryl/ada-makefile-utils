@@ -5,7 +5,7 @@
 #  GITHUB:           @GITHUB@
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Reguły ignorowania plików dla projektu @PROJECT@.
+#  DESCRIPTION:      Reguły ignorowania plików kompilatora, Alire i IDE dla @PROJECT@.
 #  -----------------------------------------------------------------------------
 #  PATH:             .gitignore
 #  CREATED:          @DATE@

@@ -1,11 +1,12 @@
 --  ============================================================================
---  PROJECT:          @PROJECT@ Configuration Pragmas
+--  PROJECT:          @PROJECT@
+--  AUTHOR:           @AUTHOR@
+--  EMAIL:            @EMAIL@
+--  GITHUB:           @GITHUB@
 --  LICENSE:          Apache License 2.0
 --  ----------------------------------------------------------------------------
 --  DESCRIPTION:      Bazowe pragmy kompilatora GNAT dla projektu @PROJECT@.
---                    Ładowany zawsze (we wszystkich trybach kompilacji).
---                    Wymusza sprawdzanie asercji, blokuje przestarzałe funkcje,
---                    zabezpiecza elaborację oraz eliminuje błędy arytmetyki.
+--                    Ładowane zawsze (asercje, brak przestarzałych funkcji, Overflow).
 --  ----------------------------------------------------------------------------
 --  PATH:             data/configs/@PROJECT_LOWER@.adc
 --  CREATED:          @DATE@

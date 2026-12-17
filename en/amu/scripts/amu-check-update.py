@@ -1,5 +1,18 @@
 #!/usr/bin/env python3
-"""Nieblokujący sprawdzacz aktualizacji AMU z obsługą TOML, zegara i CHANGELOG."""
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Non-blocking AMU update checker with TOML config and CHANGELOG support.
+#  -----------------------------------------------------------------------------
+#  PATH:             en/amu/scripts/amu-check-update.py
+#  CREATED:          2026-12-14
+#  =============================================================================
+
+"""Non-blocking AMU update checker with TOML config, clock guard, and CHANGELOG."""
 
 import argparse
 import datetime
@@ -79,7 +92,7 @@ def write_config(cfg_path: Path, cfg: dict) -> None:
     auto_str = "true" if cfg.get("auto_check", True) else "false"
     lines = [
         "# =============================================================================",
-        "# Konfiguracja automatycznych aktualizacji frameworka AMU",
+        "# AMU Framework automatic update configuration",
         "# =============================================================================",
         f'version = "{cfg.get("version", "2.2.2")}"',
         f"auto_check = {auto_str}",

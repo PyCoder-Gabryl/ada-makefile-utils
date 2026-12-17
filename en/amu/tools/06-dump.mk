@@ -1,5 +1,5 @@
 #  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
 #  AUTHOR:           PyCoder Gabryl
 #  EMAIL:            pycoder.gabryl@gmail.com
 #  GITHUB:           https://github.com/PyCoder-Gabryl
@@ -90,8 +90,10 @@ dump-full dump-all:
 	$(call print_banner,make dump-full)
 	@mkdir -p $(DUMP_CODE_DIR)
 	@OUT="$(DUMP_CODE_DIR)/full.txt"; rm -f "$$OUT"; \
-	printf "$(C_BLUE)==> Generating full source and config dump (COMPACT=$(COMPACT))...$(C_RESET)\n"; \
-	printf "    $(C_GRAY)Includes: alire.toml, *.gpr, data/configs/*.adc, and all src/ units$(C_RESET)\n"; \
+	printf "$(C_BLUE)==> Generating full source and config dump "; \
+	printf "(COMPACT=$(COMPACT))...$(C_RESET)\n"; \
+	printf "    $(C_GRAY)Includes: alire.toml, *.gpr, data/configs/*.adc, and all src/ "; \
+	printf "units$(C_RESET)\n"; \
 	printf "=== ADA FILE HEADER TEMPLATE (80 CHARS) ===\n" >> "$$OUT"; \
 	printf -- "--  ============================================================================\n" >> "$$OUT"; \
 	printf -- "--  PROJECT:          %s\n" "$(PROJECT_NAME)" >> "$$OUT"; \

@@ -1,21 +1,16 @@
-# ==============================================================================
-# PROJECT:          @PROJECT@
-# AUTHOR:           PyCoder Gabryl
-# EMAIL:            pycoder.gabryl@gmail.com
-# GITHUB:           https://github.com/PyCoder-Gabryl/
-# LICENSE:          Apache License 2.0
-# ------------------------------------------------------------------------------
-#  DESCRIPTION:      Konfiguracja standardów formatowania tekstu dla projektu.
-#                    Definiuje zasady wcięć (3 spacje dla Ady), kodowanie znaków
-#                    oraz sposób kończenia linii, zapewniając identyczny wygląd
-#                    kodu na systemach Windows i macOS.
-# ------------------------------------------------------------------------------
-# PATH:             .editorconfig
-# FILE VERSION:     0.1.0
-# CREATED:          @DATE@
-# UPDATED:          @DATE@
-# ==============================================================================
-
+#  =============================================================================
+#  PROJECT:          @PROJECT@
+#  AUTHOR:           @AUTHOR@
+#  EMAIL:            @EMAIL@
+#  GITHUB:           @GITHUB@
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Konfiguracja standardów formatowania tekstu dla projektu @PROJECT@.
+#                    Wymusza wcięcia 3 spacje dla Ady, UTF-8 oraz końce linii LF.
+#  -----------------------------------------------------------------------------
+#  PATH:             .editorconfig
+#  CREATED:          @DATE@
+#  =============================================================================
 
 root = true
 
