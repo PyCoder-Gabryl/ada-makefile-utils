@@ -142,34 +142,37 @@ coverage-app:
 	$(call print_banner,make coverage-app)
 	$(call check_gpr)
 	@if [ "$(IS_LIBRARY)" = "1" ]; then \
-		printf "$(C_YELLOW)==> Project $(PROJECT_NAME) is a LIBRARY / PACKAGE (no standalone "; \
-		printf "binary).$(C_RESET)\n"; \
-		printf "    The 'make coverage-app' target does not apply — run: $(C_CYAN)make "; \
-		printf "coverage$(C_RESET)\n"; \
-		exit 0; \
+		printf "$(C_YELLOW)==> Project $(PROJECT_NAME) is a LIBRARY / PACKAGE "; \
+		printf "(no standalone binary).$(C_RESET)\n"; \
+		printf "    The 'make coverage-app' target does not apply — "; \
+		printf "run: $(C_CYAN)make coverage$(C_RESET)\n"; \
+	else \
+		set -e; \
+		printf "$(C_BLUE)==> Coverage analysis via manual application "; \
+		printf "execution...$(C_RESET)\n"; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 clean; \
+		mkdir -p $(REPORTS_DIR)/coverage $(COV_RTS_DIR); \
+		alr exec -- gnatcov setup --prefix=$(COV_RTS_DIR); \
+		alr exec -- sh -c '\
+			GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
+			gnatcov instrument -P $(GPR_FILE) --no-subprojects \
+			--level=$(COV_LEVEL) --dump-trigger=atexit \
+			--projects=$(PROJECT_NAME)'; \
+		alr exec -- sh -c '\
+			GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
+			gprbuild -P $(GPR_FILE) -j0 --src-subdirs=gnatcov-instr \
+			--implicit-with=gnatcov_rts.gpr -cargs:Ada -gnatwn -gnatyN'; \
+		printf "$(C_YELLOW)Instruction: Exercise the application "; \
+		printf "in terminal and exit cleanly.$(C_RESET)\n"; \
+		alr exec -- sh -c \
+			'GNATCOV_TRACE_FILE="$(CURDIR)/$(PROJECT_NAME).srctrace" ./bin/$(EXE_NAME)'; \
+		alr exec -- sh -c '\
+			GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
+			gnatcov coverage -P $(GPR_FILE) --no-subprojects \
+			--level=$(COV_LEVEL) --annotate=xcov \
+			--output-dir=$(REPORTS_DIR)/coverage "$(CURDIR)/$(PROJECT_NAME).srctrace"'; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 coverage-summary; \
 	fi
-	@printf "$(C_BLUE)==> Coverage analysis via manual application execution...$(C_RESET)\n"
-	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 clean
-	@mkdir -p $(REPORTS_DIR)/coverage $(COV_RTS_DIR)
-	@alr exec -- gnatcov setup --prefix=$(COV_RTS_DIR)
-	@alr exec -- sh -c '\
-		GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
-		gnatcov instrument -P $(GPR_FILE) --no-subprojects \
-		--level=$(COV_LEVEL) --dump-trigger=atexit \
-		--projects=$(PROJECT_NAME)'
-	@alr exec -- sh -c '\
-		GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
-		gprbuild -P $(GPR_FILE) -j0 --src-subdirs=gnatcov-instr \
-		--implicit-with=gnatcov_rts.gpr -cargs:Ada -gnatwn -gnatyN'
-	@printf "$(C_YELLOW)Instruction: Exercise the application in terminal and exit "; \
-	printf "cleanly.$(C_RESET)\n"
-	@alr exec -- sh -c 'GNATCOV_TRACE_FILE="$(CURDIR)/$(PROJECT_NAME).srctrace" ./bin/$(EXE_NAME)'
-	@alr exec -- sh -c '\
-		GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
-		gnatcov coverage -P $(GPR_FILE) --no-subprojects \
-		--level=$(COV_LEVEL) --annotate=xcov \
-		--output-dir=$(REPORTS_DIR)/coverage "$(CURDIR)/$(PROJECT_NAME).srctrace"'
-	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 coverage-summary
 
 ## coverage-summary: Percentage coverage table from .xcov files
 coverage-summary cov-sum:
