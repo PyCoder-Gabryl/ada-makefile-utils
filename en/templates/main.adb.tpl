@@ -14,7 +14,7 @@
 
 with @PROJECT@_Example;
 
-procedure Main is
+procedure @MAIN_PROCEDURE@ is
 begin
    @PROJECT@_Example.Run;
-end Main;
+end @MAIN_PROCEDURE@;

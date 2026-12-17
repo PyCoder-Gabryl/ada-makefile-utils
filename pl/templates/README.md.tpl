@@ -28,7 +28,7 @@ make help-all     # pełny alfabetyczny spis wszystkich celów
 make wf           # przewodnik po 4 etapach cyklu życia projektu
 make wft          # 4-poziomowa procedura testowania i weryfikacji
 make check        # diagnostyka + składnia + kontrola stylu Read-Only
-make build        # kompilacja deweloperska (debug: -O0, asercje, symbole)
+make build        # kompilacja deweloperska (debug)
 make run          # uruchomienie aplikacji przez Alire (lub make run-bin)
 make test-aunit   # kompilacja i uruchomienie testów jednostkowych AUnit
 make prove-l1     # SPARK L1: analiza przepływu danych (Data Flow)

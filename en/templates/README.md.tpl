@@ -25,7 +25,7 @@
 ```bash
 make help         # categorized command cockpit (AMU Engine)
 make help-all     # full alphabetical list of all targets
-make wf           # guide to the 4 project lifecycle stages
+make wf           # project lifecycle guide
 make wft          # 4-level testing and verification procedure
 make check        # diagnostics + syntax + Read-Only style check
 make build        # development build (debug: -O0, assertions, symbols)
