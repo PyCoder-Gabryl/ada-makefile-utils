@@ -28,21 +28,34 @@ trap cleanup_src EXIT
 check_remote_version() {
     local local_ver="$1"
     python3 - "$local_ver" "$RAW_BASE_URL/VERSION" <<'PY'
-import sys, urllib.request, re
+import sys, urllib.request, ssl, re, subprocess
 local_v = sys.argv[1].strip()
 url = sys.argv[2]
 def parse(v):
     p = v.split("+")[0].split("-")[0].split(".")
     return tuple(int(re.sub(r"[^0-9]", "", p[i])) if i < len(p) else 0 for i in range(3))
+remote_v = ""
 try:
-    req = urllib.request.Request(url, headers={"User-Agent": "AMU-Cloner/2.1"})
-    with urllib.request.urlopen(req, timeout=2.0) as r:
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    req = urllib.request.Request(url, headers={"User-Agent": "AMU-Cloner/2.2"})
+    with urllib.request.urlopen(req, timeout=3.0, context=ctx) as r:
         remote_v = r.read().decode("utf-8", errors="replace").strip().splitlines()[0].strip()
+except Exception:
+    try:
+        res = subprocess.run(["curl", "-fsSL", "--connect-timeout", "3", url], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        if res.returncode == 0 and res.stdout.strip():
+            remote_v = res.stdout.strip().splitlines()[0].strip()
+    except Exception:
+        pass
+
+if remote_v:
     if parse(remote_v) > parse(local_v):
         print(f"UPDATE|{local_v}|{remote_v}")
     else:
         print(f"CURRENT|{local_v}|{remote_v}")
-except Exception:
+else:
     print(f"OFFLINE|{local_v}|")
 PY
 }
@@ -415,6 +428,16 @@ printf "      • Kluczowe pliki startowe (Makefile, .amu-repo, scripts/amu-inst
 printf "      • Skopiowano łącznie: \033[1;37m%s\033[0m katalogów, \033[1;37m%s\033[0m plików (%s)\n\n" "$TOTAL_DIRS" "$TOTAL_FILES" "$TOTAL_SIZE"
 
 printf "\033[1;32m======================================================================\033[0m\n"
+mkdir -p "$DEST_ABS/dump-txt/reports"
+cat <<CLONEREP >| "$DEST_ABS/dump-txt/reports/clone-report.txt"
+=== RAPORT KLONOWANIA AMU FRAMEWORK ===
+Data operacji    : $(date '+%Y-%m-%d %H:%M:%S')
+Katalog źródłowy : $AMU_ROOT
+Katalog docelowy : $DEST_ABS
+Wersja AMU       : $AMU_VER
+Tryb klonowania  : $CLONE_MODE
+Skopiowano       : $TOTAL_DIRS katalogów, $TOTAL_FILES plików ($TOTAL_SIZE)
+CLONEREP
 printf "\033[1;32m  SUKCES: Framework AMU został poprawnie sklonowany!\033[0m\n"
 printf "\033[1;32m======================================================================\033[0m\n\n"
 

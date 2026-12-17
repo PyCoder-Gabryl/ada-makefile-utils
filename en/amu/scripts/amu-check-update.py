@@ -92,14 +92,24 @@ def write_config(cfg_path: Path, cfg: dict) -> None:
     cfg_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def fetch_text(url: str, timeout: float = 1.5) -> str | None:
+def fetch_text(url: str, timeout: float = 2.5) -> str | None:
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "AMU-Updater/2.1"})
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        import ssl
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        req = urllib.request.Request(url, headers={"User-Agent": "AMU-Updater/2.2"})
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
             if resp.status == 200:
                 return resp.read().decode("utf-8", errors="replace")
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
-        return None
+    except Exception:
+        pass
+    try:
+        res = subprocess.run(["curl", "-fsSL", "--connect-timeout", str(int(timeout) + 1), url], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        if res.returncode == 0 and res.stdout.strip():
+            return res.stdout.strip()
+    except Exception:
+        pass
     return None
 
 

@@ -12,9 +12,6 @@
 #  CREATED:          2026-12-14
 #  =============================================================================
 
-#  -----------------------------------------------------------------------------
-#  SEKCJA: Kolory ANSI i formatowanie terminala
-#  -----------------------------------------------------------------------------
 C_RESET  := \033[0m
 C_BLUE   := \033[34;1m
 C_GREEN  := \033[32;1m
@@ -23,15 +20,12 @@ C_RED    := \033[31;1m
 C_CYAN   := \033[36;1m
 C_GRAY   := \033[90m
 
-#  -----------------------------------------------------------------------------
-#  SEKCJA: Makra bannera, etapów wykonania i weryfikacji .gpr
-#  -----------------------------------------------------------------------------
 define print_banner
 	@if [ -z "$$AMU_BANNER_SHOWN" ] && [ -z "$$BANNER_SHOWN" ]; then \
 		printf "$(C_CYAN)╔══════════════════════════════════════════════════════════════════════════════╗\n"; \
-		printf "║             Ada Makefile Utils Framework (AMU)  v. 2.2.1 – 2026              ║\n"; \
+		printf "║      Ada Makefile Utils Framework (AMU v2.2.1)  —  $(C_GREEN)[AMU ENGINE]$(C_CYAN)        ║\n"; \
 		printf "╚══════════════════════════════════════════════════════════════════════════════╝$(C_RESET)\n"; \
-		printf "$(C_GREEN)CEL:$(C_RESET) $(C_BLUE)%s$(C_RESET)\n\n" "$1"; \
+		printf "$(C_GREEN)CEL:$(C_RESET) $(C_BLUE)%s$(C_RESET)\n\n" "$$1"; \
 		export AMU_BANNER_SHOWN=1; \
 	fi
 endef

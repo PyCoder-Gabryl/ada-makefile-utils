@@ -5,8 +5,8 @@
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      AMU core module. Defines ANSI terminal colors, AMU v2.2.1
-#                    banner macros, step tracking, and execution timing.
+#  DESCRIPTION:      Moduł rdzenia AMU. Definiuje kolory terminala, makra
+#                    bannera AMU v2.2.1, kroki łańcucha oraz pomiary czasu.
 #  -----------------------------------------------------------------------------
 #  PATH:             en/amu/tools/00-core.mk
 #  CREATED:          2026-12-14
@@ -23,17 +23,17 @@ C_GRAY   := \033[90m
 define print_banner
 	@if [ -z "$$AMU_BANNER_SHOWN" ] && [ -z "$$BANNER_SHOWN" ]; then \
 		printf "$(C_CYAN)╔══════════════════════════════════════════════════════════════════════════════╗\n"; \
-		printf "║             Ada Makefile Utils Framework (AMU)  v. 2.2.1 – 2026              ║\n"; \
+		printf "║      Ada Makefile Utils Framework (AMU v2.2.1)  —  $(C_GREEN)[AMU ENGINE]$(C_CYAN)        ║\n"; \
 		printf "╚══════════════════════════════════════════════════════════════════════════════╝$(C_RESET)\n"; \
-		printf "$(C_GREEN)TARGET:$(C_RESET) $(C_BLUE)%s$(C_RESET)\n\n" "$1"; \
+		printf "$(C_GREEN)TARGET:$(C_RESET) $(C_BLUE)%s$(C_RESET)\n\n" "$$1"; \
 		export AMU_BANNER_SHOWN=1; \
 	fi
 endef
 
 define check_gpr
 	@if [ -z "$(GPR_FILE)" ] || [ ! -f "$(GPR_FILE)" ]; then \
-		printf "$(C_RED)ERROR: No GNAT project file (*.gpr) found in root directory.$(C_RESET)\n"; \
-		printf "$(C_YELLOW)Hint: Initialize project via 'make setup-project' or 'make amu-install'.$(C_RESET)\n"; \
+		printf "$(C_RED)BŁĄD: Nie wykryto pliku projektu (*.gpr) w korzeniu.$(C_RESET)\n"; \
+		printf "$(C_YELLOW)Wskazówka: Zainicjuj projekt przez 'make setup-project' lub 'make amu-install'.$(C_RESET)\n"; \
 		exit 1; \
 	fi
 endef

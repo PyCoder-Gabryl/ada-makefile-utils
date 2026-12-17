@@ -390,6 +390,14 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
             ;;
     esac
 
+    mkdir -p "$TARGET_DIR/dump-txt/reports"
+    cat <<INSTREP >| "$TARGET_DIR/dump-txt/reports/install-report.txt"
+=== RAPORT INSTALACJI PROJEKTU ADA / AMU ===
+Data operacji   : $(date '+%Y-%m-%d %H:%M:%S')
+Katalog projektu: $TARGET_DIR
+Wersja AMU      : v$VERSION_VAL ($SELECTED_LANG)
+Typ projektu    : $(cat "$TARGET_DIR/amu/VERSION" 2>/dev/null || echo "program/library")
+INSTREP
     printf "\n\033[1;32m╔══════════════════════════════════════════════════════════════════════╗\n"
     if [[ "$SELECTED_LANG" == "pl" ]]; then
         printf "║  SUKCES: Projekt Ada został pomyślnie utworzony i zainicjalizowany!  ║\n"

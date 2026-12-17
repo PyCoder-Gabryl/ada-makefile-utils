@@ -32,11 +32,12 @@ setup-project:
 	N="$(NAME)"; \
 	[ -n "$$N" ] || N="$$CRATE_SUGG"; \
 	N="$$(printf '%s' "$$N" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9_]/_/g; s/^_*//; s/_*$$//')"; \
+	PASCAL_SUGG="$$(printf '%s' "$$N" | awk -F_ '{for(i=1;i<=NF;i++) printf "%s", toupper(substr($$i,1,1)) substr($$i,2)}')"; \
 	GPR_ID="$(GPR_NAME)"; \
 	if [ -z "$$GPR_ID" ]; then \
-		FIRST_C="$$(printf '%s' "$$N" | cut -c1 | tr 'a-z' 'A-Z')"; \
-		REST_C="$$(printf '%s' "$$N" | cut -c2-)"; \
-		GPR_ID="$${FIRST_C}$${REST_C}"; \
+		printf "$(C_CYAN)  Nazwa jednostki Ada / GNAT [%s]: $(C_RESET)" "$$PASCAL_SUGG"; \
+		read -r INPUT_GPR || INPUT_GPR=""; \
+		GPR_ID="$${INPUT_GPR:-$$PASCAL_SUGG}"; \
 	fi; \
 	printf "\n$(C_CYAN)======================================================================$(C_RESET)\n"; \
 	printf "$(C_CYAN)  KONFIGURACJA NOWEGO PROJEKTU ADA / ALIRE$(C_RESET)\n"; \
@@ -168,14 +169,34 @@ setup-project:
 	printf "      • data/configs/debug.adc   — debug/validation: Initialize_Scalars, Debug_Policy Check $(C_GREEN)[OK]$(C_RESET)\n"; \
 	printf "      • data/configs/release.adc — produkcja: wyłączenie pragma Debug (Ignore) $(C_GREEN)[OK]$(C_RESET)\n"; \
 	printf "      • data/configs/spark.adc   — dowody SPARK: Unevaluated_Use_Of_Old (Allow) $(C_GREEN)[OK]$(C_RESET)\n\n"; \
-	printf "$(C_BLUE)[5/6] $(MSG_INIT_SRC)$(C_RESET)\n"; \
+	MAIN_FILE_NAME="main.adb"; \
+	if [ "$$PTYPE" != "library" ]; then \
+		printf "\n$(C_CYAN)  Wybierz główny punkt wejścia programu w src/:$(C_RESET)\n"; \
+		printf "    [32m[1][0m main.adb               $(C_GRAY)[standardowy, procedure Main]$(C_RESET)\n"; \
+		printf "    [32m[2][0m %s.adb          $(C_GRAY)[zbieżny z nazwą skrzynki]$(C_RESET)\n" "$$N"; \
+		printf "    [32m[3][0m Własna nazwa pliku\n"; \
+		printf "$(C_CYAN)  Wybór [1]: $(C_RESET)"; \
+		read -r ENTRY_CHOICE || ENTRY_CHOICE=""; \
+		case "$$ENTRY_CHOICE" in \
+			2) MAIN_FILE_NAME="$$N.adb" ;; \
+			3) printf "$(C_CYAN)  Podaj nazwę pliku (np. runner.adb): $(C_RESET)"; read -r CUSTOM_M; MAIN_FILE_NAME="$${CUSTOM_M:-main.adb}" ;; \
+			*) MAIN_FILE_NAME="main.adb" ;; \
+		esac; \
+		MAIN_FILE_NAME="$$(basename "$$MAIN_FILE_NAME")"; \
+		case "$$MAIN_FILE_NAME" in *.adb) : ;; *) MAIN_FILE_NAME="$$MAIN_FILE_NAME.adb" ;; esac; \
+		# Dostosowanie atrybutu Main w pliku .gpr pod wybraną nazwę \
+		if [ -f "$$N.gpr" ]; then \
+			sed -i.bak -e "s/for Main use (\"main.adb\");/for Main use (\""$$MAIN_FILE_NAME"\");/g" "$$N.gpr" && rm -f "$$N.gpr.bak"; \
+		fi; \
+	fi; \
+	printf "\n$(C_BLUE)[5/6] $(MSG_INIT_SRC)$(C_RESET)\n"; \
 	if [ "$$PTYPE" = "library" ]; then \
 		printf "      • src/main.adb                 — pominięto w trybie biblioteki $(C_YELLOW)[biblioteka]$(C_RESET)\n"; \
-	elif [ ! -f "src/main.adb" ] && [ -f "$$TDIR/main.adb.tpl" ]; then \
+	elif [ -f "$$TDIR/main.adb.tpl" ]; then \
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
 		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
-		    -e "s|@GITHUB@|$$GH_URL|g" "$$TDIR/main.adb.tpl" > "src/main.adb"; \
-		printf "      • src/main.adb                 — główny punkt wejścia programu (procedure Main) $(C_GREEN)[OK]$(C_RESET)\n"; \
+		    -e "s|@GITHUB@|$$GH_URL|g" "$$TDIR/main.adb.tpl" > "src/$$MAIN_FILE_NAME"; \
+		printf "      • src/%-24s — główny punkt wejścia programu $(C_GREEN)[OK]$(C_RESET)\n" "$$MAIN_FILE_NAME"; \
 	fi; \
 	if [ -f "$$TDIR/example/example.ads.tpl" ]; then \
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \

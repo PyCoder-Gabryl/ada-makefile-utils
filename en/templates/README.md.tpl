@@ -1,58 +1,70 @@
 # @PROJECT@
 
-> Ada 2022 / SPARK / Alire project created with Ada Makefile Utils Framework (AMU, @YEAR@).
+[![Ada 2022](https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada)](https://learn.adacore.com/)
+[![SPARK](https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge)](https://www.adacore.com/about-spark)
+[![Alire](https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge)](https://alire.ada.dev/)
+[![License](https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-macOS_%7C_Linux_%7C_Windows-lightgrey.svg?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/Version-0.1.0-brightgreen.svg?style=for-the-badge)](VERSION)
 
-## Description
+> Project @PROJECT@ created in Ada 2022 with SPARK and AUnit tests via **Ada Makefile Utils Framework (AMU, @YEAR@)**.
+
+---
+
+## 📑 Description
 
 <!-- One paragraph: what this project does, for whom, and why. -->
 
-## Requirements
+## 🛠 Requirements
 
 - GNAT + GNATprove (SPARK) and Alire (`alr`)
-- optional: GNATcov (code coverage), `gh` (GitHub CLI), `fzf` (TUI browser)
+- optional: GNATcov (coverage), `gh` (GitHub CLI), `fzf` (TUI viewer)
 
-## Quick Start
+## 🚀 Quick Start
 
 ```bash
-make help         # grouped command cockpit
-make help-all     # alphabetical list of all targets
-make wf           # project lifecycle guide
-make wft          # 4-level testing procedure
-make check        # diagnostics + syntax + style check
-make build        # development build (debug)
-make run          # launch application (CLI programs)
-make test-aunit   # AUnit unit tests
-make prove-l1     # SPARK data flow analysis (L1)
-make verify       # full quality gate before merging to main
+make help         # categorized command cockpit (AMU Engine)
+make help-all     # full alphabetical list of all targets
+make wf           # guide to the 4 project lifecycle stages
+make wft          # 4-level testing and verification procedure
+make check        # diagnostics + syntax + Read-Only style check
+make build        # development build (debug: -O0, assertions, symbols)
+make run          # launch application through Alire (or make run-bin)
+make test-aunit   # compile and execute AUnit unit tests
+make prove-l1     # SPARK L1: data flow analysis
+make verify       # full 5-stage quality gate before merging to main
 ```
 
-## Directory Layout
+## 📁 Directory Layout
 
-| Directory | Role |
+| Directory | Role in project |
 | :--- | :--- |
-| `src/app/` | Application orchestration and main loop |
-| `src/configs/` | Configuration loading (TOML + safe in-code fallback) |
+| `src/app/` | Application orchestration and process entry point |
+| `src/configs/` | Configuration loading (TOML + in-code safe fallback) |
 | `src/core/` | Pure domain logic (`SPARK_Mode On`, zero I/O) |
 | `src/dbase/` | Repositories and data access layer |
 | `src/driver/` | System drivers and external integrations |
-| `src/example/` | Starter package with SPARK (safe to remove) |
-| `src/i18n/` | Localization and UI message layer |
+| `src/example/` | Sample starter package with SPARK (safe to remove) |
+| `src/i18n/` | Localization and UI text presentation layer |
 | `data/` | GNAT `.adc` pragmas, TOML/JSON configs, assets |
-| `tests/` | Standalone AUnit test harness |
-| `doc/` | Project documentation |
-| `amu/` | Installed AMU automation engine |
+| `tests/` | Standalone AUnit unit test harness |
+| `doc/` | Technical project documentation |
+| `amu/` | Embedded AMU Engine automation system |
 
-## Conventions
+## 🛡 Conventions & Workflow
 
-- commits & versioning: `CONTRIBUTING.md`
-- milestones: `ROADMAP.md`
-- new module: `make new-module NAME=name DIR=core`
-- new test: `make new-test NAME=name`
+- **Commits & versioning:** see [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Roadmap:** milestones plan in [ROADMAP.md](ROADMAP.md).
+- **New module:** `make new-module NAME=name DIR=core` (generates `Pure` parent packages).
+- **New test:** `make new-test NAME=name` (AUnit test skeleton in `tests/`).
+- **Release tag:** `make release LEVEL=patch|minor|major`.
 
-## License
+---
 
-Apache License 2.0 - see `LICENSE`.
+## 📄 License and Author
 
-## Author
-
-@AUTHOR@ <@EMAIL@>
+- **Project:** @PROJECT@ (@PROJECT_LOWER@)
+- **Author:** @AUTHOR@
+- **E-mail:** `@EMAIL@`
+- **GitHub:** [@GITHUB@/@PROJECT_LOWER@](@GITHUB@/@PROJECT_LOWER@)
+- **License:** Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).

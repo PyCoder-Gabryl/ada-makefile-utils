@@ -66,13 +66,11 @@ amu-config-update:
 		printf "$(C_RED)Błąd: Brak skryptu amu-config-update.py w %s$(C_RESET)\n" "$$SDIR"; exit 1; \
 	fi
 
-
 ## amu-workhelp: Wyjaśnia 3 tryby pracy AMU (copy/clone, install, update) (Alias: amu-how)
-amu-workhelp amu-how amu-self-test amu-test:
+amu-workhelp amu-how:
 	$(call print_banner,make amu-workhelp)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/pl/amu/scripts"; \
 	bash "$$SDIR/amu-workhelp.sh"
-
 
 ## amu-self-test: Autotest zdrowia silnika AMU Engine i audyt lokalnych modyfikacji (Alias: amu-test)
 amu-self-test amu-test:
@@ -84,11 +82,10 @@ amu-self-test amu-test:
 		printf "$(C_RED)Błąd: Brak skryptu amu-engine-test.py w %s$(C_RESET)\n" "$$SDIR"; exit 1; \
 	fi
 
-
 ## amu-clone: Klonuje framework AMU do nowego projektu z poziomu silnika Engine (DEST=sciezka)
 amu-clone:
 	$(call print_banner,make amu-clone)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/pl/amu/scripts"; \
 	bash "$$SDIR/amu-clone.sh" "$(DEST)"
 
-.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-config-update amu-workhelp amu-how amu-self-test amu-test amu-clone amu-workhelp amu-how amu-self-test amu-test
+.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-config-update amu-workhelp amu-how amu-self-test amu-test amu-clone
