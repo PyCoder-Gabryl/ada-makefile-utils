@@ -84,4 +84,11 @@ amu-self-test amu-test:
 		printf "$(C_RED)Błąd: Brak skryptu amu-engine-test.py w %s$(C_RESET)\n" "$$SDIR"; exit 1; \
 	fi
 
-.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-config-update amu-workhelp amu-how amu-self-test amu-test
+
+## amu-clone: Klonuje framework AMU do nowego projektu z poziomu silnika Engine (DEST=sciezka)
+amu-clone:
+	$(call print_banner,make amu-clone)
+	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/pl/amu/scripts"; \
+	bash "$$SDIR/amu-clone.sh" "$(DEST)"
+
+.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-config-update amu-workhelp amu-how amu-self-test amu-test amu-clone amu-workhelp amu-how amu-self-test amu-test

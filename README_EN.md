@@ -5,7 +5,7 @@
 [![Alire](https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge)](https://alire.ada.dev/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-macOS_%7C_Linux_%7C_Windows-lightgrey.svg?style=for-the-badge)](#)
-[![Version](https://img.shields.io/badge/Version-2.2.0-brightgreen.svg?style=for-the-badge)](VERSION)
+[![Version](https://img.shields.io/badge/Version-2.2.1-brightgreen.svg?style=for-the-badge)](VERSION)
 
 > **Ada Makefile Utils Framework (AMU)** is a modular engineering system, project scaffolder, and build/quality automation hub for **Ada 2022** and **SPARK**.
 > Designed for maximum technical rigor, formal Absence of Run-Time Errors (AoRTE) proofs, strict Git discipline, and safe multi-machine workflows.
@@ -133,8 +133,8 @@ make amu-install
 ada-makefile-utils/
 ├── Makefile                 # Thin wrapper detecting execution mode
 ├── .amu-repo                # AMU source repository marker
-├── VERSION                  # Framework version (2.2.0)
-├── CHANGELOG/               # Release changelogs (changelog-1.0.0.txt .. 2.2.0.txt)
+├── VERSION                  # Framework version (2.2.1)
+├── CHANGELOG/               # Release changelogs (changelog-1.0.0.txt .. 2.2.1.txt)
 ├── LICENSE / NOTICE         # Apache 2.0 license and legal notice
 ├── pl/                      # Polish language version of the framework
 │   ├── amu/                 # Tooling modules, hooks, and scripts
@@ -182,7 +182,7 @@ project-directory/
 └── amu/                     # Isolated AMU framework subsystem
     ├── config-amu/
     │   └── amu-config.toml  # Update policy (auto_check, interval, last check)
-    ├── .amu-meta            # Metadata (LANG=en, VERSION=2.2.0, UPSTREAM)
+    ├── .amu-meta            # Metadata (LANG=en, VERSION=2.2.1, UPSTREAM)
     ├── .amu-checksums       # SHA-256 checksums for tooling files
     ├── VERSION              # Installed tooling version
     ├── tools/               # 9 Makefile modules (00-core.mk .. 08-amu.mk)
@@ -466,7 +466,7 @@ make dump-full COMPACT=1
 
 ## 📄 License and Author
 
-- **Project:** Ada Makefile Utils Framework (AMU v2.2.0)
+- **Project:** Ada Makefile Utils Framework (AMU v2.2.1)
 - **Author:** PyCoder Gabryl (PyCoder Labs)
 - **E-mail:** `pycoder.gabryl@gmail.com`
 - **GitHub:** [https://github.com/PyCoder-Gabryl](https://github.com/PyCoder-Gabryl)

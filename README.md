@@ -5,7 +5,7 @@
 [![Alire](https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge)](https://alire.ada.dev/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-macOS_%7C_Linux_%7C_Windows-lightgrey.svg?style=for-the-badge)](#)
-[![Version](https://img.shields.io/badge/Version-2.2.0-brightgreen.svg?style=for-the-badge)](VERSION)
+[![Version](https://img.shields.io/badge/Version-2.2.1-brightgreen.svg?style=for-the-badge)](VERSION)
 
 > **Ada Makefile Utils Framework (AMU)** to modułowy system inżynierski, generator szablonów oraz centrum automatyzacji budowania i weryfikacji jakości kodu dla języka **Ada 2022** i **SPARK**.
 > Zaprojektowany z myślą o najwyższym rygorze technicznym, formalnym dowodzeniu braku błędów czasu wykonania (AoRTE), pełnej dyscyplinie Git oraz bezpiecznej pracy wielostanowiskowej.
@@ -133,8 +133,8 @@ Instalator przeprowadza proces w 5 czytelnych krokach:
 ada-makefile-utils/
 ├── Makefile                 # Cienki wrapper wykrywający tryb pracy
 ├── .amu-repo                # Znacznik repozytorium źródłowego frameworka
-├── VERSION                  # Wersja frameworka (2.2.0)
-├── CHANGELOG/               # Dzienniki zmian dla wersji (changelog-1.0.0.txt .. 2.2.0.txt)
+├── VERSION                  # Wersja frameworka (2.2.1)
+├── CHANGELOG/               # Dzienniki zmian dla wersji (changelog-1.0.0.txt .. 2.2.1.txt)
 ├── LICENSE / NOTICE         # Licencja Apache 2.0 i nota prawna
 ├── pl/                      # Polska wersja językowa frameworka
 │   ├── amu/                 # Moduły narzędziowe, hooki i skrypty
@@ -180,7 +180,7 @@ katalog-projektu/
 └── amu/                     # Izolowany podsystem frameworka AMU
     ├── config-amu/
     │   └── amu-config.toml  # Polityka aktualizacji (auto_check, interwał, data)
-    ├── .amu-meta            # Metadane (LANG=pl, VERSION=2.2.0, UPSTREAM)
+    ├── .amu-meta            # Metadane (LANG=pl, VERSION=2.2.1, UPSTREAM)
     ├── .amu-checksums       # Sumy SHA-256 modułów narzędziowych
     ├── VERSION              # Wersja zainstalowanych narzędzi
     ├── tools/               # 9 modułów Makefile (00-core.mk .. 08-amu.mk)
@@ -464,7 +464,7 @@ make dump-full COMPACT=1
 
 ## 📄 Licencja i autor
 
-- **Projekt:** Ada Makefile Utils Framework (AMU v2.2.0)
+- **Projekt:** Ada Makefile Utils Framework (AMU v2.2.1)
 - **Autor:** PyCoder Gabryl (PyCoder Labs)
 - **E-mail:** `pycoder.gabryl@gmail.com`
 - **GitHub:** [https://github.com/PyCoder-Gabryl](https://github.com/PyCoder-Gabryl)

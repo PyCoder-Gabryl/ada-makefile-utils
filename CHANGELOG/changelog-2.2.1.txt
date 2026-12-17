@@ -1,0 +1,16 @@
+================================================================================
+  ADA MAKEFILE UTILS FRAMEWORK (AMU) — CHANGELOG WERSJI 2.2.1
+  Data wydania: 2026-12-17
+================================================================================
+
+POPRAWKI BŁĘDÓW I ULEPSZENIA:
+  * Naprawiono błąd ostrzeżenia GNU Make w 08-amu.mk o zdublowanej
+    recepcie celu 'amu-self-test' / 'amu-test'.
+  * Dodano brakujący cel 'make amu-clone' w AMU Engine (08-amu.mk)
+    umożliwiający klonowanie nowych projektów z wnętrza istniejącego projektu.
+  * Naprawiono błąd 'printf: ->: invalid option' przy tworzeniu repozytorium
+    GitHub przez gh w 01-init.mk (gh-repo).
+  * Wykluczono pliki ROADMAP*.md, road*.md oraz CHANGELOG/ z klonowania
+    przez amu-clone.sh, gwarantując generowanie czystego ROADMAP.md
+    w nowym projekcie z dedykowanego szablonu ROADMAP.md.tpl.
+  * Zaktualizowano wersję silnika i buildera do v2.2.1.

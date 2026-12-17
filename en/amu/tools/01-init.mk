@@ -306,9 +306,9 @@ gh-repo:
 	if [ -z "$$R" ]; then R="$$(basename "$$PWD")"; fi; \
 	U="$$(gh api user -q .login 2>/dev/null || echo "$(GITHUB_USER)")"; \
 	if gh repo view "$$U/$$R" >/dev/null 2>&1; then \
-		printf "-> Repository %s/%s already exists on GitHub.\n" "$$U" "$$R"; \
+		printf "%s\n" "-> Repository %s/%s already exists on GitHub.\n" "$$U" "$$R"; \
 	else \
-		printf "-> Creating repository %s/%s on GitHub...\n" "$$U" "$$R"; \
+		printf "%s\n" "-> Creating repository %s/%s on GitHub...\n" "$$U" "$$R"; \
 		gh repo create "$$R" --$(REPO_VISIBILITY) || exit 1; \
 	fi; \
 	git remote remove origin 2>/dev/null || true; \
