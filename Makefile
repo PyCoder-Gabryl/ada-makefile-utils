@@ -48,7 +48,7 @@ COV_RTS_DIR     := $(CURDIR)/gnatcov_rts
 COV_LEVEL       := stmt+decision
 
 VERSION         := $(shell cat VERSION 2>/dev/null || echo "0.1.0")
-AMU_VERSION     := $(shell cat $(AMU_DIR)/VERSION 2>/dev/null || cat VERSION 2>/dev/null || echo "2.1.0")
+AMU_VERSION     := $(shell cat $(AMU_DIR)/VERSION 2>/dev/null || cat VERSION 2>/dev/null || echo "2.2.2")
 
 PROVE_TIMEOUT   ?= 30
 REPO_VISIBILITY ?= private
@@ -59,8 +59,17 @@ RM              := rm -rf
 #  -----------------------------------------------------------------------------
 #  SEKCJA: Środowisko systemowe / System environment
 #  -----------------------------------------------------------------------------
-export LANG     := pl_PL.UTF-8
-export LC_ALL   := pl_PL.UTF-8
+ifeq (,$(findstring UTF-8,$(LANG))$(findstring utf8,$(LANG)))
+   UTF8_LOCALE := $(shell locale -a 2>/dev/null | \
+      grep -iE '^(C|en_US|pl_PL)\.utf-?8$$' | head -n 1)
+   ifneq ($(UTF8_LOCALE),)
+      export LANG   := $(UTF8_LOCALE)
+      export LC_ALL := $(UTF8_LOCALE)
+   else
+      export LANG   := C.UTF-8
+      export LC_ALL := C.UTF-8
+   endif
+endif
 export PATH     := $(HOME)/.alire/bin:$(PATH)
 
 .DEFAULT_GOAL   := help

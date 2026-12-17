@@ -170,23 +170,27 @@ setup-project:
 	printf "      • data/configs/release.adc — produkcja: wyłączenie pragma Debug (Ignore) $(C_GREEN)[OK]$(C_RESET)\n"; \
 	printf "      • data/configs/spark.adc   — dowody SPARK: Unevaluated_Use_Of_Old (Allow) $(C_GREEN)[OK]$(C_RESET)\n\n"; \
 	MAIN_FILE_NAME="main.adb"; \
+	MAIN_PROC_NAME="Main"; \
 	if [ "$$PTYPE" != "library" ]; then \
 		printf "\n$(C_CYAN)  Wybierz główny punkt wejścia programu w src/:$(C_RESET)\n"; \
-		printf "    [32m[1][0m main.adb               $(C_GRAY)[standardowy, procedure Main]$(C_RESET)\n"; \
-		printf "    [32m[2][0m %s.adb          $(C_GRAY)[zbieżny z nazwą skrzynki]$(C_RESET)\n" "$$N"; \
-		printf "    [32m[3][0m Własna nazwa pliku\n"; \
+		printf "    \033[32m[1]\033[0m main.adb               $(C_GRAY)[standardowy, procedure Main]$(C_RESET)\n"; \
+		printf "    \033[32m[2]\033[0m %s.adb          $(C_GRAY)[zbieżny z nazwą skrzynki]$(C_RESET)\n" "$$N"; \
+		printf "    \033[32m[3]\033[0m Własna nazwa pliku\n"; \
 		printf "$(C_CYAN)  Wybór [1]: $(C_RESET)"; \
 		read -r ENTRY_CHOICE || ENTRY_CHOICE=""; \
 		case "$$ENTRY_CHOICE" in \
 			2) MAIN_FILE_NAME="$$N.adb" ;; \
-			3) printf "$(C_CYAN)  Podaj nazwę pliku (np. runner.adb): $(C_RESET)"; read -r CUSTOM_M; MAIN_FILE_NAME="$${CUSTOM_M:-main.adb}" ;; \
+			3) printf "$(C_CYAN)  Podaj nazwę pliku (np. runner.adb): $(C_RESET)"; \
+			   read -r CUSTOM_M || CUSTOM_M=""; MAIN_FILE_NAME="$${CUSTOM_M:-main.adb}" ;; \
 			*) MAIN_FILE_NAME="main.adb" ;; \
 		esac; \
 		MAIN_FILE_NAME="$$(basename "$$MAIN_FILE_NAME")"; \
 		case "$$MAIN_FILE_NAME" in *.adb) : ;; *) MAIN_FILE_NAME="$$MAIN_FILE_NAME.adb" ;; esac; \
-		# Dostosowanie atrybutu Main w pliku .gpr pod wybraną nazwę \
+		MAIN_BASE="$$(basename "$$MAIN_FILE_NAME" .adb | tr '-' '_' | sed 's/[^a-zA-Z0-9_]/_/g; s/^_*//; s/_*$$//')"; \
+		[ -n "$$MAIN_BASE" ] || MAIN_BASE="main"; \
+		MAIN_PROC_NAME="$$(printf '%s' "$$MAIN_BASE" | awk -F_ '{for(i=1;i<=NF;i++) $$i=toupper(substr($$i,1,1)) substr($$i,2)}1' OFS=_)"; \
 		if [ -f "$$N.gpr" ]; then \
-			sed -i.bak -e "s/for Main use (\"main.adb\");/for Main use (\""$$MAIN_FILE_NAME"\");/g" "$$N.gpr" && rm -f "$$N.gpr.bak"; \
+			sed -i.bak -e "s/\"main.adb\"/\"$$MAIN_FILE_NAME\"/g" "$$N.gpr" && rm -f "$$N.gpr.bak"; \
 		fi; \
 	fi; \
 	printf "\n$(C_BLUE)[5/6] $(MSG_INIT_SRC)$(C_RESET)\n"; \
@@ -194,9 +198,10 @@ setup-project:
 		printf "      • src/main.adb                 — pominięto w trybie biblioteki $(C_YELLOW)[biblioteka]$(C_RESET)\n"; \
 	elif [ -f "$$TDIR/main.adb.tpl" ]; then \
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
+		    -e "s|@MAIN_PROCEDURE@|$$MAIN_PROC_NAME|g" -e "s|@MAIN_FILE@|$$MAIN_FILE_NAME|g" \
 		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
 		    -e "s|@GITHUB@|$$GH_URL|g" "$$TDIR/main.adb.tpl" > "src/$$MAIN_FILE_NAME"; \
-		printf "      • src/%-24s — główny punkt wejścia programu $(C_GREEN)[OK]$(C_RESET)\n" "$$MAIN_FILE_NAME"; \
+		printf "      • src/%-24s — punkt wejścia (procedure %s) $(C_GREEN)[OK]$(C_RESET)\n" "$$MAIN_FILE_NAME" "$$MAIN_PROC_NAME"; \
 	fi; \
 	if [ -f "$$TDIR/example/example.ads.tpl" ]; then \
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
@@ -255,7 +260,7 @@ setup-project:
 	printf "├── $(C_BLUE)dump-txt/reports/$(C_RESET)           $(C_GRAY)# Raporty testów (aunit.txt), dowodów SPARK, pokrycia i metryk$(C_RESET)\n"; \
 	printf "├── $(C_BLUE)src/$(C_RESET)\n"; \
 	if [ "$$PTYPE" != "library" ]; then \
-		printf "│   ├── $(C_GREEN)main.adb$(C_RESET)                $(C_GRAY)# Główny punkt wejścia programu (wywołuje %s_Example.Run)$(C_RESET)\n" "$$GPR_ID"; \
+		printf "│   ├── $(C_GREEN)%-23s$(C_RESET) $(C_GRAY)# Główny punkt wejścia programu (wywołuje %s_Example.Run)$(C_RESET)\n" "$$MAIN_FILE_NAME" "$$GPR_ID"; \
 	fi; \
 	printf "│   ├── $(C_BLUE)app/$(C_RESET)                    $(C_GRAY)# Orkiestracja aplikacji, pętla główna i kompozycja modułów$(C_RESET)\n"; \
 	printf "│   ├── $(C_BLUE)configs/$(C_RESET)                $(C_GRAY)# Ładowanie i walidacja konfiguracji (TOML z fallbackiem w kodzie)$(C_RESET)\n"; \
@@ -327,9 +332,9 @@ gh-repo:
 	if [ -z "$$R" ]; then R="$$(basename "$$PWD")"; fi; \
 	U="$$(gh api user -q .login 2>/dev/null || echo "$(GITHUB_USER)")"; \
 	if gh repo view "$$U/$$R" >/dev/null 2>&1; then \
-		printf "%s\n" "-> Repozytorium %s/%s już istnieje na GitHubie.\n" "$$U" "$$R"; \
+		printf "-> Repozytorium %s/%s już istnieje na GitHubie.\n" "$$U" "$$R"; \
 	else \
-		printf "%s\n" "-> Tworzenie repozytorium %s/%s na GitHubie...\n" "$$U" "$$R"; \
+		printf "-> Tworzenie repozytorium %s/%s na GitHubie...\n" "$$U" "$$R"; \
 		gh repo create "$$R" --$(REPO_VISIBILITY) || exit 1; \
 	fi; \
 	git remote remove origin 2>/dev/null || true; \

@@ -165,12 +165,12 @@ def test_engine(proj_dir: Path) -> int:
             if local_mods:
                 print("      • \033[1;33mWYKRYTO TWOJE LOKALNE MODYFIKACJE (ulepszenia/zmiany robocze):\033[0m")
                 for lm in local_mods:
-                    print(f"        [33m✎ {lm}[0m (zmodyfikowany lokalnie)")
+                    print(f"         \033[33m✎ {lm}\033[0m (zmodyfikowany lokalnie)")
                 print("        \033[90mTip: Zanotuj te pliki, jeśli chcesz przekazać je do oficjalnego AMU Buildera!\033[0m")
             if new_files:
                 print("      • \033[36mWykryto nowe pliki dodane do silnika AMU:\033[0m")
                 for nf in new_files:
-                    print(f"        [36m+ {nf}[0m")
+                    print(f"         \033[36m+ {nf}\033[0m")
     else:
         print("      • \033[90m(Brak pliku sum kontrolnych .amu-checksums — pomijam audyt różnic)\033[0m")
 

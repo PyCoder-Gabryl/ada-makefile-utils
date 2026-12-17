@@ -58,8 +58,9 @@ run:
 	$(call print_banner,make run)
 	$(call check_gpr)
 	@if [ "$(IS_LIBRARY)" = "1" ]; then \
-		printf "$(C_YELLOW)==> Project $(PROJECT_NAME) is a LIBRARY (no executable binary).$(C_RESET)\n"; \
-		printf "    To verify library behavior, run: $(C_CYAN)make test-aunit$(C_RESET)\n"; \
+		printf "$(C_YELLOW)==> Project $(PROJECT_NAME) is a LIBRARY / PACKAGE (no binary).$(C_RESET)\n"; \
+		printf "    The 'make run' target does not apply here.\n"; \
+		printf "    Use: $(C_CYAN)make test-aunit$(C_RESET) | $(C_CYAN)make prove-l1$(C_RESET) | $(C_CYAN)make coverage$(C_RESET)\n"; \
 	else \
 		printf "$(C_BLUE)==> Running $(PROJECT_NAME) via Alire (alr run)...$(C_RESET)\n"; \
 		alr run; \
@@ -70,13 +71,17 @@ run-bin:
 	$(call print_banner,make run-bin)
 	$(call check_gpr)
 	@if [ "$(IS_LIBRARY)" = "1" ]; then \
-		printf "$(C_YELLOW)==> Project $(PROJECT_NAME) is a LIBRARY (no binary in bin/).$(C_RESET)\n"; \
-		printf "    Run unit tests via: $(C_CYAN)make test-aunit$(C_RESET)\n"; \
-	elif [ -f "bin/$(EXE_NAME)" ]; then \
-		printf "$(C_BLUE)==> Launching binary directly: ./bin/$(EXE_NAME)...$(C_RESET)\n"; \
-		./bin/$(EXE_NAME); \
+		printf "$(C_YELLOW)==> Project $(PROJECT_NAME) is a LIBRARY / PACKAGE (no binary in bin/).$(C_RESET)\n"; \
+		printf "    The 'make run-bin' target does not apply here.\n"; \
+		printf "    Use: $(C_CYAN)make test-aunit$(C_RESET) | $(C_CYAN)make coverage$(C_RESET)\n"; \
 	else \
-		printf "$(C_RED)Error: Missing bin/$(EXE_NAME) — run: make build$(C_RESET)\n"; exit 1; \
+		BIN="bin/$(EXE_NAME)"; [ -f "$$BIN.exe" ] && BIN="$$BIN.exe"; \
+		if [ -f "$$BIN" ]; then \
+			printf "$(C_BLUE)==> Launching binary directly: ./%s...$(C_RESET)\n" "$$BIN"; \
+			"./$$BIN"; \
+		else \
+			printf "$(C_RED)Error: Missing bin/$(EXE_NAME) — run: make build$(C_RESET)\n"; exit 1; \
+		fi; \
 	fi
 
 ## clean: Removes object files, binaries, traces, and temporary files

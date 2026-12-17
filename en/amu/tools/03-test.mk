@@ -131,6 +131,11 @@ coverage cov:
 coverage-app:
 	$(call print_banner,make coverage-app)
 	$(call check_gpr)
+	@if [ "$(IS_LIBRARY)" = "1" ]; then \
+		printf "$(C_YELLOW)==> Project $(PROJECT_NAME) is a LIBRARY / PACKAGE (no standalone binary).$(C_RESET)\n"; \
+		printf "    The 'make coverage-app' target does not apply — run: $(C_CYAN)make coverage$(C_RESET)\n"; \
+		exit 0; \
+	fi
 	@printf "$(C_BLUE)==> Coverage analysis via manual application execution...$(C_RESET)\n"
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 clean
 	@mkdir -p $(REPORTS_DIR)/coverage $(COV_RTS_DIR)

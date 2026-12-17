@@ -9,8 +9,9 @@ set -euo pipefail
 
 TARGET_DIR="${1:-$(pwd -P)}"
 
+AMU_ST_VER="$(cat "$TARGET_DIR/amu/VERSION" 2>/dev/null || cat "$TARGET_DIR/VERSION" 2>/dev/null || echo "2.2.2")"
 printf "\033[36m======================================================================\n"
-printf "                STATUS FRAMEWORKA AMU (v2.1.0)                        \n"
+printf "                STATUS FRAMEWORKA AMU (v%s)\n" "$AMU_ST_VER"
 printf "======================================================================\033[0m\n"
 
 if [[ -f "$TARGET_DIR/.amu-repo" ]]; then
@@ -24,7 +25,7 @@ elif [[ -d "$TARGET_DIR/amu" ]]; then
     fi
     printf "  Integralność plików  : "
     if [[ -f "$TARGET_DIR/amu/.amu-checksums" ]]; then
-        if (cd "$TARGET_DIR/amu" && shasum -a 256 -c .amu-checksums >/dev/null 2>&1); then
+        if (cd "$TARGET_DIR/amu" && { command -v shasum >/dev/null 2>&1 && shasum -a 256 -c .amu-checksums >/dev/null 2>&1 || sha256sum -c .amu-checksums >/dev/null 2>&1; }); then
             printf "\033[32m[ZGODNA — brak modyfikacji lokalnych]\033[0m\n"
         else
             printf "\033[33m[UWAGA: Wykryto zmodyfikowane pliki narzędziowe]\033[0m\n"

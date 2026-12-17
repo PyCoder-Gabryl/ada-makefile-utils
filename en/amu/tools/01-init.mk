@@ -185,7 +185,8 @@ setup-project:
 		esac; \
 		MAIN_FILE_NAME="$$(basename "$$MAIN_FILE_NAME")"; \
 		case "$$MAIN_FILE_NAME" in *.adb) : ;; *) MAIN_FILE_NAME="$$MAIN_FILE_NAME.adb" ;; esac; \
-		MAIN_BASE="$$(basename "$$MAIN_FILE_NAME" .adb)"; \
+		MAIN_BASE="$$(basename "$$MAIN_FILE_NAME" .adb | tr '-' '_' | sed 's/[^a-zA-Z0-9_]/_/g; s/^_*//; s/_*$$//')"; \
+		[ -n "$$MAIN_BASE" ] || MAIN_BASE="main"; \
 		MAIN_PROC_NAME="$$(printf '%s' "$$MAIN_BASE" | awk -F_ '{for(i=1;i<=NF;i++) $$i=toupper(substr($$i,1,1)) substr($$i,2)}1' OFS=_)"; \
 		if [ -f "$$N.gpr" ]; then \
 			sed -i.bak -e "s/\"main.adb\"/\""$$MAIN_FILE_NAME"\"/g" "$$N.gpr" && rm -f "$$N.gpr.bak"; \
@@ -196,7 +197,7 @@ setup-project:
 		printf "      • src/main.adb                 — skipped in library mode $(C_YELLOW)[library]$(C_RESET)\n"; \
 	elif [ -f "$$TDIR/main.adb.tpl" ]; then \
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
-		    -e "s|@MAIN_PROCEDURE@|$$MAIN_PROC_NAME|g" \
+		    -e "s|@MAIN_PROCEDURE@|$$MAIN_PROC_NAME|g" -e "s|@MAIN_FILE@|$$MAIN_FILE_NAME|g" \
 		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
 		    -e "s|@GITHUB@|$$GH_URL|g" "$$TDIR/main.adb.tpl" > "src/$$MAIN_FILE_NAME"; \
 		printf "      • src/%-24s — application entry point (procedure %s) $(C_GREEN)[OK]$(C_RESET)\n" "$$MAIN_FILE_NAME" "$$MAIN_PROC_NAME"; \
@@ -258,7 +259,7 @@ setup-project:
 	printf "├── $(C_BLUE)dump-txt/reports/$(C_RESET)           $(C_GRAY)# Test reports (aunit.txt), SPARK proofs, coverage, and metrics$(C_RESET)\n"; \
 	printf "├── $(C_BLUE)src/$(C_RESET)\n"; \
 	if [ "$$PTYPE" != "library" ]; then \
-		printf "│   ├── $(C_GREEN)main.adb$(C_RESET)                $(C_GRAY)# Application entry point (calls %s_Example.Run)$(C_RESET)\n" "$$GPR_ID"; \
+		printf "│   ├── $(C_GREEN)%-23s$(C_RESET) $(C_GRAY)# Application entry point (calls %s_Example.Run)$(C_RESET)\n" "$$MAIN_FILE_NAME" "$$GPR_ID"; \
 	fi; \
 	printf "│   ├── $(C_BLUE)app/$(C_RESET)                    $(C_GRAY)# Application orchestration, main loop, and module composition$(C_RESET)\n"; \
 	printf "│   ├── $(C_BLUE)configs/$(C_RESET)                $(C_GRAY)# Configuration loading and validation (TOML with code fallback)$(C_RESET)\n"; \
@@ -330,9 +331,9 @@ gh-repo:
 	if [ -z "$$R" ]; then R="$$(basename "$$PWD")"; fi; \
 	U="$$(gh api user -q .login 2>/dev/null || echo "$(GITHUB_USER)")"; \
 	if gh repo view "$$U/$$R" >/dev/null 2>&1; then \
-		printf "%s\n" "-> Repository %s/%s already exists on GitHub.\n" "$$U" "$$R"; \
+		printf "-> Repository %s/%s already exists on GitHub.\n" "$$U" "$$R"; \
 	else \
-		printf "%s\n" "-> Creating repository %s/%s on GitHub...\n" "$$U" "$$R"; \
+		printf "-> Creating repository %s/%s on GitHub...\n" "$$U" "$$R"; \
 		gh repo create "$$R" --$(REPO_VISIBILITY) || exit 1; \
 	fi; \
 	git remote remove origin 2>/dev/null || true; \

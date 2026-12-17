@@ -40,7 +40,7 @@ def read_meta_lang(amu_dir: Path) -> str:
 
 def read_config(cfg_path: Path, amu_dir: Path) -> dict:
     ver_file = amu_dir / "VERSION"
-    fallback_ver = ver_file.read_text(encoding="utf-8").strip() if ver_file.is_file() else "2.1.0"
+    fallback_ver = ver_file.read_text(encoding="utf-8").strip() if ver_file.is_file() else "2.2.2"
     cfg = {
         "version": fallback_ver,
         "auto_check": True,
@@ -81,7 +81,7 @@ def write_config(cfg_path: Path, cfg: dict) -> None:
         "# =============================================================================",
         "# Konfiguracja automatycznych aktualizacji frameworka AMU",
         "# =============================================================================",
-        f'version = "{cfg.get("version", "2.1.0")}"',
+        f'version = "{cfg.get("version", "2.2.2")}"',
         f"auto_check = {auto_str}",
         f'check_interval_days = {int(cfg.get("check_interval_days", 7))}',
         f'last_check_date = "{cfg.get("last_check_date", "")}"',
@@ -179,7 +179,7 @@ def run_passive(amu_dir: Path, cfg_path: Path, cfg: dict, lang: str) -> int:
         return 0
 
     remote_ver = remote_raw.strip().splitlines()[0].strip()
-    local_ver = str(cfg.get("version", "2.1.0")).strip()
+    local_ver = str(cfg.get("version", "2.2.2")).strip()
     loc_t = parse_semver(local_ver)
     rem_t = parse_semver(remote_ver)
 
@@ -233,7 +233,7 @@ def run_status(amu_dir: Path, cfg_path: Path, cfg: dict, lang: str) -> int:
 
     days = cfg.get("check_interval_days", 7)
     last_chk = cfg.get("last_check_date", "") or "-"
-    local_ver = str(cfg.get("version", "2.1.0")).strip()
+    local_ver = str(cfg.get("version", "2.2.2")).strip()
     raw_base = str(cfg.get("raw_base_url", DEFAULT_RAW_BASE)).rstrip("/")
 
     if lang == "pl":
@@ -293,7 +293,7 @@ def run_status(amu_dir: Path, cfg_path: Path, cfg: dict, lang: str) -> int:
 
 
 def run_compare(cfg: dict) -> int:
-    local_ver = str(cfg.get("version", "2.1.0")).strip()
+    local_ver = str(cfg.get("version", "2.2.2")).strip()
     raw_base = str(cfg.get("raw_base_url", DEFAULT_RAW_BASE)).rstrip("/")
     remote_raw = fetch_text(f"{raw_base}/VERSION", timeout=2.0)
     if not remote_raw:

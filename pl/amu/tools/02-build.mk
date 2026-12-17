@@ -58,8 +58,9 @@ run:
 	$(call print_banner,make run)
 	$(call check_gpr)
 	@if [ "$(IS_LIBRARY)" = "1" ]; then \
-		printf "$(C_YELLOW)==> Projekt $(PROJECT_NAME) jest BIBLIOTEKĄ (brak pliku wykonywalnego).$(C_RESET)\n"; \
-		printf "    Aby zweryfikować działanie biblioteki, uruchom: $(C_CYAN)make test-aunit$(C_RESET)\n"; \
+		printf "$(C_YELLOW)==> Projekt $(PROJECT_NAME) jest PAKIETEM / BIBLIOTEKĄ (brak binarki).$(C_RESET)\n"; \
+		printf "    Polecenie 'make run' nie ma tu zastosowania.\n"; \
+		printf "    Użyj: $(C_CYAN)make test-aunit$(C_RESET) | $(C_CYAN)make prove-l1$(C_RESET) | $(C_CYAN)make coverage$(C_RESET)\n"; \
 	else \
 		printf "$(C_BLUE)==> Uruchamianie $(PROJECT_NAME) przez środowisko Alire (alr run)...$(C_RESET)\n"; \
 		alr run; \
@@ -70,13 +71,17 @@ run-bin:
 	$(call print_banner,make run-bin)
 	$(call check_gpr)
 	@if [ "$(IS_LIBRARY)" = "1" ]; then \
-		printf "$(C_YELLOW)==> Projekt $(PROJECT_NAME) jest BIBLIOTEKĄ (brak pliku wykonywalnego w bin/).$(C_RESET)\n"; \
-		printf "    Aby uruchomić testy biblioteki: $(C_CYAN)make test-aunit$(C_RESET)\n"; \
-	elif [ -f "bin/$(EXE_NAME)" ]; then \
-		printf "$(C_BLUE)==> Bezpośrednie uruchomienie binarki: ./bin/$(EXE_NAME)...$(C_RESET)\n"; \
-		./bin/$(EXE_NAME); \
+		printf "$(C_YELLOW)==> Projekt $(PROJECT_NAME) jest PAKIETEM / BIBLIOTEKĄ (brak binarki w bin/).$(C_RESET)\n"; \
+		printf "    Polecenie 'make run-bin' nie ma tu zastosowania.\n"; \
+		printf "    Użyj: $(C_CYAN)make test-aunit$(C_RESET) | $(C_CYAN)make coverage$(C_RESET)\n"; \
 	else \
-		printf "$(C_RED)Błąd: Brak pliku bin/$(EXE_NAME) — najpierw wykonaj: make build$(C_RESET)\n"; exit 1; \
+		BIN="bin/$(EXE_NAME)"; [ -f "$$BIN.exe" ] && BIN="$$BIN.exe"; \
+		if [ -f "$$BIN" ]; then \
+			printf "$(C_BLUE)==> Bezpośrednie uruchomienie binarki: ./%s...$(C_RESET)\n" "$$BIN"; \
+			"./$$BIN"; \
+		else \
+			printf "$(C_RED)Błąd: Brak pliku bin/$(EXE_NAME) — najpierw wykonaj: make build$(C_RESET)\n"; exit 1; \
+		fi; \
 	fi
 
 ## clean: Usuwa pliki obiektowe, binaria, ślady wykonania i pliki tymczasowe

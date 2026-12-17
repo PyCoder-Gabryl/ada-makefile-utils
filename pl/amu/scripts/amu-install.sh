@@ -178,15 +178,13 @@ fi
 cp -f "$SOURCE_LANG_DIR/amu/misc/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
 
 if [[ "$SCRIPT_DIR" != "$TARGET_DIR/amu/scripts" ]]; then
-    cp -f "$SCRIPT_DIR/amu-install.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
-    cp -f "$SCRIPT_DIR/amu-update.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
-    cp -f "$SCRIPT_DIR/amu-reinstall.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
-    cp -f "$SCRIPT_DIR/amu-clone.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
-    cp -f "$SCRIPT_DIR/amu-status.sh" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
-    cp -f "$SCRIPT_DIR/amu-check-update.py" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
-    cp -f "$SCRIPT_DIR/amu-config-update.py" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
-    cp -f "$SCRIPT_DIR/amu-workhelp.sh" "$TARGET_DIR/amu/scripts/"
-    cp -f "$SCRIPT_DIR/amu-engine-test.py" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
+    for f in amu-install.sh amu-update.sh amu-reinstall.sh amu-clone.sh \
+             amu-status.sh amu-check-update.py amu-config-update.py \
+             amu-workhelp.sh amu-engine-test.py; do
+        if [[ ! -f "$TARGET_DIR/amu/scripts/$f" && -f "$SCRIPT_DIR/$f" ]]; then
+            cp -f "$SCRIPT_DIR/$f" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
+        fi
+    done
 fi
 
 chmod +x "$TARGET_DIR/amu/hooks/"* 2>/dev/null || true
@@ -242,15 +240,17 @@ upstream_url = "https://github.com/PyCoder-Gabryl/ada-makefile-utils.git"
 raw_base_url = "https://raw.githubusercontent.com/PyCoder-Gabryl/ada-makefile-utils/main"
 CFG
 else
-    python3 -c '
+    python3 - "$TARGET_DIR/amu/config-amu/amu-config.toml" "$VERSION_VAL" <<'PY' || true
+import sys
 from pathlib import Path
-p = Path("'"$TARGET_DIR"'/amu/config-amu/amu-config.toml")
-t = p.read_text(encoding="utf-8")
-lines = [("version = "'"$VERSION_VAL"'"" if l.startswith("version = ") else l) for l in t.splitlines()]
-p.write_text("
-".join(lines) + "
-", encoding="utf-8")
-' 2>/dev/null || true
+p = Path(sys.argv[1])
+ver = sys.argv[2]
+lines = [
+    (f'version = "{ver}"' if l.startswith("version = ") else l)
+    for l in p.read_text(encoding="utf-8").splitlines()
+]
+p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+PY
 fi
 
 (
@@ -396,7 +396,7 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
 Data operacji   : $(date '+%Y-%m-%d %H:%M:%S')
 Katalog projektu: $TARGET_DIR
 Wersja AMU      : v$VERSION_VAL ($SELECTED_LANG)
-Typ projektu    : $(cat "$TARGET_DIR/amu/VERSION" 2>/dev/null || echo "program/library")
+Typ projektu    : $(grep -qi '^[[:space:]]*library[[:space:]]\+project' "$TARGET_DIR"/*.gpr 2>/dev/null && echo "library" || echo "program")
 INSTREP
     printf "\n\033[1;32m╔══════════════════════════════════════════════════════════════════════╗\n"
     if [[ "$SELECTED_LANG" == "pl" ]]; then

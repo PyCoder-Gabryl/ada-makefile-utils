@@ -83,8 +83,12 @@ cp -Rf "$SRC_LANG_DIR/amu/scripts/"* "$TARGET_DIR/amu/scripts/" 2>/dev/null || t
 cp -Rf "$SRC_LANG_DIR/amu/misc/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
 cp -f "$SRC_LANG_DIR/amu/VERSION" "$TARGET_DIR/amu/VERSION"
 
-for eng in amu-install.sh amu-update.sh amu-reinstall.sh amu-clone.sh amu-status.sh amu-check-update.py amu-config-update.py amu-workhelp.sh amu-engine-test.py; do
-    cp -f "$TEMP_WORK_DIR/scripts/$eng" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
+for eng in amu-install.sh amu-update.sh amu-reinstall.sh amu-clone.sh \
+           amu-status.sh amu-check-update.py amu-config-update.py \
+           amu-workhelp.sh amu-engine-test.py; do
+    if [[ ! -f "$SRC_LANG_DIR/amu/scripts/$eng" && -f "$TEMP_WORK_DIR/scripts/$eng" ]]; then
+        cp -f "$TEMP_WORK_DIR/scripts/$eng" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
+    fi
 done
 
 chmod +x "$TARGET_DIR/amu/hooks/"* 2>/dev/null || true
@@ -114,22 +118,21 @@ upstream_url = "https://github.com/PyCoder-Gabryl/ada-makefile-utils.git"
 raw_base_url = "https://raw.githubusercontent.com/PyCoder-Gabryl/ada-makefile-utils/main"
 CFG
 else
-    python3 -c '
+    python3 - "$CFG_FILE" "$NEW_VER" "$(date +%Y-%m-%d)" <<'PY' || true
+import sys
 from pathlib import Path
-p = Path("'"$CFG_FILE"'")
-t = p.read_text(encoding="utf-8")
+p = Path(sys.argv[1])
+ver, today = sys.argv[2], sys.argv[3]
 lines = []
-for l in t.splitlines():
+for l in p.read_text(encoding="utf-8").splitlines():
     if l.startswith("version = "):
-        lines.append("version = "'"$NEW_VER"'"")
+        lines.append(f'version = "{ver}"')
     elif l.startswith("last_check_date = "):
-        lines.append("last_check_date = "'"$(date +%Y-%m-%d)"'"")
+        lines.append(f'last_check_date = "{today}"')
     else:
         lines.append(l)
-p.write_text("
-".join(lines) + "
-", encoding="utf-8")
-' 2>/dev/null || true
+p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+PY
 fi
 
 (

@@ -8,7 +8,7 @@
 --  DESCRIPTION:      Główny punkt wejścia aplikacji @PROJECT@.
 --                    Inicjalizuje środowisko i uruchamia procedurę startową.
 --  ============================================================================
---  PATH:             src/main.adb
+--  PATH:             src/@MAIN_FILE@
 --  CREATED:          @DATE@
 --  ============================================================================
 

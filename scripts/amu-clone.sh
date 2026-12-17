@@ -65,7 +65,7 @@ if [[ -f "$CANDIDATE_ROOT/.amu-repo" && -d "$CANDIDATE_ROOT/pl/templates" && -d 
     AMU_ROOT="$CANDIDATE_ROOT"
     PARENT_DIR="$(cd "$AMU_ROOT/.." && pwd -P)"
     WORKSPACE="${AMU_WORKSPACE:-$PARENT_DIR}"
-    LOCAL_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.1.0")"
+    LOCAL_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.2.2")"
 
     if command -v python3 >/dev/null 2>&1; then
         printf "\033[90m==> Sprawdzanie aktualności lokalnego repozytorium AMU (v%s) na GitHubie...\033[0m\n" "$LOCAL_VER"
@@ -77,14 +77,23 @@ if [[ -f "$CANDIDATE_ROOT/.amu-repo" && -d "$CANDIDATE_ROOT/pl/templates" && -d 
             printf "\033[32m    [OK] Lokalne źródła AMU są aktualne (v%s = GitHub v%s).\033[0m\n" "$LOCAL_VER" "$REM_V"
         elif [[ "$ST" == "UPDATE" ]]; then
             printf "\n\033[1;33mUWAGA: Na GitHubie jest nowsza wersja AMU!\033[0m (lokalna: v%s -> GitHub: v%s)\n" "$LOCAL_VER" "$REM_V"
-            python3 -c "
-import urllib.request
+            python3 - "$RAW_BASE_URL/CHANGELOG/changelog-$REM_V.txt" <<'PY' 2>/dev/null || true
+import sys, urllib.request, ssl, subprocess
+url = sys.argv[1]
+txt = ''
 try:
-    with urllib.request.urlopen('$RAW_BASE_URL/CHANGELOG/changelog-$REM_V.txt', timeout=2.0) as r:
-        print('\n\033[36m' + r.read().decode('utf-8', errors='replace').strip() + '\033[0m\n')
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'AMU-Cloner/2.2'}), timeout=2.0, context=ctx) as r:
+        txt = r.read().decode('utf-8', errors='replace').strip()
 except Exception:
-    pass
-" 2>/dev/null || true
+    res = subprocess.run(['curl', '-fsSL', '--connect-timeout', '2', url], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    if res.returncode == 0:
+        txt = res.stdout.strip()
+if txt:
+    print('\n\033[36m' + txt + '\033[0m\n')
+PY
             if [[ -d "$AMU_ROOT/.git" ]] && [[ -z "$(git -C "$AMU_ROOT" status --porcelain 2>/dev/null)" ]]; then
                 printf "\033[1;36mCzy zaktualizować lokalne repozytorium (git pull --rebase) przed klonowaniem? [T/n]: \033[0m"
                 read -r upd_repo || upd_repo=""
@@ -124,7 +133,7 @@ else
 
     if GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_GIT" "$TEMP_CLONE_SRC" >/dev/null 2>&1; then
         AMU_ROOT="$TEMP_CLONE_SRC"
-        printf "\033[32m    [OK] Pobrano AMU v%s z GitHuba.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.1.0")"
+        printf "\033[32m    [OK] Pobrano AMU v%s z GitHuba.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.2.2")"
     elif [[ -d "$CACHE_DIR/pl/templates" && -d "$CACHE_DIR/en/templates" ]]; then
         printf "\033[33m    [UWAGA] Nie udało się pobrać z GitHuba (brak sieci).\033[0m\n"
         CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "cache")"
@@ -335,7 +344,7 @@ while true; do
     break
 done
 
-AMU_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.1.0")"
+AMU_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.2.2")"
 if [[ "$WAS_CLEANED" -eq 1 ]]; then
     CLONE_MODE="Nadpisanie po wyczyszczeniu ($REMOVED_COUNT poz.: $REMOVED_PREVIEW)"
 elif [[ -d "$DEST_ABS" ]]; then
