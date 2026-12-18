@@ -202,6 +202,20 @@ ada-makefile-utils/
 
 ---
 
+### Zrzuty kodu samego Buildera (`make dump-builder*`, tylko w repozytorium AMU)
+
+| Polecenie | Plik wynikowy | Zakres zrzutu |
+| :--- | :--- | :--- |
+| `make dump` | *(menu TUI)* | Interaktywne menu wyboru zrzutu Buildera (`fzf` / numerki) |
+| `make dump-builder` (`dump-all`) | `dump/dump-builder.txt` | 100% plików repozytorium Buildera (jeden wzorzec nagłówka na górze) |
+| `make dump-builder-installer` | `dump/dump-builder-installer.txt` | Sam instalator/Builder (`scripts/` + pliki główne, bez `pl/` i `en/`) |
+| `make dump-engine-pl` / `en` | `dump/dump-engine-pl.txt` / `en.txt` | Wyłącznie katalog `pl/` albo `en/` |
+| `make dump-builder-pl` | `dump/dump-builder-pl.txt` | Builder + `pl/` (bez `en/`, `LICENSE*`, `NOTICE` i `CHANGELOG/`) |
+| `make dump-builder-tree` | `dump/dump-builder-tree.txt` | Drzewo plików oraz statystyka linii i KB per katalog |
+| `make dump-clean` | — | Czyści sam katalog `dump/` *(opcje zrzutów: `COMPACT=1`, `FULL_HEADERS=1`)* |
+
+---
+
 ## 🛠 Stan katalogu po instalacji narzędzi AMU (Etap 1)
 
 Gdy w kroku `[5/5]` instalatora wybierzesz `n` (rezygnacja z natychmiastowego generowania kodu Ady), katalog zawiera wyłącznie czyste środowisko narzędziowe:
@@ -455,6 +469,9 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 | `make amu-status` | Audyt wersji, języka i weryfikacja sum kontrolnych SHA-256 narzędzi |
 | `make amu-update` | Aktualizacja modułów AMU z GitHuba (alias: `amu-upgrade`) |
 | `make amu-reinstall` | Reinstalacja narzędzi lub zmiana języka frameworka (`pl` ⟷ `en`) |
+| `make amu-self-test` | Autotest zdrowia silnika AMU Engine i wykrywanie modyfikacji lokalnych |
+| `make amu-workhelp` | Przewodnik po 3 trybach pracy AMU (`copy/clone`, `install`, `update`) |
+| `make amu-clone` | Klonowanie AMU do nowego projektu z poziomu Engine (`DEST=ścieżka`) |
 | `make amu-config-update` | Zmiana interwału sprawdzania aktualizacji (7/14/30 dni lub off) |
 
 ---

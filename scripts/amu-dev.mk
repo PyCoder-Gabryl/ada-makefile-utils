@@ -38,7 +38,7 @@ help-amu-dev help:
 	@printf "  \033[33mmake clean\033[0m                  - Czyszczenie tymczasowych zrzutów i "; \
 	printf "logów deweloperskich\n"
 	@printf "  \033[36mmake dump\033[0m                   - Interaktywne menu zrzutów Buildera (dump/)\n"
-	@printf "  \033[36mmake dump-builder\033[0m           - Pełny zrzut repozytorium -> dump/dump-builder.txt\n"
+	@printf "  \033[36mmake dump-builder (dump-all)\033[0m- Pełny zrzut repozytorium -> dump/dump-builder.txt\n"
 	@printf "  \033[36mmake dump-builder-installer\033[0m - Sam Builder (scripts/ + root, bez Engine)\n"
 	@printf "  \033[36mmake dump-engine-pl / en\033[0m    - Zrzut paczki pl/ lub en/ (Opcja: COMPACT=1)\n"
 	@printf "  \033[36mmake dump-builder-pl / tree\033[0m - Builder+PL (bez licencji) / drzewo i statystyki\n"
@@ -130,7 +130,7 @@ dump:
 		esac; \
 	fi
 
-dump-builder:
+dump-builder dump-all:
 	@python3 -B scripts/amu-dump.py --mode builder $(DUMP_FLAGS)
 
 dump-builder-installer:
@@ -155,4 +155,4 @@ dump-clean:
 clean:
 	@rm -rf dump/ dump-txt/ logs/ tmp/ context.txt *.log
 
-.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone amu-global-install amu-workhelp amu-how amu-status amu-info amu-doctor doctor test-pl test-en check-parity dump dump-builder dump-builder-installer dump-engine-pl dump-engine-en dump-builder-pl dump-builder-tree dump-clean clean
+.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone amu-global-install amu-workhelp amu-how amu-status amu-info amu-doctor doctor test-pl test-en check-parity dump dump-builder dump-all dump-builder-installer dump-engine-pl dump-engine-en dump-builder-pl dump-builder-tree dump-clean clean

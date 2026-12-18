@@ -204,6 +204,20 @@ ada-makefile-utils/
 
 ---
 
+### AMU Builder Context Dumps (`make dump-builder*`, AMU repo only)
+
+| Command | Output File | Scope |
+| :--- | :--- | :--- |
+| `make dump` | *(TUI menu)* | Interactive Builder dump menu (`fzf` / numbered) |
+| `make dump-builder` (`dump-all`) | `dump/dump-builder.txt` | 100% of Builder repository files (single header sample on top) |
+| `make dump-builder-installer` | `dump/dump-builder-installer.txt` | Installer/Builder only (`scripts/` + root configs, without `pl/`/`en/`) |
+| `make dump-engine-pl` / `en` | `dump/dump-engine-pl.txt` / `en.txt` | Only `pl/` or `en/` directory |
+| `make dump-builder-pl` | `dump/dump-builder-pl.txt` | Builder + `pl/` (excludes `en/`, `LICENSE*`, `NOTICE`, `CHANGELOG/`) |
+| `make dump-builder-tree` | `dump/dump-builder-tree.txt` | File tree plus per-directory line and KB statistics |
+| `make dump-clean` | — | Removes `dump/` only *(options: `COMPACT=1`, `FULL_HEADERS=1`)* |
+
+---
+
 ## 🛠 Directory State After AMU Tooling Installation (Stage 1)
 
 If you answer `n` at Step `[5/5]` (skipping immediate Ada project generation), the directory contains only the clean tooling environment:
@@ -457,6 +471,9 @@ AMU teaches good engineering habits through built-in workflow guides:
 | `make amu-status` | Version, language, and SHA-256 checksum integrity audit |
 | `make amu-update` | Updates AMU modules from GitHub (alias: `amu-upgrade`) |
 | `make amu-reinstall` | Reinstalls tooling or switches language (`pl` ⟷ `en`) |
+| `make amu-self-test` | Health self-test of AMU Engine and local customization audit |
+| `make amu-workhelp` | Guide to the 3 AMU modes (`copy/clone`, `install`, `update`) |
+| `make amu-clone` | Clones AMU to a new project from within Engine (`DEST=path`) |
 | `make amu-config-update` | Configures update check interval (7/14/30 days or off) |
 
 ---
