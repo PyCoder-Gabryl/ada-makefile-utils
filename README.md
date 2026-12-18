@@ -21,7 +21,7 @@ CREATED:          2026-12-14
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a><br>
   <a href="https://alire.ada.dev/"><img src="https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge" alt="Alire"></a>
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.2.2-brightgreen.svg?style=for-the-badge" alt="Version 2.2.2"></a><br>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.3.0-brightgreen.svg?style=for-the-badge" alt="Version 2.3.0"></a><br>
   <a href="#-wymagania-i-platformy"><img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux_(Win_WIP)-lightgrey.svg?style=for-the-badge" alt="Platform"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
@@ -51,7 +51,7 @@ CREATED:          2026-12-14
 6. [Wielopoziomowy system pomocy i edukacji](#-wielopoziomowy-system-pomocy-i-edukacji)
    - [Kokpit główny i nawigacja](#kokpit-główny-i-nawigacja)
    - [Przewodniki cyklu życia (workflow)](#przewodniki-cyklu-życia-workflow)
-7. [Katalog poleceń Make (84 celów)](#-katalog-poleceń-make-84-celów)
+7. [Katalog poleceń Make (86 celów)](#-katalog-poleceń-make-86-celów)
 8. [Dyscyplina Git i workflow wielomaszynowy](#-dyscyplina-git-i-workflow-wielomaszynowy)
 9. [Podsystem zrzutów kontekstu dla AI (dump-txt/)](#-podsystem-zrzutów-kontekstu-dla-ai-dump-txt)
 10. [Licencja i autor](#-licencja-i-autor)
@@ -96,7 +96,7 @@ Cienki plik `Makefile` automatycznie wykrywa kontekst uruchomienia:
        │     TRYB ROZWOJOWY AMU          │   │      ZAINSTALOWANY PROJEKT      │
        │                                 │   │                                 │
        │  Ładuje: scripts/amu-dev.mk     │   │  Ładuje: amu/tools/00..08.mk    │
-       │  Cele: amu-install, amu-clone,  │   │  Cele: 84 celów wytwórczych,       │
+       │  Cele: amu-install, amu-clone,  │   │  Cele: 86 celów wytwórczych,       │
        │        amu-status, test-pl/en,  │   │        testowe, jakościowe,     │
        │        check-parity             │   │        SPARK, zrzuty i pomoc    │
        └─────────────────────────────────┘   └─────────────────────────────────┘
@@ -113,6 +113,8 @@ Cienki plik `Makefile` automatycznie wykrywa kontekst uruchomienia:
 | `make amu-clone` | Repo AMU (lub z zewnątrz) | W repo sprawdza wersję na GitHubie (timeout 2s) i proponuje update przed kopią; z zewnątrz pobiera z GH do `/tmp`, kopiuje do nowego katalogu, sprząta `/tmp` i odpala instalator. |
 | `make amu-install` | Katalog docelowy | Instaluje moduły w `amu/`, zapisuje `amu/config-amu/amu-config.toml`, sumy SHA-256 i cache `~/.amu/`, a w kroku `[5/5]` opcjonalnie inicjuje nowy projekt Ada. |
 | `make amu-status` | Zainstalowany projekt | Audytuje sumy SHA-256, pokazuje ustawienia `amu-config.toml`, porównuje wersję z GitHubem, wyświetla `CHANGELOG` i pyta czy aktualizować. |
+| `make amu-info` | Builder / Engine | Wypisuje kontekstowy raport środowiska, projektu i OS oraz zapisuje czysty zrzut w `dump-txt/reports/amu-info.txt` (lub `OUT=`). |
+| `make amu-doctor` | Builder / Engine | Diagnozuje narzędzia i spójność samego frameworka AMU (oddzielnie od `make doctor` dla kodu Ada). |
 | `make amu-update` | Zainstalowany projekt | Porównuje wersję lokalną z GitHubem; jeśli jest nowsza (i ten sam `MAJOR`), aktualizuje **wyłącznie `amu/`**, nie dotykając `src/`, `tests/` ani `data/`. |
 | `make amu-config-update` | Zainstalowany projekt | Interaktywnie zmienia częstotliwość auto-sprawdzania (co 7 / 14 / 30 dni lub wyłącza całkowicie) w `amu/config-amu/amu-config.toml`. |
 | `make amu-reinstall` | Zainstalowany projekt | Naprawia pliki narzędziowe lub przełącza język frameworka (`pl` ⟷ `en`). |
@@ -131,6 +133,8 @@ make amu-global-install
 # Następnie z dowolnego miejsca na dysku:
 amu new ../moj-kolejny-projekt   # pobiera z GH (lub cache) i uruchamia instalator
 amu config                       # zapisuje domyślnego autora/e-mail w ~/.amu/user-config.toml
+amu info                         # raport środowiska (Builder / Engine / poza projektem)
+amu doctor                       # diagnostyka samego frameworka AMU i cache
 amu self-update                  # aktualizuje globalne CLI 'amu' i cache ~/.amu
 ```
 
@@ -310,7 +314,7 @@ AMU posiada 4 uzupełniające się warstwy dokumentacji wbudowane bezpośrednio 
 
 ```bash
 make help             # [1] Zgrupowany, kolorowy kokpit poleceń z sekcjami [1]..[7]
-make help-all         # [2] Pełna alfabetyczna lista WSZYSTKICH 84 poleceń
+make help-all         # [2] Pełna alfabetyczna lista WSZYSTKICH 86 poleceń
 make help-tui         # [3] Interaktywna wyszukiwarka TUI oparta o fzf z podglądem na żywo
 make help-all-paged   # [4] Ciągły wydruk całej dokumentacji przez pager (less -RFX)
 ```
@@ -343,7 +347,7 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 
 ---
 
-## 📋 Katalog poleceń Make (84 celów)
+## 📋 Katalog poleceń Make (86 celów)
 
 ### 🔹 [01-init] Inicjacja projektu i modułów
 | Polecenie | Opis |
@@ -445,6 +449,8 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 ### 🔹 [08-amu] Zarządzanie frameworkiem w projekcie
 | Polecenie | Opis |
 |:---|:---|
+| `make amu-info` | Kontekstowy raport o AMU, projekcie i OS (zapis w `dump-txt/reports/`) |
+| `make amu-doctor` | Diagnostyka samego silnika AMU Engine (oddzielna od `make doctor`) |
 | `make amu-status` | Audyt wersji, języka i weryfikacja sum kontrolnych SHA-256 narzędzi |
 | `make amu-update` | Aktualizacja modułów AMU z GitHuba (alias: `amu-upgrade`) |
 | `make amu-reinstall` | Reinstalacja narzędzi lub zmiana języka frameworka (`pl` ⟷ `en`) |
@@ -493,7 +499,7 @@ make dump-full COMPACT=1
 
 | Atrybut | Szczegóły |
 | :--- | :--- |
-| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.2.2` |
+| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.3.0` |
 | **Autor** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

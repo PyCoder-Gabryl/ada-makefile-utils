@@ -82,10 +82,31 @@ amu-self-test amu-test:
 		printf "$(C_RED)Error: Missing amu-engine-test.py in %s$(C_RESET)\n" "$$SDIR"; exit 1; \
 	fi
 
+## amu-info: Environment, project, and engine report (saves to dump-txt/reports/)
+amu-info:
+	$(call print_banner,make amu-info)
+	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/en/amu/scripts"; \
+	if [ -f "$$SDIR/amu-info.py" ] && command -v python3 >/dev/null 2>&1; then \
+		python3 -B "$$SDIR/amu-info.py" --target-dir "$(CURDIR)" \
+			$(if $(OUT),--out "$(OUT)"); \
+	else \
+		printf "$(C_RED)Error: Missing amu-info.py in %s$(C_RESET)\n" "$$SDIR"; exit 1; \
+	fi
+
+## amu-doctor: Diagnostics for AMU Engine modules, scripts, and integrity
+amu-doctor:
+	$(call print_banner,make amu-doctor)
+	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/en/amu/scripts"; \
+	if [ -f "$$SDIR/amu-doctor.sh" ]; then \
+		bash "$$SDIR/amu-doctor.sh" "$(CURDIR)"; \
+	else \
+		printf "$(C_RED)Error: Missing amu-doctor.sh in %s$(C_RESET)\n" "$$SDIR"; exit 1; \
+	fi
+
 ## amu-clone: Clones AMU framework to a new project from within the Engine (DEST=path)
 amu-clone:
 	$(call print_banner,make amu-clone)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/en/amu/scripts"; \
 	bash "$$SDIR/amu-clone.sh" "$(DEST)"
 
-.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-config-update amu-workhelp amu-how amu-self-test amu-test amu-clone
+.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-config-update amu-workhelp amu-how amu-self-test amu-test amu-info amu-doctor amu-clone

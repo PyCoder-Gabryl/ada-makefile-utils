@@ -18,7 +18,7 @@ CREATED:          2026-12-14
 # Development Roadmap — Ada Makefile Utils Framework (AMU Builder)
 
 <p align="center">
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.2.2-brightgreen.svg?style=for-the-badge" alt="Version 2.2.2"></a>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.3.0-brightgreen.svg?style=for-the-badge" alt="Version 2.3.0"></a>
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a><br>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
@@ -50,11 +50,15 @@ CREATED:          2026-12-14
 
 ---
 
+- [x] **m5 (v2.3.0) — Context-aware diagnostics (`amu-info` & `amu-doctor`):**
+  Context-aware `make amu-info` (Builder / Engine / global `amu info`) with automatic
+  report export to `dump-txt/reports/amu-info.txt`, plus `make amu-doctor` / `amu doctor`
+  for diagnosing AMU itself (separated from Ada project `make doctor`).
+
+---
+
 ## 🚀 Short-Term Planned Stages
 
-- [ ] **Stage 2 (v2.3.0) — Context-aware diagnostics (`amu-info` / `amu-doctor`):**
-  Context-aware `make amu-info` in Builder and Engine plus `amu info` in global CLI,
-  and Builder diagnostics (`make doctor` / `amu-doctor`).
 - [ ] **Stage 3 — Historical audit (`teneb-makefile`):**
   Side-by-side comparison against the original Teneb `make/` and `make-tools/`
   to verify no useful target or behavior was lost or altered.
@@ -111,7 +115,7 @@ CREATED:          2026-12-14
 
 | Attribute | Details |
 | :--- | :--- |
-| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.2.2` |
+| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.3.0` |
 | **Author** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

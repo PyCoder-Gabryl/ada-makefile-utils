@@ -40,7 +40,7 @@ printf "    • Removes AMU source repo files (CHANGELOG/, .amu-repo) and switch
 printf "    • \033[1;37mAfter Ada scaffolding (Step [5/5]):\033[0m\n"
 printf "      Once your project is generated (Program or Library: src/, data/configs/*.adc,\n"
 printf "      tests/, ci.yml, Git + hooks), \033[36mAMU operates as an embedded automation engine\033[0m\n"
-printf "      providing 84 'make' targets: builds, AUnit, SPARK L1-L3, GNATcov, AI dumps.\n\n"
+printf "      providing 86 'make' targets: builds, AUnit, SPARK L1-L3, GNATcov, AI dumps.\n\n"
 
 printf "\033[1;36m  ▸ UPDATE MODE:\033[0m\n"
 printf "    • Compares local vs GitHub version, shows CHANGELOG, blocks unconfirmed MAJOR jumps.\n"

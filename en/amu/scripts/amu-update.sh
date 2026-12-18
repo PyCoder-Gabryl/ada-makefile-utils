@@ -98,7 +98,7 @@ cp -f "$SRC_LANG_DIR/amu/VERSION" "$TARGET_DIR/amu/VERSION"
 
 for eng in amu-install.sh amu-update.sh amu-reinstall.sh amu-clone.sh \
            amu-status.sh amu-check-update.py amu-config-update.py \
-           amu-workhelp.sh amu-engine-test.py; do
+           amu-workhelp.sh amu-engine-test.py amu-info.py amu-doctor.sh; do
     if [[ ! -f "$SRC_LANG_DIR/amu/scripts/$eng" && -f "$TEMP_WORK_DIR/scripts/$eng" ]]; then
         cp -f "$TEMP_WORK_DIR/scripts/$eng" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
     fi

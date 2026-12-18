@@ -195,7 +195,7 @@ cp -f "$SOURCE_LANG_DIR/amu/misc/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
 if [[ "$SCRIPT_DIR" != "$TARGET_DIR/amu/scripts" ]]; then
     for f in amu-install.sh amu-update.sh amu-reinstall.sh amu-clone.sh \
              amu-status.sh amu-check-update.py amu-config-update.py \
-             amu-workhelp.sh amu-engine-test.py; do
+             amu-workhelp.sh amu-engine-test.py amu-info.py amu-doctor.sh; do
         if [[ ! -f "$TARGET_DIR/amu/scripts/$f" && -f "$SCRIPT_DIR/$f" ]]; then
             cp -f "$SCRIPT_DIR/$f" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
         fi

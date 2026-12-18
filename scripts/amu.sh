@@ -61,6 +61,37 @@ case "$CMD" in
             bash "$TMP_SRC/scripts/amu-clone.sh" "$DEST"
         fi
         ;;
+    info)
+        OUT_ARG="${1:-${OUT:-}}"
+        if [[ -d "$PWD/amu" && -f "$PWD/Makefile" ]]; then
+            exec make amu-info ${OUT_ARG:+OUT="$OUT_ARG"}
+        elif [[ -f "$PWD/.amu-repo" ]]; then
+            exec make amu-info ${OUT_ARG:+OUT="$OUT_ARG"}
+        elif [[ -f "$CACHE_DIR/scripts/amu-info.py" ]]; then
+            exec python3 -B "$CACHE_DIR/scripts/amu-info.py" \
+                --target-dir "$PWD" ${OUT_ARG:+--out "$OUT_ARG"}
+        elif [[ -f "$SCRIPT_DIR/amu-info.py" ]]; then
+            exec python3 -B "$SCRIPT_DIR/amu-info.py" \
+                --target-dir "$PWD" ${OUT_ARG:+--out "$OUT_ARG"}
+        else
+            printf "\033[31mBłąd: Brak amu-info.py. Uruchom: amu self-update\033[0m\n" >&2
+            exit 1
+        fi
+        ;;
+    doctor)
+        if [[ -d "$PWD/amu" && -f "$PWD/Makefile" ]]; then
+            exec make amu-doctor
+        elif [[ -f "$PWD/.amu-repo" ]]; then
+            exec make amu-doctor
+        elif [[ -f "$CACHE_DIR/scripts/amu-doctor.sh" ]]; then
+            exec bash "$CACHE_DIR/scripts/amu-doctor.sh" "$PWD"
+        elif [[ -f "$SCRIPT_DIR/amu-doctor.sh" ]]; then
+            exec bash "$SCRIPT_DIR/amu-doctor.sh" "$PWD"
+        else
+            printf "\033[31mBłąd: Brak amu-doctor.sh. Uruchom: amu self-update\033[0m\n" >&2
+            exit 1
+        fi
+        ;;
     status)
         if [[ -d "$PWD/amu" && -f "$PWD/Makefile" ]]; then
             exec make amu-status
@@ -132,6 +163,8 @@ case "$CMD" in
         printf "Użycie:\n"
         printf "  \033[32mamu new [katalog]\033[0m      Pobiera AMU z GitHuba i tworzy nowy projekt Ady\n"
         printf "  \033[32mamu clone [katalog]\033[0m    Klonuje AMU (lokalnie z repo lub z GitHuba)\n"
+        printf "  \033[32mamu info [plik]\033[0m        Raport środowiska (Builder / Engine / CLI)\n"
+        printf "  \033[32mamu doctor\033[0m             Diagnostyka samego frameworka AMU\n"
         printf "  \033[32mamu status\033[0m             Status AMU w projekcie lub globalnego CLI\n"
         printf "  \033[32mamu update\033[0m             Aktualizuje AMU w bieżącym projekcie\n"
         printf "  \033[32mamu config\033[0m             Konfiguruje interwał aktualizacji (lub profil ~/.amu)\n"

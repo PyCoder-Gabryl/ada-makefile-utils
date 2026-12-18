@@ -1,0 +1,26 @@
+================================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v2.3.0
+  Data wydania: 2026-12-18
+================================================================================
+
+[add] Kontekstowa diagnostyka i raportowanie środowiska (amu-info / amu-doctor):
+  • Dodano skrypty amu-info.py oraz amu-doctor.sh w scripts/, pl/amu/scripts/
+    oraz en/amu/scripts/ z pełnymi 80-znakowymi nagłówkami (AMU Builder).
+  • Dodano cel make amu-info (w Builderze oraz w Engine 08-amu.mk) i polecenie
+    globalnego CLI 'amu info [sciezka]': generuje kontekstowy przegląd wersji,
+    systemu OS, locale, SDK, Git i zasobów oraz automatycznie zapisuje czysty
+    raport w dump-txt/reports/amu-info.txt (lub pod ścieżką OUT=...).
+  • Dodano cel make amu-doctor (w Builderze oraz w Engine 08-amu.mk) i polecenie
+    'amu doctor' do diagnostyki samego frameworka AMU — z zachowaniem wyraźnego
+    rozdziału od projektowego 'make doctor' dla kodu i toolchainu Ady.
+  • W Builderze (scripts/amu-dev.mk) wywołanie 'make doctor' wyświetla teraz
+    czytelną wskazówkę kierującą do 'make amu-doctor' lub 'make amu-info'.
+
+[docs] Dokumentacja, pomoc i roadmapa:
+  • Zaktualizowano pomoc wbudowaną (07-help.mk PL/EN, amu-dev.mk, amu.sh).
+  • Zaktualizowano README.md, README_EN.md, ROADMAP.md (kamień milowy m5) oraz
+    ROADMAP_EN.md.
+
+[test] Rozszerzone autotesty:
+  • Dodano automatyczną weryfikację 'make amu-doctor', 'make amu-info' oraz
+    powstania pliku dump-txt/reports/amu-info.txt w scripts/amu-self-test.sh.

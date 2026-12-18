@@ -78,7 +78,7 @@ if [[ -f "$CANDIDATE_ROOT/.amu-repo" && -d "$CANDIDATE_ROOT/pl/templates" && -d 
     AMU_ROOT="$CANDIDATE_ROOT"
     PARENT_DIR="$(cd "$AMU_ROOT/.." && pwd -P)"
     WORKSPACE="${AMU_WORKSPACE:-$PARENT_DIR}"
-    LOCAL_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.2.2")"
+    LOCAL_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.3.0")"
 
     if command -v python3 >/dev/null 2>&1; then
         printf "\033[90m==> Checking local AMU repository (v%s) against GitHub...\033[0m\n" "$LOCAL_VER"
@@ -146,7 +146,7 @@ else
 
     if GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_GIT" "$TEMP_CLONE_SRC" >/dev/null 2>&1; then
         AMU_ROOT="$TEMP_CLONE_SRC"
-        printf "\033[32m    [OK] Fetched AMU v%s from GitHub.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.2.2")"
+        printf "\033[32m    [OK] Fetched AMU v%s from GitHub.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.3.0")"
     elif [[ -d "$CACHE_DIR/pl/templates" && -d "$CACHE_DIR/en/templates" ]]; then
         printf "\033[33m    [WARN] Failed to fetch from GitHub (offline).\033[0m\n"
         CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "cache")"
@@ -357,7 +357,7 @@ while true; do
     break
 done
 
-AMU_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.2.2")"
+AMU_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.3.0")"
 if [[ "$WAS_CLEANED" -eq 1 ]]; then
     CLONE_MODE="Overwrite after wipe ($REMOVED_COUNT poz.: $REMOVED_PREVIEW)"
 elif [[ -d "$DEST_ABS" ]]; then

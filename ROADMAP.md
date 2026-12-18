@@ -18,7 +18,7 @@ CREATED:          2026-12-14
 # Roadmapa rozwoju — Ada Makefile Utils Framework (AMU Builder)
 
 <p align="center">
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.2.2-brightgreen.svg?style=for-the-badge" alt="Version 2.2.2"></a>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.3.0-brightgreen.svg?style=for-the-badge" alt="Version 2.3.0"></a>
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a><br>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
@@ -52,11 +52,15 @@ CREATED:          2026-12-14
 
 ---
 
+- [x] **m5 (v2.3.0) — Diagnostyka kontekstowa (`amu-info` i `amu-doctor`):**
+  Kontekstowy raport `make amu-info` (Builder / Engine / globalne `amu info`) z automatycznym
+  zapisem do `dump-txt/reports/amu-info.txt` oraz `make amu-doctor` / `amu doctor` do
+  diagnostyki samego frameworka AMU (rozdzielone od `make doctor` dla kodu Ada).
+
+---
+
 ## 🚀 Zaplanowane etapy krótkoterminowe
 
-- [ ] **Etap 2 (v2.3.0) — Diagnostyka kontekstowa (`amu-info` / `amu-doctor`):**
-  Kontekstowe `make amu-info` w Builderze i Engine oraz `amu info` w globalnym CLI,
-  plus diagnostyka narzędzi Buildera (`make doctor` / `amu-doctor`).
 - [ ] **Etap 3 — Audyt historyczny (`teneb-makefile`):**
   Porównanie obecnych modułów AMU z oryginalnym `make/` i `make-tools/` z projektu Teneb
   w celu upewnienia się, że żadna użyteczna funkcja nie została pominięta ani przekłamana.
@@ -115,7 +119,7 @@ CREATED:          2026-12-14
 
 | Atrybut | Szczegóły |
 | :--- | :--- |
-| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.2.2` |
+| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.3.0` |
 | **Autor** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

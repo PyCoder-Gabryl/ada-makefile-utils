@@ -11,7 +11,7 @@
 #  CREATED:          2026-12-14
 #  =============================================================================
 
-AMU_DEV_VER := $(shell cat VERSION 2>/dev/null || echo "2.2.2")
+AMU_DEV_VER := $(shell cat VERSION 2>/dev/null || echo "2.3.0")
 
 .DEFAULT_GOAL := help-amu-dev
 
@@ -27,6 +27,8 @@ help-amu-dev help:
 	printf "wskazanego katalogu\n"
 	@printf "  \033[33mmake amu-status\033[0m             - Sprawdzenie wersji i integralności "; \
 	printf "plików AMU\n"
+	@printf "  \033[33mmake amu-info [OUT=x]\033[0m       - Raport środowiska Buildera (zapis w dump-txt/)\n"
+	@printf "  \033[33mmake amu-doctor\033[0m             - Diagnostyka narzędzi i spójności Buildera\n"
 	@printf "  \033[33mmake test-pl\033[0m                - Test automatyczny generatora wersji "; \
 	printf "polskiej w /tmp\n"
 	@printf "  \033[33mmake test-en\033[0m                - Test automatyczny generatora wersji "; \
@@ -66,6 +68,19 @@ amu-workhelp amu-how:
 amu-status:
 	@bash scripts/amu-status.sh "$(TARGET)"
 
+amu-info:
+	@python3 -B scripts/amu-info.py --target-dir "$(CURDIR)" \
+		$(if $(OUT),--out "$(OUT)")
+
+amu-doctor:
+	@bash scripts/amu-doctor.sh "$(CURDIR)"
+
+doctor:
+	@printf "\033[33mInformacja:\033[0m 'make doctor' służy do "; \
+	printf "diagnostyki projektów Ada (AMU Engine).\n"
+	@printf "Dla repozytorium AMU Builder uruchom: "; \
+	printf "\033[36mmake amu-doctor\033[0m lub \033[36mmake amu-info\033[0m\n"
+
 test-pl:
 	@bash scripts/amu-self-test.sh pl
 
@@ -78,4 +93,4 @@ check-parity:
 clean:
 	@rm -rf dump/ dump-txt/ logs/ tmp/ context.txt *.log
 
-.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone amu-global-install amu-workhelp amu-how amu-status test-pl test-en check-parity clean
+.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone amu-global-install amu-workhelp amu-how amu-status amu-info amu-doctor doctor test-pl test-en check-parity clean

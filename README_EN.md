@@ -21,7 +21,7 @@ CREATED:          2026-12-14
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a><br>
   <a href="https://alire.ada.dev/"><img src="https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge" alt="Alire"></a>
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.2.2-brightgreen.svg?style=for-the-badge" alt="Version 2.2.2"></a><br>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.3.0-brightgreen.svg?style=for-the-badge" alt="Version 2.3.0"></a><br>
   <a href="#-requirements--platforms"><img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux_(Win_WIP)-lightgrey.svg?style=for-the-badge" alt="Platform"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
@@ -51,7 +51,7 @@ CREATED:          2026-12-14
 6. [Multi-Level Help and Education System](#-multi-level-help-and-education-system)
    - [Main Cockpit and Navigation](#main-cockpit-and-navigation)
    - [Lifecycle Guides (workflow)](#lifecycle-guides-workflow)
-7. [Make Targets Catalog (84 Targets)](#-make-targets-catalog-84-targets)
+7. [Make Targets Catalog (86 Targets)](#-make-targets-catalog-86-targets)
 8. [Git Discipline and Multi-Machine Workflow](#-git-discipline-and-multi-machine-workflow)
 9. [AI Context Dump Subsystem (dump-txt/)](#-ai-context-dump-subsystem-dump-txt)
 10. [License and Author](#-license-and-author)
@@ -96,7 +96,7 @@ The thin `Makefile` automatically detects the execution context:
        │      AMU DEVELOPMENT MODE       │   │        INSTALLED PROJECT        │
        │                                 │   │                                 │
        │  Loads: scripts/amu-dev.mk      │   │  Loads: amu/tools/00..08.mk     │
-       │  Targets: amu-install,          │   │  Targets: 84 build, test,       │
+       │  Targets: amu-install,          │   │  Targets: 86 build, test,       │
        │           amu-clone, amu-status │   │           quality, SPARK,       │
        │           test-pl/en,           │   │           dump, and help        │
        │           check-parity          │   │           targets               │
@@ -114,6 +114,8 @@ The thin `Makefile` automatically detects the execution context:
 | `make amu-clone` | AMU repo (or outside) | Inside repo: checks GitHub for newer version (2s timeout) and offers to pull first. Outside repo: clones from GitHub to `/tmp`, copies to target, cleans `/tmp`, launches installer. |
 | `make amu-install` | Target directory | Installs modules into `amu/`, creates `amu/config-amu/amu-config.toml`, SHA-256 checksums, and `~/.amu/` cache; step `[5/5]` optionally scaffolds the Ada project. |
 | `make amu-status` | Installed project | Audits SHA-256 checksums, displays `amu-config.toml` settings, checks GitHub version, shows `CHANGELOG`, and asks whether to update. |
+| `make amu-info` | Builder / Engine | Prints a context-aware environment, project, and OS summary and saves it to `dump-txt/reports/amu-info.txt` (or `OUT=`). |
+| `make amu-doctor` | Builder / Engine | Diagnoses AMU tooling and consistency itself (distinct from Ada `make doctor`). |
 | `make amu-update` | Installed project | Compares local vs GitHub version; if newer (same `MAJOR`), updates **only `amu/`** without touching `src/`, `tests/`, or `data/`. |
 | `make amu-config-update` | Installed project | Interactively changes auto-check interval (7 / 14 / 30 days or disabled) in `amu/config-amu/amu-config.toml`. |
 | `make amu-reinstall` | Installed project | Repairs tooling or switches framework language (`pl` ⟷ `en`). |
@@ -132,6 +134,8 @@ make amu-global-install
 # Then from anywhere on disk:
 amu new ../another-project       # fetches from GH (or cache) and runs installer
 amu config                       # configures default author/email in ~/.amu/user-config.toml
+amu info                         # context-aware environment summary (Builder / Engine / CLI)
+amu doctor                       # diagnostics for AMU tooling and cache
 amu self-update                  # updates global 'amu' CLI and ~/.amu cache
 ```
 
@@ -312,7 +316,7 @@ AMU provides 4 complementary documentation layers directly in your terminal:
 
 ```bash
 make help             # [1] Grouped, color-coded command cockpit across sections [1]..[7]
-make help-all         # [2] Complete alphabetical list of ALL 84 targets
+make help-all         # [2] Complete alphabetical list of ALL 86 targets
 make help-tui         # [3] Interactive fzf TUI browser with live preview
 make help-all-paged   # [4] Continuous paged printout via less -RFX
 ```
@@ -345,7 +349,7 @@ AMU teaches good engineering habits through built-in workflow guides:
 
 ---
 
-## 📋 Make Targets Catalog (84 Targets)
+## 📋 Make Targets Catalog (86 Targets)
 
 ### 🔹 [01-init] Project Initialization & Modules
 | Command | Description |
@@ -447,6 +451,8 @@ AMU teaches good engineering habits through built-in workflow guides:
 ### 🔹 [08-amu] Framework Management Inside Project
 | Command | Description |
 |:---|:---|
+| `make amu-info` | Context-aware summary of AMU, project, and OS (saved to `dump-txt/reports/`) |
+| `make amu-doctor` | Diagnostics for AMU Engine itself (distinct from Ada `make doctor`) |
 | `make amu-status` | Version, language, and SHA-256 checksum integrity audit |
 | `make amu-update` | Updates AMU modules from GitHub (alias: `amu-upgrade`) |
 | `make amu-reinstall` | Reinstalls tooling or switches language (`pl` ⟷ `en`) |
@@ -495,7 +501,7 @@ make dump-full COMPACT=1
 
 | Attribute | Details |
 | :--- | :--- |
-| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.2.2` |
+| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.3.0` |
 | **Author** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

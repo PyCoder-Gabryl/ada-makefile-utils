@@ -86,10 +86,31 @@ amu-self-test amu-test:
 		printf "$(C_RED)Błąd: Brak skryptu amu-engine-test.py w %s$(C_RESET)\n" "$$SDIR"; exit 1; \
 	fi
 
+## amu-info: Raport o środowisku, projekcie i silniku (zapis w dump-txt/reports/)
+amu-info:
+	$(call print_banner,make amu-info)
+	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/pl/amu/scripts"; \
+	if [ -f "$$SDIR/amu-info.py" ] && command -v python3 >/dev/null 2>&1; then \
+		python3 -B "$$SDIR/amu-info.py" --target-dir "$(CURDIR)" \
+			$(if $(OUT),--out "$(OUT)"); \
+	else \
+		printf "$(C_RED)Błąd: Brak skryptu amu-info.py w %s$(C_RESET)\n" "$$SDIR"; exit 1; \
+	fi
+
+## amu-doctor: Diagnostyka samego silnika AMU Engine, modułów i sum kontrolnych
+amu-doctor:
+	$(call print_banner,make amu-doctor)
+	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/pl/amu/scripts"; \
+	if [ -f "$$SDIR/amu-doctor.sh" ]; then \
+		bash "$$SDIR/amu-doctor.sh" "$(CURDIR)"; \
+	else \
+		printf "$(C_RED)Błąd: Brak skryptu amu-doctor.sh w %s$(C_RESET)\n" "$$SDIR"; exit 1; \
+	fi
+
 ## amu-clone: Klonuje AMU do nowego projektu z poziomu Engine (DEST=sciezka)
 amu-clone:
 	$(call print_banner,make amu-clone)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/pl/amu/scripts"; \
 	bash "$$SDIR/amu-clone.sh" "$(DEST)"
 
-.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-config-update amu-workhelp amu-how amu-self-test amu-test amu-clone
+.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-config-update amu-workhelp amu-how amu-self-test amu-test amu-info amu-doctor amu-clone

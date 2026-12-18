@@ -65,6 +65,8 @@ help:
 	@printf "  make gs / gl           - Compact Git status / graph of last 15 commits\n"
 	@printf "  make git-workhelp      - Git best-practices guide\n\n"
 	@printf "$(C_YELLOW)--- [7] AMU FRAMEWORK MANAGEMENT ---$(C_RESET)\n"
+	@printf "  make amu-info [OUT=x]  - Project, AMU, and OS report (saves to dump-txt/)\n"
+	@printf "  make amu-doctor        - Diagnostics for AMU Engine itself\n"
 	@printf "  make amu-status        - Version, language, and SHA-256 checksum audit\n"
 	@printf "  make amu-self-test     - Health self-test of AMU Engine & local modifications "; \
 	printf "audit (amu-test)\n"
@@ -265,6 +267,12 @@ help-git:
 help-amu:
 	$(call print_banner,make help-amu)
 	@printf "$(C_BLUE)=== MODULE 08-amu.mk: AMU FRAMEWORK MANAGEMENT ===$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make amu-info$(C_RESET) [OUT=path]\n"
+	@printf "    $(C_GRAY)Prints AMU, project, and OS summary "; \
+	printf "(saved to dump-txt/reports/amu-info.txt).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make amu-doctor$(C_RESET)\n"
+	@printf "    $(C_GRAY)Diagnoses AMU Engine itself "; \
+	printf "(distinct from Ada 'make doctor').$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make amu-status$(C_RESET)\n"
 	@printf "    $(C_GRAY)Shows AMU version, language (.amu-meta), and verifies SHA-256 "; \
 	printf "checksums.$(C_RESET)\n\n"

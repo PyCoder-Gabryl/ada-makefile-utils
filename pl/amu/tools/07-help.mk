@@ -66,6 +66,8 @@ help:
 	@printf "  make gs / gl           - Kompaktowy status Git / drzewo 15 ostatnich commitów\n"
 	@printf "  make git-workhelp      - Przewodnik dobrych praktyk Git w projekcie\n\n"
 	@printf "$(C_YELLOW)--- [7] ZARZĄDZANIE FRAMEWORKIEM AMU ---$(C_RESET)\n"
+	@printf "  make amu-info [OUT=x]  - Raport projektu, AMU i OS (zapis w dump-txt/)\n"
+	@printf "  make amu-doctor        - Diagnostyka samego silnika AMU Engine\n"
 	@printf "  make amu-status        - Wersja, język i weryfikacja sum SHA-256 narzędzi AMU\n"
 	@printf "  make amu-self-test     - Autotest zdrowia silnika AMU Engine i audyt modyfikacji "; \
 	printf "(amu-test)\n"
@@ -273,6 +275,12 @@ help-amu:
 	$(call print_banner,make help-amu)
 	@printf "$(C_BLUE)=== MODUŁ 08-amu.mk: ZARZĄDZANIE FRAMEWORKIEM AMU W PROJEKCIE "; \
 	printf "===$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make amu-info$(C_RESET) [OUT=sciezka]\n"
+	@printf "    $(C_GRAY)Raport o AMU, projekcie i OS "; \
+	printf "(zapis w dump-txt/reports/amu-info.txt).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make amu-doctor$(C_RESET)\n"
+	@printf "    $(C_GRAY)Diagnostyka samego silnika AMU "; \
+	printf "(niezależnie od 'make doctor').$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make amu-status$(C_RESET)\n"
 	@printf "    $(C_GRAY)Pokazuje wersję AMU, język (.amu-meta) oraz sprawdza sumy SHA-256 "; \
 	printf "plików narzędziowych.$(C_RESET)\n\n"

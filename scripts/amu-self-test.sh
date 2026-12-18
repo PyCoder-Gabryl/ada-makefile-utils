@@ -111,6 +111,10 @@ INPUT
     (
         cd "$pdir" || exit 1
         AMU_BANNER_SHOWN=1 make --no-print-directory doctor >/dev/null || exit 1
+        AMU_BANNER_SHOWN=1 make --no-print-directory amu-doctor >/dev/null || exit 1
+        AMU_BANNER_SHOWN=1 make --no-print-directory amu-info >/dev/null || exit 1
+        [[ -f "dump-txt/reports/amu-info.txt" ]] || exit 1
+        grep -q "(AMU Engine)" "dump-txt/reports/amu-info.txt" || exit 1
         if [[ "$prof" == "library" ]]; then
             run_out="$(AMU_BANNER_SHOWN=1 make --no-print-directory run)" || exit 1
             printf '%s' "$run_out" | grep -qiE "BIBLIOTEK|LIBRARY" || exit 1
