@@ -345,7 +345,7 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     rm -f "$TARGET_DIR/.amu-repo" "$TARGET_DIR/feat:" 2>/dev/null || true
     rm -rf "$TARGET_DIR/.git" "$TARGET_DIR/CHANGELOG"
     rm -f "$TARGET_DIR/VERSION" "$TARGET_DIR/README.md" "$TARGET_DIR/ROADMAP.md" "$TARGET_DIR/ROADMAP_EN.md" "$TARGET_DIR/road.md" "$TARGET_DIR/README_EN.md" \
-          "$TARGET_DIR/NOTICE" "$TARGET_DIR/LICENSE" "$TARGET_DIR/LICENSE_PL.md" "$TARGET_DIR/.gitignore" \
+          "$TARGET_DIR/NOTICE" "$TARGET_DIR/LICENSE" "$TARGET_DIR/LICENSE_PL.md" "$TARGET_DIR/.editorconfig" "$TARGET_DIR/.gitignore" \
           "$TARGET_DIR/CONTRIBUTING.md" "$TARGET_DIR/.cz.toml" 2>/dev/null || true
 
     if [[ "$SELECTED_LANG" == "pl" ]]; then

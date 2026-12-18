@@ -137,14 +137,16 @@ case "$CMD" in
             exit 1
         }
         mkdir -p "$CACHE_DIR/scripts" "$CACHE_DIR/pl" "$CACHE_DIR/en"
-        cp -Rf "$TMP_UPD/pl" "$CACHE_DIR/"
-        cp -Rf "$TMP_UPD/en" "$CACHE_DIR/"
-        cp -Rf "$TMP_UPD/scripts/"* "$CACHE_DIR/scripts/"
+        E_SRC="$TMP_UPD/amu-engine"; [[ -d "$E_SRC/pl" ]] || E_SRC="$TMP_UPD"
+        B_SRC="$TMP_UPD/amu-builder"; [[ -d "$B_SRC" ]] || B_SRC="$TMP_UPD/scripts"
+        cp -Rf "$E_SRC/pl" "$CACHE_DIR/"
+        cp -Rf "$E_SRC/en" "$CACHE_DIR/"
+        cp -Rf "$B_SRC/"* "$CACHE_DIR/scripts/"
         cp -f "$TMP_UPD/Makefile" "$CACHE_DIR/Makefile"
         cp -f "$TMP_UPD/VERSION" "$CACHE_DIR/VERSION"
         chmod +x "$CACHE_DIR/scripts/"*.sh "$CACHE_DIR/scripts/"*.py 2>/dev/null || true
         if [[ -w "$SELF_PATH" ]] && [[ "$SELF_PATH" != "$TMP_UPD"* ]]; then
-            cp -f "$TMP_UPD/scripts/amu.sh" "$SELF_PATH"
+            cp -f "$B_SRC/amu.sh" "$SELF_PATH"
             chmod +x "$SELF_PATH"
         fi
         printf "\033[32m==> Sukces: Globalne 'amu' zaktualizowane do v%s.\033[0m\n" "$(cat "$CACHE_DIR/VERSION")"

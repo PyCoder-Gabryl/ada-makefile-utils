@@ -18,7 +18,7 @@ CREATED:          2026-12-14
 # Development Roadmap — Ada Makefile Utils Framework (AMU Builder)
 
 <p align="center">
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.3.0-brightgreen.svg?style=for-the-badge" alt="Version 2.3.0"></a>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.4.0-brightgreen.svg?style=for-the-badge" alt="Version 2.4.0"></a>
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a><br>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
@@ -55,10 +55,31 @@ CREATED:          2026-12-14
   report export to `dump-txt/reports/amu-info.txt`, plus `make amu-doctor` / `amu doctor`
   for diagnosing AMU itself (separated from Ada project `make doctor`).
 
+- [x] **m6 (v2.4.0) — Builder Context Dumps (`dump-builder*`), Builder `.editorconfig`, and `v3.0.0` Prep:**
+  Added `scripts/amu-dump.py` with `make dump`, `dump-builder`, `dump-builder-installer`,
+  `dump-engine-pl`, `dump-engine-en`, `dump-builder-pl`, `dump-builder-tree`, `dump-clean`
+  (keeping one reference 80-col header at the top and supporting `COMPACT=1`). Added
+  `.editorconfig` for JetBrains in Builder root and forward-compatible `v3.0.0` path
+  resolution in `amu-update.sh` and `amu.sh`.
+
 ---
 
 ## 🚀 Short-Term Planned Stages
 
+- [ ] **Release `v3.0.0` — Full Architecture Reorganization & Multi-IDE Configuration Sets:**
+  * **Top-level repository split:** move `scripts/` -> `amu-builder/` and `pl/`, `en/` ->
+    `amu-engine/{pl,en}/` (leveraging `MAJOR` jump protection for `2.x` -> `3.0.0`
+    migrations and aligning `~/.amu/` layout).
+  * **Layered separation inside `amu-engine/{pl,en}/`:**
+    1. `engine/` — pure Make automation (`tools/`), engine scripts, Git hooks, `misc/`.
+    2. `ada-init/` — Ada 2022 project scaffolding templates (`*.gpr.tpl`, `*.adc.tpl`,
+       `alire.toml.tpl`, `src/`, AUnit `tests/`).
+    3. `ide/` — clean split between universal configs (`.gitignore`, `.editorconfig`,
+       `.cz.toml`) and dedicated editor configuration sets for **JetBrains** (`.idea/`),
+       **VS Code** (`.vscode/settings.json`, `tasks.json`, `launch.json`, `extensions.json`),
+       **Zed** (`.zed/settings.json`, `tasks.json`), **GNAT Studio** (`.gpr` `Ide`) + CI/CD.
+  * **Builder tooling extensions:** `make dump-diff` (`git diff` AI review dump),
+    `CLIP=1` (`pbcopy` on macOS), and `teneb-makefile` historical audit.
 - [ ] **Stage 3 — Historical audit (`teneb-makefile`):**
   Side-by-side comparison against the original Teneb `make/` and `make-tools/`
   to verify no useful target or behavior was lost or altered.
@@ -115,7 +136,7 @@ CREATED:          2026-12-14
 
 | Attribute | Details |
 | :--- | :--- |
-| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.3.0` |
+| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.4.0` |
 | **Author** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

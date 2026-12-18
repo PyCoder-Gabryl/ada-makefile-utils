@@ -1,0 +1,28 @@
+================================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v2.4.0
+  Data wydania: 2026-12-18
+================================================================================
+
+[add] Podsystem zrzutów AMU Buildera (scripts/amu-dump.py + amu-dev.mk):
+  • Dodano interaktywne menu 'make dump' oraz dedykowane cele wyłącznie dla
+    AMU Buildera: dump-builder, dump-builder-installer, dump-engine-pl,
+    dump-engine-en, dump-builder-pl, dump-builder-tree oraz dump-clean.
+  • Zrzuty zapisują się do katalogu dump/ pod nazwami odpowiadającymi celom,
+    czyszczą przed zapisem swój plik docelowy, zostawiają jeden wzorzec
+    80-znakowego nagłówka na górze i wycinają powtórzenia (opcja: COMPACT=1
+    usuwa komentarze oraz puste linie, a FULL_HEADERS=1 zachowuje oryginały).
+
+[chore] Konfiguracja edytora JetBrains w AMU Builderze:
+  • Dodano .editorconfig w korzeniu repozytorium AMU Builder (wcięcia 3 spacje
+    dla Ady/GPR/Make, 4 dla Python/Bash, 2 dla MD/TOML, UTF-8, LF) oraz
+    bezpieczne czyszczenie tego pliku przy instalacji projektu in-place.
+
+[refactor] Zgodność przejściowa pod architekturę v3.0.0:
+  • Rozszerzono amu-update.sh (3 kopie) oraz amu self-update w scripts/amu.sh
+    o obsługę zarówno obecnego układu (pl/, en/, scripts/), jak i docelowego
+    układu v3.0.0 (amu-engine/{pl,en}, amu-builder/).
+
+[docs] Roadmapa pod v3.0.0 i dokumentacja:
+  • Zaktualizowano README.md, README_EN.md oraz rozpisano w ROADMAP.md i
+    ROADMAP_EN.md plan reorganizacji v3.0.0 (podział warstw engine /
+    ada-init / ide z profilami JetBrains, VS Code, Zed i GNAT Studio).

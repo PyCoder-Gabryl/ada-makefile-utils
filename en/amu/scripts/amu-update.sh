@@ -84,7 +84,8 @@ else
     cp -Rf "$TEMP_WORK_DIR/repo"/* "$TEMP_WORK_DIR/"
 fi
 
-SRC_LANG_DIR="$TEMP_WORK_DIR/$CURRENT_LANG"
+SRC_LANG_DIR="$TEMP_WORK_DIR/amu-engine/$CURRENT_LANG"
+[[ -d "$SRC_LANG_DIR/amu" ]] || SRC_LANG_DIR="$TEMP_WORK_DIR/$CURRENT_LANG"
 if [[ ! -d "$SRC_LANG_DIR/amu" ]]; then
     printf "\033[31mERROR: Missing %s/amu directory in downloaded archive.\033[0m\n" "$CURRENT_LANG" >&2
     exit 1
@@ -99,8 +100,10 @@ cp -f "$SRC_LANG_DIR/amu/VERSION" "$TARGET_DIR/amu/VERSION"
 for eng in amu-install.sh amu-update.sh amu-reinstall.sh amu-clone.sh \
            amu-status.sh amu-check-update.py amu-config-update.py \
            amu-workhelp.sh amu-engine-test.py amu-info.py amu-doctor.sh; do
-    if [[ ! -f "$SRC_LANG_DIR/amu/scripts/$eng" && -f "$TEMP_WORK_DIR/scripts/$eng" ]]; then
-        cp -f "$TEMP_WORK_DIR/scripts/$eng" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
+    B_SCRIPTS="$TEMP_WORK_DIR/amu-builder"
+    [[ -d "$B_SCRIPTS" ]] || B_SCRIPTS="$TEMP_WORK_DIR/scripts"
+    if [[ ! -f "$SRC_LANG_DIR/amu/scripts/$eng" && -f "$B_SCRIPTS/$eng" ]]; then
+        cp -f "$B_SCRIPTS/$eng" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
     fi
 done
 

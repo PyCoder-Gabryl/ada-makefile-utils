@@ -21,7 +21,7 @@ CREATED:          2026-12-14
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a><br>
   <a href="https://alire.ada.dev/"><img src="https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge" alt="Alire"></a>
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.3.0-brightgreen.svg?style=for-the-badge" alt="Version 2.3.0"></a><br>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.4.0-brightgreen.svg?style=for-the-badge" alt="Version 2.4.0"></a><br>
   <a href="#-wymagania-i-platformy"><img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux_(Win_WIP)-lightgrey.svg?style=for-the-badge" alt="Platform"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
@@ -164,6 +164,7 @@ Instalator przeprowadza proces w 5 czytelnych krokach:
 ada-makefile-utils/
 ├── Makefile                 # Cienki wrapper wykrywający tryb pracy
 ├── .amu-repo                # Znacznik repozytorium źródłowego frameworka
+├── .editorconfig            # Reguły edytora (JetBrains) dla samego Buildera
 ├── VERSION                  # Wersja frameworka (2.2.1)
 ├── CHANGELOG/               # Dzienniki zmian dla wersji (changelog-1.0.0.txt .. 2.2.1.txt)
 ├── LICENSE / NOTICE         # Licencja Apache 2.0 i nota prawna
@@ -499,7 +500,7 @@ make dump-full COMPACT=1
 
 | Atrybut | Szczegóły |
 | :--- | :--- |
-| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.3.0` |
+| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.4.0` |
 | **Autor** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

@@ -1,0 +1,43 @@
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Konfiguracja standardów edytora (JetBrains / IDE) dla
+#                    repozytorium źródłowego AMU Builder. Wymusza wcięcia
+#                    (3 spacje Ada/Make, 4 Python/Bash, 2 MD/TOML), UTF-8 i LF.
+#  -----------------------------------------------------------------------------
+#  PATH:             .editorconfig
+#  CREATED:          2026-12-18
+#  =============================================================================
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[{*.ads,*.adb,*.ads.tpl,*.adb.tpl}]
+indent_size = 3
+max_line_length = 120
+
+[{*.gpr,*.gpr.tpl,*.adc,*.adc.tpl,Makefile,*.mk}]
+indent_size = 3
+max_line_length = 100
+
+[{*.sh,*.py,*.githook}]
+indent_size = 4
+max_line_length = 100
+
+[{*.toml,*.toml.tpl,*.yaml,*.yml,*.yml.tpl,*.json}]
+indent_size = 2
+
+[{*.md,*.md.tpl}]
+indent_size = 2
+trim_trailing_whitespace = false

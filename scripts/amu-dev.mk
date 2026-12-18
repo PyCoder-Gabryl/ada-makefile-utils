@@ -11,7 +11,7 @@
 #  CREATED:          2026-12-14
 #  =============================================================================
 
-AMU_DEV_VER := $(shell cat VERSION 2>/dev/null || echo "2.3.0")
+AMU_DEV_VER := $(shell cat VERSION 2>/dev/null || echo "2.4.0")
 
 .DEFAULT_GOAL := help-amu-dev
 
@@ -37,6 +37,11 @@ help-amu-dev help:
 	printf "celów między pl/ a en/\n"
 	@printf "  \033[33mmake clean\033[0m                  - Czyszczenie tymczasowych zrzutów i "; \
 	printf "logów deweloperskich\n"
+	@printf "  \033[36mmake dump\033[0m                   - Interaktywne menu zrzutów Buildera (dump/)\n"
+	@printf "  \033[36mmake dump-builder\033[0m           - Pełny zrzut repozytorium -> dump/dump-builder.txt\n"
+	@printf "  \033[36mmake dump-builder-installer\033[0m - Sam Builder (scripts/ + root, bez Engine)\n"
+	@printf "  \033[36mmake dump-engine-pl / en\033[0m    - Zrzut paczki pl/ lub en/ (Opcja: COMPACT=1)\n"
+	@printf "  \033[36mmake dump-builder-pl / tree\033[0m - Builder+PL (bez licencji) / drzewo i statystyki\n"
 	@printf "  \033[90m(Pełny \047make help\047 projektu Ada działa w katalogu sklonowanego i "; \
 	printf "zainstalowanego projektu)\033[0m\n\n"
 
@@ -90,7 +95,64 @@ test-en:
 check-parity:
 	@bash scripts/amu-check-parity.sh
 
+DUMP_FLAGS := $(if $(filter 1,$(COMPACT)),--compact,) $(if $(filter 1,$(FULL_HEADERS)),--full-headers,)
+
+dump:
+	@printf "%s\n" \
+		"1. Pełny zrzut Buildera       (dump-builder)" \
+		"2. Sam Builder / instalator   (dump-builder-installer)" \
+		"3. Pakiet Engine + szablony PL(dump-engine-pl)" \
+		"4. Pakiet Engine + szablony EN(dump-engine-en)" \
+		"5. Builder + PL (bez licencji)(dump-builder-pl)" \
+		"6. Drzewo i statystyka plików (dump-builder-tree)" \
+		"7. Czyszczenie katalogu dump/ (dump-clean)" \
+	| if command -v fzf >/dev/null 2>&1; then \
+		ch=$$(fzf --prompt="Zrzut AMU Builder > " --height=40% --reverse); \
+		case "$$ch" in \
+			1.*) $(MAKE) --no-print-directory dump-builder ;; \
+			2.*) $(MAKE) --no-print-directory dump-builder-installer ;; \
+			3.*) $(MAKE) --no-print-directory dump-engine-pl ;; \
+			4.*) $(MAKE) --no-print-directory dump-engine-en ;; \
+			5.*) $(MAKE) --no-print-directory dump-builder-pl ;; \
+			6.*) $(MAKE) --no-print-directory dump-builder-tree ;; \
+			7.*) $(MAKE) --no-print-directory dump-clean ;; \
+		esac; \
+	else \
+		printf "Wybierz opcję (1-7): "; read -r ans; \
+		case "$$ans" in \
+			1) $(MAKE) --no-print-directory dump-builder ;; \
+			2) $(MAKE) --no-print-directory dump-builder-installer ;; \
+			3) $(MAKE) --no-print-directory dump-engine-pl ;; \
+			4) $(MAKE) --no-print-directory dump-engine-en ;; \
+			5) $(MAKE) --no-print-directory dump-builder-pl ;; \
+			6) $(MAKE) --no-print-directory dump-builder-tree ;; \
+			7) $(MAKE) --no-print-directory dump-clean ;; \
+		esac; \
+	fi
+
+dump-builder:
+	@python3 -B scripts/amu-dump.py --mode builder $(DUMP_FLAGS)
+
+dump-builder-installer:
+	@python3 -B scripts/amu-dump.py --mode builder-installer $(DUMP_FLAGS)
+
+dump-engine-pl:
+	@python3 -B scripts/amu-dump.py --mode engine-pl $(DUMP_FLAGS)
+
+dump-engine-en:
+	@python3 -B scripts/amu-dump.py --mode engine-en $(DUMP_FLAGS)
+
+dump-builder-pl:
+	@python3 -B scripts/amu-dump.py --mode builder-pl $(DUMP_FLAGS)
+
+dump-builder-tree:
+	@python3 -B scripts/amu-dump.py --mode builder-tree
+
+dump-clean:
+	@rm -rf dump/
+	@printf "\033[32m==> Wyczyszczono katalog dump/.\033[0m\n"
+
 clean:
 	@rm -rf dump/ dump-txt/ logs/ tmp/ context.txt *.log
 
-.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone amu-global-install amu-workhelp amu-how amu-status amu-info amu-doctor doctor test-pl test-en check-parity clean
+.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone amu-global-install amu-workhelp amu-how amu-status amu-info amu-doctor doctor test-pl test-en check-parity dump dump-builder dump-builder-installer dump-engine-pl dump-engine-en dump-builder-pl dump-builder-tree dump-clean clean

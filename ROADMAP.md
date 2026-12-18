@@ -18,7 +18,7 @@ CREATED:          2026-12-14
 # Roadmapa rozwoju — Ada Makefile Utils Framework (AMU Builder)
 
 <p align="center">
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.3.0-brightgreen.svg?style=for-the-badge" alt="Version 2.3.0"></a>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.4.0-brightgreen.svg?style=for-the-badge" alt="Version 2.4.0"></a>
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a><br>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
@@ -57,10 +57,32 @@ CREATED:          2026-12-14
   zapisem do `dump-txt/reports/amu-info.txt` oraz `make amu-doctor` / `amu doctor` do
   diagnostyki samego frameworka AMU (rozdzielone od `make doctor` dla kodu Ada).
 
+- [x] **m6 (v2.4.0) — Zrzuty Buildera (`dump-builder*`), `.editorconfig` Buildera i grunt pod `v3.0.0`:**
+  Dodano dedykowany silnik `scripts/amu-dump.py` i cele `make dump`, `dump-builder`,
+  `dump-builder-installer`, `dump-engine-pl`, `dump-engine-en`, `dump-builder-pl`,
+  `dump-builder-tree`, `dump-clean` (z wycinaniem powtarzanych nagłówków przy jednym
+  wzorcowym na górze i opcją `COMPACT=1`). Dodano `.editorconfig` dla JetBrains w
+  korzeniu Buildera oraz wstępną obsługę przyszłej struktury `v3.0.0` w `amu-update.sh`
+  i `amu.sh`.
+
 ---
 
 ## 🚀 Zaplanowane etapy krótkoterminowe
 
+- [ ] **Wydanie `v3.0.0` — Pełna reorganizacja architektury i zestawów konfiguracji IDE:**
+  * **Podział główny repozytorium:** przeniesienie `scripts/` -> `amu-builder/` oraz
+    `pl/`, `en/` -> `amu-engine/{pl,en}/` (z zachowaniem ochrony skoku `MAJOR` przy
+    aktualizacji z `2.x` -> `3.0.0` i symetryczną strukturą w `~/.amu/`).
+  * **Segregacja warstw wewnątrz `amu-engine/{pl,en}/`:**
+    1. `engine/` — czysty silnik Make (`tools/`), skrypty silnika, hooki Git, `misc/`.
+    2. `ada-init/` — szablony inicjalizacji projektów Ada 2022 (`*.gpr.tpl`, `*.adc.tpl`,
+       `alire.toml.tpl`, `src/`, `tests/` AUnit).
+    3. `ide/` — oddzielenie konfiguracji ogólnych (`.gitignore`, `.editorconfig`, `.cz.toml`)
+       od dedykowanych zestawów konfiguracyjnych pod różne edytory: **JetBrains** (`.idea/`),
+       **VS Code** (`.vscode/settings.json`, `tasks.json`, `launch.json`, `extensions.json`),
+       **Zed** (`.zed/settings.json`, `tasks.json`) oraz **GNAT Studio** (`.gpr` `Ide`) + CI/CD.
+  * **Rozszerzenia narzędzi Buildera:** `make dump-diff` (zrzut `git diff` pod szybkie
+    review AI), opcja `CLIP=1` (`pbcopy` na macOS) oraz przeglądy `teneb-makefile`.
 - [ ] **Etap 3 — Audyt historyczny (`teneb-makefile`):**
   Porównanie obecnych modułów AMU z oryginalnym `make/` i `make-tools/` z projektu Teneb
   w celu upewnienia się, że żadna użyteczna funkcja nie została pominięta ani przekłamana.
@@ -119,7 +141,7 @@ CREATED:          2026-12-14
 
 | Atrybut | Szczegóły |
 | :--- | :--- |
-| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.3.0` |
+| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.4.0` |
 | **Autor** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |
