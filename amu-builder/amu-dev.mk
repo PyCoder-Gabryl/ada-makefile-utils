@@ -1,0 +1,115 @@
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Makefile trybu developerskiego repozytorium AMU Builder.
+#  -----------------------------------------------------------------------------
+#  PATH:             amu-builder/amu-dev.mk
+#  CREATED:          2026-12-18
+#  =============================================================================
+
+AMU_DEV_VER := $(shell cat VERSION 2>/dev/null || echo "3.0.0")
+DUMP_DIR    := dump-txt
+
+.DEFAULT_GOAL := help-amu-dev
+
+help-amu-dev help:
+	@printf "\033[36m╔══════════════════════════════════════════════════════════════════════════════╗\n"
+	@printf "║     Ada Makefile Utils Framework (AMU Builder)  v%-5s – 2026                ║\n" "$(AMU_DEV_VER)"
+	@printf "║                    [TRYB DEVELOPERSKI FRAMEWORKA]                            ║\n"
+	@printf "╚══════════════════════════════════════════════════════════════════════════════╝\033[0m\n\n"
+	@printf "Dostępne cele w repozytorium frameworka AMU:\n"
+	@printf "  \033[33mmake amu-install\033[0m            - Instalacja frameworka (lub TARGET=/sciezka)\n"
+	@printf "  \033[33mmake amu-clone DEST=x\033[0m       - Klonowanie czystego AMU do nowego katalogu\n"
+	@printf "  \033[33mmake amu-global-install\033[0m     - Instalacja globalnego CLI 'amu' i cache ~/.amu/\n"
+	@printf "  \033[33mmake amu-status\033[0m             - Sprawdzenie wersji i integralności AMU\n"
+	@printf "  \033[33mmake amu-info [OUT=x]\033[0m       - Raport Buildera (zapis w dump-txt/reports/)\n"
+	@printf "  \033[33mmake amu-doctor\033[0m             - Diagnostyka narzędzi, Ady, IDE i spójności\n"
+	@printf "  \033[33mmake test-pl / test-en\033[0m      - Autotesty instalatora i Engine w /tmp\n"
+	@printf "  \033[33mmake check-parity\033[0m           - Kontrola parzystości amu-engine/pl <-> en\n"
+	@printf "  \033[36mmake dump\033[0m                   - Menu zrzutów Buildera (dump-txt/snapshots/)\n"
+	@printf "  \033[36mmake dump-builder (dump-all)\033[0m- Pełny zrzut repozytorium (Opcje: COMPACT=1 CLIP=1)\n"
+	@printf "  \033[36mmake dump-diff [CLIP=1]\033[0m     - Zrzut bieżących zmian git diff\n"
+	@printf "  \033[36mmake dump-builder-installer\033[0m - Sam Builder (amu-builder/ + root)\n"
+	@printf "  \033[36mmake dump-engine-pl / en\033[0m    - Zrzut amu-engine/pl lub amu-engine/en\n"
+	@printf "  \033[36mmake dump-builder-pl / tree\033[0m - Builder+PL (bez licencji) / drzewo i statystyki\n"
+	@printf "  \033[36mmake dump-clean [ALL=1]\033[0m     - Czyści snapshots/build (ALL=1 usuwa cały dump-txt/)\n"
+	@printf "  \033[90m(Pełny 'make help' projektu Ada działa w katalogu zainstalowanego projektu)\033[0m\n\n"
+
+amu-install:
+	@bash amu-builder/amu-install.sh "$(TARGET)"
+
+amu-update:
+	@bash amu-builder/amu-update.sh "$(TARGET)"
+
+amu-reinstall:
+	@bash amu-builder/amu-reinstall.sh "$(TARGET)"
+
+amu-clone:
+	@bash amu-builder/amu-clone.sh "$(DEST)"
+
+amu-global-install:
+	@BIN_DIR="$${BIN_DIR:-$$HOME/.local/bin}"; 	CACHE="$$HOME/.amu"; 	mkdir -p "$$BIN_DIR" "$$CACHE"; 	if [ -d "$$CACHE/pl" ] && [ ! -d "$$CACHE/amu-engine" ]; then 		BKP="$$CACHE/backup-v2"; mkdir -p "$$BKP"; 		for old in pl en scripts Makefile VERSION; do 			[ -e "$$CACHE/$$old" ] && mv "$$CACHE/$$old" "$$BKP/"; 		done; 		printf "\033[33m==> Przeniesiono stary cache v2.x do %s\033[0m\n" "$$BKP"; 	fi; 	mkdir -p "$$CACHE/amu-builder" "$$CACHE/amu-engine"; 	cp -Rf amu-engine/* "$$CACHE/amu-engine/"; 	cp -Rf amu-builder/* "$$CACHE/amu-builder/"; 	cp -f Makefile VERSION "$$CACHE/"; 	chmod +x "$$CACHE/amu-builder/"*.sh "$$CACHE/amu-builder/"*.py 2>/dev/null || true; 	cp -f amu-builder/amu.sh "$$BIN_DIR/amu" && chmod +x "$$BIN_DIR/amu"; 	printf "\033[32m==> Zainstalowano globalne polecenie: %s/amu\033[0m\n" "$$BIN_DIR"; 	case ":$$PATH:" in *":$$BIN_DIR:"*) : ;; *) 		printf "\033[33mUwaga: dodaj %s do PATH (np. export PATH=\"%s:\$PATH\")\033[0m\n" "$$BIN_DIR" "$$BIN_DIR" ;; 	esac
+
+amu-workhelp amu-how:
+	@bash amu-builder/amu-workhelp.sh
+
+amu-status:
+	@bash amu-builder/amu-status.sh "$(TARGET)"
+
+amu-info:
+	@python3 -B amu-builder/amu-info.py --target-dir "$(CURDIR)" $(if $(OUT),--out "$(OUT)")
+
+amu-doctor:
+	@bash amu-builder/amu-doctor.sh "$(CURDIR)"
+
+doctor:
+	@printf "\033[33mInformacja:\033[0m 'make doctor' służy do diagnostyki projektów Ada (AMU Engine).\n"
+	@printf "Dla repozytorium AMU Builder uruchom: \033[36mmake amu-doctor\033[0m lub \033[36mmake amu-info\033[0m\n"
+
+test-pl:
+	@bash amu-builder/amu-self-test.sh pl
+
+test-en:
+	@bash amu-builder/amu-self-test.sh en
+
+check-parity:
+	@bash amu-builder/amu-check-parity.sh
+
+DUMP_FLAGS := $(if $(filter 1,$(COMPACT)),--compact,)               $(if $(filter 1,$(FULL_HEADERS)),--full-headers,)               $(if $(filter 1,$(CLIP)),--clip,)
+
+dump:
+	@printf "%s\n" 		"1. Pełny zrzut Buildera        (dump-builder)" 		"2. Sam Builder / instalator    (dump-builder-installer)" 		"3. Pakiet Engine + szablony PL (dump-engine-pl)" 		"4. Pakiet Engine + szablony EN (dump-engine-en)" 		"5. Builder + PL (bez licencji) (dump-builder-pl)" 		"6. Bieżące zmiany git diff     (dump-diff)" 		"7. Drzewo i statystyka plików  (dump-builder-tree)" 		"8. Czyszczenie snapshots/build (dump-clean)" 	| if command -v fzf >/dev/null 2>&1; then 		ch=$$(fzf --prompt="Zrzut AMU Builder > " --height=45% --reverse); 		case "$$ch" in 			1.*) $(MAKE) --no-print-directory dump-builder ;; 			2.*) $(MAKE) --no-print-directory dump-builder-installer ;; 			3.*) $(MAKE) --no-print-directory dump-engine-pl ;; 			4.*) $(MAKE) --no-print-directory dump-engine-en ;; 			5.*) $(MAKE) --no-print-directory dump-builder-pl ;; 			6.*) $(MAKE) --no-print-directory dump-diff ;; 			7.*) $(MAKE) --no-print-directory dump-builder-tree ;; 			8.*) $(MAKE) --no-print-directory dump-clean ;; 		esac; 	else 		printf "Wybierz opcję (1-8): "; read -r ans; 		case "$$ans" in 			1) $(MAKE) --no-print-directory dump-builder ;; 			2) $(MAKE) --no-print-directory dump-builder-installer ;; 			3) $(MAKE) --no-print-directory dump-engine-pl ;; 			4) $(MAKE) --no-print-directory dump-engine-en ;; 			5) $(MAKE) --no-print-directory dump-builder-pl ;; 			6) $(MAKE) --no-print-directory dump-diff ;; 			7) $(MAKE) --no-print-directory dump-builder-tree ;; 			8) $(MAKE) --no-print-directory dump-clean ;; 		esac; 	fi
+
+dump-builder dump-all:
+	@python3 -B amu-builder/amu-dump.py --mode builder $(DUMP_FLAGS)
+
+dump-builder-installer:
+	@python3 -B amu-builder/amu-dump.py --mode builder-installer $(DUMP_FLAGS)
+
+dump-engine-pl:
+	@python3 -B amu-builder/amu-dump.py --mode engine-pl $(DUMP_FLAGS)
+
+dump-engine-en:
+	@python3 -B amu-builder/amu-dump.py --mode engine-en $(DUMP_FLAGS)
+
+dump-builder-pl:
+	@python3 -B amu-builder/amu-dump.py --mode builder-pl $(DUMP_FLAGS)
+
+dump-builder-tree:
+	@python3 -B amu-builder/amu-dump.py --mode builder-tree $(DUMP_FLAGS)
+
+dump-diff:
+	@python3 -B amu-builder/amu-dump.py --mode diff $(DUMP_FLAGS)
+
+dump-clean:
+	@if [ "$(ALL)" = "1" ]; then 		rm -rf $(DUMP_DIR); 		printf "\033[32m==> Wyczyszczono cały katalog $(DUMP_DIR)/. \033[0m\n"; 	else 		rm -rf $(DUMP_DIR)/snapshots $(DUMP_DIR)/build; 		printf "\033[32m==> Wyczyszczono $(DUMP_DIR)/snapshots/ i build/ (reports/ i backup/ zachowane).\033[0m\n"; 	fi
+
+clean:
+	@rm -rf dump/ $(DUMP_DIR)/snapshots $(DUMP_DIR)/build $(DUMP_DIR)/tests logs/ tmp/ context.txt *.log
+	@printf "\033[32m==> Wyczyszczono zrzuty robocze i logi testowe (backup/ i reports/ zachowane).\033[0m\n"
+
+.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone         amu-global-install amu-workhelp amu-how amu-status amu-info amu-doctor         doctor test-pl test-en check-parity dump dump-builder dump-all         dump-builder-installer dump-engine-pl dump-engine-en dump-builder-pl         dump-builder-tree dump-diff dump-clean clean

@@ -21,7 +21,7 @@ CREATED:          2026-12-14
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a><br>
   <a href="https://alire.ada.dev/"><img src="https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge" alt="Alire"></a>
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-2.4.0-brightgreen.svg?style=for-the-badge" alt="Version 2.4.0"></a><br>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.0.0-brightgreen.svg?style=for-the-badge" alt="Version 2.4.0"></a><br>
   <a href="#-requirements--platforms"><img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux_(Win_WIP)-lightgrey.svg?style=for-the-badge" alt="Platform"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
@@ -51,7 +51,7 @@ CREATED:          2026-12-14
 6. [Multi-Level Help and Education System](#-multi-level-help-and-education-system)
    - [Main Cockpit and Navigation](#main-cockpit-and-navigation)
    - [Lifecycle Guides (workflow)](#lifecycle-guides-workflow)
-7. [Make Targets Catalog (86 Targets)](#-make-targets-catalog-86-targets)
+7. [Make Targets Catalog (87 Targets)](#-make-targets-catalog-86-targets)
 8. [Git Discipline and Multi-Machine Workflow](#-git-discipline-and-multi-machine-workflow)
 9. [AI Context Dump Subsystem (dump-txt/)](#-ai-context-dump-subsystem-dump-txt)
 10. [License and Author](#-license-and-author)
@@ -95,8 +95,8 @@ The thin `Makefile` automatically detects the execution context:
        ┌─────────────────────────────────┐   ┌─────────────────────────────────┐
        │      AMU DEVELOPMENT MODE       │   │        INSTALLED PROJECT        │
        │                                 │   │                                 │
-       │  Loads: scripts/amu-dev.mk      │   │  Loads: amu/tools/00..08.mk     │
-       │  Targets: amu-install,          │   │  Targets: 86 build, test,       │
+       │  Loads: amu-builder/amu-dev.mk      │   │  Loads: amu/tools/00..08.mk     │
+       │  Targets: amu-install,          │   │  Targets: 87 build, test,       │
        │           amu-clone, amu-status │   │           quality, SPARK,       │
        │           test-pl/en,           │   │           dump, and help        │
        │           check-parity          │   │           targets               │
@@ -168,27 +168,13 @@ ada-makefile-utils/
 ├── VERSION                  # Framework version (2.2.1)
 ├── CHANGELOG/               # Release changelogs (changelog-1.0.0.txt .. 2.2.1.txt)
 ├── LICENSE / NOTICE         # Apache 2.0 license and legal notice
-├── pl/                      # Polish language version of the framework
-│   ├── amu/                 # Tooling modules, hooks, and scripts
-│   │   ├── tools/           # 00-core.mk .. 08-amu.mk
-│   │   ├── hooks/           # commit-msg.githook, pre-push.githook
-│   │   ├── scripts/         # amu-clone, amu-install, stats, header-ada
-│   │   └── misc/            # INSTRUKCJA-ADA.md, commit.md
-│   └── templates/           # Project templates (*.tpl)
-├── en/                      # English language version (100% parity with pl/)
-│   ├── amu/                 # Tooling modules, hooks, and scripts
-│   └── templates/           # Project templates (*.tpl)
-│       ├── alire.toml.tpl   # Alire manifest (dependencies, OS flags)
-│       ├── project.gpr.tpl  # GNAT project for Program (CLI)
-│       ├── library.gpr.tpl  # GNAT project for Library
-│       ├── project.adc.tpl  # Base pragmas
-│       ├── debug.adc.tpl    # Debug/validation pragmas
-│       ├── release.adc.tpl  # Production pragmas
-│       ├── spark.adc.tpl    # SPARK pragmas
-│       ├── example/         # Ada 2022 starter with SPARK
-│       ├── github/          # GitHub Actions CI/CD template (ci.yml.tpl)
-│       └── tests/           # AUnit harness (tests.gpr, runner, sample)
-└── scripts/                 # AMU repository development tools
+├── amu-engine/              # Bilingual engine, Ada templates, and IDE profiles
+│   ├── pl/                  # Polish framework baseline (100% parity with en/)
+│   └── en/                  # English framework version
+│       ├── engine/          # tools/ (00..08.mk), hooks/, scripts/, misc/
+│       ├── ada-init/        # Ada 2022 templates (*.gpr, *.adc, alire.toml, tests/)
+│       └── ide/             # universal/ (.gitignore, .editorconfig) + profiles/ (JetBrains, VS Code, Zed, GNAT Studio)
+└── amu-builder/             # AMU repository development & installer tools
     ├── amu-dev.mk           # Source repository Makefile
     ├── amu-clone.sh         # Smart cloner
     ├── amu-install.sh       # Universal installer
@@ -209,12 +195,13 @@ ada-makefile-utils/
 | Command | Output File | Scope |
 | :--- | :--- | :--- |
 | `make dump` | *(TUI menu)* | Interactive Builder dump menu (`fzf` / numbered) |
-| `make dump-builder` (`dump-all`) | `dump/dump-builder.txt` | 100% of Builder repository files (single header sample on top) |
-| `make dump-builder-installer` | `dump/dump-builder-installer.txt` | Installer/Builder only (`scripts/` + root configs, without `pl/`/`en/`) |
-| `make dump-engine-pl` / `en` | `dump/dump-engine-pl.txt` / `en.txt` | Only `pl/` or `en/` directory |
-| `make dump-builder-pl` | `dump/dump-builder-pl.txt` | Builder + `pl/` (excludes `en/`, `LICENSE*`, `NOTICE`, `CHANGELOG/`) |
-| `make dump-builder-tree` | `dump/dump-builder-tree.txt` | File tree plus per-directory line and KB statistics |
-| `make dump-clean` | — | Removes `dump/` only *(options: `COMPACT=1`, `FULL_HEADERS=1`)* |
+| `make dump-builder` (`dump-all`) | `dump-txt/snapshots/dump-builder.txt` | 100% of Builder repository files (single header sample on top) |
+| `make dump-builder-installer` | `dump-txt/snapshots/dump-builder-installer.txt` | Installer/Builder only (`scripts/` + root configs, without `pl/`/`en/`) |
+| `make dump-engine-pl` / `en` | `dump-txt/snapshots/dump-engine-pl.txt` / `en.txt` | Only `pl/` or `en/` directory |
+| `make dump-builder-pl` | `dump-txt/snapshots/dump-builder-pl.txt` | Builder + `pl/` (excludes `en/`, `LICENSE*`, `NOTICE`, `CHANGELOG/`) |
+| `make dump-builder-tree` | `dump-txt/snapshots/dump-builder-tree.txt` | File tree plus per-directory line and KB statistics |
+| `make dump-diff` | `dump-txt/snapshots/dump-diff.txt` | Dumps current `git diff` and `git status -s` |
+| `make dump-clean` | — | Removes `snapshots/` and `build/` (`ALL=1` wipes entire `dump-txt/`, options: `COMPACT=1`, `FULL_HEADERS=1`, `CLIP=1`) |
 
 ---
 
@@ -237,7 +224,7 @@ project-directory/
     └── misc/                # INSTRUKCJA-ADA.md, commit.md conventions
 ```
 
-Template backups remain safely cached in `~/.amu/en/templates/`. Whenever you are ready to scaffold the Ada project later, simply run:
+Template backups remain safely cached in `~/.amu/amu-engine/en/ada-init/`. Whenever you are ready to scaffold the Ada project later, simply run:
 
 ```bash
 make setup-project
@@ -331,7 +318,7 @@ AMU provides 4 complementary documentation layers directly in your terminal:
 
 ```bash
 make help             # [1] Grouped, color-coded command cockpit across sections [1]..[7]
-make help-all         # [2] Complete alphabetical list of ALL 86 targets
+make help-all         # [2] Complete alphabetical list of ALL 87 targets
 make help-tui         # [3] Interactive fzf TUI browser with live preview
 make help-all-paged   # [4] Continuous paged printout via less -RFX
 ```
@@ -364,7 +351,7 @@ AMU teaches good engineering habits through built-in workflow guides:
 
 ---
 
-## 📋 Make Targets Catalog (86 Targets)
+## 📋 Make Targets Catalog (87 Targets)
 
 ### 🔹 [01-init] Project Initialization & Modules
 | Command | Description |
@@ -375,6 +362,7 @@ AMU teaches good engineering habits through built-in workflow guides:
 | `make gh-repo` | Creates remote GitHub repository via `gh` CLI (SSH) and pushes code |
 | `make new-module` | Generates `.ads`/`.adb` pair with SPARK (`NAME=name [DIR=core]`) |
 | `make new-test` | Generates AUnit test skeleton in `tests/test_name.ad[sb]` (`NAME=name`) |
+| `make ide-setup` | Configures IDE profiles (JetBrains, VS Code/forks, Zed, GNAT Studio), plugins, and `post-install.txt` |
 | `make header-ada` | Prepends standard 80-col project header to file (`FILE=path`) |
 | `make git-reset` | Removes `.git` and resets version to 0.1.0 (`CONFIRM=1`) |
 
@@ -504,7 +492,7 @@ AMU includes a dedicated subsystem for preparing clean, noise-free context for L
 - **Zero compiler noise:** Automatically excludes `obj/`, `bin/`, `alire/`, `lib/`, `.git`, and IDE files.
 - **Size & token audit:** Immediately reports line count, size, and estimated AI tokens:
 ```text
-    Output file   : dump-txt/code/full.txt
+    Output file   : dump-txt/snapshots/full.txt
     Line count    : 842 | Size: 34.2 KB | Est. AI tokens: ~5894
 ```
 - **Header template included:** Prepends the project's 80-char Ada header template so AI generates files with matching metadata.
@@ -519,7 +507,7 @@ make dump-full COMPACT=1
 
 | Attribute | Details |
 | :--- | :--- |
-| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v2.4.0` |
+| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.0.0` |
 | **Author** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

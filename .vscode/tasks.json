@@ -1,0 +1,47 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "AMU: Check Parity",
+      "type": "shell",
+      "command": "make check-parity",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "AMU: Self-Test PL",
+      "type": "shell",
+      "command": "make test-pl",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "AMU: Self-Test EN",
+      "type": "shell",
+      "command": "make test-en",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "AMU: Doctor",
+      "type": "shell",
+      "command": "make amu-doctor",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "AMU: Dump Builder",
+      "type": "shell",
+      "command": "make dump-builder",
+      "group": "none",
+      "problemMatcher": []
+    },
+    {
+      "label": "AMU: Dump Diff",
+      "type": "shell",
+      "command": "make dump-diff",
+      "group": "none",
+      "problemMatcher": []
+    }
+  ]
+}

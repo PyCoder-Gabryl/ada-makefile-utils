@@ -1,0 +1,642 @@
+#!/usr/bin/env python3
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Wieloprofilowy konfigurator IDE (JetBrains, VS Code/forki,
+#                    Zed, GNAT Studio), weryfikacja wtyczek i narzędzi Ady,
+#                    bezpieczny diff + backup oraz raport post-install.txt.
+#  -----------------------------------------------------------------------------
+#  PATH:             amu-engine/pl/engine/scripts/amu-ide.py
+#  CREATED:          2026-12-18
+#  =============================================================================
+
+import argparse
+import datetime
+import difflib
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+DEFAULT_LANG = "pl"
+VALID_PROFILES = ("jetbrains", "vscode", "zed", "gnat-studio")
+
+VSCODE_FORKS = [
+    ("code", "VS Code", ["/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"]),
+    ("cursor", "Cursor", ["/Applications/Cursor.app/Contents/Resources/app/bin/cursor"]),
+    ("agy", "Antigravity IDE", [
+        "/Applications/Antigravity.app/Contents/Resources/app/bin/agy",
+        "~/Applications/Antigravity.app/Contents/Resources/app/bin/agy",
+    ]),
+    ("windsurf", "Windsurf", ["/Applications/Windsurf.app/Contents/Resources/app/bin/windsurf"]),
+    ("codium", "VSCodium", ["/Applications/VSCodium.app/Contents/Resources/app/bin/codium"]),
+]
+
+
+def use_color() -> bool:
+    return sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+
+
+def c(code: str, text: str) -> str:
+    return f"\033[{code}m{text}\033[0m" if use_color() else text
+
+
+# Zed zapisuje settings.json w JSONC (komentarze i końcowe przecinki)
+def strip_jsonc(raw: str) -> str:
+    out: list[str] = []
+    i, n = 0, len(raw)
+    in_str = False
+    esc = False
+    while i < n:
+        ch = raw[i]
+        if in_str:
+            out.append(ch)
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            i += 1
+        else:
+            if ch == '"':
+                in_str = True
+                out.append(ch)
+                i += 1
+            elif raw[i:i + 2] == "//":
+                while i < n and raw[i] != "\n":
+                    i += 1
+            elif raw[i:i + 2] == "/*":
+                i += 2
+                while i + 1 < n and raw[i:i + 2] != "*/":
+                    i += 1
+                i += 2
+            else:
+                out.append(ch)
+                i += 1
+    cleaned = "".join(out)
+    return re.sub(r",(\s*[}\]])", r"\1", cleaned)
+
+
+def load_jsonc(path: Path) -> dict | None:
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(strip_jsonc(path.read_text(encoding="utf-8")))
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+# Na macOS aplikacje .app często nie dodają CLI do PATH — sprawdzamy też zasoby .app
+def find_cli(cmd: str, extra_paths: list[str]) -> str | None:
+    found = shutil.which(cmd)
+    if found:
+        return found
+    for raw_p in extra_paths:
+        cand = Path(raw_p).expanduser()
+        if cand.is_file() and os.access(cand, os.X_OK):
+            return str(cand)
+    return None
+
+
+# Szuka ada_language_server w PATH oraz w katalogach wtyczek VS Code i Zed
+def detect_als() -> str | None:
+    in_path = shutil.which("ada_language_server")
+    if in_path:
+        return in_path
+    roots = [
+        Path.home() / ".vscode" / "extensions",
+        Path.home() / ".cursor" / "extensions",
+        Path.home() / ".antigravity" / "extensions",
+        Path.home() / "Library" / "Application Support" / "Zed" / "extensions",
+        Path.home() / ".local" / "share" / "zed" / "extensions",
+    ]
+    for base in roots:
+        if base.is_dir():
+            for match in base.rglob("ada_language_server"):
+                if match.is_file() and os.access(match, os.X_OK):
+                    return str(match)
+    return None
+
+
+def detect_ada_tools() -> dict[str, str]:
+    info: dict[str, str] = {}
+    info["python3"] = ".".join(map(str, sys.version_info[:3]))
+    info["alr"] = shutil.which("alr") or ""
+    tc_out = ""
+    if info["alr"]:
+        try:
+            r = subprocess.run(["alr", "toolchain"], capture_output=True, text=True, timeout=5)
+            tc_out = r.stdout
+        except Exception:
+            pass
+    info["gprbuild"] = shutil.which("gprbuild") or ("alr-toolchain" if "gprbuild" in tc_out else "")
+    info["gnat"] = shutil.which("gnat") or ("alr-toolchain" if "gnat_native" in tc_out else "")
+    alr_rel = Path.home() / ".local" / "share" / "alire" / "releases"
+    def find_alr_bin(name: str) -> str:
+        direct = shutil.which(name)
+        if direct:
+            return direct
+        if alr_rel.is_dir():
+            for hit in alr_rel.rglob(name):
+                if hit.is_file() and os.access(hit, os.X_OK):
+                    return str(hit)
+        return ""
+    info["gnatprove"] = find_alr_bin("gnatprove")
+    info["gnatcov"] = find_alr_bin("gnatcov")
+    info["gnatpp"] = shutil.which("gnatpp") or ""
+    info["als"] = detect_als() or ""
+    return info
+
+
+def zed_ext_dir() -> Path:
+    if platform.system() == "Darwin":
+        return Path.home() / "Library" / "Application Support" / "Zed" / "extensions" / "installed" / "ada"
+    xdg = Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local" / "share")))
+    return xdg / "zed" / "extensions" / "installed" / "ada"
+
+
+# Wyświetla diff przed nadpisaniem i archiwizuje oryginał w dump-txt/backup/
+def backup_and_write(
+    target: Path, new_text: str, project_dir: Path, backup_stamp: str,
+    lang: str, non_interactive: bool, manual_steps: list[str], backups_made: list[str],
+    created_files: list[str],
+) -> None:
+    rel_label = str(target)
+    try:
+        rel_label = str(target.relative_to(project_dir))
+    except ValueError:
+        pass
+
+    if not target.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(new_text, encoding="utf-8")
+        created_files.append(rel_label)
+        print(f"      • {rel_label:<38} {c('32;1', '[OK]')}")
+        return
+
+    old_text = target.read_text(encoding="utf-8", errors="replace")
+    if old_text == new_text:
+        msg = "[zgodny]" if lang == "pl" else "[unchanged]"
+        print(f"      • {rel_label:<38} {c('90', msg)}")
+        return
+
+    diff_lines = list(difflib.unified_diff(
+        old_text.splitlines(), new_text.splitlines(),
+        fromfile=f"a/{rel_label}", tofile=f"b/{rel_label}", lineterm="",
+    ))
+    print(f"\n  {c('33;1', '!')} {rel_label}:")
+    for dl in diff_lines[:30]:
+        if dl.startswith("+") and not dl.startswith("+++"):
+            print("    " + c("32", dl))
+        elif dl.startswith("-") and not dl.startswith("---"):
+            print("    " + c("31", dl))
+        else:
+            print("    " + c("90", dl))
+    if len(diff_lines) > 30:
+        print("    " + c("90", f"... (+{len(diff_lines) - 30} linii)"))
+
+    do_overwrite = True
+    if not non_interactive:
+        q = (f"  Nadpisać {rel_label} (kopia trafi do dump-txt/backup/)? [t/N]: "
+             if lang == "pl" else
+             f"  Overwrite {rel_label} (backup saved in dump-txt/backup/)? [y/N]: ")
+        try:
+            ans = input(c("36;1", q)).strip().lower()
+        except EOFError:
+            ans = "n"
+        do_overwrite = ans in ("t", "tak", "y", "yes")
+    else:
+        do_overwrite = False
+
+    if not do_overwrite:
+        msg = "[pominięto — zachowano oryginał]" if lang == "pl" else "[skipped — kept existing]"
+        print(f"      • {rel_label:<38} {c('33', msg)}")
+        step = (f"Sprawdź różnice i zaktualizuj ręcznie: {rel_label}"
+                if lang == "pl" else f"Review diff and update manually: {rel_label}")
+        manual_steps.append(step)
+        return
+
+    bkp_name = rel_label.lstrip("/").replace("/", "__")
+    bkp_path = project_dir / "dump-txt" / "backup" / backup_stamp / bkp_name
+    bkp_path.parent.mkdir(parents=True, exist_ok=True)
+    bkp_path.write_text(old_text, encoding="utf-8")
+    target.write_text(new_text, encoding="utf-8")
+    bkp_rel = f"dump-txt/backup/{backup_stamp}/{bkp_name}"
+    backups_made.append(f"{rel_label} -> {bkp_rel}")
+    created_files.append(rel_label)
+    lbl = f"[nadpisano; backup: {bkp_rel}]" if lang == "pl" else f"[overwritten; backup: {bkp_rel}]"
+    print(f"      • {rel_label:<38} {c('32', lbl)}")
+
+
+def detect_project_meta(project_dir: Path) -> tuple[str, str, bool]:
+    gprs = sorted(p for p in project_dir.glob("*.gpr") if p.name != "gnatcov_rts.gpr")
+    if not gprs:
+        low = re.sub(r"[^a-z0-9_]", "_", project_dir.name.lower()).strip("_") or "ada_app"
+        pas = "".join(w.capitalize() for w in low.split("_")) or "Ada_App"
+        return pas, low, False
+    gpr_p = gprs[0]
+    txt = gpr_p.read_text(encoding="utf-8", errors="replace")
+    is_lib = bool(re.search(r"(?im)^\s*library\s+project\b", txt))
+    m = re.search(r"(?im)^\s*(?:library\s+)?project\s+([A-Za-z0-9_]+)\s+is\b", txt)
+    pas = m.group(1) if m else gpr_p.stem
+    return pas, gpr_p.stem, is_lib
+
+
+def render_tpl(raw: str, proj_pas: str, proj_low: str) -> str:
+    return raw.replace("@PROJECT@", proj_pas).replace("@PROJECT_LOWER@", proj_low)
+
+
+
+
+def check_jetbrains(detected_ides: list[str]) -> None:
+    tb = Path.home() / "Library" / "Application Support" / "JetBrains" / "Toolbox" / "scripts"
+    for name, cli in (("IntelliJ IDEA", "idea"), ("CLion", "clion")):
+        hit = shutil.which(cli) or (str(tb / cli) if (tb / cli).is_file() else "")
+        if hit:
+            detected_ides.append(f"{name} ({hit})")
+            continue
+        if platform.system() == "Darwin":
+            for base in (Path("/Applications"), Path.home() / "Applications"):
+                for app in (f"{name}.app", f"{name} CE.app"):
+                    if (base / app).is_dir():
+                        detected_ides.append(f"{name} ({base / app})")
+                        break
+
+def check_vscode_plugins(
+    lang: str, non_interactive: bool, auto_yes: bool,
+    detected_ides: list[str], manual_steps: list[str],
+) -> None:
+    found_any = False
+    for cmd, title, extras in VSCODE_FORKS:
+        cli = find_cli(cmd, extras)
+        if not cli:
+            continue
+        found_any = True
+        detected_ides.append(f"{title} ({cli})")
+        try:
+            res = subprocess.run([cli, "--list-extensions"], capture_output=True, text=True, timeout=12)
+            exts = res.stdout.splitlines() if res.returncode == 0 else []
+        except Exception:
+            exts = []
+        has_ada = any(e.strip().lower() == "adacore.ada" for e in exts)
+        if has_ada:
+            print(f"      • {title:<18} AdaCore.ada {c('32;1', '[OK]')}")
+            continue
+        msg = "brak wtyczki AdaCore.ada" if lang == "pl" else "missing AdaCore.ada extension"
+        print(f"      • {title:<18} {c('33', msg)}")
+        do_inst = auto_yes
+        if not non_interactive and not auto_yes:
+            q = (f"        Zainstalować AdaCore.ada w {title}? [t/N]: "
+                 if lang == "pl" else f"        Install AdaCore.ada in {title}? [y/N]: ")
+            try:
+                do_inst = input(c("36;1", q)).strip().lower() in ("t", "tak", "y", "yes")
+            except EOFError:
+                do_inst = False
+        if do_inst:
+            try:
+                r = subprocess.run([cli, "--install-extension", "AdaCore.ada"], timeout=45)
+                if r.returncode == 0:
+                    print(f"        -> AdaCore.ada {c('32;1', '[OK]')}")
+                    continue
+            except Exception:
+                pass
+        manual_steps.append(f"{cli} --install-extension AdaCore.ada")
+    if platform.system() == "Darwin":
+        for app_name, cli_name in (("Visual Studio Code.app", "code"), ("Antigravity.app", "agy"), ("Cursor.app", "cursor")):
+            for base in (Path("/Applications"), Path.home() / "Applications"):
+                if (base / app_name).is_dir() and not any(app_name.split(".")[0] in d for d in detected_ides):
+                    detected_ides.append(f"{app_name} (CLI '{cli_name}' poza PATH)")
+                    manual_steps.append(f"{app_name}: zainstaluj wtyczkę AdaCore.ada lub włącz CLI '{cli_name}' w PATH")
+    if not found_any:
+        hint = ("Zainstaluj wtyczkę 'AdaCore.ada' w VS Code / Cursor / Antigravity"
+                if lang == "pl" else "Install 'AdaCore.ada' extension in VS Code / Cursor / Antigravity")
+        manual_steps.append(hint)
+
+
+def check_zed_plugin(
+    project_dir: Path, backup_stamp: str, lang: str, non_interactive: bool,
+    auto_yes: bool, detected_ides: list[str], manual_steps: list[str],
+    backups_made: list[str], created_files: list[str],
+) -> None:
+    ext_dir = zed_ext_dir()
+    zed_cli = find_cli("zed", ["/Applications/Zed.app/Contents/MacOS/cli"])
+    if zed_cli or ext_dir.parent.parent.exists():
+        detected_ides.append(f"Zed ({zed_cli or 'Zed.app'})")
+    if ext_dir.is_dir():
+        print(f"      • {'Zed (ada)':<18} {c('32;1', '[OK]')}")
+        return
+
+    print(f"      • {'Zed (ada)':<18} {c('33', 'brak wtyczki ada' if lang == 'pl' else 'missing ada extension')}")
+    z_cfg = Path.home() / ".config" / "zed" / "settings.json"
+    parsed = load_jsonc(z_cfg)
+    if parsed is None:
+        step = ('Dodaj ręcznie do ~/.config/zed/settings.json: "auto_install_extensions": { "ada": true }'
+                if lang == "pl" else
+                'Add manually to ~/.config/zed/settings.json: "auto_install_extensions": { "ada": true }')
+        manual_steps.append(step)
+        return
+
+    auto_map = parsed.get("auto_install_extensions")
+    if isinstance(auto_map, dict) and auto_map.get("ada") is True:
+        print(f"      • ~/.config/zed/settings.json -> auto_install_extensions.ada=true {c('32', '[OK]')}")
+        return
+
+    do_zed = auto_yes
+    if not non_interactive and not auto_yes:
+        q = ('        Dopisać "auto_install_extensions": {"ada": true} do ~/.config/zed/settings.json? [t/N]: '
+             if lang == "pl" else
+             '        Add "auto_install_extensions": {"ada": true} to ~/.config/zed/settings.json? [y/N]: ')
+        try:
+            do_zed = input(c("36;1", q)).strip().lower() in ("t", "tak", "y", "yes")
+        except EOFError:
+            do_zed = False
+    if do_zed:
+        if not isinstance(auto_map, dict):
+            auto_map = {}
+        auto_map["ada"] = True
+        parsed["auto_install_extensions"] = auto_map
+        new_z = json.dumps(parsed, indent=2, ensure_ascii=False) + "\n"
+        backup_and_write(
+            z_cfg, new_z, project_dir, backup_stamp, lang,
+            non_interactive=True if auto_yes else non_interactive,
+            manual_steps=manual_steps, backups_made=backups_made, created_files=created_files,
+        )
+    else:
+        manual_steps.append('Zed: ustaw "auto_install_extensions": { "ada": true } w ~/.config/zed/settings.json')
+
+
+# Bezpieczne scalanie ustawień JSON bez kasowania istniejącej konfiguracji użytkownika
+def merge_json_dict(dst: Path, tpl_txt: str) -> str:
+    new_d = json.loads(tpl_txt)
+    if not dst.is_file():
+        return json.dumps(new_d, indent=2, ensure_ascii=False) + "\n"
+    old_d = load_jsonc(dst)
+    if old_d is None:
+        return tpl_txt
+    merged = dict(old_d)
+    for k, v in new_d.items():
+        if k in merged and isinstance(merged[k], dict) and isinstance(v, dict):
+            sub = dict(merged[k]); sub.update(v); merged[k] = sub
+        elif k in merged and isinstance(merged[k], list) and isinstance(v, list):
+            merged[k] = merged[k] + [x for x in v if x not in merged[k]]
+        else:
+            merged[k] = v
+    return json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
+
+
+def apply_profiles(
+    selected: list[str], ide_dir: Path, project_dir: Path, backup_stamp: str,
+    lang: str, non_interactive: bool, manual_steps: list[str],
+    backups_made: list[str], created_files: list[str],
+) -> None:
+    proj_pas, proj_low, is_lib = detect_project_meta(project_dir)
+    pdir = ide_dir / "profiles"
+
+    if "jetbrains" in selected:
+        jb_src = pdir / "jetbrains" / "runConfigurations"
+        jb_dst = project_dir / ".idea" / "runConfigurations"
+        for tpl in sorted(jb_src.glob("*.xml.tpl")):
+            if is_lib and tpl.name == "Run.xml.tpl":
+                continue
+            txt = render_tpl(tpl.read_text(encoding="utf-8"), proj_pas, proj_low)
+            backup_and_write(
+                jb_dst / tpl.name[:-4], txt, project_dir, backup_stamp, lang,
+                non_interactive, manual_steps, backups_made, created_files,
+            )
+
+    if "vscode" in selected:
+        v_src = pdir / "vscode"
+        v_dst = project_dir / ".vscode"
+        for tpl in sorted(v_src.glob("*.json.tpl")):
+            raw = render_tpl(tpl.read_text(encoding="utf-8"), proj_pas, proj_low)
+            out_p = v_dst / tpl.name[:-4]
+            if tpl.name in ("settings.json.tpl", "extensions.json.tpl"):
+                raw = merge_json_dict(out_p, raw)
+            backup_and_write(
+                out_p, raw, project_dir, backup_stamp, lang,
+                non_interactive, manual_steps, backups_made, created_files,
+            )
+
+    if "zed" in selected:
+        z_src = pdir / "zed"
+        z_dst = project_dir / ".zed"
+        for tpl in sorted(z_src.glob("*.json.tpl")):
+            raw = render_tpl(tpl.read_text(encoding="utf-8"), proj_pas, proj_low)
+            out_p = z_dst / tpl.name[:-4]
+            if tpl.name == "settings.json.tpl":
+                raw = merge_json_dict(out_p, raw)
+            backup_and_write(
+                out_p, raw, project_dir, backup_stamp, lang,
+                non_interactive, manual_steps, backups_made, created_files,
+            )
+
+    if "gnat-studio" in selected:
+        gprs = sorted(p for p in project_dir.glob("*.gpr") if p.name != "gnatcov_rts.gpr")
+        snip = pdir / "gnat-studio" / "ide-gpr.txt"
+        if gprs and snip.is_file():
+            gtxt = gprs[0].read_text(encoding="utf-8", errors="replace")
+            if re.search(r"(?im)^\s*package\s+Ide\b", gtxt):
+                print(f"      • {gprs[0].name} (package Ide)        {c('90', '[OK]')}")
+            else:
+                manual_steps.append(f"GNAT Studio: dodaj sekcję package Ide z {snip} do {gprs[0].name}")
+
+
+def save_ide_pref(selected: list[str]) -> None:
+    cfg = Path.home() / ".amu" / "ide-config.toml"
+    cfg.parent.mkdir(parents=True, exist_ok=True)
+    cfg.write_text('profiles = "' + ",".join(selected) + '"\n', encoding="utf-8")
+
+
+def load_ide_pref() -> list[str]:
+    cfg = Path.home() / ".amu" / "ide-config.toml"
+    if not cfg.is_file():
+        return []
+    for line in cfg.read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.startswith("profiles"):
+            val = line.split("=", 1)[1].strip().strip('"')
+            return [x for x in val.split(",") if x in VALID_PROFILES]
+    return []
+
+
+def prompt_ides(lang: str, prefill: list[str]) -> list[str]:
+    def_str = ",".join(str(VALID_PROFILES.index(x) + 1) for x in prefill) if prefill else "0"
+    print(f"\n{c('36;1', '======================================================================')}")
+    if lang == "pl":
+        print(c("36;1", "  WYBÓR DOCELOWYCH ŚRODOWISK IDE (możliwy wybór wielokrotny, np. 1,2,3)"))
+        print(c("36;1", "======================================================================"))
+        print("  [1] JetBrains (IntelliJ IDEA / CLion)")
+        print("  [2] VS Code i klony (VS Code, Cursor, Antigravity, Windsurf, VSCodium)")
+        print("  [3] Zed")
+        print("  [4] GNAT Studio (package Ide w *.gpr)")
+        print("  [a] Wszystkie powyższe")
+        print("  [0] Tylko uniwersalne (.editorconfig, .gitignore, .cz.toml)")
+        q = f"Twój wybór [{def_str}]: "
+    else:
+        print(c("36;1", "  SELECT TARGET IDEs (multi-select supported, e.g. 1,2,3)"))
+        print(c("36;1", "======================================================================"))
+        print("  [1] JetBrains (IntelliJ IDEA / CLion)")
+        print("  [2] VS Code & forks (VS Code, Cursor, Antigravity, Windsurf, VSCodium)")
+        print("  [3] Zed")
+        print("  [4] GNAT Studio (package Ide in *.gpr)")
+        print("  [a] All of the above")
+        print("  [0] Universal configs only (.editorconfig, .gitignore, .cz.toml)")
+        q = f"Your choice [{def_str}]: "
+
+    raw = input(c("36;1", q)).strip().lower() or def_str
+    if raw in ("0", "none"):
+        return []
+    if raw in ("a", "all"):
+        return list(VALID_PROFILES)
+    chosen: list[str] = []
+    for tok in re.split(r"[,\s]+", raw):
+        if tok in ("1", "jetbrains"):
+            chosen.append("jetbrains")
+        elif tok in ("2", "vscode"):
+            chosen.append("vscode")
+        elif tok in ("3", "zed"):
+            chosen.append("zed")
+        elif tok in ("4", "gnat-studio", "gnatstudio"):
+            chosen.append("gnat-studio")
+    return list(dict.fromkeys(chosen))
+
+
+def write_post_install(
+    project_dir: Path, lang: str, mode: str, selected: list[str],
+    tools: dict[str, str], detected_ides: list[str], created_files: list[str],
+    backups_made: list[str], manual_steps: list[str],
+) -> Path:
+    rep = project_dir / "dump-txt" / "reports" / "post-install.txt"
+    rep.parent.mkdir(parents=True, exist_ok=True)
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    if not tools.get("alr"):
+        manual_steps.append("Alire: brew install alire (macOS) / https://alire.ada.dev/")
+    if not tools.get("als"):
+        manual_steps.append(
+            "ada_language_server (LSP): zainstaluj z rozszerzeniem AdaCore.ada / Zed lub przez Alire"
+            if lang == "pl" else
+            "ada_language_server (LSP): install via AdaCore.ada / Zed extension or Alire"
+        )
+    if platform.system() == "Darwin":
+        manual_steps.append(
+            "macOS GUI PATH: jeśli IDE uruchamiane z Docka nie widzi alr/gnat, dodaj ~/.alire/bin do launchctl/PATH"
+            if lang == "pl" else
+            "macOS GUI PATH: if Dock-launched IDEs cannot find alr/gnat, ensure ~/.alire/bin is in PATH"
+        )
+
+    lines = [
+        "======================================================================",
+        f"  AMU POST-INSTALL REPORT ({lang.upper()}) — {now}",
+        "======================================================================",
+        f"Project dir    : {project_dir}",
+        f"Mode           : {mode}",
+        f"OS / Arch      : {platform.system()} {platform.release()} ({platform.machine()})",
+        f"Selected IDEs  : {', '.join(selected) if selected else 'universal-only'}",
+        f"Detected IDEs  : {', '.join(detected_ides) if detected_ides else '-'}",
+        "",
+        "--- NARZĘDZIA ADA I SYSTEM ---" if lang == "pl" else "--- ADA & SYSTEM TOOLS ---",
+    ]
+    miss_lbl = "BRAK" if lang == "pl" else "MISSING"
+    for k, v in tools.items():
+        lines.append(f"  {k:<12}: {v or miss_lbl}")
+    lines.extend(["", "--- UTWORZONE / ZAKTUALIZOWANE PLIKI ---" if lang == "pl" else "--- CREATED / UPDATED FILES ---"])
+    none_lbl = "  (brak)" if lang == "pl" else "  (none)"
+    lines.extend(f"  [OK] {x}" for x in created_files) if created_files else lines.append(none_lbl)
+    if backups_made:
+        lines.extend(["", "--- KOPIE ZAPASOWE W dump-txt/backup/ ---" if lang == "pl" else "--- BACKUPS IN dump-txt/backup/ ---"])
+        lines.extend(f"  [BAK] {x}" for x in backups_made)
+    lines.extend(["", "--- CHECKLISTA KROKÓW RĘCZNYCH [ ] ---" if lang == "pl" else "--- MANUAL CHECKLIST [ ] ---"])
+    done_lbl = "  (wszystko gotowe)" if lang == "pl" else "  (all set)"
+    lines.extend(f"  [ ] {x}" for x in manual_steps) if manual_steps else lines.append(done_lbl)
+    lines.append("======================================================================")
+    rep.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return rep
+
+
+def find_ide_dir(project_dir: Path, lang: str) -> Path | None:
+    for cand in (
+        project_dir / "amu" / "ide",
+        project_dir / "amu-engine" / lang / "ide",
+        Path.home() / ".amu" / "amu-engine" / lang / "ide",
+    ):
+        if cand.is_dir():
+            return cand
+    return None
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--project-dir", default=".")
+    parser.add_argument("--lang", default=DEFAULT_LANG, choices=["pl", "en"])
+    parser.add_argument("--mode", default="project-setup", choices=["install", "project-setup"])
+    parser.add_argument("--ide", default=os.environ.get("AMU_IDE", ""))
+    parser.add_argument("--non-interactive", action="store_true")
+    parser.add_argument("--yes", action="store_true")
+    parser.add_argument("--skip-plugins", action="store_true")
+    args = parser.parse_args()
+
+    project_dir = Path(args.project_dir).resolve()
+    non_int = args.non_interactive or (not sys.stdin.isatty())
+    prefill = load_ide_pref()
+
+    if args.ide:
+        raw = args.ide.strip().lower()
+        if raw in ("0", "none", "universal"):
+            selected: list[str] = []
+        elif raw == "all":
+            selected = list(VALID_PROFILES)
+        else:
+            selected = [x for x in re.split(r"[,\s]+", raw) if x in VALID_PROFILES]
+    elif non_int:
+        selected = prefill
+    else:
+        selected = prompt_ides(args.lang, prefill)
+
+    if os.environ.get("AMU_NO_SAVE_PREF") != "1":
+        save_ide_pref(selected)
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    detected_ides, created_files, backups_made, manual_steps = [], [], [], []
+    tools = detect_ada_tools()
+
+    if args.mode == "project-setup":
+        ide_dir = find_ide_dir(project_dir, args.lang)
+        if ide_dir is None:
+            print(c("31", "BŁĄD / ERROR: Brak katalogu ide/ w amu/ lub ~/.amu/amu-engine/."))
+            return 1
+        if selected:
+            apply_profiles(
+                selected, ide_dir, project_dir, stamp, args.lang,
+                non_int, manual_steps, backups_made, created_files,
+            )
+
+    if "jetbrains" in selected:
+        check_jetbrains(detected_ides)
+    if not args.skip_plugins and os.environ.get("AMU_IDE_SKIP_PLUGINS") != "1":
+        if "vscode" in selected:
+            check_vscode_plugins(args.lang, non_int, args.yes, detected_ides, manual_steps)
+        if "zed" in selected:
+            check_zed_plugin(
+                project_dir, stamp, args.lang, non_int, args.yes,
+                detected_ides, manual_steps, backups_made, created_files,
+            )
+
+    rep = write_post_install(
+        project_dir, args.lang, args.mode, selected, tools,
+        detected_ides, created_files, backups_made, manual_steps,
+    )
+    print(f"  {c('32', '==> post-install.txt:')} {rep.relative_to(project_dir)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

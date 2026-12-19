@@ -1,25 +1,14 @@
-#  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
-#  AUTHOR:           PyCoder Gabryl
-#  EMAIL:            pycoder.gabryl@gmail.com
-#  GITHUB:           https://github.com/PyCoder-Gabryl
-#  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Reguły ignorowania plików dla repozytorium źródłowego AMU Builder.
-#                    Obejmuje pliki IDE, systemów operacyjnych, Pythona i zrzuty robocze.
+#  SEKCJA: Środowiska IDE i edytory kodu (JetBrains / VS Code / Zed)
 #  -----------------------------------------------------------------------------
-#  PATH:             .gitignore
-#  CREATED:          2026-12-14
-#  =============================================================================
-
-#  -----------------------------------------------------------------------------
-#  SEKCJA: Środowiska IDE i edytory kodu (JetBrains / VS Code / edytory)
-#  -----------------------------------------------------------------------------
-.idea/
+.idea/*
+!.idea/runConfigurations/
+!.idea/runConfigurations/*.xml
 *.iml
 *.ipr
 
-.vscode/
+.vscode/*
+!.vscode/tasks.json
 .history/
 *.code-workspace
 
@@ -71,7 +60,7 @@ context.txt
 .amu-env
 
 #  -----------------------------------------------------------------------------
-#  SEKCJA: Zabezpieczenie przed przypadkową kompilacją Ada w korzeniu repozytorium
+#  SEKCJA: Zabezpieczenie przed przypadkową kompilacją Ada w korzeniu repo
 #  -----------------------------------------------------------------------------
 /obj/
 /bin/

@@ -47,7 +47,7 @@ COV_RTS_DIR     := $(CURDIR)/gnatcov_rts
 COV_LEVEL       := stmt+decision
 
 VERSION         := $(shell cat VERSION 2>/dev/null || echo "0.1.0")
-AMU_VERSION     := $(shell cat $(AMU_DIR)/VERSION 2>/dev/null || cat VERSION 2>/dev/null || echo "2.4.0")
+AMU_VERSION     := $(shell cat $(AMU_DIR)/VERSION 2>/dev/null || cat VERSION 2>/dev/null || echo "3.0.0")
 
 PROVE_TIMEOUT   ?= 30
 REPO_VISIBILITY ?= private
@@ -77,7 +77,7 @@ export PATH     := $(HOME)/.alire/bin:$(PATH)
 #  SEKCJA: Ładowanie modułów / Module loading (AMU repo vs installed project)
 #  -----------------------------------------------------------------------------
 ifneq (,$(wildcard .amu-repo))
-   -include $(CURDIR)/scripts/amu-dev.mk
+   -include $(CURDIR)/amu-builder/amu-dev.mk
 else
    -include $(AMU_TOOLS_DIR)/00-core.mk
    -include $(AMU_TOOLS_DIR)/01-init.mk

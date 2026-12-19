@@ -1,0 +1,30 @@
+================================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.0.0
+  Data wydania: 2026-12-19
+================================================================================
+
+[breaking] Reorganizacja architektury (skok MAJOR względem 2.4.0):
+  • Przeniesiono scripts/ -> amu-builder/ oraz pl/, en/ -> amu-engine/{pl,en}/.
+  • Rozdzielono warstwy amu-engine/{pl,en}/ na engine/, ada-init/ oraz ide/.
+  • Zaktualizowano strukturę cache ~/.amu/ (automatyczna migracja starego cache
+    v2.x do ~/.amu/backup-v2/) oraz globalne CLI 'amu'.
+  • Ujednolicono katalog zrzutów i raportów do dump-txt/ (snapshots/, reports/,
+    tests/, backup/, build/) w Builderze, Engine i projektach Ada.
+
+[add] Wieloprofilowe wsparcie IDE + weryfikacja wtyczek i raport post-install:
+  • Dodano interaktywny, wielokrotny wybór IDE przy instalacji oraz cel
+    make ide-setup (JetBrains, VS Code i klony, Zed, GNAT Studio, opcja [0]).
+  • Dodano moduł amu-ide.py z obsługą JSONC (Zed), wykrywaniem CLI i .app na
+    macOS (code, cursor, agy, windsurf, codium, idea, clion, zed), kontrolą
+    wtyczek AdaCore.ada / ada oraz sprawdzaniem ada_language_server i Alire.
+  • Wprowadzono podgląd różnic (unified diff), automatyczne kopie zapasowe
+    w dump-txt/backup/ oraz raport dump-txt/reports/post-install.txt.
+  • Dodano w Builderze: make dump-diff, opcję CLIP=1 oraz konfiguracje IDE.
+  • Dodano opcjonalną flagę check_system_updates w amu-config.toml (brew/Linux).
+
+[fix] Poprawki krytyczne i parzystość:
+  • Naprawiono gubienie '_' w PASCAL_SUGG w 01-init.mk (zgodność nazw GPR/Ada).
+  • Naprawiono makro print_banner w 00-core.mk ($(1) zamiast $$1).
+  • Uzupełniono pusty szablon pl/ide/universal/.gitmodules.tpl oraz rozszerzono
+    amu-check-parity.sh o kontrolę niepustości, AST Pythona i kluczy JSON/XML.
+  • Dodano dynamiczne wykrywanie MACOSX_DEPLOYMENT_TARGET w alire.toml.

@@ -1,0 +1,9 @@
+   package Ide is
+      for VCS_Kind use "git";
+      for Documentation_Dir use "doc";
+      case Host_OS is
+         when "macos" => for Debugger_Command use "lldb";
+         when others  => for Debugger_Command use "gdb";
+      end case;
+      for Default_Switches ("gnatls") use ("-d");
+   end Ide;
