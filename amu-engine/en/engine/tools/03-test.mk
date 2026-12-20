@@ -14,19 +14,19 @@
 
 REPORTS_DIR := $(ACTIVE_REP)
 
-## test-aunit: Compiles and runs standalone AUnit test harness (tests/tests.gpr)
+## test-aunit: Compiles and runs standalone AUnit test environment (tests/tests.gpr)
 test-aunit:
 	$(call print_banner,make test-aunit)
 	@if [ ! -f "$(WORK_DIR)/$(TEST_GPR)" ]; then \
-		printf "$(C_RED)Error: Missing $(TEST_GPR) — create test harness first.$(C_RESET)\n"; exit 1; \
+		printf "$(C_RED)Error: Missing $(TEST_GPR) — create test environment first.$(C_RESET)\n"; exit 1; \
 	fi
 	@printf "$(C_BLUE)==> Compiling and running AUnit unit tests...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Harness : $(TEST_GPR) -> report in $(REPORTS_DIR)/aunit.txt$(C_RESET)\n"
+	@printf "    $(C_GRAY)Test environment (AUnit) : $(TEST_GPR) -> report in $(REPORTS_DIR)/aunit.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
 	@(cd "$(WORK_DIR)" && alr exec gprbuild -- -p -P $(TEST_GPR) -j0)
 	@bash -o pipefail -c '(cd "$(WORK_DIR)" && $(TEST_RUNNER)) | tee $(REPORTS_DIR)/aunit.txt'
 	@printf "$(C_GREEN)==> All AUnit unit tests passed successfully.$(C_RESET)\n"
-	@printf "$(C_YELLOW)Next step: make prove-l1 (SPARK data flow analysis)$(C_RESET)\n"
+	@printf "\n$(C_YELLOW)Next step: make prove-l1 (SPARK data flow analysis)$(C_RESET)\n"
 
 ## test: Runs tests configured in Alire manifest (alr test)
 test:
@@ -46,7 +46,7 @@ prove-l1:
 		--no-subprojects --level=1 -j0 -XSPARK_MODE=On \
 		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l1.txt'
 	@printf "$(C_GREEN)==> SPARK L1: Data Flow analysis passed.$(C_RESET)\n"
-	@printf "$(C_YELLOW)Next step: make prove-l2 (Absence of Run-Time Errors proof)$(C_RESET)\n"
+	@printf "\n$(C_YELLOW)Next step: make prove-l2 (Absence of Run-Time Errors proof)$(C_RESET)\n"
 
 ## prove-l2: SPARK Level 2 — Absence of Run-Time Errors proof (AoRTE, Alias: prove)
 prove-l2 prove:
@@ -60,7 +60,7 @@ prove-l2 prove:
 		--no-subprojects --level=2 -j0 -XSPARK_MODE=On \
 		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l2.txt'
 	@printf "$(C_GREEN)==> SPARK L2: Absence of run-time errors formally proven.$(C_RESET)\n"
-	@printf "$(C_YELLOW)Next step: make prove-l3 (Pre/Post contract proof) or make "; \
+	@printf "\n$(C_YELLOW)Next step: make prove-l3 (Pre/Post contract proof) or make "; \
 	printf "verify$(C_RESET)\n"
 
 ## prove-l3: SPARK Level 3 — Functional Pre/Post contract verification
@@ -106,7 +106,7 @@ verify:
 
 	$(call check_amu_updates)
 
-## coverage: Code coverage analysis using AUnit test harness (GNATcov)
+## coverage: Code coverage analysis using AUnit test environment (GNATcov)
 coverage cov:
 	$(call print_banner,make coverage)
 	$(call check_gpr)
@@ -122,7 +122,7 @@ coverage cov:
 		gnatcov instrument -P $(ACTIVE_GPR) --no-subprojects \
 		--level=$(COV_LEVEL) --dump-trigger=atexit \
 		--projects=$(ACTIVE_NAME)')
-	@printf "    $(C_GRAY)[4/5] Building test harness and collecting trace...$(C_RESET)\n"
+	@printf "    $(C_GRAY)[4/5] Building test environment and collecting trace...$(C_RESET)\n"
 	@(cd "$(WORK_DIR)" && alr exec -- sh -c '\
 		GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" \
 		gprbuild -P $(TEST_GPR) -j0 --src-subdirs=gnatcov-instr \

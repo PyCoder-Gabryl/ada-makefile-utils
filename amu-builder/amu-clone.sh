@@ -144,7 +144,9 @@ else
     printf "\033[36m==> Pobieranie najnowszej wersji AMU z GitHuba do katalogu tymczasowego...\033[0m\n"
     TEMP_CLONE_SRC="$(mktemp -d /tmp/amu-src-XXXXXX)"
 
-    if GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_GIT" "$TEMP_CLONE_SRC" >/dev/null 2>&1; then
+    UPSTREAM_SSH="git@github.com:PyCoder-Gabryl/ada-makefile-utils.git"
+    if GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_SSH" "$TEMP_CLONE_SRC" >/dev/null 2>&1 || \
+       GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_GIT" "$TEMP_CLONE_SRC" >/dev/null 2>&1; then
         AMU_ROOT="$TEMP_CLONE_SRC"
         printf "\033[32m    [OK] Pobrano AMU v%s z GitHuba.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.4.0")"
     elif [[ -d "$CACHE_DIR/amu-engine/pl" && -d "$CACHE_DIR/amu-engine/en" ]]; then
@@ -390,7 +392,7 @@ for item in "$AMU_ROOT"/*; do
     base="$(basename "$item")"
     case "$base" in
         dumt|dump|dump-txt|tmp|logs|obj|bin|out|dist|CHANGELOG|ROADMAP*|road*)
-            SKIPPED_LIST+=("$base/")
+            if [[ -d "$item" ]]; then SKIPPED_LIST+=("$base/"); else SKIPPED_LIST+=("$base"); fi
             continue
             ;;
         amu-engine|amu-builder)
@@ -418,15 +420,15 @@ SCR_COUNT="$(find "$DEST_ABS/amu-builder" -type f 2>/dev/null | wc -l | tr -d ' 
 ROOT_STR="${ROOT_FILES[*]:-brak}"
 DOT_STR="${DOTFILES_COPIED[*]:-brak}"
 
-printf "      • \033[36m[amu-engine/pl/]\033[0m      moduły narzędziowe, hooki, skrypty i szablony (%s plików) \033[1;32m[OK]\033[0m\n" "$PL_COUNT"
-printf "      • \033[36m[amu-engine/en/]\033[0m      moduły narzędziowe, hooki, skrypty i szablony (%s plików) \033[1;32m[OK]\033[0m\n" "$EN_COUNT"
-printf "      • \033[36m[amu-builder/]\033[0m silnik instalatora, aktualizatora i autotesty (%s plików) \033[1;32m[OK]\033[0m\n" "$SCR_COUNT"
-printf "      • \033[36m[root]\033[0m     %s \033[1;32m[OK]\033[0m\n" "$ROOT_STR"
-printf "      • \033[36m[dotfiles]\033[0m %s \033[1;32m[OK]\033[0m\n" "$DOT_STR"
+printf "      • \033[36m[amu-engine/pl/]\033[0m  moduły narzędziowe, hooki, skrypty i szablony (%s plików) \033[1;32m[OK]\033[0m\n" "$PL_COUNT"
+printf "      • \033[36m[amu-engine/en/]\033[0m  moduły narzędziowe, hooki, skrypty i szablony (%s plików) \033[1;32m[OK]\033[0m\n" "$EN_COUNT"
+printf "      • \033[36m[amu-builder/]\033[0m    silnik instalatora, aktualizatora i autotesty (%s plików) \033[1;32m[OK]\033[0m\n" "$SCR_COUNT"
+printf "      • \033[36m[root]\033[0m            %s \033[1;32m[OK]\033[0m\n" "$ROOT_STR"
+printf "      • \033[36m[dotfiles]\033[0m        %s \033[1;32m[OK]\033[0m\n" "$DOT_STR"
 if (( ${#SKIPPED_LIST[@]} > 0 )); then
-    printf "      • \033[33m[pominięto]\033[0m .git, .idea, .DS_Store oraz robocze: %s\n\n" "${SKIPPED_LIST[*]}"
+    printf "      • \033[33m[pominięto]\033[0m       .git, .idea, .DS_Store oraz robocze: %s\n\n" "${SKIPPED_LIST[*]}"
 else
-    printf "      • \033[33m[pominięto]\033[0m historia .git repozytorium AMU, .idea i .DS_Store\n\n"
+    printf "      • \033[33m[pominięto]\033[0m       historia .git repozytorium AMU, .idea i .DS_Store\n\n"
 fi
 
 printf "\033[1;34m[3/3] Weryfikacja spójności skopiowanej kopii...\033[0m\n"
@@ -464,19 +466,21 @@ CLONEREP
 printf "\033[1;32m  SUKCES: Framework AMU został poprawnie sklonowany!\033[0m\n"
 printf "\033[1;32m======================================================================\033[0m\n\n"
 
-printf "\033[1;36mCzy chcesz teraz uruchomić instalator (make --no-print-directory amu-install) w nowym katalogu? [T/n]: \033[0m"
+printf "\033[1;36mCzy chcesz teraz uruchomić instalator (make amu-install) w nowym katalogu? [T/n]: \033[0m"
 read -r run_inst || run_inst=""
 case "$run_inst" in
     n|N|nie|no)
         printf "\n\033[1;33mNastępny krok (skopiuj i uruchom w terminalu):\033[0m\n"
-        printf "  \033[1;32mcd \"%s\" && make --no-print-directory amu-install\033[0m\n\n" "$DEST_ABS"
+        if [[ "$DEST_ABS" == *" "* ]]; then CD_Q="cd \"$DEST_ABS\""; else CD_Q="cd $DEST_ABS"; fi
+        printf "  \033[1;32m%s && make amu-install\033[0m\n\n" "$CD_Q"
         ;;
     *)
         printf "\n\033[36m==> Uruchamianie instalatora w katalogu docelowym...\033[0m\n\n"
         (cd "$DEST_ABS" && make --no-print-directory amu-install)
         printf "\n\033[90m----------------------------------------------------------------------\033[0m\n"
         printf "\033[33mUwaga terminala:\033[0m okno terminala pozostało w katalogu: %s\n" "$PWD"
-        printf "\033[1;36mAby przejść do nowego projektu, wklej:\033[0m\n"
-        printf "  \033[1;32mcd \"%s\"\033[0m\n\n" "$DEST_ABS"
+        printf "\033[1;36mAby przejść do nowego projektu, wklej polecenie w terminalu:\033[0m\n"
+        if [[ "$DEST_ABS" == *" "* ]]; then CD_Q="cd \"$DEST_ABS\""; else CD_Q="cd $DEST_ABS"; fi
+        printf "  \033[1;32m%s\033[0m\n\n" "$CD_Q"
         ;;
 esac

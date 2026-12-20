@@ -26,9 +26,9 @@ build:
 	@(cd "$(WORK_DIR)" && alr build -- -j0 -XBUILD_MODE=debug)
 	@printf "$(C_GREEN)==> Development build completed successfully.$(C_RESET)\n"
 	@if [ "$(ACTIVE_LIB)" = "1" ]; then \
-		printf "$(C_YELLOW)Next step: make test-aunit or make prove-l1$(C_RESET)\n"; \
+		printf "\n$(C_YELLOW)Next step: make test-aunit or make prove-l1$(C_RESET)\n"; \
 	else \
-		printf "$(C_YELLOW)Next step: make run or make test-aunit$(C_RESET)\n"; \
+		printf "\n$(C_YELLOW)Next step: make run or make test-aunit$(C_RESET)\n"; \
 	fi
 
 	$(call check_amu_updates)
@@ -43,7 +43,7 @@ build-release build-prod:
 	@(cd "$(WORK_DIR)" && alr build --release -- -j0 -XBUILD_MODE=release)
 	@printf "$(C_GREEN)==> Release build completed successfully.$(C_RESET)\n"
 	@if [ "$(ACTIVE_LIB)" != "1" ]; then \
-		printf "$(C_YELLOW)Next step: make run-bin (run ./bin/$(EXE_NAME) directly)$(C_RESET)\n"; \
+		printf "\n$(C_YELLOW)Next step: make run-bin (run ./bin/$(EXE_NAME) directly)$(C_RESET)\n"; \
 	fi
 
 ## rebuild: Clean project rebuild (clean -> build)

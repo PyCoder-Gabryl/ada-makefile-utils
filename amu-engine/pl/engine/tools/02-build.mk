@@ -26,9 +26,9 @@ build:
 	@(cd "$(WORK_DIR)" && alr build -- -j0 -XBUILD_MODE=debug)
 	@printf "$(C_GREEN)==> Kompilacja deweloperska zakończona sukcesem.$(C_RESET)\n"
 	@if [ "$(ACTIVE_LIB)" = "1" ]; then \
-		printf "$(C_YELLOW)Następny krok: make test-aunit lub make prove-l1$(C_RESET)\n"; \
+		printf "\n$(C_YELLOW)Następny krok: make test-aunit lub make prove-l1$(C_RESET)\n"; \
 	else \
-		printf "$(C_YELLOW)Następny krok: make run lub make test-aunit$(C_RESET)\n"; \
+		printf "\n$(C_YELLOW)Następny krok: make run lub make test-aunit$(C_RESET)\n"; \
 	fi
 
 	$(call check_amu_updates)
@@ -43,7 +43,7 @@ build-release build-prod:
 	@(cd "$(WORK_DIR)" && alr build --release -- -j0 -XBUILD_MODE=release)
 	@printf "$(C_GREEN)==> Kompilacja produkcyjna zakończona sukcesem.$(C_RESET)\n"
 	@if [ "$(ACTIVE_LIB)" != "1" ]; then \
-		printf "$(C_YELLOW)Następny krok: make run-bin (bezpośrednie uruchomienie "; \
+		printf "\n$(C_YELLOW)Następny krok: make run-bin (bezpośrednie uruchomienie "; \
 		printf "./bin/$(EXE_NAME))$(C_RESET)\n"; \
 	fi
 

@@ -42,7 +42,7 @@ package body @PROJECT@_Example is
      with SPARK_Mode => Off
    is
    begin
-      Ada.Text_IO.Put_Line ("[PAKIET] Jestem biblioteka Ada: @PROJECT@ (@PROJECT_LOWER@)");
+      Ada.Text_IO.Put_Line ("[PAKIET]   Jestem biblioteka Ada: @PROJECT@ (@PROJECT_LOWER@)");
    end Identify;
 
    function Add_Positive (A, B : in Natural) return Natural is

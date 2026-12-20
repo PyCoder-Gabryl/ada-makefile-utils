@@ -243,7 +243,7 @@ help-dump:
 	@printf "  $(C_CYAN)make dump-src$(C_RESET) [KIND=ads|adb] - Dump all src/ (shortcuts: "; \
 	printf "dump-ads, dump-adb)\n"
 	@printf "  $(C_CYAN)make dump-dir$(C_RESET) [DIR=core]    - Dump selected subdirectory in src/\n"
-	@printf "  $(C_CYAN)make dump-tests$(C_RESET)             - AUnit test harness (tests/)\n"
+	@printf "  $(C_CYAN)make dump-tests$(C_RESET)             - AUnit test environment (tests/)\n"
 	@printf "  $(C_CYAN)make dump-data$(C_RESET)              - Configs and text files from "; \
 	printf "data/ (.adc, .toml, .json, .md)\n"
 	@printf "  $(C_CYAN)make dump-tree$(C_RESET) / $(C_CYAN)tree-dir$(C_RESET)   - Project file "; \

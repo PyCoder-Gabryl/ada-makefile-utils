@@ -202,7 +202,7 @@ dump-dir:
 	done; \
 	$(call print_dump_stats,$$OUT)
 
-## dump-tests: Dumps AUnit test harness and test cases (tests/)
+## dump-tests: Dumps AUnit test environment and test cases (tests/)
 dump-tests:
 	$(call print_banner,make dump-tests)
 	@mkdir -p $(DUMP_TESTS_DIR); OUT="$(DUMP_TESTS_DIR)/tests.txt"; rm -f "$$OUT"; \

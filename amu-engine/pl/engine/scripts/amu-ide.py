@@ -543,27 +543,39 @@ def prompt_ides(lang: str, prefill: list[str]) -> list[str]:
     def_str = ",".join(str(VALID_PROFILES.index(x) + 1) for x in prefill) if prefill else "0"
     print(f"\n{c('36;1', '======================================================================')}")
     if lang == "pl":
-        print(c("36;1", "  WYBÓR DOCELOWYCH ŚRODOWISK IDE (możliwy wybór wielokrotny, np. 1,2,3)"))
+        print(c("36;1", "  WYBÓR DOCELOWYCH ŚRODOWISK IDE ") + c("90", "(wybór wielokrotny, np. 1,2,3)"))
         print(c("36;1", "======================================================================"))
-        print("  [1] JetBrains (IntelliJ IDEA / CLion)")
-        print("  [2] VS Code i klony (VS Code, Cursor, Antigravity, Windsurf, VSCodium)")
-        print("  [3] Zed")
-        print("  [4] GNAT Studio (package Ide w *.gpr)")
-        print("  [a] Wszystkie powyższe")
-        print("  [0] Tylko uniwersalne (.editorconfig, .gitignore, .cz.toml)")
+        print(f"  {c('32;1', '[1]')} JetBrains IDE " + c("90", "(IntelliJ IDEA / CLion)"))
+        print(f"  {c('32;1', '[2]')} VS Code i klony " + c("90", "(VS Code, Cursor, Antigravity, Windsurf, VSCodium)"))
+        print(f"  {c('32;1', '[3]')} Zed")
+        print(f"  {c('32;1', '[4]')} GNAT Studio " + c("90", "(sekcja package Ide w *.gpr)"))
+        print()
+        print(f"  {c('36;1', '[a]')} Wszystkie powyższe")
+        print()
+        print(f"  {c('33', '[0]')} Tylko pliki uniwersalne")
+        print("      " + c("90", "(.editorconfig, .gitignore, .cz.toml — bez folderów .idea, .vscode, .zed)"))
+        print(f"  {c('31', '[q]')} Przerwij instalację AMU Engine")
         q = f"Twój wybór [{def_str}]: "
     else:
-        print(c("36;1", "  SELECT TARGET IDEs (multi-select supported, e.g. 1,2,3)"))
+        print(c("36;1", "  SELECT TARGET IDEs ") + c("90", "(multi-select supported, e.g. 1,2,3)"))
         print(c("36;1", "======================================================================"))
-        print("  [1] JetBrains (IntelliJ IDEA / CLion)")
-        print("  [2] VS Code & forks (VS Code, Cursor, Antigravity, Windsurf, VSCodium)")
-        print("  [3] Zed")
-        print("  [4] GNAT Studio (package Ide in *.gpr)")
-        print("  [a] All of the above")
-        print("  [0] Universal configs only (.editorconfig, .gitignore, .cz.toml)")
+        print(f"  {c('32;1', '[1]')} JetBrains IDE " + c("90", "(IntelliJ IDEA / CLion)"))
+        print(f"  {c('32;1', '[2]')} VS Code & forks " + c("90", "(VS Code, Cursor, Antigravity, Windsurf, VSCodium)"))
+        print(f"  {c('32;1', '[3]')} Zed")
+        print(f"  {c('32;1', '[4]')} GNAT Studio " + c("90", "(package Ide section in *.gpr)"))
+        print()
+        print(f"  {c('36;1', '[a]')} All of the above")
+        print()
+        print(f"  {c('33', '[0]')} Universal files only")
+        print("      " + c("90", "(.editorconfig, .gitignore, .cz.toml — no .idea, .vscode, .zed folders)"))
+        print(f"  {c('31', '[q]')} Abort AMU Engine installation")
         q = f"Your choice [{def_str}]: "
 
     raw = input(c("36;1", q)).strip().lower() or def_str
+    if raw in ("q", "quit", "exit", "abort", "przerwij"):
+        msg = "Instalacja przerwana przez użytkownika." if lang == "pl" else "Installation aborted by user."
+        print("\n" + c("33", msg))
+        raise SystemExit(130)
     if raw in ("0", "none"):
         return []
     if raw in ("a", "all"):
@@ -654,6 +666,7 @@ def main() -> int:
     parser.add_argument("--non-interactive", action="store_true")
     parser.add_argument("--yes", action="store_true")
     parser.add_argument("--skip-plugins", action="store_true")
+    parser.add_argument("--quiet-report", action="store_true")
     args = parser.parse_args()
 
     project_dir = Path(args.project_dir).resolve()
@@ -705,7 +718,8 @@ def main() -> int:
         project_dir, args.lang, args.mode, selected, tools,
         detected_ides, created_files, backups_made, manual_steps,
     )
-    print(f"  {c('32', '==> post-install.txt:')} {rep.relative_to(project_dir)}")
+    if not args.quiet_report:
+        print(f"  {c('32', '==> post-install.txt:')} {rep.relative_to(project_dir)}")
     return 0
 
 

@@ -13,12 +13,12 @@
 
 # MSG
 MSG_INIT_START    := ==> Konfiguracja nowego projektu Ada / Alire...
-MSG_INIT_ALR      := Inicjalizacja skrzynki Alire (alr init --in-place)...
+MSG_INIT_ALR      := Inicjalizacja manifestu Alire (alire.toml)...
 MSG_INIT_DIRS     := Tworzenie architektury katalogów roboczych (src/, data/, tests/, doc/)...
 MSG_INIT_TPL      := Generowanie plików konfiguracyjnych, licencyjnych i dokumentacji...
 MSG_INIT_ADC      := Wdrażanie 4 plików pragm kompilatora GNAT (data/configs/)...
 MSG_INIT_SRC      := Wdrażanie kodu startowego Ada (src/)...
-MSG_INIT_TESTS    := Wdrażanie niezależnej uprzęży testów jednostkowych AUnit (tests/)...
+MSG_INIT_TESTS    := Wdrażanie środowiska testowego AUnit (tests/)...
 MSG_INIT_DONE     := ==> Struktura projektu Ada została pomyślnie przygotowana.
 MSG_GIT_INIT_OK   := ==> Repozytorium Git zainicjalizowane z gałęzią main i hookami.
 # MSG END
@@ -35,7 +35,7 @@ setup-project:
 	PASCAL_SUGG="$$(printf '%s' "$$N" | awk -F_ '{for(i=1;i<=NF;i++) $$i=toupper(substr($$i,1,1)) substr($$i,2)}1' OFS=_)"; \
 	GPR_ID="$(GPR_NAME)"; \
 	if [ -z "$$GPR_ID" ]; then \
-		printf "$(C_CYAN)  Nazwa jednostki Ada / GNAT [%s]: $(C_RESET)" "$$PASCAL_SUGG"; \
+		printf "$(C_CYAN)  Nazwa projektu [%s]: $(C_RESET)" "$$PASCAL_SUGG"; \
 		read -r INPUT_GPR || INPUT_GPR=""; \
 		GPR_ID="$${INPUT_GPR:-$$PASCAL_SUGG}"; \
 	fi; \
@@ -43,14 +43,16 @@ setup-project:
 	printf "$(C_CYAN)  KONFIGURACJA NOWEGO PROJEKTU ADA / ALIRE$(C_RESET)\n"; \
 	printf "$(C_CYAN)======================================================================$(C_RESET)\n"; \
 	printf "  $(C_GRAY)Katalog projektu   :$(C_RESET) %s\n" "$$PWD"; \
-	printf "  $(C_GRAY)Projekt / Skrzynka :$(C_RESET) $(C_GREEN)%s$(C_RESET)  $(C_GRAY)|  Jednostka Ada:$(C_RESET) $(C_GREEN)%s$(C_RESET)\n" "$$N" "$$GPR_ID"; \
+	if [ "$(TYPE)" = "library" ]; then ID_LBL="Identyfikator biblioteki Alire"; else ID_LBL="Identyfikator projektu Alire  "; fi; \
+	printf "  $(C_GRAY)%s :$(C_RESET) $(C_GREEN)%s$(C_RESET)\n" "$$ID_LBL" "$$N"; \
+	printf "  $(C_GRAY)Główny pakiet w kodzie Ada     :$(C_RESET) $(C_GREEN)%s$(C_RESET)\n" "$$GPR_ID"; \
 	printf "$(C_GRAY)----------------------------------------------------------------------$(C_RESET)\n"; \
 	PTYPE="$(TYPE)"; \
 	if [ -z "$$PTYPE" ]; then \
 		printf "$(C_CYAN)  Typ projektu Ada:$(C_RESET)\n"; \
-		printf "    \033[32m[1]\033[0m Program (aplikacja wykonywalna CLI / TUI / GUI)  "; \
+		printf "    \033[32m[1]\033[0m Program (aplikacja wykonywalna: CLI / TUI / GUI)  "; \
 		printf "$(C_GRAY)[domyślny]$(C_RESET)\n"; \
-		printf "    \033[32m[2]\033[0m Biblioteka (Library — statyczna / współdzielona)\n"; \
+		printf "    \033[32m[2]\033[0m Biblioteka (pakiet wielomodułowy) z podprojektem example/\n"; \
 		printf "$(C_CYAN)  Wybór [1]: $(C_RESET)"; \
 		read -r INPUT_TYPE || INPUT_TYPE=""; \
 		case "$$INPUT_TYPE" in \
@@ -106,7 +108,7 @@ setup-project:
 	printf "$(C_BLUE)[1/6] $(MSG_INIT_ALR)$(C_RESET)\n"; \
 	if [ ! -f alire.toml ] && command -v alr >/dev/null 2>&1; then \
 		alr -n init --in-place --no-skel "$$N" >/dev/null 2>&1 || true; \
-		printf "      • Utworzono bazę skrzynki Alire dla projektu '%s' $(C_GREEN)[OK]$(C_RESET)\n\n" "$$N"; \
+		printf "      • Utworzono konfigurację Alire dla projektu '%s' $(C_GREEN)[OK]$(C_RESET)\n\n" "$$N"; \
 	elif [ -f alire.toml ]; then \
 		printf "      • Plik alire.toml już istnieje — pomijam alr init "; \
 		printf "$(C_YELLOW)[istnieje]$(C_RESET)\n\n"; \
@@ -120,12 +122,12 @@ setup-project:
 		data/assets/images data/assets/audio data/assets/fonts \
 		dump-txt/snapshots dump-txt/reports dump-txt/tests dump-txt/backup dump-txt/build; \
 	rm -f "src/$$N.adb"; \
-	printf "      • Katalogi kodu Ada (src/app, configs, core, dbase, driver, example, i18n) "; \
-	printf "$(C_GREEN)[OK]$(C_RESET)\n"; \
-	printf "      • Katalogi danych (data/configs, toml, json, dbase, i18n, text/md, assets) "; \
-	printf "$(C_GREEN)[OK]$(C_RESET)\n"; \
-	printf "      • Katalogi testów, dokumentacji i zrzutów (tests/, doc/, dump-txt/reports/) "; \
-	printf "$(C_GREEN)[OK]$(C_RESET)\n\n"; \
+	printf "      ├── src/\n"; \
+	for d in $(SRC_SUBDIRS); do printf "      │   ├── %s/\n" "$$d"; done; \
+	printf "      ├── data/\n      │   ├── configs/\n      │   ├── toml/\n      │   ├── json/\n      │   ├── dbase/\n      │   ├── i18n/\n      │   ├── text/md/\n      │   └── assets/\n"; \
+	printf "      ├── tests/\n"; \
+	if [ "$$PTYPE" = "library" ]; then printf "      ├── example/\n"; fi; \
+	printf "      ├── doc/\n      └── dump-txt/  $(C_GREEN)[OK]$(C_RESET)\n\n"; \
 	printf "$(C_BLUE)[3/6] $(MSG_INIT_TPL)$(C_RESET)\n"; \
 	for pair in ".editorconfig.tpl .editorconfig" ".clang-format.tpl .clang-format" \
 	            ".cz.toml.tpl .cz.toml" ".gitignore.tpl .gitignore" \
@@ -174,7 +176,7 @@ setup-project:
 		    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
 		    -e "s|@GITHUB_USER@|$$GH_USR|g" -e "s|@GITHUB@|$$GH_URL|g" \
 		    "$$GPR_TPL" > "$$N.gpr"; \
-		printf "      • %-16s — projekt GNAT [%s] (Ada 2022, 3 spacje) $(C_GREEN)[OK]$(C_RESET)\n" "$$N.gpr" "$$PTYPE"; \
+		printf "      • %-16s — projekt GNAT [%s] (Ada 2022 + SPARK) $(C_GREEN)[OK]$(C_RESET)\n" "$$N.gpr" "$$PTYPE"; \
 	fi; \
 	printf "\n$(C_BLUE)[4/6] $(MSG_INIT_ADC)$(C_RESET)\n"; \
 	for adc_pair in "project.adc.tpl $$N.adc" "debug.adc.tpl debug.adc" \
@@ -185,12 +187,12 @@ setup-project:
 		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" \
 		    -e "s|@EMAIL@|$$MAIL|g" -e "s|@GITHUB@|$$GH_URL|g" "$$as" > "$$ad"; \
 	done; \
-	printf "      • data/configs/%s.adc  — bazowe: asercje Check, brak obsolescent, Overflow Minimized $(C_GREEN)[OK]$(C_RESET)\n" "$$N"; \
-	printf "      • data/configs/debug.adc   — debug/validation: Initialize_Scalars, "; \
+	printf "      • data/configs/%-20s — bazowe: asercje Check, brak obsolescent, Overflow Minimized $(C_GREEN)[OK]$(C_RESET)\n" "$$N"; \
+	printf "      • data/configs/debug.adc            — debug/validation: Initialize_Scalars, "; \
 	printf "Debug_Policy Check $(C_GREEN)[OK]$(C_RESET)\n"; \
-	printf "      • data/configs/release.adc — produkcja: wyłączenie pragma Debug (Ignore) "; \
+	printf "      • data/configs/release.adc          — produkcja: wyłączenie pragma Debug (Ignore) "; \
 	printf "$(C_GREEN)[OK]$(C_RESET)\n"; \
-	printf "      • data/configs/spark.adc   — dowody SPARK: Unevaluated_Use_Of_Old (Allow) "; \
+	printf "      • data/configs/spark.adc            — dowody SPARK: Unevaluated_Use_Of_Old (Allow) "; \
 	printf "$(C_GREEN)[OK]$(C_RESET)\n\n"; \
 	MAIN_FILE_NAME="main.adb"; \
 	MAIN_PROC_NAME="Main"; \
@@ -219,14 +221,14 @@ setup-project:
 	fi; \
 	printf "\n$(C_BLUE)[5/6] $(MSG_INIT_SRC)$(C_RESET)\n"; \
 	if [ "$$PTYPE" = "library" ]; then \
-		printf "      • src/main.adb                 — pominięto w trybie biblioteki "; \
+		printf "      • src/main.adb                      — pominięto w trybie biblioteki "; \
 		printf "$(C_YELLOW)[biblioteka]$(C_RESET)\n"; \
 	elif [ -f "$$TDIR/main.adb.tpl" ]; then \
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
 		    -e "s|@MAIN_PROCEDURE@|$$MAIN_PROC_NAME|g" -e "s|@MAIN_FILE@|$$MAIN_FILE_NAME|g" \
 		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
 		    -e "s|@GITHUB@|$$GH_URL|g" "$$TDIR/main.adb.tpl" > "src/$$MAIN_FILE_NAME"; \
-		printf "      • src/%-24s — punkt wejścia (procedure %s) $(C_GREEN)[OK]$(C_RESET)\n" "$$MAIN_FILE_NAME" "$$MAIN_PROC_NAME"; \
+		printf "      • src/%-31s — punkt wejścia (procedure %s) $(C_GREEN)[OK]$(C_RESET)\n" "$$MAIN_FILE_NAME" "$$MAIN_PROC_NAME"; \
 	fi; \
 	if [ -f "$$TDIR/example/example.ads.tpl" ]; then \
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
@@ -235,8 +237,8 @@ setup-project:
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
 		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
 		    -e "s|@GITHUB@|$$GH_URL|g" "$$TDIR/example/example.adb.tpl" > "src/example/$${N}_example.adb"; \
-		printf "      • src/example/%s_example.ads — specyfikacja modułu startowego z SPARK i Pre/Post $(C_GREEN)[OK]$(C_RESET)\n" "$$N"; \
-		printf "      • src/example/%s_example.adb — implementacja startowa modułu $(C_GREEN)[OK]$(C_RESET)\n" "$$N"; \
+		printf "      • src/example/%-21s — specyfikacja modułu startowego z SPARK i Pre/Post $(C_GREEN)[OK]$(C_RESET)\n" "$$N"; \
+		printf "      • src/example/%-21s — implementacja startowa modułu $(C_GREEN)[OK]$(C_RESET)\n" "$$N"; \
 	fi; \
 	printf "\n$(C_BLUE)[6/6] $(MSG_INIT_TESTS)$(C_RESET)\n"; \
 	if [ -d "$$TDIR/tests" ]; then \
@@ -295,10 +297,11 @@ setup-project:
 	printf "release$(C_RESET)\n"; \
 	printf "│   │   └── spark.adc           $(C_GRAY)# Pragmy analizy formalnej SPARK "; \
 	printf "(gnatprove)$(C_RESET)\n"; \
-	printf "│   ├── toml/ json/ dbase/      $(C_GRAY)# Konfiguracje TOML, dane JSON oraz bazy "; \
-	printf "SQL / SQLite$(C_RESET)\n"; \
-	printf "│   ├── i18n/ text/md/          $(C_GRAY)# Słowniki tłumaczeń i teksty Markdown "; \
-	printf "aplikacji$(C_RESET)\n"; \
+	printf "│   ├── toml/                   $(C_GRAY)# Pliki konfiguracyjne TOML$(C_RESET)\n"; \
+	printf "│   ├── json/                   $(C_GRAY)# Dane JSON$(C_RESET)\n"; \
+	printf "│   ├── dbase/                  $(C_GRAY)# Schematy i bazy SQL / SQLite$(C_RESET)\n"; \
+	printf "│   ├── i18n/                   $(C_GRAY)# Słowniki tłumaczeń$(C_RESET)\n"; \
+	printf "│   ├── text/md/                $(C_GRAY)# Teksty Markdown aplikacji$(C_RESET)\n"; \
 	printf "│   └── assets/                 $(C_GRAY)# Zasoby statyczne (images/, audio/, "; \
 	printf "fonts/)$(C_RESET)\n"; \
 	printf "├── $(C_BLUE)doc/$(C_RESET)                        $(C_GRAY)# Dokumentacja "; \
@@ -379,7 +382,10 @@ git-init:
 	fi; \
 	printf "$(C_GREEN)$(MSG_GIT_INIT_OK)$(C_RESET)\n"; \
 	if [ "$${AMU_SKIP_GH_PROMPT:-0}" != "1" ] && command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then \
-		printf "\n$(C_CYAN)Czy chcesz utworzyć zdalne repozytorium na GitHubie (gh repo create via "; \
+		printf "\n$(C_GRAY)----------------------------------------------------------------------$(C_RESET)\n"; \
+		printf "$(C_CYAN)  TWORZENIE REPOZYTORIUM GITHUB$(C_RESET)\n"; \
+		printf "$(C_GRAY)----------------------------------------------------------------------$(C_RESET)\n"; \
+		printf "$(C_CYAN)Czy chcesz utworzyć zdalne repozytorium na GitHubie (gh repo create via "; \
 		printf "SSH)? [t/N]: $(C_RESET)"; \
 		read -r make_gh || make_gh=""; \
 		case "$$make_gh" in \
@@ -464,7 +470,7 @@ new-module:
 	  printf -- "package %s is\n   pragma SPARK_Mode (On);\n   pragma Elaborate_Body;\n\nend %s;\n" "$$PKG_NAME" "$$PKG_NAME"; ) > "$$FILE_BASE.ads"; \
 	( printf -- "package body %s is\n\nend %s;\n" "$$PKG_NAME" "$$PKG_NAME"; ) > "$$FILE_BASE.adb"; \
 	printf "$(C_GREEN)==> Utworzono moduł: %s (%s.ad[sb])$(C_RESET)\n" "$$PKG_NAME" "$$FILE_BASE"; \
-	printf "$(C_YELLOW)Następny krok: make header-ada FILE=%s.ads$(C_RESET)\n" "$$FILE_BASE"
+	printf "\n$(C_YELLOW)Następny krok: make header-ada FILE=%s.ads$(C_RESET)\n" "$$FILE_BASE"
 
 ## new-test: Tworzy nowy szkielet testu jednostkowego AUnit w tests/ (NAME=nazwa)
 new-test:
@@ -499,7 +505,7 @@ new-test:
 	  printf "      return AUnit.Format (\"%s\");\n   end Name;\n\n" "$$PKG"; \
 	  printf "end %s;\n" "$$PKG"; ) > "$$FILE_BASE.adb"; \
 	printf "$(C_GREEN)==> Utworzono przypadek testowy AUnit: %s (%s.ad[sb])$(C_RESET)\n" "$$PKG" "$$FILE_BASE"; \
-	printf "$(C_YELLOW)Następny krok: dodaj 'with %s;' oraz 'Ret.Add_Test (new %s.Test_Case);' w tests/test_runner.adb$(C_RESET)\n" "$$PKG" "$$PKG"
+	printf "\n$(C_YELLOW)Następny krok: dodaj 'with %s;' oraz 'Ret.Add_Test (new %s.Test_Case);' w tests/test_runner.adb$(C_RESET)\n" "$$PKG" "$$PKG"
 
 ## header-ada: Uruchamia generator nagłówków plików Ada (FILE=sciezka)
 header-ada:

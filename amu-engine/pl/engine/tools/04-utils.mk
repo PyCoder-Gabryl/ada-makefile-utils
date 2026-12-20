@@ -66,7 +66,7 @@ doctor:
 	if [ $$MISS -gt 0 ]; then \
 		printf "$(C_YELLOW)==> Liczba brakujących kluczowych narzędzi: %s$(C_RESET)\n" "$$MISS"; \
 	else \
-		printf "$(C_GREEN)==> Wszystkie wymagane narzędzia są skonfigurowane.$(C_RESET)\n"; \
+		printf "$(C_GREEN)==> Wszystkie wymagane narzędzia są skonfigurowane.$(C_RESET)\n\n"; \
 	fi
 
 ## syntax: Szybka kontrola poprawności semantycznej i składniowej (gnatc)
@@ -93,7 +93,7 @@ format:
 	fi
 	@find src tests -type f -name "*.npp" -delete 2>/dev/null || true
 	@printf "$(C_GREEN)==> Formatowanie kodu źródłowego zakończone pomyślnie.$(C_RESET)\n"
-	@printf "$(C_YELLOW)Następny krok: make format-check lub make build$(C_RESET)\n"
+	@printf "\n$(C_YELLOW)Następny krok: make format-check lub make build$(C_RESET)\n"
 
 ## format-check: Weryfikacja formatowania stylu kodu w trybie Read-Only
 format-check:
@@ -112,12 +112,12 @@ check:
 	printf "format-check)...$(C_RESET)\n"
 	@printf "$(C_BLUE)[1/3] Diagnostyka środowiska (doctor)...$(C_RESET)\n"
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 doctor
-	@printf "$(C_BLUE)[2/3] Kontrola semantyki i składni (syntax)...$(C_RESET)\n"
+	@printf "$(C_BLUE)\n[2/3] Kontrola semantyki i składni (syntax)...$(C_RESET)\n"
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 syntax
 	@printf "$(C_BLUE)[3/3] Weryfikacja stylu Read-Only (format-check)...$(C_RESET)\n"
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 format-check
 	@printf "$(C_GREEN)==> Przegląd jakości (make check) zakończony sukcesem.$(C_RESET)\n"
-	@printf "$(C_YELLOW)Następny krok: make build && make test-aunit$(C_RESET)\n"
+	@printf "\n$(C_YELLOW)Następny krok: make build && make test-aunit$(C_RESET)\n"
 
 	$(call check_amu_updates)
 
@@ -184,7 +184,7 @@ bump:
 		sed -i.bak -e 's/^version = .*/version = "'$$NV'"/' .cz.toml && rm -f .cz.toml.bak; \
 	fi; \
 	printf "$(C_GREEN)==> Numer wersji podbity: %s -> %s$(C_RESET)\n" "$$V" "$$NV"; \
-	printf "$(C_YELLOW)Następny krok: git commit -am 'release: Wersja %s' && git tag v%s$(C_RESET)\n" "$$NV" "$$NV"
+	printf "\n$(C_YELLOW)Następny krok: git commit -am 'release: Wersja %s' && git tag v%s$(C_RESET)\n" "$$NV" "$$NV"
 
 
 ## release: Pełne wydanie (verify -> bump -> commit -> tag) o LEVEL=patch|minor|major
@@ -204,6 +204,6 @@ release:
 	git commit -m "release: Wydanie wersji v$$NV"; \
 	git tag -a "v$$NV" -m "Wydanie v$$NV"; \
 	printf "$(C_GREEN)==> Wydanie v%s gotowe!$(C_RESET)\n" "$$NV"; \
-	printf "$(C_YELLOW)Następny krok: git push --follow-tags origin main$(C_RESET)\n"
+	printf "\n$(C_YELLOW)Następny krok: git push --follow-tags origin main$(C_RESET)\n"
 
 .PHONY: doctor syntax format format-check check metrics mt stats-ada stats-data stats todos bump release

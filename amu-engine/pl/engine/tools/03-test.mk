@@ -18,15 +18,15 @@ REPORTS_DIR := $(ACTIVE_REP)
 test-aunit:
 	$(call print_banner,make test-aunit)
 	@if [ ! -f "$(WORK_DIR)/$(TEST_GPR)" ]; then \
-		printf "$(C_RED)Błąd: Brak pliku $(TEST_GPR) — utwórz uprząż testową.$(C_RESET)\n"; exit 1; \
+		printf "$(C_RED)Błąd: Brak pliku $(TEST_GPR) — utwórz środowisko testowe AUnit.$(C_RESET)\n"; exit 1; \
 	fi
 	@printf "$(C_BLUE)==> Kompilacja i uruchomienie testów jednostkowych AUnit...$(C_RESET)\n"
-	@printf "    $(C_GRAY)Uprząż : $(TEST_GPR) -> raport w $(REPORTS_DIR)/aunit.txt$(C_RESET)\n"
+	@printf "    $(C_GRAY)Środowisko testowe (AUnit) : $(TEST_GPR) -> raport w $(REPORTS_DIR)/aunit.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
 	@(cd "$(WORK_DIR)" && alr exec gprbuild -- -p -P $(TEST_GPR) -j0)
 	@bash -o pipefail -c '(cd "$(WORK_DIR)" && $(TEST_RUNNER)) | tee $(REPORTS_DIR)/aunit.txt'
 	@printf "$(C_GREEN)==> Wszystkie testy jednostkowe AUnit zakończone sukcesem.$(C_RESET)\n"
-	@printf "$(C_YELLOW)Następny krok: make prove-l1 (analiza przepływu danych SPARK)$(C_RESET)\n"
+	@printf "\n$(C_YELLOW)Następny krok: make prove-l1 (analiza przepływu danych SPARK)$(C_RESET)\n"
 
 ## test: Uruchamia testy skonfigurowane w manifeście Alire (alr test)
 test:
@@ -46,7 +46,7 @@ prove-l1:
 		--no-subprojects --level=1 -j0 -XSPARK_MODE=On \
 		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l1.txt'
 	@printf "$(C_GREEN)==> SPARK L1: Analiza przepływu danych zakończona pomyślnie.$(C_RESET)\n"
-	@printf "$(C_YELLOW)Następny krok: make prove-l2 (dowód braku błędów wykonania "; \
+	@printf "\n$(C_YELLOW)Następny krok: make prove-l2 (dowód braku błędów wykonania "; \
 	printf "AoRTE)$(C_RESET)\n"
 
 ## prove-l2: SPARK Poziom 2 — dowód braku błędów wykonania (AoRTE, Alias: prove)
@@ -61,7 +61,7 @@ prove-l2 prove:
 		--no-subprojects --level=2 -j0 -XSPARK_MODE=On \
 		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l2.txt'
 	@printf "$(C_GREEN)==> SPARK L2: Brak błędów wykonania udowodniony matematycznie.$(C_RESET)\n"
-	@printf "$(C_YELLOW)Następny krok: make prove-l3 (weryfikacja kontraktów Pre/Post) lub make "; \
+	@printf "\n$(C_YELLOW)Następny krok: make prove-l3 (weryfikacja kontraktów Pre/Post) lub make "; \
 	printf "verify$(C_RESET)\n"
 
 ## prove-l3: SPARK Poziom 3 — weryfikacja kontraktów funkcyjnych Pre/Post

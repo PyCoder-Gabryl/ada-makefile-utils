@@ -22,9 +22,13 @@ C_GRAY   := \033[90m
 
 define print_banner
 	@if [ -z "$$AMU_BANNER_SHOWN" ] && [ -z "$$BANNER_SHOWN" ]; then \
-		printf "$(C_CYAN)╔══════════════════════════════════════════════════════════════════════════════╗\n"; \
-		printf "║       Ada Makefile Utils Framework $(C_GREEN)(AMU Engine)$(C_CYAN)  v%-6s — 2026            ║\n" "$(AMU_VERSION)"; \
-		printf "╚══════════════════════════════════════════════════════════════════════════════╝$(C_RESET)\n"; \
+		if command -v python3 >/dev/null 2>&1; then \
+			python3 -c 'import re,sys; v=sys.argv[1]; txt="Ada Makefile Utils Framework (AMU Engine)  v"+v+"  - 2026"; p=max(0,78-len(txt)); l=p//2; r=p-l; c="\033[36;1m"; g="\033[32;1m"; z="\033[0m"; print(f"{c}╔"+("═"*78)+f"╗\n║{\" "*l}Ada Makefile Utils Framework {g}(AMU Engine){c}  v{v}  - 2026{\" "*r}║\n╚"+("═"*78)+f"╝{z}")' "$(AMU_VERSION)"; \
+		else \
+			printf "$(C_CYAN)================================================================================$(C_RESET)\n"; \
+			printf "$(C_CYAN)  Ada Makefile Utils Framework $(C_GREEN)(AMU Engine)$(C_CYAN)  v%s  - 2026$(C_RESET)\n" "$(AMU_VERSION)"; \
+			printf "$(C_CYAN)================================================================================$(C_RESET)\n"; \
+		fi; \
 		printf "$(C_GREEN)TARGET:$(C_RESET) $(C_BLUE)%s$(C_RESET)\n\n" "$(1)"; \
 		export AMU_BANNER_SHOWN=1; \
 	fi

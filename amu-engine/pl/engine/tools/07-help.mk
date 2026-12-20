@@ -59,7 +59,7 @@ help:
 	@printf "  make dump-full         - Kod src/ + alire.toml + *.gpr + *.adc (COMPACT=1)\n"
 	@printf "  make dump-list / dir   - Własna lista plików / wybrany podkatalog z src/\n"
 	@printf "  make dump-src / ads    - Całe src/ / tylko specyfikacje .ads\n"
-	@printf "  make dump-tests / tree - Uprząż tests/ / drzewo plików projektu\n\n"
+	@printf "  make dump-tests / tree - Testy tests/ / drzewo plików projektu\n\n"
 	@printf "$(C_YELLOW)--- [6] CODZIENNY PRZEPŁYW PRACY Z GIT ---$(C_RESET)\n"
 	@printf "  make git-getsync       - Synchronizacja z GitHubem (pull --rebase)\n"
 	@printf "  make git-branch        - Utworzenie i przełączenie na gałąź roboczą (NAME=x)\n"
