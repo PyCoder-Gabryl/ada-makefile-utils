@@ -66,11 +66,11 @@ setup-project:
 		esac; \
 	fi; \
 	USER_CFG="$$HOME/.amu/user-config.toml"; \
-	DEF_AUTH="$(AUTHOR)"; DEF_MAIL="$(EMAIL)"; DEF_GH="$(GITHUB_USER)"; \
+	DEF_AUTH="$(AUTHOR)"; DEF_MAIL="$(EMAIL)"; DEF_GH="$(GITHUB_USER)"; LIC_VAL="$(LICENSE)"; \
 	if [ -f "$$USER_CFG" ]; then \
 		C_A="$$(grep '^author =' "$$USER_CFG" | cut -d'"' -f2)"; [ -n "$$C_A" ] && DEF_AUTH="$$C_A"; \
 		C_M="$$(grep '^email =' "$$USER_CFG" | cut -d'"' -f2)"; [ -n "$$C_M" ] && DEF_MAIL="$$C_M"; \
-		C_G="$$(grep '^github_user =' "$$USER_CFG" | cut -d'"' -f2)"; [ -n "$$C_G" ] && DEF_GH="$$C_G"; \
+		C_G="$$(grep '^github_user =' "$$USER_CFG" | cut -d'"' -f2)"; [ -n "$$C_G" ] && DEF_GH="$$C_G"; C_L="$$(grep '^license =' "$$USER_CFG" | cut -d'"' -f2)"; [ -n "$$C_L" ] && LIC_VAL="$$C_L"; \
 	fi; \
 	AUTH="$$DEF_AUTH"; \
 	printf "$(C_CYAN)  1. Project author [%s]: $(C_RESET)" "$$AUTH"; \
@@ -142,7 +142,7 @@ setup-project:
 		elif [ -f "$$s" ]; then \
 			sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
 			    -e "s|@YEAR@|$$CURR_YEAR|g" -e "s|@DATE@|$$CURR_DATE|g" \
-			    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
+			    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" -e "s|@LICENSE@|$$LIC_VAL|g" \
 			    -e "s|@GITHUB_USER@|$$GH_USR|g" -e "s|@GITHUB@|$$GH_URL|g" \
 			    "$$s" > "$$d"; \
 			printf "      • %-16s $(C_GREEN)[OK]$(C_RESET)\n" "$$d"; \
@@ -152,14 +152,14 @@ setup-project:
 		if [ "$$PTYPE" = "library" ]; then \
 			sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
 			    -e "s|@YEAR@|$$CURR_YEAR|g" -e "s|@DATE@|$$CURR_DATE|g" \
-			    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
+			    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" -e "s|@LICENSE@|$$LIC_VAL|g" \
 			    -e "s|@GITHUB_USER@|$$GH_USR|g" -e "s|@GITHUB@|$$GH_URL|g" -e "s|@MACOS_TARGET@|$$MAC_TGT|g" \
 			    "$$TDIR/alire.toml.tpl" | grep -v '^executables = ' > alire.toml; \
 			printf "      • %-16s — Alire manifest (library mode, no executables) $(C_GREEN)[OK]$(C_RESET)\n" "alire.toml"; \
 		else \
 			sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
 			    -e "s|@YEAR@|$$CURR_YEAR|g" -e "s|@DATE@|$$CURR_DATE|g" \
-			    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
+			    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" -e "s|@LICENSE@|$$LIC_VAL|g" \
 			    -e "s|@GITHUB_USER@|$$GH_USR|g" -e "s|@GITHUB@|$$GH_URL|g" -e "s|@MACOS_TARGET@|$$MAC_TGT|g" \
 			    "$$TDIR/alire.toml.tpl" > alire.toml; \
 			printf "      • %-16s — Alire manifest (ada_toml, aunit, gnatprove, gnatcov) $(C_GREEN)[OK]$(C_RESET)\n" "alire.toml"; \
@@ -172,7 +172,7 @@ setup-project:
 	if [ -f "$$GPR_TPL" ]; then \
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
 		    -e "s|@YEAR@|$$CURR_YEAR|g" -e "s|@DATE@|$$CURR_DATE|g" \
-		    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
+		    -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" -e "s|@LICENSE@|$$LIC_VAL|g" \
 		    -e "s|@GITHUB_USER@|$$GH_USR|g" -e "s|@GITHUB@|$$GH_URL|g" \
 		    "$$GPR_TPL" > "$$N.gpr"; \
 		printf "      • %-16s — GNAT project [%s] (Ada 2022 + SPARK) $(C_GREEN)[OK]$(C_RESET)\n" "$$N.gpr" "$$PTYPE"; \
@@ -184,7 +184,7 @@ setup-project:
 		ad="data/configs/$$(printf '%s' "$$adc_pair" | cut -d' ' -f2)"; \
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
 		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" \
-		    -e "s|@EMAIL@|$$MAIL|g" -e "s|@GITHUB@|$$GH_URL|g" "$$as" > "$$ad"; \
+		    -e "s|@EMAIL@|$$MAIL|g" -e "s|@LICENSE@|$$LIC_VAL|g" -e "s|@GITHUB@|$$GH_URL|g" "$$as" > "$$ad"; \
 	done; \
 	printf "      • data/configs/%-20s — base: assertions Check, no obsolescent, Overflow Minimized $(C_GREEN)[OK]$(C_RESET)\n" "$$N"; \
 	printf "      • data/configs/debug.adc            — debug/validation: Initialize_Scalars, "; \
@@ -224,16 +224,16 @@ setup-project:
 	elif [ -f "$$TDIR/main.adb.tpl" ]; then \
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
 		    -e "s|@MAIN_PROCEDURE@|$$MAIN_PROC_NAME|g" -e "s|@MAIN_FILE@|$$MAIN_FILE_NAME|g" \
-		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
+		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" -e "s|@LICENSE@|$$LIC_VAL|g" \
 		    -e "s|@GITHUB@|$$GH_URL|g" "$$TDIR/main.adb.tpl" > "src/$$MAIN_FILE_NAME"; \
 		printf "      • src/%-31s — application entry point (procedure %s) $(C_GREEN)[OK]$(C_RESET)\n" "$$MAIN_FILE_NAME" "$$MAIN_PROC_NAME"; \
 	fi; \
 	if [ -f "$$TDIR/example/example.ads.tpl" ]; then \
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
-		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
+		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" -e "s|@LICENSE@|$$LIC_VAL|g" \
 		    -e "s|@GITHUB@|$$GH_URL|g" "$$TDIR/example/example.ads.tpl" > "src/example/$${N}_example.ads"; \
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
-		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
+		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" -e "s|@LICENSE@|$$LIC_VAL|g" \
 		    -e "s|@GITHUB@|$$GH_URL|g" "$$TDIR/example/example.adb.tpl" > "src/example/$${N}_example.adb"; \
 		printf "      • src/example/%-21s — starter spec with SPARK & Pre/Post $(C_GREEN)[OK]$(C_RESET)\n" "$$N"; \
 		printf "      • src/example/%-21s — starter module implementation $(C_GREEN)[OK]$(C_RESET)\n" "$$N"; \
@@ -244,7 +244,7 @@ setup-project:
 			[ -f "$$ts" ] || continue; \
 			td="tests/$$(basename "$$ts" .tpl)"; \
 			sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
-			    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" \
+			    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" -e "s|@LICENSE@|$$LIC_VAL|g" \
 			    -e "s|@GITHUB_USER@|$$GH_USR|g" -e "s|@GITHUB@|$$GH_URL|g" \
 			    "$$ts" > "$$td"; \
 			printf "      • %-25s $(C_GREEN)[OK]$(C_RESET)\n" "$$td"; \
@@ -254,7 +254,7 @@ setup-project:
 		mkdir -p .github/workflows; \
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
 		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" \
-		    -e "s|@EMAIL@|$$MAIL|g" -e "s|@GITHUB@|$$GH_URL|g" \
+		    -e "s|@EMAIL@|$$MAIL|g" -e "s|@LICENSE@|$$LIC_VAL|g" -e "s|@GITHUB@|$$GH_URL|g" \
 		    "$$IDIR/github/ci.yml.tpl" > .github/workflows/ci.yml; \
 		printf "      • %-25s $(C_GREEN)[OK]$(C_RESET)\n" ".github/workflows/ci.yml"; \
 	fi; \

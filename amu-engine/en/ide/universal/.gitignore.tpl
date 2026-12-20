@@ -27,6 +27,7 @@
 obj/
 bin/
 lib/
+build/
 dist/
 
 #  AUnit test harness objects and binaries

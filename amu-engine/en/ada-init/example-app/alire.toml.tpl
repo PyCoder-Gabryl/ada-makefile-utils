@@ -8,7 +8,7 @@
 #  DESCRIPTION:      Alire manifest for @PROJECT@.
 #                    Manages dependencies (ada_toml, aunit, gnatprove, gnatcov) and OS env.
 #  -----------------------------------------------------------------------------
-#  PATH:             alire.toml
+#  PATH:             example/alire.toml
 #  CREATED:          @DATE@
 #  =============================================================================
 

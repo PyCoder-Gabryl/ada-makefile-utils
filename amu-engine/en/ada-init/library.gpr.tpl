@@ -16,12 +16,15 @@ with "ada_toml";
 
 library project @PROJECT@ is
 
+   --  EDUCATION: external() reads environment variables (Alire / -X flags).
    type Host_OS_Type is ("macos", "windows", "linux", "bsd", "others");
    Host_OS : Host_OS_Type := external ("ALIRE_HOST_OS", "others");
 
+   --  EDUCATION: Mode switch (debug: -O0/assertions, release: -O2/-gnatwe).
    type Build_Mode_Type is ("debug", "release", "validation");
    Build_Mode : Build_Mode_Type := external ("BUILD_MODE", "debug");
 
+   --  EDUCATION: Scenario variable for gnatprove formal verification.
    type SPARK_Mode_Type is ("Off", "On");
    SPARK_Mode : SPARK_Mode_Type := external ("SPARK_MODE", "Off");
 
@@ -54,6 +57,7 @@ library project @PROJECT@ is
             null;
       end case;
 
+      --  EDUCATION: Strict compiler switches (Ada 2022, UTF-8, validity checks).
       Base_Switches :=
         ("-gnat2022",
          "-gnatec=" & Config_Dir & "@PROJECT_LOWER@.adc",
@@ -68,6 +72,7 @@ library project @PROJECT@ is
          "-fdata-sections",
          "-fno-strict-aliasing");
 
+      --  EDUCATION: 3-space style discipline, no tabs, 120-column line limit.
       Style_Switches :=
         ("-gnaty3",
          "-gnatya",
@@ -98,18 +103,21 @@ library project @PROJECT@ is
 
    end Compiler;
 
+   --  EDUCATION: Parallel library compilation settings.
    package Builder is
       for Global_Compilation_Switches ("Ada") use
         ("-fno-strict-aliasing", "-gnatwW");
       for Switches ("Ada") use ("-j0", "-k", "-s", "-m", "-gnatQ");
    end Builder;
 
+   --  EDUCATION: gnatpp formatting rules (3 spaces, MixedCase, UTF-8).
    package Pretty_Printer is
       for Switches ("Ada") use
         ("-i3", "-W8", "-M120", "-cl3", "-nD", "-c3",
          "-A1", "-A2", "-A3", "-A4", "-kL", "-aM", "-pM", "-rnb");
    end Pretty_Printer;
 
+   --  EDUCATION: SPARK prover configuration (Z3/CVC5).
    package Prove is
       Prove_Switches :=
         ("--report=all", "-j0", "--prover=z3,cvc5",
@@ -146,6 +154,7 @@ library project @PROJECT@ is
       for Switches use ("-d");
    end Gnatls;
 
+   --  EDUCATION: Git integration, docs path, and debugger (lldb/gdb).
    package Ide is
       for VCS_Kind use "git";
       for Documentation_Dir use "doc";
@@ -157,6 +166,11 @@ library project @PROJECT@ is
 
       for Default_Switches ("gnatls") use ("-d");
    end Ide;
+
+   --  Source directory hint for Ada Language Server (ALS).
+   package Language_Server is
+      for Runtime_Source_Dir ("Ada") use "src";
+   end Language_Server;
 
    package Install is
       for Artifacts (".") use ("data");

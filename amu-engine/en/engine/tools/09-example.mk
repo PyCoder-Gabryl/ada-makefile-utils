@@ -28,18 +28,18 @@ init-example:
 	MAC_TGT="26.0"; \
 	[ "$$(uname -s)" = "Darwin" ] && MAC_MAJ="$$(sw_vers -productVersion 2>/dev/null | cut -d. -f1)" && [ -n "$$MAC_MAJ" ] && MAC_TGT="$$MAC_MAJ.0"; \
 	CUR_D="$$(date +%Y-%m-%d)"; CUR_Y="$$(date +%Y)"; \
-	AUTH="$(AUTHOR)"; MAIL="$(EMAIL)"; GH_USR="$(GITHUB_USER)"; GH_URL="$(GITHUB_URL)"; \
+	AUTH="$(AUTHOR)"; MAIL="$(EMAIL)"; GH_USR="$(GITHUB_USER)"; LIC_VAL="$(LICENSE)"; GH_URL="$(GITHUB_URL)"; \
 	USER_CFG="$$HOME/.amu/user-config.toml"; \
 	if [ -f "$$USER_CFG" ]; then \
 		CA="$$(grep '^author =' "$$USER_CFG" | cut -d'"' -f2)"; [ -n "$$CA" ] && AUTH="$$CA"; \
 		CM="$$(grep '^email =' "$$USER_CFG" | cut -d'"' -f2)"; [ -n "$$CM" ] && MAIL="$$CM"; \
-		CG="$$(grep '^github_user =' "$$USER_CFG" | cut -d'"' -f2)"; [ -n "$$CG" ] && GH_USR="$$CG"; \
+		CG="$$(grep '^github_user =' "$$USER_CFG" | cut -d'"' -f2)"; [ -n "$$CG" ] && GH_USR="$$CG"; CL="$$(grep '^license =' "$$USER_CFG" | cut -d'"' -f2)"; [ -n "$$CL" ] && LIC_VAL="$$CL"; \
 		GH_URL="https://github.com/$$GH_USR"; \
 	fi; \
 	mkdir -p example/src/app example/tests example/data/configs; \
 	_sub() { sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
 		-e "s|@YEAR@|$$CUR_Y|g" -e "s|@DATE@|$$CUR_D|g" -e "s|@AUTHOR@|$$AUTH|g" \
-		-e "s|@EMAIL@|$$MAIL|g" -e "s|@GITHUB_USER@|$$GH_USR|g" -e "s|@GITHUB@|$$GH_URL|g" \
+		-e "s|@EMAIL@|$$MAIL|g" -e "s|@LICENSE@|$$LIC_VAL|g" -e "s|@GITHUB_USER@|$$GH_USR|g" -e "s|@GITHUB@|$$GH_URL|g" \
 		-e "s|@MACOS_TARGET@|$$MAC_TGT|g" "$$1" > "$$2"; }; \
 	_sub "$$TROOT/example-app/alire.toml.tpl" example/alire.toml; \
 	_sub "$$TROOT/example-app/example.gpr.tpl" "example/$${N}_example.gpr"; \

@@ -1,3 +1,17 @@
+--  ============================================================================
+--  PROJECT:          @PROJECT@
+--  AUTHOR:           @AUTHOR@
+--  EMAIL:            @EMAIL@
+--  GITHUB:           @GITHUB@
+--  LICENSE:          @LICENSE@
+--  ----------------------------------------------------------------------------
+--  DESCRIPTION:      Specification of @PROJECT@_Example starter package.
+--                    Zawiera kontrakt SPARK Pre/Post i prezentację pakietu.
+--  ----------------------------------------------------------------------------
+--  PATH:             src/example/@PROJECT_LOWER@_example.ads
+--  CREATED:          @DATE@
+--  ============================================================================
+
 package @PROJECT@_Example is
    pragma SPARK_Mode (On);
 

@@ -8,7 +8,7 @@
 --  DESCRIPTION:      Main GNAT project file (GPRbuild) for @PROJECT@.
 --                    Manages Ada 2022 build modes, 3-space style, SPARK, and OS linker.
 --  ----------------------------------------------------------------------------
---  PATH:             @PROJECT_LOWER@.gpr
+--  PATH:             example/@PROJECT_LOWER@_example.gpr
 --  CREATED:          @DATE@
 --  ============================================================================
 
@@ -21,12 +21,15 @@ project @PROJECT@_Example is
    --  ENVIRONMENT VARIABLES AND BUILD MODES
    --  =========================================================================
 
+   --  EDUCATION: external() reads environment variables (Alire / -X flags).
    type Host_OS_Type is ("macos", "windows", "linux", "bsd", "others");
    Host_OS : Host_OS_Type := external ("ALIRE_HOST_OS", "others");
 
+   --  EDUCATION: Mode switch (debug: -O0/assertions, release: -O2/-gnatwe).
    type Build_Mode_Type is ("debug", "release", "validation");
    Build_Mode : Build_Mode_Type := external ("BUILD_MODE", "debug");
 
+   --  EDUCATION: Scenario variable for gnatprove formal verification.
    type SPARK_Mode_Type is ("Off", "On");
    SPARK_Mode : SPARK_Mode_Type := external ("SPARK_MODE", "Off");
 
@@ -61,6 +64,7 @@ project @PROJECT@_Example is
             null;
       end case;
 
+      --  EDUCATION: Strict compiler switches (Ada 2022, UTF-8, validity checks).
       Base_Switches :=
         ("-gnat2022",
          "-gnatec=" & Config_Dir & "@PROJECT_LOWER@_example.adc",
@@ -75,6 +79,7 @@ project @PROJECT@_Example is
          "-fdata-sections",
          "-fno-strict-aliasing");
 
+      --  EDUCATION: 3-space style discipline, no tabs, 120-column line limit.
       Style_Switches :=
         ("-gnaty3",
          "-gnatya",
@@ -145,8 +150,10 @@ project @PROJECT@_Example is
    --  =========================================================================
 
    package Linker is
+      --  EDUCATION: Memory map generation when passing --create-map-file.
       case Host_OS is
          when "macos" =>
+            for Map_File_Option use "-Wl,-map,@PROJECT_LOWER@_example.map";
             for Switches ("Ada") use (
                "-g",
                "-Wl,-dead_strip",
@@ -154,6 +161,7 @@ project @PROJECT@_Example is
                "-lpthread"
             );
          when "linux" | "windows" =>
+            for Map_File_Option use "-Wl,-Map=@PROJECT_LOWER@_example.map";
             for Switches ("Ada") use (
                "-Wl,--gc-sections",
                "-Wl,--as-needed",
@@ -273,6 +281,11 @@ project @PROJECT@_Example is
    --  =========================================================================
    --  INSTALL PACKAGE (gprinstall artifact distribution)
    --  =========================================================================
+
+   --  Source directory hint for Ada Language Server (ALS).
+   package Language_Server is
+      for Runtime_Source_Dir ("Ada") use "src";
+   end Language_Server;
 
    package Install is
       for Artifacts (".") use ("data");

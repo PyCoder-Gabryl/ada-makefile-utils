@@ -8,7 +8,7 @@
 #  DESCRIPTION:      Manifest projektu Alire dla @PROJECT@.
 #                    Zarządza zależnościami (ada_toml, aunit, gnatprove, gnatcov) i OS.
 #  -----------------------------------------------------------------------------
-#  PATH:             alire.toml
+#  PATH:             example/alire.toml
 #  CREATED:          @DATE@
 #  =============================================================================
 

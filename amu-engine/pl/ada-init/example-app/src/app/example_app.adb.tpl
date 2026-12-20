@@ -1,3 +1,16 @@
+--  ============================================================================
+--  PROJECT:          @PROJECT@_Example
+--  AUTHOR:           @AUTHOR@
+--  EMAIL:            @EMAIL@
+--  GITHUB:           @GITHUB@
+--  LICENSE:          @LICENSE@
+--  ----------------------------------------------------------------------------
+--  DESCRIPTION:      Implementacja wywołania biblioteki z example/.
+--  ----------------------------------------------------------------------------
+--  PATH:             example/src/app/example_app.adb
+--  CREATED:          @DATE@
+--  ============================================================================
+
 with Ada.Text_IO;
 with @PROJECT@_Example;
 

@@ -1,3 +1,16 @@
+--  ============================================================================
+--  PROJECT:          @PROJECT@_Example
+--  AUTHOR:           @AUTHOR@
+--  EMAIL:            @EMAIL@
+--  GITHUB:           @GITHUB@
+--  LICENSE:          @LICENSE@
+--  ----------------------------------------------------------------------------
+--  DESCRIPTION:      Integration test body for example/.
+--  ----------------------------------------------------------------------------
+--  PATH:             example/tests/test_sample.adb
+--  CREATED:          @DATE@
+--  ============================================================================
+
 with AUnit.Assertions;
 with @PROJECT@_Example;
 

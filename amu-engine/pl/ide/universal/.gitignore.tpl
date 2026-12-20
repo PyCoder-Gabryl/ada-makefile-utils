@@ -27,6 +27,7 @@
 obj/
 bin/
 lib/
+build/
 dist/
 
 #  Obiekty i binaria uprzęży testowej AUnit
