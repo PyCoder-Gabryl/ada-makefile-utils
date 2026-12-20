@@ -3,14 +3,14 @@
 # Roadmapa rozwoju — Ada Makefile Utils Framework (AMU Builder)
 
 <p align="center">
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.0.0-brightgreen.svg?style=for-the-badge" alt="Version 3.0.0"></a>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.0.1-brightgreen.svg?style=for-the-badge" alt="Version 3.0.0"></a>
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a><br>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
 
-> Dokument zawiera wyłącznie **planowane prace i otwarte kierunki rozwoju** po wydaniu `v3.0.0`.
-> Historia zrealizowanych kamieni milowych (`v1.0.0` – `v3.0.0`) znajduje się w katalogu [`CHANGELOG/`](CHANGELOG/).
+> Dokument zawiera wyłącznie **planowane prace i otwarte kierunki rozwoju** po wydaniu `v3.0.1`.
+> Historia zrealizowanych kamieni milowych (`v1.0.0` – `v3.0.1`) znajduje się w katalogu [`CHANGELOG/`](CHANGELOG/).
 
 ---
 
@@ -54,7 +54,7 @@
 
 | Atrybut | Szczegóły |
 | :--- | :--- |
-| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.0.0` |
+| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.0.1` |
 | **Autor** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

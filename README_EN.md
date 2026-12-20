@@ -21,7 +21,7 @@ CREATED:          2026-12-14
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a><br>
   <a href="https://alire.ada.dev/"><img src="https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge" alt="Alire"></a>
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.0.0-brightgreen.svg?style=for-the-badge" alt="Version 2.4.0"></a><br>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.0.1-brightgreen.svg?style=for-the-badge" alt="Version 2.4.0"></a><br>
   <a href="#-requirements--platforms"><img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux_(Win_WIP)-lightgrey.svg?style=for-the-badge" alt="Platform"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
@@ -368,6 +368,7 @@ AMU teaches good engineering habits through built-in workflow guides:
 | `make new-module` | Generates `.ads`/`.adb` pair with SPARK (`NAME=name [DIR=core]`) |
 | `make new-test` | Generates AUnit test skeleton in `tests/test_name.ad[sb]` (`NAME=name`) |
 | `make ide-setup` | Configures IDE profiles (JetBrains, VS Code/forks, Zed, GNAT Studio), plugins, and `post-install.txt` |
+| `make update-headers` | Updates project author/email/GitHub/license (skips `amu/` and IDE) |
 | `make header-ada` | Prepends standard 80-col project header to file (`FILE=path`) |
 | `make git-reset` | Removes `.git` and resets version to 0.1.0 (`CONFIRM=1`) |
 
@@ -418,6 +419,7 @@ AMU teaches good engineering habits through built-in workflow guides:
 ### 🔹 [05-git] Daily Git Workflow
 | Command | Description |
 |:---|:---|
+| `make git-fetch` | Previews new GitHub commits (read-only) |
 | `make git-getsync` | Safe sync with GitHub on current branch (`pull --rebase`) |
 | `make git-branch` | Creates and switches to a new working branch (`NAME=branch`) |
 | `make git-push-inprogress` | Emergency WIP push skipping hooks (`--no-verify`; **blocked on main**) |
@@ -512,7 +514,7 @@ make dump-full COMPACT=1
 
 | Attribute | Details |
 | :--- | :--- |
-| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.0.0` |
+| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.0.1` |
 | **Author** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

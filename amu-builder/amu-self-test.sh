@@ -124,6 +124,10 @@ INPUT
         AMU_BANNER_SHOWN=1 make --no-print-directory doctor >/dev/null || exit 1
         AMU_BANNER_SHOWN=1 make --no-print-directory amu-doctor >/dev/null || exit 1
         AMU_BANNER_SHOWN=1 make --no-print-directory amu-info >/dev/null || exit 1
+        python3 -B amu/scripts/update-project-meta.py --project-dir "$pdir" --author "New Author" --license "MIT" --non-interactive >/dev/null || exit 1
+        grep -q 'licenses = "MIT"' "$pdir/alire.toml" || exit 1
+        grep -q "AMU Engine" "$pdir/amu/tools/00-core.mk" || exit 1
+
         AMU_IDE_SKIP_PLUGINS=1 AMU_NO_SAVE_PREF=1 AMU_BANNER_SHOWN=1 make --no-print-directory ide-setup IDE=jetbrains,vscode,zed AUTO=1 >/dev/null || exit 1
         if [[ "$prof" == "program" ]]; then
             h_all="$(AMU_BANNER_SHOWN=1 make --no-print-directory help-all)"

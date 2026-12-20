@@ -85,3 +85,15 @@ Standard **SemVer** zapisujemy w formacie **`MAJOR.MINOR.PATCH`** (np. `0.1.0`).
 * **`Option + F12`** — otwórz / zamknij wbudowany terminal.
 * **`Cmd + Shift + O`** — szybkie otwieranie dowolnego pliku (w tym ukrytych).
 * **`Cmd + Shift + K`** — wyślij commity na zdalne repozytorium (*Push*).
+
+---
+
+## 5. 7 nawyków pracy z Git (Terminal + IntelliJ IDEA / CLion)
+
+1. **Atomowe commity (`git add -p`):** wybierasz pojedyncze fragmenty zmian (w IDEA: `Cmd + K` -> checkboxy w podglądzie diffu).
+2. **Szukanie regresji (`git bisect`):** szybko wskazuje winny commit (w IDEA: zakładka Git `Cmd + 9` + terminal `Opt + F12`).
+3. **Bezpieczne cofanie (`restore` / `reset` / `revert`):** plik roboczy `git restore <plik>` (`Cmd + Opt + Z`); lokalny commit `git reset --soft HEAD~1`; wysłany commit `git revert <hash>`.
+4. **Siatka bezpieczeństwa (`git reflog`):** odzyskiwanie commitów po błędnym `reset`/`rebase`.
+5. **Porządkowanie historii (`git rebase -i HEAD~n`):** łączenie brudnych commitów WIP (w IDEA: `Cmd + 9` -> *Interactively Rebase from Here*).
+6. **Świadome pobieranie (`make git-fetch`):** najpierw podgląd nowych commitów z GitHuba bez zmian w plikach, potem `make git-getsync`.
+7. **Szybkie śledztwo (`git blame`, `git log --grep`):** w IDEA prawy klik na numerach linii -> *Annotate with Git Blame*.

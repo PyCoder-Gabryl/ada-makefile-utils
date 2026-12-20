@@ -22,7 +22,8 @@ doctor:
 	@MISS=0; \
 	for t in alr git gh python3 fzf zip; do \
 		if command -v $$t >/dev/null 2>&1; then \
-			printf "  $(C_GREEN)[OK]  $(C_RESET) %-12s %s\n" "$$t" "$$(command -v $$t)"; \
+			_v="$$($$t --version 2>&1 | head -n 1 | cut -c1-26)"; \
+			printf "  $(C_GREEN)[OK]  $(C_RESET) %-11s %-26s $(C_GRAY)%s$(C_RESET)\n" "$$t" "$$_v" "$$(command -v $$t)"; \
 		else \
 			printf "  $(C_YELLOW)[MISS]$(C_RESET) %-12s (optional or recommended)\n" "$$t"; \
 		fi; \

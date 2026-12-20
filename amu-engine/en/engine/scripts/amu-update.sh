@@ -77,7 +77,8 @@ trap cleanup EXIT
 if [[ -n "$SRC_OVERRIDE" && -d "$SRC_OVERRIDE" ]]; then
     cp -Rf "$SRC_OVERRIDE"/* "$TEMP_WORK_DIR/"
 else
-    if ! git clone --depth=1 https://github.com/PyCoder-Gabryl/ada-makefile-utils.git "$TEMP_WORK_DIR/repo" >/dev/null 2>&1; then
+    if ! (GIT_TERMINAL_PROMPT=0 git clone --depth=1 git@github.com:PyCoder-Gabryl/ada-makefile-utils.git "$TEMP_WORK_DIR/repo" >/dev/null 2>&1 || \
+       GIT_TERMINAL_PROMPT=0 git clone --depth=1 https://github.com/PyCoder-Gabryl/ada-makefile-utils.git "$TEMP_WORK_DIR/repo" >/dev/null 2>&1); then
         printf "\033[31mERROR: Failed to fetch update from GitHub. Check network.\033[0m\n" >&2
         exit 1
     fi

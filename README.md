@@ -21,7 +21,7 @@ CREATED:          2026-12-14
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a><br>
   <a href="https://alire.ada.dev/"><img src="https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge" alt="Alire"></a>
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.0.0-brightgreen.svg?style=for-the-badge" alt="Version 2.4.0"></a><br>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.0.1-brightgreen.svg?style=for-the-badge" alt="Version 2.4.0"></a><br>
   <a href="#-wymagania-i-platformy"><img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux_(Win_WIP)-lightgrey.svg?style=for-the-badge" alt="Platform"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
@@ -368,6 +368,7 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 | `make new-module` | Generuje parę plików `.ads`/`.adb` ze SPARK (`NAME=nazwa [DIR=core]`) |
 | `make new-test` | Generuje szkielet testu AUnit w `tests/test_nazwa.ad[sb]` (`NAME=nazwa`) |
 | `make ide-setup` | Konfiguruje profile IDE (JetBrains, VS Code/klony, Zed, GNAT Studio), wtyczki i `post-install.txt` |
+| `make update-headers` | Aktualizuje autora/e-mail/GitHub/licencję projektu (pomija `amu/` i IDE) |
 | `make header-ada` | Dodaje standardowy 80-znakowy nagłówek do pliku (`FILE=sciezka`) |
 | `make git-reset` | Awaryjnie usuwa repozytorium `.git` i cofa wersję do 0.1.0 (`CONFIRM=1`) |
 
@@ -418,6 +419,7 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 ### 🔹 [05-git] Codzienny przepływ pracy z Git
 | Polecenie | Opis |
 |:---|:---|
+| `make git-fetch` | Podgląd nowych commitów na GitHubie (bez zmian w plikach) |
 | `make git-getsync` | Bezpieczna synchronizacja z GitHubem na gałęzi roboczej (`pull --rebase`) |
 | `make git-branch` | Utworzenie nowej gałęzi roboczej i przełączenie na nią (`NAME=nazwa`) |
 | `make git-push-inprogress` | Awaryjne wypchnięcie WIP z pominięciem testów (`--no-verify`; **zablokowane na main**) |
@@ -512,7 +514,7 @@ make dump-full COMPACT=1
 
 | Atrybut | Szczegóły |
 | :--- | :--- |
-| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.0.0` |
+| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.0.1` |
 | **Autor** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

@@ -1,0 +1,22 @@
+================================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.0.1
+  Data wydania: 2026-12-20
+================================================================================
+
+[style] Poprawki UX, ramek i terminologii (PL/EN):
+  • Dynamicznie wyrównywane ramki UTF-8 (00-core.mk, amu-install.sh).
+  • Wyrównane kolumny w amu-clone.sh, brak '/' po ROADMAP.md, inteligentne cd.
+  • Odświeżone menu IDE: kolory, [q] Przerwij, dwuliniowe [0], brak przedwczesnego
+    komunikatu post-install.txt, plan [1/4]..[4/4] i osobna sekcja projektu Ada.
+  • Pionowe drzewko katalogów src/, data/, example/ w kroku [2/6] oraz
+    ujednolicona terminologia: Środowisko testowe (AUnit), Identyfikator
+    projektu/biblioteki Alire, Główny pakiet w kodzie Ada, (Ada 2022 + SPARK).
+  • Zapis przebiegu i weryfikacji startowej do dump-txt/reports/install.log.
+  • Wyrównanie prefiksów [EXAMPLE] / [PAKIET] i odstępów wyjścia.
+
+[add] Nowe narzędzia i konfiguracja:
+  • Domyślna licencja SPDX (Apache-2.0) w 'amu config' (~/.amu/user-config.toml).
+  • Cel 'make update-headers' (update-project-meta.py) — bezpieczna aktualizacja
+    metadanych projektu Ada (pomija amu/ i konfiguracje edytorów).
+  • Cel 'make git-fetch' oraz ściągawka 7 nawyków Git w commit.md (IDEA/CLion).
+  • Wyświetlanie wersji narzędzi obok ścieżki w 'make doctor'.

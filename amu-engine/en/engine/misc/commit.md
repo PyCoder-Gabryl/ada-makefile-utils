@@ -83,3 +83,15 @@ Versioning (SemVer)**.
 * **`Option + F12`** — toggle built-in terminal.
 * **`Cmd + Shift + O`** — open any file quickly (including hidden files).
 * **`Cmd + Shift + K`** — push commits and tags to remote repository.
+
+---
+
+## 5. 7 Essential Git Habits (Terminal + IntelliJ IDEA / CLion)
+
+1. **Atomic commits (`git add -p`):** stage individual hunks (IDEA: `Cmd + K` -> checkboxes in diff preview).
+2. **Finding regressions (`git bisect`):** locates the breaking commit quickly (IDEA: Git tab `Cmd + 9` + terminal `Opt + F12`).
+3. **Safe undo (`restore` / `reset` / `revert`):** working file `git restore <file>` (`Cmd + Opt + Z`); local commit `git reset --soft HEAD~1`; pushed commit `git revert <hash>`.
+4. **Safety net (`git reflog`):** recover commits after mistaken `reset`/`rebase`.
+5. **History cleanup (`git rebase -i HEAD~n`):** squash WIP commits (IDEA: `Cmd + 9` -> *Interactively Rebase from Here*).
+6. **Conscious fetching (`make git-fetch`):** preview new GitHub commits without touching local files, then run `make git-getsync`.
+7. **Quick investigation (`git blame`, `git log --grep`):** in IDEA right-click gutter -> *Annotate with Git Blame*.
