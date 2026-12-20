@@ -124,6 +124,13 @@ INPUT
         AMU_BANNER_SHOWN=1 make --no-print-directory doctor >/dev/null || exit 1
         AMU_BANNER_SHOWN=1 make --no-print-directory amu-doctor >/dev/null || exit 1
         AMU_BANNER_SHOWN=1 make --no-print-directory amu-info >/dev/null || exit 1
+        AMU_BANNER_SHOWN=1 make --no-print-directory stats >/dev/null || exit 1
+        AMU_BANNER_SHOWN=1 make --no-print-directory dump-src-data >/dev/null || exit 1
+        if command -v zip >/dev/null 2>&1; then
+            AMU_BANNER_SHOWN=1 make --no-print-directory package >/dev/null || exit 1
+            ls dist/*.zip >/dev/null 2>&1 || exit 1
+        fi
+
         python3 -B amu/scripts/update-project-meta.py --project-dir "$pdir" --author "New Author" --license "MIT" --non-interactive >/dev/null || exit 1
         grep -q 'licenses = "MIT"' "$pdir/alire.toml" || exit 1
         grep -q "AMU Engine" "$pdir/amu/tools/00-core.mk" || exit 1

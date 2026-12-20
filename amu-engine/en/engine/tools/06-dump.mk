@@ -202,6 +202,20 @@ dump-dir:
 	done; \
 	$(call print_dump_stats,$$OUT)
 
+## dump-src-data: Łączony zrzut kodu src/ oraz zasobów/konfiguracji data/
+dump-src-data:
+	$(call print_banner,make dump-src-data)
+	@mkdir -p $(DUMP_CODE_DIR); OUT="$(DUMP_CODE_DIR)/src-data.txt"; rm -f "$$OUT"; \
+	find $(WORK_DIR)/src -type f \( -name "*.ads" -o -name "*.adb" \) 2>/dev/null | sort | while read -r f; do \
+		printf "================================================================================\nFILE: %s\n================================================================================\n" "$$f" >> "$$OUT"; \
+		awk 'NR==1 && /^--  ={3,}/{h=1;next} h{if(/^--  ={3,}/){h=0;next}next} {print}' "$$f" >> "$$OUT"; printf "\n\n" >> "$$OUT"; \
+	done; \
+	find $(WORK_DIR)/data -type f \( -name "*.adc" -o -name "*.toml" -o -name "*.json" -o -name "*.sql" -o -name "*.md" -o -name "*.txt" \) 2>/dev/null | sort | while read -r f; do \
+		printf "================================================================================\nFILE: %s\n================================================================================\n" "$$f" >> "$$OUT"; \
+		cat "$$f" >> "$$OUT"; printf "\n\n" >> "$$OUT"; \
+	done; \
+	$(call print_dump_stats,$$OUT)
+
 ## dump-tests: Dumps AUnit test environment and test cases (tests/)
 dump-tests:
 	$(call print_banner,make dump-tests)
@@ -343,5 +357,5 @@ dump-clean clean-dump:
 	@printf "$(C_GREEN)==> Directory $(DUMP_DIR) removed.$(C_RESET)\n"
 
 .PHONY: dump dump-full dump-all dump-list dump-src dump-ads dump-adb dump-dir \
-        dump-tests dump-data dump-editor dump-tree dump-tree-dir \
+        dump-tests dump-data dump-src-data dump-editor dump-tree dump-tree-dir \
         dump-makefile dump-make dump-project dump-env dump-headers dump-clean clean-dump

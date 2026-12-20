@@ -1,0 +1,15 @@
+================================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.0.2
+  Data wydania: 2026-12-20
+================================================================================
+
+[add] Przywrócenie funkcji i komentarzy z historycznego audytu Teneb:
+  • Przywrócono pełne 80-znakowe nagłówki i komentarze edukacyjne -- EDUKACJA:
+    w alire.toml.tpl, project.gpr.tpl, library.gpr.tpl, example-app/ i ada-init/.
+  • Dodano obsługę @LICENSE@ w 01-init.mk / 09-example.mk (spójnie z amu config).
+  • Dodano warunkowe Map_File_Option (macOS/Linux) oraz package Language_Server.
+  • Przywrócono rozbudowane statystyki Teneba w project-stats.py (19 konstrukcji
+    Ada) oraz data-stats.py (tabela rozszerzeń), z zachowaniem flagi --short.
+  • Dodano brakujące cele: make package (dist/*.zip), make index-update,
+    make gpr-info (gprls) oraz make dump-src-data (obsługuje też SCOPE=example).
+  • Zaktualizowano ROADMAP.md / ROADMAP_EN.md pod precyzyjny plan v3.1.0.

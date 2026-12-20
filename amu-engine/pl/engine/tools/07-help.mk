@@ -53,6 +53,8 @@ help:
 	@printf "  make format / check    - Formatowanie kodu (gnatpp) / kontrola stylu (-gnaty)\n"
 	@printf "  make metrics (mt)      - Złożoność McCabe'a i kontrakty (gnatmetric)\n"
 	@printf "  make stats / todos     - Statystyki kodu i zasobów / znaczniki TODO/FIXME\n"
+	@printf "  make gpr-info / index  - Jednostki GPR (gprls) / aktualizacja indeksów Alire\n"
+	@printf "  make package           - Archiwum wydania ZIP w dist/\n"
 	@printf "  make bump / release    - Podbicie wersji / pełne wydanie "; \
 	printf "(LEVEL=patch|minor|major)\n\n"
 	@printf "$(C_YELLOW)--- [5] ZRZUTY KONTEKSTU DLA AI (dump-txt/) ---$(C_RESET)\n"

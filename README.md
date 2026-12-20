@@ -21,7 +21,7 @@ CREATED:          2026-12-14
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a><br>
   <a href="https://alire.ada.dev/"><img src="https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge" alt="Alire"></a>
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.0.1-brightgreen.svg?style=for-the-badge" alt="Version 2.4.0"></a><br>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.0.2-brightgreen.svg?style=for-the-badge" alt="Version 2.4.0"></a><br>
   <a href="#-wymagania-i-platformy"><img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux_(Win_WIP)-lightgrey.svg?style=for-the-badge" alt="Platform"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
@@ -413,6 +413,9 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 | `make stats-ada` | Szczegółowe statystyki linii kodu, komentarzy i pakietów SPARK |
 | `make stats-data` | Statystyka rozmiaru i liczby plików w `data/` |
 | `make todos` | Skanowanie kodu źródłowego i testów pod kątem znaczników `TODO` oraz `FIXME` |
+| `make package` | Pakuje projekt do archiwum ZIP w `dist/` |
+| `make index-update` | Aktualizuje lokalne indeksy Alire (`alr index --update-all`) |
+| `make gpr-info` | Wypisuje jednostki Ada i zależności projektu z `gprls` |
 | `make bump` | Podbicie numeru wersji SemVer w `VERSION`, `alire.toml` i `.cz.toml` (`LEVEL=patch|minor|major`) |
 | `make release` | Pełne wydanie: `verify` -> `bump` -> `git commit` -> `git tag` (`LEVEL=patch|minor|major`) |
 
@@ -438,6 +441,7 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 | `make dump-ads` / `adb` | Szybki zrzut wyłącznie specyfikacji `.ads` lub implementacji `.adb` |
 | `make dump-dir` | Zrzut wybranego podkatalogu z `src/` (`DIR=core`) |
 | `make dump-tests` | Zrzut uprzęży testowej i przypadków testowych AUnit (`tests/`) |
+| `make dump-src-data` | Łączony zrzut `src/` oraz `data/` |
 | `make dump-data` | Zrzut konfiguracji TOML, JSON, schematów baz i tekstów z `data/` |
 | `make dump-editor` | Zrzut reguł edytora (`.editorconfig`, `.clang-format`, `.cz.toml`, `.gitignore`) |
 | `make dump-tree` / `tree-dir` | Zrzut drzewa plików projektu lub samej struktury katalogów |
@@ -514,7 +518,7 @@ make dump-full COMPACT=1
 
 | Atrybut | Szczegóły |
 | :--- | :--- |
-| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.0.1` |
+| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.0.2` |
 | **Autor** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

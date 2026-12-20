@@ -192,6 +192,31 @@ bump:
 	printf "\n$(C_YELLOW)Next step: git commit -am 'release: Version %s' && git tag v%s$(C_RESET)\n" "$$NV" "$$NV"
 
 
+
+## index-update: Updates local Alire indexes (alr index --update-all)
+index-update:
+	$(call print_banner,make index-update)
+	@if ! command -v alr >/dev/null 2>&1; then printf "$(C_RED)Error: Missing alr.$(C_RESET)\n"; exit 1; fi
+	@printf "$(C_BLUE)==> Updating Alire indexes...$(C_RESET)\n" && alr index --update-all
+	@printf "$(C_GREEN)==> Alire indexes updated.$(C_RESET)\n"
+
+## gpr-info: Lists Ada project units and dependencies via compiler (gprls)
+gpr-info:
+	$(call print_banner,make gpr-info)
+	$(call check_gpr)
+	@printf "$(C_BLUE)==> Listing units for $(ACTIVE_NAME) (gprls)...$(C_RESET)\n"
+	@(cd "$(WORK_DIR)" && alr exec gprls -- -P $(ACTIVE_GPR))
+
+## package: Archives clean project sources, tests, and docs into dist/*.zip
+package:
+	$(call print_banner,make package)
+	$(call check_gpr)
+	@if ! command -v zip >/dev/null 2>&1; then printf "$(C_RED)Error: Missing zip utility.$(C_RESET)\n"; exit 1; fi
+	@mkdir -p dist; OUT="dist/$(PROJECT_NAME)_v$(VERSION).zip"; rm -f "$$OUT"; \
+	printf "$(C_BLUE)==> Creating release archive $$OUT...$(C_RESET)\n"; \
+	zip -rq "$$OUT" $(wildcard src tests data doc example amu Makefile alire.toml $(GPR_FILE) README.md ROADMAP.md CONTRIBUTING.md VERSION LICENSE NOTICE .editorconfig .clang-format .cz.toml .gitignore .gitmodules) -x "*/obj/*" "*/bin/*" "*/lib/*" "*/alire/*" "*/config/*" "dump-txt/*" "*.DS_Store" "*.trace" "*.srctrace"; \
+	printf "$(C_GREEN)==> Ready: $$OUT ($$(du -h "$$OUT" | awk '{print $$1}'))$(C_RESET)\n"
+
 ## release: Full release chain (verify -> bump -> commit -> tag) by LEVEL=patch|minor|major
 release:
 	$(call print_banner,make release)
@@ -211,4 +236,4 @@ release:
 	printf "$(C_GREEN)==> Release v%s ready!$(C_RESET)\n" "$$NV"; \
 	printf "\n$(C_YELLOW)Next step: git push --follow-tags origin main$(C_RESET)\n"
 
-.PHONY: doctor syntax format format-check check metrics mt stats-ada stats-data stats stats-short todos bump release
+.PHONY: doctor syntax format format-check check metrics mt stats-ada stats-data stats stats-short todos index-update gpr-info package bump release

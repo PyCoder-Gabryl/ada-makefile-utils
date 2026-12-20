@@ -53,6 +53,8 @@ help:
 	@printf "  make format / check    - Format code (gnatpp) / verify style (-gnaty)\n"
 	@printf "  make metrics (mt)      - McCabe complexity and SPARK contracts (gnatmetric)\n"
 	@printf "  make stats / todos     - Source/asset stats / scan for TODO & FIXME\n"
+	@printf "  make gpr-info / index  - GPR units (gprls) / Alire index update\n"
+	@printf "  make package           - Creates release ZIP archive in dist/\n"
 	@printf "  make bump / release    - Bump version / full release (LEVEL=patch|minor|major)\n\n"
 	@printf "$(C_YELLOW)--- [5] AI CONTEXT DUMPS (dump-txt/) ---$(C_RESET)\n"
 	@printf "  $(C_GREEN)make dump$(C_RESET)              - Interactive context dump menu\n"

@@ -194,6 +194,31 @@ bump:
 	printf "\n$(C_YELLOW)Następny krok: git commit -am 'release: Wersja %s' && git tag v%s$(C_RESET)\n" "$$NV" "$$NV"
 
 
+
+## index-update: Aktualizuje lokalne indeksy Alire (alr index --update-all)
+index-update:
+	$(call print_banner,make index-update)
+	@if ! command -v alr >/dev/null 2>&1; then printf "$(C_RED)Błąd: Brak alr.$(C_RESET)\n"; exit 1; fi
+	@printf "$(C_BLUE)==> Aktualizacja indeksów Alire...$(C_RESET)\n" && alr index --update-all
+	@printf "$(C_GREEN)==> Indeksy Alire zaktualizowane.$(C_RESET)\n"
+
+## gpr-info: Wyświetla jednostki projektu Ada i zależności z kompilatora (gprls)
+gpr-info:
+	$(call print_banner,make gpr-info)
+	$(call check_gpr)
+	@printf "$(C_BLUE)==> Lista jednostek projektu $(ACTIVE_NAME) (gprls)...$(C_RESET)\n"
+	@(cd "$(WORK_DIR)" && alr exec gprls -- -P $(ACTIVE_GPR))
+
+## package: Pakuje czyste źródła, testy i dokumentację projektu do dist/*.zip
+package:
+	$(call print_banner,make package)
+	$(call check_gpr)
+	@if ! command -v zip >/dev/null 2>&1; then printf "$(C_RED)Błąd: Brak narzędzia zip.$(C_RESET)\n"; exit 1; fi
+	@mkdir -p dist; OUT="dist/$(PROJECT_NAME)_v$(VERSION).zip"; rm -f "$$OUT"; \
+	printf "$(C_BLUE)==> Tworzenie archiwum wydania $$OUT...$(C_RESET)\n"; \
+	zip -rq "$$OUT" $(wildcard src tests data doc example amu Makefile alire.toml $(GPR_FILE) README.md ROADMAP.md CONTRIBUTING.md VERSION LICENSE NOTICE .editorconfig .clang-format .cz.toml .gitignore .gitmodules) -x "*/obj/*" "*/bin/*" "*/lib/*" "*/alire/*" "*/config/*" "dump-txt/*" "*.DS_Store" "*.trace" "*.srctrace"; \
+	printf "$(C_GREEN)==> Gotowe: $$OUT ($$(du -h "$$OUT" | awk '{print $$1}'))$(C_RESET)\n"
+
 ## release: Pełne wydanie (verify -> bump -> commit -> tag) o LEVEL=patch|minor|major
 release:
 	$(call print_banner,make release)
@@ -213,4 +238,4 @@ release:
 	printf "$(C_GREEN)==> Wydanie v%s gotowe!$(C_RESET)\n" "$$NV"; \
 	printf "\n$(C_YELLOW)Następny krok: git push --follow-tags origin main$(C_RESET)\n"
 
-.PHONY: doctor syntax format format-check check metrics mt stats-ada stats-data stats stats-short todos bump release
+.PHONY: doctor syntax format format-check check metrics mt stats-ada stats-data stats stats-short todos index-update gpr-info package bump release
