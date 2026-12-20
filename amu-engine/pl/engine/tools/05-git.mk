@@ -11,6 +11,21 @@
 #  CREATED:          2026-12-14
 #  =============================================================================
 
+## git-fetch: Podgląd nowych commitów na GitHubie bez zmian w plikach roboczych
+git-fetch:
+	$(call print_banner,make git-fetch)
+	@CURR=$$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "main"); \
+	printf "$(C_BLUE)==> Pobieranie informacji z GitHuba (bez dotykania plików)...$(C_RESET)\n"; \
+	git fetch origin || exit 1; \
+	NEW_C=$$(git log "HEAD..origin/$$CURR" --oneline 2>/dev/null || true); \
+	if [ -z "$$NEW_C" ]; then \
+		printf "$(C_GREEN)==> Brak nowych commitów — gałąź '%s' jest aktualna.$(C_RESET)\n" "$$CURR"; \
+	else \
+		printf "$(C_YELLOW)==> Nowe commity na origin/%s (jeszcze niepołączone):$(C_RESET)\n" "$$CURR"; \
+		printf "%s\n" "$$NEW_C" | sed 's/^/    /'; \
+		printf "\n$(C_CYAN)Aby pobrać i połączyć zmiany, uruchom: make git-getsync$(C_RESET)\n"; \
+	fi
+
 ## git-getsync: Bezpieczna synchronizacja z GitHubem na gałęzi roboczej (pull --rebase)
 git-getsync:
 	$(call print_banner,make git-getsync)
@@ -111,5 +126,5 @@ git-workhelp:
 	printf "(status) | $(C_CYAN)make gl$(C_RESET) (historia)\n"
 	@printf "$(C_GRAY)%s$(C_RESET)\n" "======================================================================"
 
-.PHONY: git-getsync git-branch git-push-inprogress git-status gs git-log gl \
+.PHONY: git-fetch git-getsync git-branch git-push-inprogress git-status gs git-log gl \
         git-clean-submodules git-workhelp

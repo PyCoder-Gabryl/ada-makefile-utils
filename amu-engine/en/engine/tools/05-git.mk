@@ -11,6 +11,21 @@
 #  CREATED:          2026-12-14
 #  =============================================================================
 
+## git-fetch: Previews new GitHub commits without modifying local working files
+git-fetch:
+	$(call print_banner,make git-fetch)
+	@CURR=$$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "main"); \
+	printf "$(C_BLUE)==> Fetching refs from GitHub (working tree untouched)...$(C_RESET)\n"; \
+	git fetch origin || exit 1; \
+	NEW_C=$$(git log "HEAD..origin/$$CURR" --oneline 2>/dev/null || true); \
+	if [ -z "$$NEW_C" ]; then \
+		printf "$(C_GREEN)==> No new commits — branch '%s' is up to date.$(C_RESET)\n" "$$CURR"; \
+	else \
+		printf "$(C_YELLOW)==> New commits on origin/%s (not yet merged):$(C_RESET)\n" "$$CURR"; \
+		printf "%s\n" "$$NEW_C" | sed 's/^/    /'; \
+		printf "\n$(C_CYAN)To pull and rebase these changes, run: make git-getsync$(C_RESET)\n"; \
+	fi
+
 ## git-getsync: Safe sync with remote branch (pull --rebase)
 git-getsync:
 	$(call print_banner,make git-getsync)
@@ -107,5 +122,5 @@ git-workhelp:
 	printf "(status) | $(C_CYAN)make gl$(C_RESET) (log)\n"
 	@printf "$(C_GRAY)%s$(C_RESET)\n" "======================================================================"
 
-.PHONY: git-getsync git-branch git-push-inprogress git-status gs git-log gl \
+.PHONY: git-fetch git-getsync git-branch git-push-inprogress git-status gs git-log gl \
         git-clean-submodules git-workhelp

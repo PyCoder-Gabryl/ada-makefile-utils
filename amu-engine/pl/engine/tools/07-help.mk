@@ -27,6 +27,7 @@ help:
 	@printf "  make new-test          - Tworzy test AUnit w tests/ (NAME=x)\n"
 	@printf "  make ide-setup         - Konfiguruje wybrane IDE (.idea/.vscode/.zed) i wtyczki\n"
 	@printf "  make header-ada        - Dodaje nagłówek projektu do pliku (FILE=sciezka)\n"
+	@printf "  make update-headers    - Aktualizuje autora/licencję projektu (pomija amu/)\n"
 	@printf "  make git-reset         - Usuwa .git i cofa wersję do 0.1.0 (CONFIRM=1)\n\n"
 	@printf "$(C_YELLOW)--- [2] BUDOWANIE, CZYSZCZENIE I URUCHAMIANIE ---$(C_RESET)\n"
 	@printf "  $(C_GREEN)make rebuild$(C_RESET)           - Czysta rekompilacja projektu (clean "; \
@@ -61,6 +62,7 @@ help:
 	@printf "  make dump-src / ads    - Całe src/ / tylko specyfikacje .ads\n"
 	@printf "  make dump-tests / tree - Testy tests/ / drzewo plików projektu\n\n"
 	@printf "$(C_YELLOW)--- [6] CODZIENNY PRZEPŁYW PRACY Z GIT ---$(C_RESET)\n"
+	@printf "  make git-fetch         - Bezpieczny podgląd nowych commitów na GH\n"
 	@printf "  make git-getsync       - Synchronizacja z GitHubem (pull --rebase)\n"
 	@printf "  make git-branch        - Utworzenie i przełączenie na gałąź roboczą (NAME=x)\n"
 	@printf "  make git-push-inprogress - Wypchnięcie WIP (--no-verify; blokada na main)\n"
@@ -265,6 +267,7 @@ help-dump:
 help-git:
 	$(call print_banner,make help-git)
 	@printf "$(C_BLUE)=== MODUŁ 05-git.mk: CODZIENNY PRZEPŁYW PRACY Z GIT ===$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make git-fetch$(C_RESET)              - Podgląd nowych zmian na GH (przed pracą na 2. maszynie; bez zmian w plikach)\n"
 	@printf "  $(C_CYAN)make git-getsync$(C_RESET)            - Pobiera zmiany z GitHuba dla "; \
 	printf "bieżącej gałęzi (pull --rebase)\n"
 	@printf "  $(C_CYAN)make git-branch$(C_RESET) [NAME=x]    - Tworzy i przełącza na bezpieczną "; \

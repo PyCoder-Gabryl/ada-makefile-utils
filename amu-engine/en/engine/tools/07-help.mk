@@ -28,6 +28,7 @@ help:
 	@printf "  make new-test          - Creates AUnit test case in tests/ (NAME=x)\n"
 	@printf "  make ide-setup         - Configures selected IDEs (.idea/.vscode/.zed) and plugins\n"
 	@printf "  make header-ada        - Prepends project header to file (FILE=path)\n"
+	@printf "  make update-headers    - Updates project author/license (skips amu/)\n"
 	@printf "  make git-reset         - Removes .git and resets VERSION to 0.1.0 (CONFIRM=1)\n\n"
 	@printf "$(C_YELLOW)--- [2] BUILD, CLEANUP & EXECUTION ---$(C_RESET)\n"
 	@printf "  $(C_GREEN)make rebuild$(C_RESET)           - Clean project rebuild (clean -> build)\n"
@@ -60,6 +61,7 @@ help:
 	@printf "  make dump-src / ads    - Full src/ / .ads specs only\n"
 	@printf "  make dump-tests / tree - Test harness tests/ / project file tree\n\n"
 	@printf "$(C_YELLOW)--- [6] DAILY GIT WORKFLOW ---$(C_RESET)\n"
+	@printf "  make git-fetch         - Safe preview of new GitHub commits\n"
 	@printf "  make git-getsync       - Sync with remote branch (pull --rebase)\n"
 	@printf "  make git-branch        - Create and switch to working branch (NAME=x)\n"
 	@printf "  make git-push-inprogress - Push WIP (--no-verify; blocked on main)\n"
@@ -260,6 +262,7 @@ help-dump:
 help-git:
 	$(call print_banner,make help-git)
 	@printf "$(C_BLUE)=== MODULE 05-git.mk: DAILY GIT WORKFLOW ===$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make git-fetch$(C_RESET)              - Preview new remote commits (before syncing on another machine; read-only)\n"
 	@printf "  $(C_CYAN)make git-getsync$(C_RESET)            - Pull remote updates for current "; \
 	printf "branch (pull --rebase)\n"
 	@printf "  $(C_CYAN)make git-branch$(C_RESET) [NAME=x]    - Create and switch to a safe "; \

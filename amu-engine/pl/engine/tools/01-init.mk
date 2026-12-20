@@ -527,10 +527,17 @@ ide-setup:
 		printf "$(C_YELLOW)Wymagany python3 dla make ide-setup — skonfiguruj IDE ręcznie.$(C_RESET)\n"; \
 	fi
 
+
+## update-headers: Aktualizuje autora, e-mail, GitHub i licencję w projekcie (pomija amu/)
+update-headers:
+	$(call print_banner,make update-headers)
+	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/pl/engine/scripts"; \
+	python3 -B "$$SDIR/update-project-meta.py" --project-dir "$(CURDIR)"
+
 ## init-all: Pełny proces inicjalizacji nowego projektu (setup -> git)
 init-all:
 	$(call print_banner,make init-all)
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 setup-project
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 git-init
 
-.PHONY: setup-project git-init gh-repo git-reset new-module new-test header-ada ide-setup init-all
+.PHONY: setup-project git-init gh-repo git-reset new-module new-test header-ada ide-setup update-headers init-all

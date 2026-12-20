@@ -113,7 +113,7 @@ def configure_project(proj_dir: Path) -> int:
 
 def configure_user_profile() -> int:
     user_cfg = Path.home() / ".amu" / "user-config.toml"
-    cur = {"author": "PyCoder Gabryl", "email": "pycoder.gabryl@gmail.com", "github_user": "PyCoder-Gabryl"}
+    cur = {"author": "PyCoder Gabryl", "email": "pycoder.gabryl@gmail.com", "github_user": "PyCoder-Gabryl", "license": "Apache-2.0"}
     if user_cfg.is_file():
         for line in user_cfg.read_text(encoding="utf-8", errors="replace").splitlines():
             if "=" in line and not line.strip().startswith("#"):
@@ -126,10 +126,12 @@ def configure_user_profile() -> int:
     a = input(f"\033[1;36m  1. Domyślny Autor [{cur['author']}]: \033[0m").strip() or cur["author"]
     e = input(f"\033[1;36m  2. Domyślny E-mail [{cur['email']}]: \033[0m").strip() or cur["email"]
     g = input(f"\033[1;36m  3. Domyślny GitHub [{cur['github_user']}]: \033[0m").strip() or cur["github_user"]
+    print("\033[90m     Przykłady SPDX: Apache-2.0, MIT, GPL-3.0-or-later, BSD-3-Clause, MPL-2.0, Proprietary\033[0m")
+    lic = input(f"\033[1;36m  4. Domyślna licencja (SPDX) [{cur['license']}]: \033[0m").strip() or cur["license"]
 
     user_cfg.parent.mkdir(parents=True, exist_ok=True)
     user_cfg.write_text(
-        f'author = "{a}"\nemail = "{e}"\ngithub_user = "{g}"\n',
+        f'author = "{a}"\nemail = "{e}"\ngithub_user = "{g}"\nlicense = "{lic}"\n',
         encoding="utf-8",
     )
     print(f"\033[32m==> Zapisano profil użytkownika w {user_cfg}.\033[0m\n")
