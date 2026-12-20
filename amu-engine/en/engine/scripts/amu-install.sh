@@ -468,7 +468,7 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
         printf "\033[1;36m  GENERATED PROJECT CODE & ASSETS STATISTICS\033[0m\n"
     fi
     printf "\033[1;36m======================================================================\033[0m\n"
-    (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory stats 2>/dev/null) || true
+    (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory stats-short 2>/dev/null) || true
 
     printf "\n\033[90m----------------------------------------------------------------------\033[0m\n"
     if [[ "$SELECTED_LANG" == "pl" ]]; then

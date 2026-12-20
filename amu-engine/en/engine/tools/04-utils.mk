@@ -157,6 +157,12 @@ stats:
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 stats-ada
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 stats-data
 
+
+stats-short:
+	$(call print_banner,make stats)
+	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/en/engine/scripts"; \
+	(cd "$(WORK_DIR)" && python3 "$$SDIR/project-stats.py" --short && python3 "$$SDIR/data-stats.py" --short)
+
 ## todos: Lists all TODO and FIXME markers in src/ and tests/
 todos:
 	$(call print_banner,make todos)
@@ -205,4 +211,4 @@ release:
 	printf "$(C_GREEN)==> Release v%s ready!$(C_RESET)\n" "$$NV"; \
 	printf "\n$(C_YELLOW)Next step: git push --follow-tags origin main$(C_RESET)\n"
 
-.PHONY: doctor syntax format format-check check metrics mt stats-ada stats-data stats todos bump release
+.PHONY: doctor syntax format format-check check metrics mt stats-ada stats-data stats stats-short todos bump release
