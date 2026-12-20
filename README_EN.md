@@ -51,7 +51,7 @@ CREATED:          2026-12-14
 6. [Multi-Level Help and Education System](#-multi-level-help-and-education-system)
    - [Main Cockpit and Navigation](#main-cockpit-and-navigation)
    - [Lifecycle Guides (workflow)](#lifecycle-guides-workflow)
-7. [Make Targets Catalog (87 Targets)](#-make-targets-catalog-86-targets)
+7. [Make Targets Catalog (87 Targets (+ `example/` in Libraries))](#-make-targets-catalog-86-targets)
 8. [Git Discipline and Multi-Machine Workflow](#-git-discipline-and-multi-machine-workflow)
 9. [AI Context Dump Subsystem (dump-txt/)](#-ai-context-dump-subsystem-dump-txt)
 10. [License and Author](#-license-and-author)
@@ -145,7 +145,7 @@ amu self-update                  # updates global 'amu' CLI and ~/.amu cache
 make amu-install
 ```
 
-1. **Language selection (`[1] pl`, `[2] en`, `[0] Abort`)** and plan confirmation.
+1. **Language selection (`[1] pl`, `[2] en`, `[0] Abort`)**, IDE selection (JetBrains, VS Code/forks, Zed, GNAT Studio) with plugin checks and `dump-txt/reports/post-install.txt`, then plan confirmation. When attaching to an **existing Ada project**, `amu-attach.py` runs (legacy `Makefile` / `*.mk` dir backups, bidirectional `.gitignore` merge).
 2. **Step [1/5]:** Updates local template cache in `~/.amu/`.
 3. **Step [2/5]:** Installs tooling modules into `amu/tools/`, `hooks/`, `scripts/`, `misc/`.
 4. **Step [3/5]:** Writes `.amu-meta`, `amu/config-amu/amu-config.toml`, and SHA-256 checksums.
@@ -171,11 +171,16 @@ ada-makefile-utils/
 ├── amu-engine/              # Bilingual engine, Ada templates, and IDE profiles
 │   ├── pl/                  # Polish framework baseline (100% parity with en/)
 │   └── en/                  # English framework version
-│       ├── engine/          # tools/ (00..08.mk), hooks/, scripts/, misc/
-│       ├── ada-init/        # Ada 2022 templates (*.gpr, *.adc, alire.toml, tests/)
+│       ├── engine/          # tools/ (00..09.mk), hooks/, scripts/, misc/
+│       ├── ada-init/        # Ada 2022 templates (*.gpr, *.adc, alire.toml, tests/, example-app/)
 │       └── ide/             # universal/ (.gitignore, .editorconfig) + profiles/ (JetBrains, VS Code, Zed, GNAT Studio)
 └── amu-builder/             # AMU repository development & installer tools
     ├── amu-dev.mk           # Source repository Makefile
+    ├── amu-ide.py           # IDE configurator, plugin checks, diff/backup, post-install.txt
+    ├── amu-attach.py        # Safe AMU attach/migration for existing Ada repos
+    ├── amu-dump.py          # Builder dumps to dump-txt/snapshots/ + dump-diff/CLIP=1
+    ├── amu-doctor.sh        # Diagnostics for Builder, Alire, ALS, and detected IDEs
+    ├── amu-info.py          # Environment summary (dump-txt/reports/amu-info.txt)
     ├── amu-clone.sh         # Smart cloner
     ├── amu-install.sh       # Universal installer
     ├── amu-update.sh        # GitHub updater
@@ -291,7 +296,7 @@ During initialization, AMU asks for the project type:
 | **Library attributes** | None | `for Library_Name`, `Library_Dir`, `Library_Kind` |
 | **`src/` entry point** | `src/main.adb` (`procedure Main`) | **No `main.adb`** (library packages only) |
 | **`alire.toml` manifest** | Includes `executables = ["..."]` | No `executables` (pure library) |
-| **`make run` command** | Runs the app via `alr run` | Informs there is no binary and points to `make test-aunit` |
+| **`make run` command** | Runs the app via `alr run` | Automatically runs `example/` subproject (or points to `make test-aunit`) |
 
 ### Quartet of GNAT Configuration Pragmas (`.adc`)
 
@@ -351,7 +356,7 @@ AMU teaches good engineering habits through built-in workflow guides:
 
 ---
 
-## 📋 Make Targets Catalog (87 Targets)
+## 📋 Make Targets Catalog (87 Targets (+ `example/` in Libraries))
 
 ### 🔹 [01-init] Project Initialization & Modules
 | Command | Description |
@@ -514,4 +519,3 @@ make dump-full COMPACT=1
 | **License** | [Apache License 2.0](LICENSE) · [Polish Info Translation](LICENSE_PL.md) · [NOTICE](NOTICE) |
 | **OS Support** | macOS (Apple Silicon / Intel) · Linux *(Windows: Work In Progress)* |
 
-> **New in v3.0.0 (Libraries & migrations):** Library projects automatically scaffold an `example/` consumer subproject (`make example-<target>`, `make init-example`, `dump-txt/{snapshots,reports}/{library,example}/`, hidden in Programs), and `amu-attach.py` safely attaches AMU Engine to existing Ada repos (legacy `*.mk` backups, bidirectional `.gitignore` merge).

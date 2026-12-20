@@ -32,7 +32,6 @@
 * **Ścieżka D (`make bench`):** mikrobenchmarki oparte o `Ada.Real_Time`.
 * **Ścieżka E (`make alr-check`):** walidacja skrzynki przed publikacją w Alire (`alr publish --dry-run`).
 * **Ścieżka F (Pełne wsparcie Windows — WIP):** PowerShell / MSYS2, `.exe`, `sha256sum`, flagi linkera i CI na `windows-latest` *(obecnie priorytetem są macOS i Linux)*.
-* **Ścieżka G (Biblioteka + wbudowane `example/` z `SCOPE=example`):** wspólne repozytorium dla pakietu Ada i aplikacji konsumenta w `example/` obsługiwane jednym parametrem `make`.
 
 ---
 

@@ -51,7 +51,7 @@ CREATED:          2026-12-14
 6. [Wielopoziomowy system pomocy i edukacji](#-wielopoziomowy-system-pomocy-i-edukacji)
    - [Kokpit główny i nawigacja](#kokpit-główny-i-nawigacja)
    - [Przewodniki cyklu życia (workflow)](#przewodniki-cyklu-życia-workflow)
-7. [Katalog poleceń Make (87 celów)](#-katalog-poleceń-make-86-celów)
+7. [Katalog poleceń Make (87 celów (+ `example/` w Bibliotece))](#-katalog-poleceń-make-86-celów)
 8. [Dyscyplina Git i workflow wielomaszynowy](#-dyscyplina-git-i-workflow-wielomaszynowy)
 9. [Podsystem zrzutów kontekstu dla AI (dump-txt/)](#-podsystem-zrzutów-kontekstu-dla-ai-dump-txt)
 10. [Licencja i autor](#-licencja-i-autor)
@@ -96,7 +96,7 @@ Cienki plik `Makefile` automatycznie wykrywa kontekst uruchomienia:
        │     TRYB ROZWOJOWY AMU          │   │      ZAINSTALOWANY PROJEKT      │
        │                                 │   │                                 │
        │  Ładuje: amu-builder/amu-dev.mk     │   │  Ładuje: amu/tools/00..08.mk    │
-       │  Cele: amu-install, amu-clone,  │   │  Cele: 87 celów wytwórczych,       │
+       │  Cele: amu-install, amu-clone,  │   │  Cele: 87 celów (+ `example/` w Bibliotece) wytwórczych,       │
        │        amu-status, test-pl/en,  │   │        testowe, jakościowe,     │
        │        check-parity             │   │        SPARK, zrzuty i pomoc    │
        └─────────────────────────────────┘   └─────────────────────────────────┘
@@ -145,7 +145,7 @@ make amu-install
 ```
 
 Instalator przeprowadza proces w 5 czytelnych krokach:
-1. **Wybór języka (`[1] pl`, `[2] en`, `[0] Przerwij`)** i zatwierdzenie planu.
+1. **Wybór języka (`[1] pl`, `[2] en`, `[0] Przerwij`)**, wybór IDE (JetBrains, VS Code/klony, Zed, GNAT Studio) z weryfikacją wtyczek i raportem `dump-txt/reports/post-install.txt`, a następnie zatwierdzenie planu. Przy wpięciu w **istniejący projekt Ada** uruchamia się `amu-attach.py` (backup starych `Makefile` i katalogów `*.mk`, dwukierunkowe scalanie `.gitignore`).
 2. **Krok [1/5]:** Odświeżenie lokalnego cache szablonów w `~/.amu/`.
 3. **Krok [2/5]:** Instalacja modułów do `amu/tools/`, `hooks/`, `scripts/`, `misc/`.
 4. **Krok [3/5]:** Zapis `.amu-meta`, `amu/config-amu/amu-config.toml` oraz sum SHA-256.
@@ -170,12 +170,17 @@ ada-makefile-utils/
 ├── LICENSE / NOTICE         # Licencja Apache 2.0 i nota prawna
 ├── amu-engine/              # Dwujęzyczny silnik, szablony Ada i profile IDE
 │   ├── pl/                  # Polska baza frameworka
-│   │   ├── engine/          # tools/ (00..08.mk), hooks/, scripts/, misc/
-│   │   ├── ada-init/        # Szablony Ada 2022 (*.gpr, *.adc, alire.toml, tests/)
+│   │   ├── engine/          # tools/ (00..09.mk), hooks/, scripts/, misc/
+│   │   ├── ada-init/        # Szablony Ada 2022 (*.gpr, *.adc, alire.toml, tests/, example-app/)
 │   │   └── ide/             # universal/ (.gitignore, .editorconfig) + profiles/ (JetBrains, VS Code, Zed, GNAT Studio)
 │   └── en/                  # Angielska wersja językowa (100% parzystości z pl/)
 └── amu-builder/             # Narzędzia developerskie i instalacyjne repozytorium AMU
     ├── amu-dev.mk           # Makefile trybu źródłowego
+    ├── amu-ide.py           # Konfigurator IDE, wtyczek, diff/backup i post-install.txt
+    ├── amu-attach.py        # Bezpieczne wpinanie AMU w istniejące projekty Ada
+    ├── amu-dump.py          # Zrzuty Buildera do dump-txt/snapshots/ + dump-diff/CLIP=1
+    ├── amu-doctor.sh        # Diagnostyka Buildera, Alire, ALS i wykrytych IDE
+    ├── amu-info.py          # Raport środowiska (dump-txt/reports/amu-info.txt)
     ├── amu-clone.sh         # Inteligentny kloner
     ├── amu-install.sh       # Uniwersalny instalator
     ├── amu-update.sh        # Aktualizator z GitHuba
@@ -291,7 +296,7 @@ Podczas inicjalizacji AMU pyta o charakter projektu:
 | **Atrybuty biblioteczne** | Brak | `for Library_Name`, `Library_Dir`, `Library_Kind` |
 | **Punkt wejścia `src/`** | `src/main.adb` (`procedure Main`) | **Brak `main.adb`** (tylko moduły biblioteczne) |
 | **Manifest `alire.toml`** | Zawiera wpis `executables = ["..."]` | Brak `executables` (czysta biblioteka) |
-| **Polecenie `make run`** | Uruchamia program przez `alr run` | Informuje o braku binarki i kieruje do `make test-aunit` |
+| **Polecenie `make run`** | Uruchamia program przez `alr run` | Automatycznie uruchamia podprojekt `example/` (lub kieruje do `make test-aunit`) |
 
 ### Kwartet pragm konfiguracyjnych GNAT (`.adc`)
 
@@ -351,7 +356,7 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 
 ---
 
-## 📋 Katalog poleceń Make (87 celów)
+## 📋 Katalog poleceń Make (87 celów (+ `example/` w Bibliotece))
 
 ### 🔹 [01-init] Inicjacja projektu i modułów
 | Polecenie | Opis |
@@ -514,4 +519,3 @@ make dump-full COMPACT=1
 | **Licencja** | [Apache License 2.0](LICENSE) · [Tłumaczenie PL (informacyjne)](LICENSE_PL.md) · [NOTICE](NOTICE) |
 | **Wsparcie OS** | macOS (Apple Silicon / Intel) · Linux *(Windows: w fazie rozwojowej / WIP)* |
 
-> **Nowość v3.0.0 (Biblioteki i migracje):** projekty typu Biblioteka otrzymują automatyczny podprojekt `example/` (`make example-<cel>`, `make init-example`, `dump-txt/{snapshots,reports}/{library,example}/`, niewidoczny w Programach), a instalator `amu-attach.py` bezpiecznie wpina AMU Engine w istniejące projekty Ada (backup starych katalogów `*.mk`, dwukierunkowe scalanie `.gitignore`).

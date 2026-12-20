@@ -32,7 +32,6 @@
 * **Track D (`make bench`):** microbenchmarks powered by `Ada.Real_Time`.
 * **Track E (`make alr-check`):** crate audit before Alire Community Index publication (`alr publish --dry-run`).
 * **Track F (Full Windows support — WIP):** PowerShell / MSYS2, `.exe`, `sha256sum`, linker flags, and `windows-latest` CI *(currently macOS & Linux are prioritized)*.
-* **Track G (Library + embedded `example/` with `SCOPE=example`):** single-repo library + consumer app in `example/` driven via one `make` context parameter.
 
 ---
 
