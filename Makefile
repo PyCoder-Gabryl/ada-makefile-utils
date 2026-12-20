@@ -88,5 +88,9 @@ else
    -include $(AMU_TOOLS_DIR)/06-dump.mk
    -include $(AMU_TOOLS_DIR)/07-help.mk
    -include $(AMU_TOOLS_DIR)/08-amu.mk
+   ifneq (,$(shell grep -qiE '^[[:space:]]*library[[:space:]]+project' \
+      "$(GPR_FILE)" 2>/dev/null && echo 1))
+      -include $(AMU_TOOLS_DIR)/09-example.mk
+   endif
    -include $(CURDIR)/project.mk
 endif

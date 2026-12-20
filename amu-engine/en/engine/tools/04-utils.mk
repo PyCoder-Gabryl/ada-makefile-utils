@@ -11,7 +11,7 @@
 #  CREATED:          2026-12-14
 #  =============================================================================
 
-REPORTS_DIR := $(DUMP_DIR)/reports
+REPORTS_DIR := $(ACTIVE_REP)
 
 ## doctor: Full diagnostics of system tools, Alire, SDK, and project consistency
 doctor:
@@ -74,7 +74,7 @@ syntax:
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> Checking Ada syntax and semantics (gnatc)...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Verifying Ada 2022 rules without generating machine code$(C_RESET)\n"
-	@alr exec gprbuild -- -c -gnatc -P $(GPR_FILE)
+	@(cd "$(WORK_DIR)" && alr exec gprbuild -- -c -gnatc -P $(ACTIVE_GPR))
 	@printf "$(C_GREEN)==> Ada units syntax and semantics are valid.$(C_RESET)\n"
 
 ## format: Automatic code formatting in src/ (gnatpp: 3 spaces, UTF-8)
@@ -83,8 +83,8 @@ format:
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> Formatting Ada source code in src/ (gnatpp)...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Rules: 3-space indent, 120-col max, UTF-8 (-W8)$(C_RESET)\n"
-	@find src -type f \( -name "*.ads" -o -name "*.adb" \) 2>/dev/null | \
-		xargs -I{} alr exec gnatpp -- -P $(GPR_FILE) -rf -W8 "{}" || true
+	@(cd "$(WORK_DIR)" && find src -type f \( -name "*.ads" -o -name "*.adb" \) 2>/dev/null | \
+		xargs -I{} alr exec gnatpp -- -P $(ACTIVE_GPR) -rf -W8 "{}") || true
 	@if [ -f "$(TEST_GPR)" ]; then \
 		find tests -type f \( -name "*.ads" -o -name "*.adb" \) 2>/dev/null | \
 			xargs -I{} alr exec gnatpp -- -P $(TEST_GPR) -rf -W8 "{}" || true; \
@@ -101,7 +101,7 @@ format-check:
 	printf "-gnatwe)...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Checking 3-space indent, comment spacing, and casing without editing "; \
 	printf "files$(C_RESET)\n"
-	@alr exec gprbuild -- -u -f -c -P $(GPR_FILE) -cargs:Ada -gnatc -gnatwe
+	@(cd "$(WORK_DIR)" && alr exec gprbuild -- -u -f -c -P $(ACTIVE_GPR) -cargs:Ada -gnatc -gnatwe)
 	@printf "$(C_GREEN)==> Source code style matches project standards.$(C_RESET)\n"
 
 ## check: Compound safe quality review (doctor -> syntax -> format-check)
@@ -125,29 +125,29 @@ metrics mt:
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> Analyzing code metrics and McCabe complexity (gnatmetric)...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Measuring lines, comments, and SPARK contracts -> "; \
-	printf "$(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt$(C_RESET)\n"
+	printf "$(REPORTS_DIR)/$(ACTIVE_NAME)_metrics.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@alr exec gnatmetric -- -P $(GPR_FILE) --no-subprojects
-	@if [ -f "obj/debug/$(PROJECT_NAME)_metrics.txt" ]; then \
-		cp -f "obj/debug/$(PROJECT_NAME)_metrics.txt" "$(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt"; \
-	elif [ -f "$(PROJECT_NAME)_metrics.txt" ]; then \
-		mv -f "$(PROJECT_NAME)_metrics.txt" "$(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt"; \
+	@(cd "$(WORK_DIR)" && alr exec gnatmetric -- -P $(ACTIVE_GPR) --no-subprojects)
+	@if [ -f "$(WORK_DIR)/obj/debug/$(ACTIVE_NAME)_metrics.txt" ]; then \
+		cp -f "$(WORK_DIR)/obj/debug/$(ACTIVE_NAME)_metrics.txt" "$(REPORTS_DIR)/$(ACTIVE_NAME)_metrics.txt"; \
+	elif [ -f "$(ACTIVE_NAME)_metrics.txt" ]; then \
+		mv -f "$(ACTIVE_NAME)_metrics.txt" "$(REPORTS_DIR)/$(ACTIVE_NAME)_metrics.txt"; \
 	fi
 	@cp -f obj/debug/metrix.xml "$(REPORTS_DIR)/metrix.xml" 2>/dev/null || true
 	@printf "$(C_GREEN)==> Metrics report saved to "; \
-	printf "$(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt$(C_RESET)\n"
+	printf "$(REPORTS_DIR)/$(ACTIVE_NAME)_metrics.txt$(C_RESET)\n"
 
 ## stats-ada: Ada source code statistics in src/ and tests/
 stats-ada:
 	$(call print_banner,make stats-ada)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/en/engine/scripts"; \
-	python3 "$$SDIR/project-stats.py"
+	(cd "$(WORK_DIR)" && python3 "$$SDIR/project-stats.py")
 
 ## stats-data: Asset and resource statistics in data/
 stats-data:
 	$(call print_banner,make stats-data)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/en/engine/scripts"; \
-	python3 "$$SDIR/data-stats.py"
+	(cd "$(WORK_DIR)" && python3 "$$SDIR/data-stats.py")
 
 ## stats: Combined Ada source and data/ statistics
 stats:
@@ -160,7 +160,7 @@ stats:
 todos:
 	$(call print_banner,make todos)
 	@printf "$(C_BLUE)==> Scanning src/ and tests/ for TODO and FIXME markers...$(C_RESET)\n"
-	@grep -rn -E "TODO|FIXME" src tests 2>/dev/null || printf "$(C_GREEN)No TODO/FIXME markers found.$(C_RESET)\n"
+	@(cd "$(WORK_DIR)" && grep -rn -E "TODO|FIXME" src tests) 2>/dev/null || printf "$(C_GREEN)No TODO/FIXME markers found.$(C_RESET)\n"
 
 ## bump: Bumps project version (VERSION + alire.toml + .cz.toml) by LEVEL=patch|minor|major
 bump:

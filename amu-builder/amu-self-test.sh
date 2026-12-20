@@ -125,6 +125,26 @@ INPUT
         AMU_BANNER_SHOWN=1 make --no-print-directory amu-doctor >/dev/null || exit 1
         AMU_BANNER_SHOWN=1 make --no-print-directory amu-info >/dev/null || exit 1
         AMU_IDE_SKIP_PLUGINS=1 AMU_NO_SAVE_PREF=1 AMU_BANNER_SHOWN=1 make --no-print-directory ide-setup IDE=jetbrains,vscode,zed AUTO=1 >/dev/null || exit 1
+        if [[ "$prof" == "program" ]]; then
+            h_all="$(AMU_BANNER_SHOWN=1 make --no-print-directory help-all)"
+            if printf '%s' "$h_all" | grep -qE "init-example|help-example|example-"; then
+                printf "\n\033[31mBŁĄD: Program nie powinien pokazywać celów example-*!\033[0m\n" >&2
+                exit 1
+            fi
+        fi
+        if [[ "$prof" == "library" ]]; then
+            [[ -f "example/alire.toml" && -f "example/src/main.adb" ]] || exit 1
+            [[ -f ".idea/runConfigurations/Example_Run.xml" ]] || exit 1
+            if AMU_BANNER_SHOWN=1 make --no-print-directory example-git-init >/dev/null 2>&1; then
+                printf "\n\033[31mBŁĄD: example-git-init powinien być zablokowany!\033[0m\n" >&2
+                exit 1
+            fi
+            AMU_BANNER_SHOWN=1 make --no-print-directory dump-src >/dev/null || exit 1
+            AMU_BANNER_SHOWN=1 make --no-print-directory example-dump-src >/dev/null || exit 1
+            [[ -f "dump-txt/snapshots/library/src.txt" && -f "dump-txt/snapshots/example/src.txt" ]] || exit 1
+            AMU_FORCE_EXAMPLE=1 AMU_BANNER_SHOWN=1 make --no-print-directory init-example >/dev/null || exit 1
+            ls dump-txt/backup/*/example/alire.toml >/dev/null 2>&1 || exit 1
+        fi
         [[ -f "dump-txt/reports/amu-info.txt" ]] || exit 1
         grep -q "(AMU Engine)" "dump-txt/reports/amu-info.txt" || exit 1
         if [[ "$prof" == "library" ]]; then
@@ -154,6 +174,35 @@ INPUT
 
 test_profile program
 test_profile library
+
+test_attach_legacy() {
+    local ldir="$TEST_DIR/legacy_ada"
+    mkdir -p "$ldir/src" "$ldir/my-custom-mk"
+    printf 'project Old_App is\n   for Source_Dirs use ("src");\nend Old_App;\n' > "$ldir/old_app.gpr"
+    printf 'all:\n\t@echo old\n' > "$ldir/Makefile"
+    printf 'OLD=1\n' > "$ldir/my-custom-mk/helper.mk"
+    printf '*.o\n/config/\nmy_secret.txt\n' > "$ldir/.gitignore"
+    printf '%s\n' '-- legacy code' > "$ldir/src/main.adb"
+    printf "    [attach] Test wpinania AMU w stary projekt Ada..."
+    (
+        cd "$AMU_ROOT"
+        export LANG_CHOICE="$TEST_LANG" AMU_NONINTERACTIVE=1 AMU_ARCHIVE_MODE=move
+        export AMU_GITIGNORE_MODE=merge-new AMU_IDE="jetbrains,vscode,zed"
+        export AMU_IDE_SKIP_PLUGINS=1 AMU_NO_SAVE_PREF=1
+        printf 'T\n' | bash "$AMU_ROOT/amu-builder/amu-install.sh" "$ldir"
+    ) >"$TEST_DIR/attach.log" 2>&1 || { tail -n 25 "$TEST_DIR/attach.log" >&2; exit 1; }
+    [[ ! -d "$ldir/my-custom-mk" ]] || exit 1
+    ls "$ldir"/dump-txt/backup/*/my-custom-mk/helper.mk >/dev/null 2>&1 || exit 1
+    ls "$ldir"/dump-txt/backup/*/Makefile >/dev/null 2>&1 || exit 1
+    grep -q "my_secret.txt" "$ldir/.gitignore" && grep -q "^config/$" "$ldir/.gitignore" || exit 1
+    grep -q "legacy code" "$ldir/src/main.adb" || exit 1
+    [[ -f "$ldir/.editorconfig" && -f "$ldir/.idea/runConfigurations/Build.xml" ]] || exit 1
+    grep -q "BUILD_MODE" "$ldir/dump-txt/reports/post-install.txt" || exit 1
+    printf " \033[32m[OK]\033[0m\n"
+}
+
+test_attach_legacy
+
 
 printf "\033[32m==> SUKCES: Autotesty Buildera i Engine (Program + Library, %s) OK.\033[0m\n" \
     "$TEST_LANG"

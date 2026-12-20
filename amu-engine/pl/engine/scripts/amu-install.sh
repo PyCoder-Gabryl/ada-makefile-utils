@@ -222,7 +222,7 @@ cp -f "$SRC_ENG_DIR/misc/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
 if [[ "$SCRIPT_DIR" != "$TARGET_DIR/amu/scripts" ]]; then
     for f in amu-install.sh amu-update.sh amu-reinstall.sh amu-clone.sh \
              amu-status.sh amu-check-update.py amu-config-update.py \
-             amu-workhelp.sh amu-engine-test.py amu-info.py amu-doctor.sh amu-ide.py; do
+             amu-workhelp.sh amu-engine-test.py amu-info.py amu-doctor.sh amu-ide.py amu-attach.py; do
         if [[ ! -f "$TARGET_DIR/amu/scripts/$f" && -f "$SCRIPT_DIR/$f" ]]; then
             cp -f "$SCRIPT_DIR/$f" "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
         fi
@@ -496,6 +496,16 @@ else
     #  -------------------------------------------------------------------------
     #  [5/5] Finalizacja wpięcia do istniejącego projektu
     #  -------------------------------------------------------------------------
+    ATT_PY="$AMU_ROOT/amu-builder/amu-attach.py"
+    [[ -f "$ATT_PY" ]] || ATT_PY="$SCRIPT_DIR/amu-attach.py"
+    [[ -f "$ATT_PY" ]] || ATT_PY="$CACHE_DIR/amu-builder/amu-attach.py"
+    if [[ -f "$ATT_PY" ]] && command -v python3 >/dev/null 2>&1; then
+        ATT_ARGS=(--project-dir "$TARGET_DIR" --amu-root "$AMU_ROOT" --lang "$SELECTED_LANG")
+        [[ "${AMU_NONINTERACTIVE:-0}" == "1" ]] && ATT_ARGS+=(--non-interactive)
+        [[ -n "${AMU_ARCHIVE_MODE:-}" ]] && ATT_ARGS+=(--archive-mode "$AMU_ARCHIVE_MODE")
+        [[ -n "${AMU_GITIGNORE_MODE:-}" ]] && ATT_ARGS+=(--gitignore-mode "$AMU_GITIGNORE_MODE")
+        python3 -B "$ATT_PY" "${ATT_ARGS[@]}" || true
+    fi
     printf "\n\033[1;34m[5/5]\033[0m "
     if [[ "$SELECTED_LANG" == "pl" ]]; then
         printf "\033[1;34mFinalizacja wpięcia narzędzi AMU do istniejącego katalogu...\033[0m\n"

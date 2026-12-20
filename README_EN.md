@@ -513,3 +513,5 @@ make dump-full COMPACT=1
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |
 | **License** | [Apache License 2.0](LICENSE) · [Polish Info Translation](LICENSE_PL.md) · [NOTICE](NOTICE) |
 | **OS Support** | macOS (Apple Silicon / Intel) · Linux *(Windows: Work In Progress)* |
+
+> **New in v3.0.0 (Libraries & migrations):** Library projects automatically scaffold an `example/` consumer subproject (`make example-<target>`, `make init-example`, `dump-txt/{snapshots,reports}/{library,example}/`, hidden in Programs), and `amu-attach.py` safely attaches AMU Engine to existing Ada repos (legacy `*.mk` backups, bidirectional `.gitignore` merge).

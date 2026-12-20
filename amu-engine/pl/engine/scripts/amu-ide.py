@@ -394,6 +394,73 @@ def merge_json_dict(dst: Path, tpl_txt: str) -> str:
     return json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
 
 
+
+def add_example_ide_tasks(
+    selected: list[str], project_dir: Path, backup_stamp: str, lang: str,
+    non_interactive: bool, manual_steps: list[str], backups_made: list[str],
+    created_files: list[str],
+) -> None:
+    if not (project_dir / "example" / "alire.toml").is_file():
+        return
+    lbls = (
+        [("Example: Buduj", "Example_Build.xml", "make example-build"),
+         ("Example: Uruchom", "Example_Run.xml", "make example-run"),
+         ("Example: Testy AUnit", "Example_Test_AUnit.xml", "make example-test-aunit")]
+        if lang == "pl" else
+        [("Example: Build", "Example_Build.xml", "make example-build"),
+         ("Example: Run", "Example_Run.xml", "make example-run"),
+         ("Example: Test AUnit", "Example_Test_AUnit.xml", "make example-test-aunit")]
+    )
+    if "jetbrains" in selected:
+        jb_dst = project_dir / ".idea" / "runConfigurations"
+        for name, fname, cmd in lbls:
+            xml = (
+                '<component name="ProjectRunConfigurationManager">\n'
+                f'  <configuration default="false" name="{name}" type="ShConfigurationType">\n'
+                f'    <option name="SCRIPT_TEXT" value="{cmd}" />\n'
+                '    <option name="INDEPENDENT_SCRIPT_PATH" value="true" />\n'
+                '    <option name="SCRIPT_PATH" value="" />\n'
+                '    <option name="SCRIPT_OPTIONS" value="" />\n'
+                '    <option name="INDEPENDENT_SCRIPT_WORKING_DIRECTORY" value="false" />\n'
+                '    <option name="SCRIPT_WORKING_DIRECTORY" value="$PROJECT_DIR$" />\n'
+                '    <option name="INDEPENDENT_INTERPRETER_PATH" value="true" />\n'
+                '    <option name="INTERPRETER_PATH" value="/bin/sh" />\n'
+                '    <option name="INTERPRETER_OPTIONS" value="" />\n'
+                '    <option name="EXECUTE_IN_TERMINAL" value="true" />\n'
+                '    <option name="EXECUTE_SCRIPT_FILE" value="false" />\n'
+                '    <envs />\n    <method v="2" />\n  </configuration>\n</component>\n'
+            )
+            backup_and_write(jb_dst / fname, xml, project_dir, backup_stamp, lang,
+                             non_interactive, manual_steps, backups_made, created_files)
+    if "vscode" in selected:
+        tp = project_dir / ".vscode" / "tasks.json"
+        if tp.is_file():
+            data = json.loads(tp.read_text(encoding="utf-8"))
+            existing = {t.get("label") for t in data.get("tasks", [])}
+            for name, _, cmd in lbls:
+                if name not in existing:
+                    grp = "test" if "Test" in name else ("build" if "Bud" in name or "Build" in name else "none")
+                    data.setdefault("tasks", []).append(
+                        {"label": name, "type": "shell", "command": cmd, "group": grp, "problemMatcher": []}
+                    )
+            backup_and_write(tp, json.dumps(data, indent=2, ensure_ascii=False) + "\n",
+                             project_dir, backup_stamp, lang, non_interactive,
+                             manual_steps, backups_made, created_files)
+    if "zed" in selected:
+        zp = project_dir / ".zed" / "tasks.json"
+        if zp.is_file():
+            data = json.loads(zp.read_text(encoding="utf-8"))
+            existing = {t.get("label") for t in data}
+            for name, _, cmd in lbls:
+                if name not in existing:
+                    parts = cmd.split()
+                    data.append({"label": name, "command": parts[0], "args": parts[1:],
+                                 "use_new_terminal": False, "allow_concurrent_runs": False, "reveal": "always"})
+            backup_and_write(zp, json.dumps(data, indent=2, ensure_ascii=False) + "\n",
+                             project_dir, backup_stamp, lang, non_interactive,
+                             manual_steps, backups_made, created_files)
+
+
 def apply_profiles(
     selected: list[str], ide_dir: Path, project_dir: Path, backup_stamp: str,
     lang: str, non_interactive: bool, manual_steps: list[str],
@@ -439,6 +506,10 @@ def apply_profiles(
                 out_p, raw, project_dir, backup_stamp, lang,
                 non_interactive, manual_steps, backups_made, created_files,
             )
+
+    if is_lib:
+        add_example_ide_tasks(selected, project_dir, backup_stamp, lang,
+                              non_interactive, manual_steps, backups_made, created_files)
 
     if "gnat-studio" in selected:
         gprs = sorted(p for p in project_dir.glob("*.gpr") if p.name != "gnatcov_rts.gpr")

@@ -19,11 +19,11 @@ package body @PROJECT@_Example is
      with SPARK_Mode => Off
    is
    begin
-      Ada.Text_IO.Put_Line ((1 .. 80 => '='));
+      Ada.Text_IO.Put_Line ([1 .. 80 => '=']);
       Ada.Text_IO.Put_Line ("  Projekt : @PROJECT@ (@PROJECT_LOWER@)");
       Ada.Text_IO.Put_Line ("  Autor   : @AUTHOR@ <@EMAIL@>");
       Ada.Text_IO.Put_Line ("  GitHub  : @GITHUB@/@PROJECT_LOWER@");
-      Ada.Text_IO.Put_Line ((1 .. 80 => '='));
+      Ada.Text_IO.Put_Line ([1 .. 80 => '=']);
       Ada.Text_IO.Put_Line
         ("Aplikacja uruchomiona z Ada Makefile Utils Framework (AMU).");
       Ada.Text_IO.New_Line;
@@ -35,8 +35,15 @@ package body @PROJECT@_Example is
       Ada.Text_IO.Put_Line ("  - src/driver   - sterowniki systemowe i komunikacja zewnetrzna");
       Ada.Text_IO.Put_Line ("  - src/example  - przykladowy kod demonstracyjny (mozna usunac)");
       Ada.Text_IO.Put_Line ("  - src/i18n     - warstwa internacjonalizacji i tekstow");
-      Ada.Text_IO.Put_Line ((1 .. 80 => '='));
+      Ada.Text_IO.Put_Line ([1 .. 80 => '=']);
    end Run;
+
+   procedure Identify
+     with SPARK_Mode => Off
+   is
+   begin
+      Ada.Text_IO.Put_Line ("[PAKIET] Jestem biblioteka Ada: @PROJECT@ (@PROJECT_LOWER@)");
+   end Identify;
 
    function Add_Positive (A, B : in Natural) return Natural is
    begin

@@ -513,3 +513,5 @@ make dump-full COMPACT=1
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |
 | **Licencja** | [Apache License 2.0](LICENSE) · [Tłumaczenie PL (informacyjne)](LICENSE_PL.md) · [NOTICE](NOTICE) |
 | **Wsparcie OS** | macOS (Apple Silicon / Intel) · Linux *(Windows: w fazie rozwojowej / WIP)* |
+
+> **Nowość v3.0.0 (Biblioteki i migracje):** projekty typu Biblioteka otrzymują automatyczny podprojekt `example/` (`make example-<cel>`, `make init-example`, `dump-txt/{snapshots,reports}/{library,example}/`, niewidoczny w Programach), a instalator `amu-attach.py` bezpiecznie wpina AMU Engine w istniejące projekty Ada (backup starych katalogów `*.mk`, dwukierunkowe scalanie `.gitignore`).

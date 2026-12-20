@@ -78,6 +78,12 @@ help:
 	printf "off)\n"
 	@printf "  make amu-workhelp      - Jak działają tryby copy, install i update (Alias: "; \
 	printf "amu-how)\n\n"
+ifeq ($(IS_LIBRARY),1)
+	@printf "\n$(C_YELLOW)--- [EXAMPLE] PODPROJEKT DEMONSTRACYJNY BIBLIOTEKI ---$(C_RESET)\n"
+	@printf "  make init-example      - Tworzy/odtwarza podprojekt example/\n"
+	@printf "  make example-<cel>     - Przekierowuje cel Ada na example/ (np. example-build)\n"
+	@printf "  make help-example      - Lista celów obsługiwanych z prefiksem example-\n"
+endif
 	@printf "$(C_CYAN)======================================================================$(C_RESET)\n"
 	@printf "$(C_CYAN)  SZCZEGÓŁOWA POMOC I PRZEWODNIKI:$(C_RESET)\n"
 	@printf "  • Spis alfabetyczny WSZYSTKICH poleceń : $(C_GREEN)make help-all$(C_RESET)\n"

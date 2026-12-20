@@ -12,19 +12,19 @@
 #  CREATED:          2026-12-14
 #  =============================================================================
 
-REPORTS_DIR := $(DUMP_DIR)/reports
+REPORTS_DIR := $(ACTIVE_REP)
 
 ## test-aunit: Compiles and runs standalone AUnit test harness (tests/tests.gpr)
 test-aunit:
 	$(call print_banner,make test-aunit)
-	@if [ ! -f "$(TEST_GPR)" ]; then \
+	@if [ ! -f "$(WORK_DIR)/$(TEST_GPR)" ]; then \
 		printf "$(C_RED)Error: Missing $(TEST_GPR) — create test harness first.$(C_RESET)\n"; exit 1; \
 	fi
 	@printf "$(C_BLUE)==> Compiling and running AUnit unit tests...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Harness : $(TEST_GPR) -> report in $(REPORTS_DIR)/aunit.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@alr exec gprbuild -- -p -P $(TEST_GPR) -j0
-	@bash -o pipefail -c '$(TEST_RUNNER) | tee $(REPORTS_DIR)/aunit.txt'
+	@(cd "$(WORK_DIR)" && alr exec gprbuild -- -p -P $(TEST_GPR) -j0)
+	@bash -o pipefail -c '(cd "$(WORK_DIR)" && $(TEST_RUNNER)) | tee $(REPORTS_DIR)/aunit.txt'
 	@printf "$(C_GREEN)==> All AUnit unit tests passed successfully.$(C_RESET)\n"
 	@printf "$(C_YELLOW)Next step: make prove-l1 (SPARK data flow analysis)$(C_RESET)\n"
 
@@ -32,7 +32,7 @@ test-aunit:
 test:
 	$(call print_banner,make test)
 	@printf "$(C_BLUE)==> Running tests defined in alire.toml (alr test)...$(C_RESET)\n"
-	@alr test
+	@(cd "$(WORK_DIR)" && alr test)
 
 ## prove-l1: SPARK Level 1 — Data Flow analysis
 prove-l1:
@@ -42,7 +42,7 @@ prove-l1:
 	@printf "    $(C_GRAY)Checking: uninitialized reads, Global/Depends contracts -> "; \
 	printf "$(REPORTS_DIR)/spark_l1.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@bash -o pipefail -c 'alr exec gnatprove -- -P $(GPR_FILE) \
+	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR)) \
 		--no-subprojects --level=1 -j0 -XSPARK_MODE=On \
 		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l1.txt'
 	@printf "$(C_GREEN)==> SPARK L1: Data Flow analysis passed.$(C_RESET)\n"
@@ -56,7 +56,7 @@ prove-l2 prove:
 	@printf "    $(C_GRAY)Proving: no buffer overflows, division by zero, or range violations -> "; \
 	printf "$(REPORTS_DIR)/spark_l2.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@bash -o pipefail -c 'alr exec gnatprove -- -P $(GPR_FILE) \
+	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR)) \
 		--no-subprojects --level=2 -j0 -XSPARK_MODE=On \
 		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l2.txt'
 	@printf "$(C_GREEN)==> SPARK L2: Absence of run-time errors formally proven.$(C_RESET)\n"
@@ -71,7 +71,7 @@ prove-l3:
 	@printf "    $(C_GRAY)Proving: full implementation compliance with Pre/Post contracts -> "; \
 	printf "$(REPORTS_DIR)/spark_l3.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@bash -o pipefail -c 'alr exec gnatprove -- -P $(GPR_FILE) \
+	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR)) \
 		--no-subprojects --level=3 -j0 -XSPARK_MODE=On \
 		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l3.txt'
 	@printf "$(C_GREEN)==> SPARK L3: Functional contracts proven successfully.$(C_RESET)\n"
@@ -113,27 +113,27 @@ coverage cov:
 	@printf "$(C_BLUE)==> GNATcov code coverage analysis ($(COV_LEVEL))...$(C_RESET)\n"
 	@printf "    $(C_GRAY)[1/5] Cleaning previous artifacts...$(C_RESET)\n"
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 clean
-	@mkdir -p $(REPORTS_DIR)/coverage $(COV_RTS_DIR)
+	@mkdir -p $(REPORTS_DIR)/coverage $(ACTIVE_RTS)
 	@printf "    $(C_GRAY)[2/5] Setting up GNATcov runtime library...$(C_RESET)\n"
-	@alr exec -- gnatcov setup --prefix=$(COV_RTS_DIR)
-	@printf "    $(C_GRAY)[3/5] Instrumenting sources of $(PROJECT_NAME)...$(C_RESET)\n"
-	@alr exec -- sh -c '\
-		GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
-		gnatcov instrument -P $(GPR_FILE) --no-subprojects \
+	@(cd "$(WORK_DIR)" && alr exec -- gnatcov setup --prefix=$(ACTIVE_RTS)
+	@printf "    $(C_GRAY)[3/5] Instrumenting sources of $(ACTIVE_NAME)...$(C_RESET)\n"
+	@(cd "$(WORK_DIR)" && alr exec -- sh -c '\
+		GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" \
+		gnatcov instrument -P $(ACTIVE_GPR) --no-subprojects \
 		--level=$(COV_LEVEL) --dump-trigger=atexit \
-		--projects=$(PROJECT_NAME)'
+		--projects=$(ACTIVE_NAME)')
 	@printf "    $(C_GRAY)[4/5] Building test harness and collecting trace...$(C_RESET)\n"
-	@alr exec -- sh -c '\
-		GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
+	@(cd "$(WORK_DIR)" && alr exec -- sh -c '\
+		GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" \
 		gprbuild -P $(TEST_GPR) -j0 --src-subdirs=gnatcov-instr \
-		--implicit-with=gnatcov_rts.gpr -cargs:Ada -gnatwn -gnatyN'
-	@alr exec -- sh -c 'GNATCOV_TRACE_FILE="$(CURDIR)/$(PROJECT_NAME).srctrace" $(TEST_RUNNER)'
+		--implicit-with=gnatcov_rts.gpr -cargs:Ada -gnatwn -gnatyN')
+	@(cd "$(WORK_DIR)" && alr exec -- sh -c 'GNATCOV_TRACE_FILE="$(CURDIR)/$(ACTIVE_NAME).srctrace" $(TEST_RUNNER)')
 	@printf "    $(C_GRAY)[5/5] Generating .xcov reports in $(REPORTS_DIR)/coverage/...$(C_RESET)\n"
-	@alr exec -- sh -c '\
-		GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
-		gnatcov coverage -P $(GPR_FILE) --no-subprojects \
+	@(cd "$(WORK_DIR)" && alr exec -- sh -c '\
+		GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" \
+		gnatcov coverage -P $(ACTIVE_GPR) --no-subprojects \
 		--level=$(COV_LEVEL) --annotate=xcov \
-		--output-dir=$(REPORTS_DIR)/coverage "$(CURDIR)/$(PROJECT_NAME).srctrace"'
+		--output-dir=$(REPORTS_DIR)/coverage "$(CURDIR)/$(ACTIVE_NAME).srctrace"')
 	@printf "$(C_GREEN)==> Coverage report generated in $(REPORTS_DIR)/coverage/$(C_RESET)\n"
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 coverage-summary
 
@@ -141,37 +141,23 @@ coverage cov:
 coverage-app:
 	$(call print_banner,make coverage-app)
 	$(call check_gpr)
-	@if [ "$(IS_LIBRARY)" = "1" ]; then \
-		printf "$(C_YELLOW)==> Project $(PROJECT_NAME) is a LIBRARY / PACKAGE "; \
-		printf "(no standalone binary).$(C_RESET)\n"; \
-		printf "    The 'make coverage-app' target does not apply — "; \
-		printf "run: $(C_CYAN)make coverage$(C_RESET)\n"; \
+	@if [ "$(ACTIVE_LIB)" = "1" ] && [ "$(HAS_EXAMPLE)" = "1" ]; then \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 SCOPE=example coverage-app; \
+	elif [ "$(ACTIVE_LIB)" = "1" ]; then \
+		printf "$(C_YELLOW)==> Project $(ACTIVE_NAME) is a LIBRARY / PACKAGE (no standalone binary).$(C_RESET)\n"; \
+		printf "    The 'make coverage-app' target does not apply — run: $(C_CYAN)make coverage$(C_RESET)\n"; \
 	else \
 		set -e; \
-		printf "$(C_BLUE)==> Coverage analysis via manual application "; \
-		printf "execution...$(C_RESET)\n"; \
-		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 clean; \
-		mkdir -p $(REPORTS_DIR)/coverage $(COV_RTS_DIR); \
-		alr exec -- gnatcov setup --prefix=$(COV_RTS_DIR); \
-		alr exec -- sh -c '\
-			GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
-			gnatcov instrument -P $(GPR_FILE) --no-subprojects \
-			--level=$(COV_LEVEL) --dump-trigger=atexit \
-			--projects=$(PROJECT_NAME)'; \
-		alr exec -- sh -c '\
-			GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
-			gprbuild -P $(GPR_FILE) -j0 --src-subdirs=gnatcov-instr \
-			--implicit-with=gnatcov_rts.gpr -cargs:Ada -gnatwn -gnatyN'; \
-		printf "$(C_YELLOW)Instruction: Exercise the application "; \
-		printf "in terminal and exit cleanly.$(C_RESET)\n"; \
-		alr exec -- sh -c \
-			'GNATCOV_TRACE_FILE="$(CURDIR)/$(PROJECT_NAME).srctrace" ./bin/$(EXE_NAME)'; \
-		alr exec -- sh -c '\
-			GPR_PROJECT_PATH="$(COV_RTS_DIR)/share/gpr:$$GPR_PROJECT_PATH" \
-			gnatcov coverage -P $(GPR_FILE) --no-subprojects \
-			--level=$(COV_LEVEL) --annotate=xcov \
-			--output-dir=$(REPORTS_DIR)/coverage "$(CURDIR)/$(PROJECT_NAME).srctrace"'; \
-		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 coverage-summary; \
+		printf "$(C_BLUE)==> Coverage analysis via manual application execution...$(C_RESET)\n"; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 SCOPE=$(SCOPE) clean; \
+		mkdir -p $(REPORTS_DIR)/coverage $(ACTIVE_RTS); \
+		(cd "$(WORK_DIR)" && alr exec -- gnatcov setup --prefix=$(ACTIVE_RTS) && \
+			alr exec -- sh -c 'GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" gnatcov instrument -P $(ACTIVE_GPR) --no-subprojects --level=$(COV_LEVEL) --dump-trigger=atexit --projects=$(ACTIVE_NAME)' && \
+			alr exec -- sh -c 'GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" gprbuild -P $(ACTIVE_GPR) -j0 --src-subdirs=gnatcov-instr --implicit-with=gnatcov_rts.gpr -cargs:Ada -gnatwn -gnatyN'); \
+		printf "$(C_YELLOW)Instruction: Exercise the application in terminal and exit cleanly.$(C_RESET)\n"; \
+		(cd "$(WORK_DIR)" && alr exec -- sh -c 'GNATCOV_TRACE_FILE="$(CURDIR)/$(WORK_DIR)/$(ACTIVE_NAME).srctrace" ./bin/$(ACTIVE_EXE)' && \
+			alr exec -- sh -c 'GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" gnatcov coverage -P $(ACTIVE_GPR) --no-subprojects --level=$(COV_LEVEL) --annotate=xcov --output-dir=$(REPORTS_DIR)/coverage "$(CURDIR)/$(WORK_DIR)/$(ACTIVE_NAME).srctrace"'); \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 SCOPE=$(SCOPE) coverage-summary; \
 	fi
 
 ## coverage-summary: Percentage coverage table from .xcov files
@@ -221,10 +207,10 @@ show-coverage cov-view:
 			--height=100% --reverse \
 			--header="Arrows: up/down | ESC: exit | (+) green, (-) red" \
 			--preview-window=right:70%:wrap \
-			--preview 'awk '\''$$2 ~ /^\+:/ {print "\033[32m" $$0 "\033[0m"} \
+			--preview 'awk '\'$$2 ~ /^\+:/ {print "\033[32m" $$0 "\033[0m"} \
 				$$2 ~ /^[-!]:/ {print "\033[31;1m" $$0 "\033[0m"} \
 				$$2 ~ /^\.:/ {print "\033[90m" $$0 "\033[0m"} \
-				$$2 !~ /^[\+\-\!\.]/ {print $$0}'\'' {}' \
+				$$2 !~ /^[\+\-\!\.]/ {print $$0}'\' {}' \
 		) || true; \
 		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 coverage-summary; \
 	else \

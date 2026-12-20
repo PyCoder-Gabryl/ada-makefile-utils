@@ -333,7 +333,10 @@ setup-project:
 	printf "wzorcowego przypadku testowego Test_Sample$(C_RESET)\n"; \
 	printf "    └── $(C_GREEN)test_sample.adb$(C_RESET)         $(C_GRAY)# Implementacja testu "; \
 	printf "startowego (Sanity Check)$(C_RESET)\n\n"; \
-	printf "$(C_GREEN)$(MSG_INIT_DONE)$(C_RESET)\n"
+	printf "$(C_GREEN)$(MSG_INIT_DONE)$(C_RESET)\n"; \
+	if [ "$$PTYPE" = "library" ]; then \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 init-example; \
+	fi
 
 ## git-init: Inicjalizuje repozytorium Git (main), tworzy commit startowy i pyta o GitHub
 git-init:

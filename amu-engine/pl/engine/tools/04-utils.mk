@@ -11,7 +11,7 @@
 #  CREATED:          2026-12-14
 #  =============================================================================
 
-REPORTS_DIR := $(DUMP_DIR)/reports
+REPORTS_DIR := $(ACTIVE_REP)
 
 ## doctor: Pełna diagnostyka narzędzi systemowych, Alire, SDK i spójności projektu
 doctor:
@@ -76,7 +76,7 @@ syntax:
 	@printf "$(C_BLUE)==> Sprawdzanie składni i semantyki jednostek Ada (gnatc)...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Weryfikacja reguł Ada 2022 i ostrzeżeń (-gnatwe) bez generowania kodu "; \
 	printf "maszynowego$(C_RESET)\n"
-	@alr exec gprbuild -- -c -gnatc -P $(GPR_FILE)
+	@(cd "$(WORK_DIR)" && alr exec gprbuild -- -c -gnatc -P $(ACTIVE_GPR))
 	@printf "$(C_GREEN)==> Składnia i semantyka jednostek Ada są poprawne.$(C_RESET)\n"
 
 ## format: Automatyczne formatowanie kodu w src/ (gnatpp: 3 spacje, UTF-8)
@@ -85,8 +85,8 @@ format:
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> Formatowanie kodu źródłowego Ada w src/ (gnatpp)...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Reguły: wcięcie 3 spacje, szerokość 120 znaków, UTF-8 (-W8)$(C_RESET)\n"
-	@find src -type f \( -name "*.ads" -o -name "*.adb" \) 2>/dev/null | \
-		xargs -I{} alr exec gnatpp -- -P $(GPR_FILE) -rf -W8 "{}" || true
+	@(cd "$(WORK_DIR)" && find src -type f \( -name "*.ads" -o -name "*.adb" \) 2>/dev/null | \
+		xargs -I{} alr exec gnatpp -- -P $(ACTIVE_GPR) -rf -W8 "{}") || true
 	@if [ -f "$(TEST_GPR)" ]; then \
 		find tests -type f \( -name "*.ads" -o -name "*.adb" \) 2>/dev/null | \
 			xargs -I{} alr exec gnatpp -- -P $(TEST_GPR) -rf -W8 "{}" || true; \
@@ -102,7 +102,7 @@ format-check:
 	@printf "$(C_BLUE)==> Weryfikacja stylu i formatowania (tryb Read-Only: -gnaty)...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Sprawdzanie wcięć (3 spacje), komentarzy (--  ) i wielkości liter bez "; \
 	printf "nadpisywania plików$(C_RESET)\n"
-	@alr exec gprbuild -- -u -f -c -P $(GPR_FILE) -cargs:Ada -gnatc -gnatwe
+	@(cd "$(WORK_DIR)" && alr exec gprbuild -- -u -f -c -P $(ACTIVE_GPR) -cargs:Ada -gnatc -gnatwe)
 	@printf "$(C_GREEN)==> Styl kodu źródłowego spełnia standardy projektu.$(C_RESET)\n"
 
 ## check: Zbiorczy przegląd jakości w trybie bezpiecznym (doctor -> syntax -> format-check)
@@ -128,28 +128,28 @@ metrics mt:
 	@printf "$(C_BLUE)==> Analiza metryk kodu i złożoności cyklomatycznej McCabe'a "; \
 	printf "(gnatmetric)...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Pomiar linii kodu, komentarzy i kontraktów SPARK -> "; \
-	printf "$(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt$(C_RESET)\n"
+	printf "$(REPORTS_DIR)/$(ACTIVE_NAME)_metrics.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@alr exec gnatmetric -- -P $(GPR_FILE) --no-subprojects
-	@if [ -f "obj/debug/$(PROJECT_NAME)_metrics.txt" ]; then \
-		cp -f "obj/debug/$(PROJECT_NAME)_metrics.txt" "$(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt"; \
-	elif [ -f "$(PROJECT_NAME)_metrics.txt" ]; then \
-		mv -f "$(PROJECT_NAME)_metrics.txt" "$(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt"; \
+	@(cd "$(WORK_DIR)" && alr exec gnatmetric -- -P $(ACTIVE_GPR) --no-subprojects)
+	@if [ -f "$(WORK_DIR)/obj/debug/$(ACTIVE_NAME)_metrics.txt" ]; then \
+		cp -f "$(WORK_DIR)/obj/debug/$(ACTIVE_NAME)_metrics.txt" "$(REPORTS_DIR)/$(ACTIVE_NAME)_metrics.txt"; \
+	elif [ -f "$(ACTIVE_NAME)_metrics.txt" ]; then \
+		mv -f "$(ACTIVE_NAME)_metrics.txt" "$(REPORTS_DIR)/$(ACTIVE_NAME)_metrics.txt"; \
 	fi
 	@cp -f obj/debug/metrix.xml "$(REPORTS_DIR)/metrix.xml" 2>/dev/null || true
-	@printf "$(C_GREEN)==> Raport zapisany w $(REPORTS_DIR)/$(PROJECT_NAME)_metrics.txt$(C_RESET)\n"
+	@printf "$(C_GREEN)==> Raport zapisany w $(REPORTS_DIR)/$(ACTIVE_NAME)_metrics.txt$(C_RESET)\n"
 
 ## stats-ada: Statystyki linii kodu i konstrukcji języka Ada w src/ i tests/
 stats-ada:
 	$(call print_banner,make stats-ada)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/pl/engine/scripts"; \
-	python3 "$$SDIR/project-stats.py"
+	(cd "$(WORK_DIR)" && python3 "$$SDIR/project-stats.py")
 
 ## stats-data: Statystyki zasobów i plików w katalogu data/
 stats-data:
 	$(call print_banner,make stats-data)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/pl/engine/scripts"; \
-	python3 "$$SDIR/data-stats.py"
+	(cd "$(WORK_DIR)" && python3 "$$SDIR/data-stats.py")
 
 ## stats: Łączne statystyki kodu źródłowego Ada oraz zasobów data/
 stats:
@@ -162,7 +162,7 @@ stats:
 todos:
 	$(call print_banner,make todos)
 	@printf "$(C_BLUE)==> Przegląd znaczników TODO i FIXME w src/ i tests/...$(C_RESET)\n"
-	@grep -rn -E "TODO|FIXME" src tests 2>/dev/null || printf "$(C_GREEN)Brak znaczników TODO/FIXME.$(C_RESET)\n"
+	@(cd "$(WORK_DIR)" && grep -rn -E "TODO|FIXME" src tests) 2>/dev/null || printf "$(C_GREEN)Brak znaczników TODO/FIXME.$(C_RESET)\n"
 
 ## bump: Podbija numer wersji projektu (VERSION + alire.toml + .cz.toml) o LEVEL=patch|minor|major
 bump:

@@ -18,14 +18,14 @@ build:
 	@printf "$(C_BLUE)==> Kompilacja deweloperska projektu $(PROJECT_NAME) (debug)...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Konfiguracja : symbole debuggera (-g), asercje (-gnata), brak "; \
 	printf "optymalizacji (-O0)$(C_RESET)\n"
-	@if [ "$(IS_LIBRARY)" = "1" ]; then \
+	@if [ "$(ACTIVE_LIB)" = "1" ]; then \
 		printf "    $(C_GRAY)Cel wyjściowy: biblioteka w lib/$(C_RESET)\n"; \
 	else \
 		printf "    $(C_GRAY)Cel wyjściowy: bin/%s$(C_RESET)\n" "$(EXE_NAME)"; \
 	fi
-	@alr build -- -j0 -XBUILD_MODE=debug
+	@(cd "$(WORK_DIR)" && alr build -- -j0 -XBUILD_MODE=debug)
 	@printf "$(C_GREEN)==> Kompilacja deweloperska zakończona sukcesem.$(C_RESET)\n"
-	@if [ "$(IS_LIBRARY)" = "1" ]; then \
+	@if [ "$(ACTIVE_LIB)" = "1" ]; then \
 		printf "$(C_YELLOW)Następny krok: make test-aunit lub make prove-l1$(C_RESET)\n"; \
 	else \
 		printf "$(C_YELLOW)Następny krok: make run lub make test-aunit$(C_RESET)\n"; \
@@ -40,9 +40,9 @@ build-release build-prod:
 	@printf "$(C_BLUE)==> Kompilacja produkcyjna projektu $(PROJECT_NAME) (release)...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Konfiguracja : optymalizacja (-O2), inlining (-gnatn), ostrzeżenia "; \
 	printf "jako błędy (-gnatwe)$(C_RESET)\n"
-	@alr build --release -- -j0 -XBUILD_MODE=release
+	@(cd "$(WORK_DIR)" && alr build --release -- -j0 -XBUILD_MODE=release)
 	@printf "$(C_GREEN)==> Kompilacja produkcyjna zakończona sukcesem.$(C_RESET)\n"
-	@if [ "$(IS_LIBRARY)" != "1" ]; then \
+	@if [ "$(ACTIVE_LIB)" != "1" ]; then \
 		printf "$(C_YELLOW)Następny krok: make run-bin (bezpośrednie uruchomienie "; \
 		printf "./bin/$(EXE_NAME))$(C_RESET)\n"; \
 	fi
@@ -60,7 +60,9 @@ rebuild:
 run:
 	$(call print_banner,make run)
 	$(call check_gpr)
-	@if [ "$(IS_LIBRARY)" = "1" ]; then \
+	@if [ "$(ACTIVE_LIB)" = "1" ] && [ "$(HAS_EXAMPLE)" = "1" ]; then \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 SCOPE=example run; \
+	elif [ "$(ACTIVE_LIB)" = "1" ]; then \
 		printf "$(C_YELLOW)==> Projekt $(PROJECT_NAME) jest PAKIETEM / BIBLIOTEKĄ (brak "; \
 		printf "binarki).$(C_RESET)\n"; \
 		printf "    Polecenie 'make run' nie ma tu zastosowania.\n"; \
@@ -69,20 +71,22 @@ run:
 	else \
 		printf "$(C_BLUE)==> Uruchamianie $(PROJECT_NAME) przez środowisko Alire (alr "; \
 		printf "run)...$(C_RESET)\n"; \
-		alr run; \
+		(cd "$(WORK_DIR)" && alr run); \
 	fi
 
 ## run-bin: Uruchamia skompilowaną binarkę bezpośrednio z bin/
 run-bin:
 	$(call print_banner,make run-bin)
 	$(call check_gpr)
-	@if [ "$(IS_LIBRARY)" = "1" ]; then \
+	@if [ "$(ACTIVE_LIB)" = "1" ] && [ "$(HAS_EXAMPLE)" = "1" ]; then \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 SCOPE=example run; \
+	elif [ "$(ACTIVE_LIB)" = "1" ]; then \
 		printf "$(C_YELLOW)==> Projekt $(PROJECT_NAME) jest PAKIETEM / BIBLIOTEKĄ (brak binarki w "; \
 		printf "bin/).$(C_RESET)\n"; \
 		printf "    Polecenie 'make run-bin' nie ma tu zastosowania.\n"; \
 		printf "    Użyj: $(C_CYAN)make test-aunit$(C_RESET) | $(C_CYAN)make coverage$(C_RESET)\n"; \
 	else \
-		BIN="bin/$(EXE_NAME)"; [ -f "$$BIN.exe" ] && BIN="$$BIN.exe"; \
+		BIN="$(WORK_DIR)/bin/$(ACTIVE_EXE)"; [ -f "$$BIN.exe" ] && BIN="$$BIN.exe"; \
 		if [ -f "$$BIN" ]; then \
 			printf "$(C_BLUE)==> Bezpośrednie uruchomienie binarki: ./%s...$(C_RESET)\n" "$$BIN"; \
 			"./$$BIN"; \
@@ -101,9 +105,9 @@ clean:
 		\( -name "*.stdout" -o -name "*.stderr" -o -name "*.cswi" -o -name "*.lexch" \) \
 		-delete 2>/dev/null || true
 	@find src tests -type f -name "*.npp" -delete 2>/dev/null || true
-	@$(RM) obj bin lib tests/obj tests/bin $(COV_REPORT) $(COV_RTS_DIR) gnatcov_rts.gpr
+	@(cd "$(WORK_DIR)" && $(RM) obj bin lib tests/obj tests/bin gnatcov_rts gnatcov_rts.gpr) && $(RM) "$(ACTIVE_REP)/coverage"
 	@$(RM) *.trace *.srctrace *.map *_metrics.txt context.txt
-	@alr clean 2>&1 | grep -v "could not be removed" || true
+	@(cd "$(WORK_DIR)" && alr clean) 2>&1 | grep -v "could not be removed" || true
 	@printf "$(C_GREEN)==> Katalogi obiektowe i ślady zostały usunięte.$(C_RESET)\n"
 
 ## clean-logs: Usuwa pliki dziennika zdarzeń (logs/, *.log)
@@ -117,9 +121,9 @@ clean-logs:
 clean-reports:
 	$(call print_banner,make clean-reports)
 	@printf "$(C_YELLOW)==> Czyszczenie raportów (dump-txt/reports/)...$(C_RESET)\n"
-	@$(RM) dump-txt/reports/aunit.txt dump-txt/reports/spark_*.txt \
-		dump-txt/reports/*_metrics.txt dump-txt/reports/metrix.xml \
-		dump-txt/reports/coverage 2>/dev/null || true
+	@$(RM) $(ACTIVE_REP)/aunit.txt $(ACTIVE_REP)/spark_*.txt \
+		$(ACTIVE_REP)/*_metrics.txt $(ACTIVE_REP)/metrix.xml \
+		$(ACTIVE_REP)/coverage 2>/dev/null || true
 	@printf "$(C_GREEN)==> Raporty zostały wyczyszczone.$(C_RESET)\n"
 
 ## clean-all: Gruntowne czyszczenie (clean -> clean-logs -> clean-reports -> zrzuty/config)

@@ -51,7 +51,7 @@ def test_engine(proj_dir: Path) -> int:
     tools_dir = amu_dir / "tools"
     expected_tools = [
         "00-core.mk", "01-init.mk", "02-build.mk", "03-test.mk",
-        "04-utils.mk", "05-git.mk", "06-dump.mk", "07-help.mk", "08-amu.mk"
+        "04-utils.mk", "05-git.mk", "06-dump.mk", "07-help.mk", "08-amu.mk", "09-example.mk"
     ]
     for mk in expected_tools:
         mk_path = tools_dir / mk
@@ -59,10 +59,17 @@ def test_engine(proj_dir: Path) -> int:
             print(f"      • \033[31m[BRAK] {mk}\033[0m")
             errors += 1
         else:
-            cmd = ["make", "-f", str(mk_path), "-n", "--dry-run"]
-            res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-            if res.returncode not in (0, 1, 2):
-                print(f"      • \033[31m[BŁĄD SKŁADNI MAKE] {mk}: {res.stderr.strip()}\033[0m")
+            res = subprocess.run(
+                ["make", "-f", str(mk_path), "-n", "--no-print-directory", "__amu_syntax_check__"],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                text=True, timeout=5, env={**os.environ, "LC_ALL": "C"},
+            )
+            err_txt = res.stderr.strip()
+            bad_mk = (res.returncode not in (0, 2)) or (
+                bool(err_txt) and "No rule to make target" not in err_txt
+            )
+            if bad_mk:
+                print(f"      • [31m[BŁĄD SKŁADNI MAKE] {mk}: {err_txt}[0m")
                 errors += 1
             else:
                 print(f"      • {mk:<16} \033[1;32m[OK]\033[0m")

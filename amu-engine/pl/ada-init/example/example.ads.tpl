@@ -1,24 +1,13 @@
---  ============================================================================
---  PROJECT:          @PROJECT@
---  AUTHOR:           @AUTHOR@
---  EMAIL:            @EMAIL@
---  GITHUB:           @GITHUB@
---  LICENSE:          Apache License 2.0
---  ----------------------------------------------------------------------------
---  DESCRIPTION:      Przykładowy moduł startowy Ada 2022 dla projektu @PROJECT@.
---                    Demonstruje pakiet z włączonym SPARK_Mode oraz kontraktem Pre/Post.
---  ----------------------------------------------------------------------------
---  PATH:             src/example/@PROJECT_LOWER@_example.ads
---  CREATED:          @DATE@
---  ============================================================================
-
 package @PROJECT@_Example is
    pragma SPARK_Mode (On);
 
    --  Procedura startowa wypisująca metadane projektu oraz strukturę src/.
    procedure Run;
 
-   --  Funkcja demonstracyjna z formalnym kontraktem SPARK (weryfikowana w teście AUnit).
+   --  Prezentuje pakiet biblioteczny (używane przez aplikację example/).
+   procedure Identify;
+
+   --  Funkcja demonstracyjna z formalnym kontraktem SPARK (testy AUnit).
    function Add_Positive (A, B : in Natural) return Natural
      with
        Pre  => A <= 100_000 and then B <= 100_000,

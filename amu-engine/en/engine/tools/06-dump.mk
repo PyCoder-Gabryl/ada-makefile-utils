@@ -12,11 +12,11 @@
 #  =============================================================================
 
 DUMP_DIR        := dump-txt
-DUMP_CODE_DIR   := $(DUMP_DIR)/snapshots
-DUMP_TESTS_DIR  := $(DUMP_DIR)/snapshots
-DUMP_MAKE_DIR   := $(DUMP_DIR)/snapshots
-DUMP_PROJ_DIR   := $(DUMP_DIR)/snapshots
-DUMP_ENV_DIR    := $(DUMP_DIR)/snapshots
+DUMP_CODE_DIR   := $(ACTIVE_SNAP)
+DUMP_TESTS_DIR  := $(ACTIVE_SNAP)
+DUMP_MAKE_DIR   := $(ACTIVE_SNAP)
+DUMP_PROJ_DIR   := $(ACTIVE_SNAP)
+DUMP_ENV_DIR    := $(ACTIVE_SNAP)
 
 define print_dump_stats
 	if [ -f "$1" ]; then \
@@ -105,7 +105,7 @@ dump-full dump-all:
 	printf -- "--  AUTHOR:           %s\n" "$(AUTHOR)" >> "$$OUT"; \
 	printf -- "--  LICENSE:          %s\n" "$(LICENSE)" >> "$$OUT"; \
 	printf -- "--  ============================================================================\n\n" >> "$$OUT"; \
-	for cfg in alire.toml $(GPR_FILE) $$(find data/configs -name "*.adc" 2>/dev/null | sort); do \
+	for cfg in $(WORK_DIR)/alire.toml $(WORK_DIR)/$(ACTIVE_GPR) $$(find $(WORK_DIR)/data/configs -name "*.adc" 2>/dev/null | sort); do \
 		if [ -f "$$cfg" ]; then \
 			printf "================================================================================\n" >> "$$OUT"; \
 			printf "FILE: %s\n" "$$cfg" >> "$$OUT"; \
@@ -113,7 +113,7 @@ dump-full dump-all:
 			cat "$$cfg" >> "$$OUT"; printf "\n\n" >> "$$OUT"; \
 		fi; \
 	done; \
-	find src -type f \( -name "*.ads" -o -name "*.adb" \) 2>/dev/null | sort | while read -r f; do \
+	find $(WORK_DIR)/src -type f \( -name "*.ads" -o -name "*.adb" \) 2>/dev/null | sort | while read -r f; do \
 		printf "================================================================================\n" >> "$$OUT"; \
 		printf "FILE: %s\n" "$$f" >> "$$OUT"; \
 		printf "================================================================================\n" >> "$$OUT"; \
@@ -165,7 +165,7 @@ dump-src:
 		adb) PATTERN="-name *.adb" ;; \
 		*)   PATTERN="\( -name *.ads -o -name *.adb \)" ;; \
 	esac; \
-	eval "find src -type f $$PATTERN 2>/dev/null" | sort | while read -r f; do \
+	eval "find $(WORK_DIR)/src -type f $$PATTERN 2>/dev/null" | sort | while read -r f; do \
 		printf "================================================================================\n" >> "$$OUT"; \
 		printf "FILE: %s\n" "$$f" >> "$$OUT"; \
 		printf "================================================================================\n" >> "$$OUT"; \
@@ -188,12 +188,12 @@ dump-dir:
 	@D="$(DIR)"; \
 	if [ -z "$$D" ]; then \
 		printf "Available subdirectories in src/:\n"; \
-		find src -mindepth 1 -maxdepth 1 -type d | sed 's|^src/||' | sort | cat -n; \
+		find $(WORK_DIR)/src -mindepth 1 -maxdepth 1 -type d | sed 's|^src/||' | sort | cat -n; \
 		printf "$(C_CYAN)Enter subdirectory name: $(C_RESET)"; read -r D; \
 	fi; \
-	if [ ! -d "src/$$D" ]; then printf "$(C_RED)Missing directory src/%s$(C_RESET)\n" "$$D"; exit 1; fi; \
+	if [ ! -d "$(WORK_DIR)/src/$$D" ]; then printf "$(C_RED)Missing directory src/%s$(C_RESET)\n" "$$D"; exit 1; fi; \
 	mkdir -p $(DUMP_CODE_DIR); OUT="$(DUMP_CODE_DIR)/$$D.txt"; rm -f "$$OUT"; \
-	find "src/$$D" -type f \( -name "*.ads" -o -name "*.adb" \) | sort | while read -r f; do \
+	find "$(WORK_DIR)/src/$$D" -type f \( -name "*.ads" -o -name "*.adb" \) | sort | while read -r f; do \
 		printf "================================================================================\n" >> "$$OUT"; \
 		printf "FILE: %s\n" "$$f" >> "$$OUT"; \
 		printf "================================================================================\n" >> "$$OUT"; \
@@ -207,7 +207,7 @@ dump-tests:
 	$(call print_banner,make dump-tests)
 	@mkdir -p $(DUMP_TESTS_DIR); OUT="$(DUMP_TESTS_DIR)/tests.txt"; rm -f "$$OUT"; \
 	printf "$(C_BLUE)==> Generating unit tests dump (tests/)...$(C_RESET)\n"; \
-	find tests -type f \( -name "*.gpr" -o -name "*.ads" -o -name "*.adb" \) 2>/dev/null | sort | while read -r f; do \
+	find $(WORK_DIR)/tests -type f \( -name "*.gpr" -o -name "*.ads" -o -name "*.adb" \) 2>/dev/null | sort | while read -r f; do \
 		printf "================================================================================\n" >> "$$OUT"; \
 		printf "FILE: %s\n" "$$f" >> "$$OUT"; \
 		printf "================================================================================\n" >> "$$OUT"; \
@@ -220,7 +220,7 @@ dump-data:
 	$(call print_banner,make dump-data)
 	@mkdir -p $(DUMP_PROJ_DIR); OUT="$(DUMP_PROJ_DIR)/data.txt"; rm -f "$$OUT"; \
 	printf "$(C_BLUE)==> Generating data/ configuration and text resources dump...$(C_RESET)\n"; \
-	find data -type f \( -name "*.adc" -o -name "*.toml" -o -name "*.json" -o -name "*.sql" -o -name "*.md" -o -name "*.txt" \) 2>/dev/null | sort | while read -r f; do \
+	find $(WORK_DIR)/data -type f \( -name "*.adc" -o -name "*.toml" -o -name "*.json" -o -name "*.sql" -o -name "*.md" -o -name "*.txt" \) 2>/dev/null | sort | while read -r f; do \
 		printf "================================================================================\n" >> "$$OUT"; \
 		printf "FILE: %s\n" "$$f" >> "$$OUT"; \
 		printf "================================================================================\n" >> "$$OUT"; \
@@ -322,7 +322,7 @@ dump-headers:
 	$(call print_banner,make dump-headers)
 	@mkdir -p $(DUMP_CODE_DIR); OUT="$(DUMP_CODE_DIR)/headers.txt"; rm -f "$$OUT"; \
 	printf "$(C_BLUE)==> Auditing Ada file headers in src/ and tests/...$(C_RESET)\n"; \
-	find src tests -type f \( -name "*.ads" -o -name "*.adb" \) 2>/dev/null | sort | while read -r f; do \
+	find $(WORK_DIR)/src tests -type f \( -name "*.ads" -o -name "*.adb" \) 2>/dev/null | sort | while read -r f; do \
 		printf "================================================================================\n" >> "$$OUT"; \
 		printf "FILE: %s\n" "$$f" >> "$$OUT"; \
 		printf "================================================================================\n" >> "$$OUT"; \

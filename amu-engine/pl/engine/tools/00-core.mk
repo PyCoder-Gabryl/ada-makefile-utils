@@ -39,8 +39,37 @@ define check_gpr
 	fi
 endef
 
+
 IS_LIBRARY := $(shell grep -qiE '^[[:space:]]*library[[:space:]]+project' \
 	"$(GPR_FILE)" 2>/dev/null && echo 1 || echo 0)
+
+
+HAS_EXAMPLE := $(if $(wildcard example/alire.toml),1,0)
+SCOPE       ?=
+ifeq ($(SCOPE),example)
+   WORK_DIR    := example
+   ACTIVE_GPR  := $(notdir $(firstword $(wildcard example/*.gpr)))
+   ACTIVE_NAME := $(basename $(ACTIVE_GPR))
+   ACTIVE_EXE  := $(ACTIVE_NAME)
+   ACTIVE_LIB  := 0
+   ACTIVE_SNAP := $(CURDIR)/$(DUMP_DIR)/snapshots/example
+   ACTIVE_REP  := $(CURDIR)/$(DUMP_DIR)/reports/example
+   ACTIVE_RTS  := $(CURDIR)/example/gnatcov_rts
+else
+   WORK_DIR    := .
+   ACTIVE_GPR  := $(GPR_FILE)
+   ACTIVE_NAME := $(PROJECT_NAME)
+   ACTIVE_EXE  := $(EXE_NAME)
+   ACTIVE_LIB  := $(IS_LIBRARY)
+   ifeq ($(IS_LIBRARY),1)
+      ACTIVE_SNAP := $(CURDIR)/$(DUMP_DIR)/snapshots/library
+      ACTIVE_REP  := $(CURDIR)/$(DUMP_DIR)/reports/library
+   else
+      ACTIVE_SNAP := $(CURDIR)/$(DUMP_DIR)/snapshots
+      ACTIVE_REP  := $(CURDIR)/$(DUMP_DIR)/reports
+   endif
+   ACTIVE_RTS  := $(CURDIR)/gnatcov_rts
+endif
 
 define check_amu_updates
 	@if [ -z "$$AMU_BANNER_SHOWN" ] && [ -z "$$BANNER_SHOWN" ] && \

@@ -76,6 +76,12 @@ help:
 	@printf "  make amu-config-update - Update check interval (7/14/30 days or off)\n"
 	@printf "  make amu-workhelp      - How copy, install, and update modes work (Alias: "; \
 	printf "amu-how)\n\n"
+ifeq ($(IS_LIBRARY),1)
+	@printf "\n$(C_YELLOW)--- [EXAMPLE] LIBRARY DEMO SUBPROJECT ---$(C_RESET)\n"
+	@printf "  make init-example      - Creates/recreates example/ subproject\n"
+	@printf "  make example-<target>  - Runs an Ada target inside example/ (e.g. example-build)\n"
+	@printf "  make help-example      - Lists targets supporting example- prefix\n"
+endif
 	@printf "$(C_CYAN)======================================================================$(C_RESET)\n"
 	@printf "$(C_CYAN)  DETAILED HELP & GUIDES:$(C_RESET)\n"
 	@printf "  • Alphabetical list of ALL commands : $(C_GREEN)make help-all$(C_RESET)\n"

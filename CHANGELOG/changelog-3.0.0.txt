@@ -28,3 +28,14 @@
   • Uzupełniono pusty szablon pl/ide/universal/.gitmodules.tpl oraz rozszerzono
     amu-check-parity.sh o kontrolę niepustości, AST Pythona i kluczy JSON/XML.
   • Dodano dynamiczne wykrywanie MACOSX_DEPLOYMENT_TARGET w alire.toml.
+
+[add] Podprojekt example/ dla Bibliotek i wpinanie w stare projekty Ada:
+  • Automatyczne generowanie example/ przy TYPE=library (pełny program,
+    relatywne [[pins]] w example/alire.toml, własne tests/ i data/configs/).
+  • Warunkowy moduł 09-example.mk (niewidoczny w Programach): make init-example,
+    reguła example-<cel> z białą listą Grupy 1 (Ada) oraz przekierowanie
+    make run / run-bin / coverage-app na example/ w Bibliotece.
+  • Rozdział dump-txt/{snapshots,reports}/{library,example}/ dla Biblioteki
+    oraz zadania Example:* w konfiguracjach JetBrains, VS Code i Zed.
+  • Dodano amu-attach.py: audyt starych projektów Ada, backup dowolnych
+    katalogów *.mk i Makefile, dwukierunkowe scalanie .gitignore i raport.

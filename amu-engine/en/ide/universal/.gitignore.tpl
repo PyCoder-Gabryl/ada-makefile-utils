@@ -48,7 +48,7 @@ alire/
 .alire/
 alire.lock
 alr.lock
-/config/
+config/
 *_install_manifest.xml
 
 #  AI context dumps and logs
