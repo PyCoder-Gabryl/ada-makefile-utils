@@ -22,17 +22,22 @@ doctor:
 	@MISS=0; \
 	for t in alr git gh python3 fzf zip; do \
 		if command -v $$t >/dev/null 2>&1; then \
-			_v="$$($$t --version 2>&1 | head -n 1 | cut -c1-26)"; \
-			printf "  $(C_GREEN)[OK]  $(C_RESET) %-11s %-26s $(C_GRAY)%s$(C_RESET)\n" "$$t" "$$_v" "$$(command -v $$t)"; \
+			_raw="$$($$t --version 2>&1 | head -n 2)"; \
+			_v="$$(printf '%s' "$$_raw" | grep -m1 -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' || true)"; \
+			[ -n "$$_v" ] && _v="v$$_v" || _v="-"; \
+			printf "  $(C_GREEN)[OK]  $(C_RESET) %-11s %-10s $(C_GRAY)%s$(C_RESET)\n" "$$t" "$$_v" "$$(command -v $$t)"; \
 		else \
-			printf "  $(C_YELLOW)[BRAK]$(C_RESET) %-12s (opcjonalne lub zalecane)\n" "$$t"; \
+			printf "  $(C_YELLOW)[BRAK]$(C_RESET) %-11s %-10s $(C_GRAY)(opcjonalne)$(C_RESET)\n" "$$t" "-"; \
 		fi; \
 	done; \
 	for t in gprbuild gnatprove gnatcov; do \
-		if command -v $$t >/dev/null 2>&1 || alr exec -- command -v $$t >/dev/null 2>&1; then \
-			printf "  $(C_GREEN)[OK]  $(C_RESET) %-12s (w środowisku GNAT/Alire)\n" "$$t"; \
+		_p="$$(command -v $$t 2>/dev/null || (cd "$(WORK_DIR)" && alr exec -- which $$t 2>/dev/null) || find "$$HOME/.local/share/alire" -name "$$t" -type f 2>/dev/null | head -n 1 || true)"; \
+		if [ -n "$$_p" ]; then \
+			_v="$$($$_p --version 2>&1 | head -n 2 | grep -m1 -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' || true)"; \
+			[ -n "$$_v" ] && _v="v$$_v" || _v="alr"; \
+			printf "  $(C_GREEN)[OK]  $(C_RESET) %-11s %-10s $(C_GRAY)%s$(C_RESET)\n" "$$t" "$$_v" "$$_p"; \
 		else \
-			printf "  $(C_RED)[BRAK]$(C_RESET) %-12s (wymagane: alr toolchain)\n" "$$t"; MISS=$$((MISS + 1)); \
+			printf "  $(C_RED)[BRAK]$(C_RESET) %-11s %-10s $(C_GRAY)(wymagane: alr toolchain)$(C_RESET)\n" "$$t" "-"; MISS=$$((MISS + 1)); \
 		fi; \
 	done; \
 	printf "  %s\n" "------------------------------------------------------------------"; \

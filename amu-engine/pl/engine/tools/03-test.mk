@@ -42,9 +42,9 @@ prove-l1:
 	@printf "    $(C_GRAY)Weryfikacja: brak niezainicjalizowanych zmiennych, spójność "; \
 	printf "Global/Depends -> $(REPORTS_DIR)/spark_l1.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR)) \
+	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR) \
 		--no-subprojects --level=1 -j0 -XSPARK_MODE=On \
-		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l1.txt'
+		--timeout=$(PROVE_TIMEOUT)) | tee $(REPORTS_DIR)/spark_l1.txt'
 	@printf "$(C_GREEN)==> SPARK L1: Analiza przepływu danych zakończona pomyślnie.$(C_RESET)\n"
 	@printf "\n$(C_YELLOW)Następny krok: make prove-l2 (dowód braku błędów wykonania "; \
 	printf "AoRTE)$(C_RESET)\n"
@@ -57,9 +57,9 @@ prove-l2 prove:
 	@printf "    $(C_GRAY)Weryfikacja: brak przepełnień buforów, dzielenia przez zero i naruszeń "; \
 	printf "zakresów -> $(REPORTS_DIR)/spark_l2.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR)) \
+	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR) \
 		--no-subprojects --level=2 -j0 -XSPARK_MODE=On \
-		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l2.txt'
+		--timeout=$(PROVE_TIMEOUT)) | tee $(REPORTS_DIR)/spark_l2.txt'
 	@printf "$(C_GREEN)==> SPARK L2: Brak błędów wykonania udowodniony matematycznie.$(C_RESET)\n"
 	@printf "\n$(C_YELLOW)Następny krok: make prove-l3 (weryfikacja kontraktów Pre/Post) lub make "; \
 	printf "verify$(C_RESET)\n"
@@ -72,9 +72,9 @@ prove-l3:
 	@printf "    $(C_GRAY)Weryfikacja: formalna zgodność implementacji ze specyfikacją Pre/Post "; \
 	printf "-> $(REPORTS_DIR)/spark_l3.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR)) \
+	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR) \
 		--no-subprojects --level=3 -j0 -XSPARK_MODE=On \
-		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l3.txt'
+		--timeout=$(PROVE_TIMEOUT)) | tee $(REPORTS_DIR)/spark_l3.txt'
 	@printf "$(C_GREEN)==> SPARK L3: Kontrakty funkcyjne udowodnione pomyślnie.$(C_RESET)\n"
 
 ## test-all: Zbiorcza szybka weryfikacja (test-aunit -> prove-l1)

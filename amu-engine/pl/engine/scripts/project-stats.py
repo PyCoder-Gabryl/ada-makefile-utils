@@ -18,6 +18,7 @@ from pathlib import Path
 
 LANG = "pl"
 ADA_EXTS = {".ads", ".adb"}
+SKIP_DIRS = {"obj", "bin", "lib", "alire", "gnatcov_rts", "gnatcov-instr", ".git"}
 
 
 def clean_line(line: str) -> str:
@@ -44,8 +45,8 @@ def remove_strings(source: str) -> str:
 
 
 def collect_ada(tree_dir: Path) -> dict:
-    files = sorted(p for p in tree_dir.rglob("*") if p.is_file() and p.suffix.lower() in ADA_EXTS) if tree_dir.is_dir() else []
-    dirs = sum(1 for p in tree_dir.rglob("*") if p.is_dir()) if tree_dir.is_dir() else 0
+    files = sorted(p for p in tree_dir.rglob("*") if p.is_file() and p.suffix.lower() in ADA_EXTS and not any(x in SKIP_DIRS for x in p.relative_to(tree_dir).parts)) if tree_dir.is_dir() else []
+    dirs = sum(1 for p in tree_dir.rglob("*") if p.is_dir() and not any(x in SKIP_DIRS for x in p.relative_to(tree_dir).parts)) if tree_dir.is_dir() else 0
     code_l = comm_l = empty_l = tot_l = tot_b = spark_u = 0
     chunks, sizes = [], {}
     for fp in files:

@@ -21,7 +21,7 @@ TEST_DIR="$(cd "$RAW_TEST_DIR" && pwd -P)"
 cleanup() {
     rm -rf "$TEST_DIR" "$RAW_TEST_DIR" 2>/dev/null || true
 }
-trap cleanup EXIT
+trap cleanup EXIT INT TERM
 
 printf "\033[36m==> Autotest AMU Buildera i Engine (język: %s) w: %s\033[0m\n" \
     "$TEST_LANG" "$TEST_DIR"
@@ -124,7 +124,8 @@ INPUT
         AMU_BANNER_SHOWN=1 make --no-print-directory doctor >/dev/null || exit 1
         AMU_BANNER_SHOWN=1 make --no-print-directory amu-doctor >/dev/null || exit 1
         AMU_BANNER_SHOWN=1 make --no-print-directory amu-info >/dev/null || exit 1
-        AMU_BANNER_SHOWN=1 make --no-print-directory stats >/dev/null || exit 1
+        st_out="$(AMU_BANNER_SHOWN=1 make --no-print-directory stats)" || exit 1
+        if printf "%s" "$st_out" | grep -q "b__test_runner"; then printf "BŁĄD: stats zlicza tests/obj!\n" >&2; exit 1; fi
         AMU_BANNER_SHOWN=1 make --no-print-directory dump-src-data >/dev/null || exit 1
         if command -v zip >/dev/null 2>&1; then
             AMU_BANNER_SHOWN=1 make --no-print-directory package >/dev/null || exit 1

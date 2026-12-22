@@ -42,7 +42,7 @@ setup-project:
 	printf "\n$(C_CYAN)======================================================================$(C_RESET)\n"; \
 	printf "$(C_CYAN)  KONFIGURACJA NOWEGO PROJEKTU ADA / ALIRE$(C_RESET)\n"; \
 	printf "$(C_CYAN)======================================================================$(C_RESET)\n"; \
-	printf "  $(C_GRAY)Katalog projektu   :$(C_RESET) %s\n" "$$PWD"; \
+	printf "  $(C_GRAY)Katalog projektu               :$(C_RESET) %s\n" "$$PWD"; \
 	if [ "$(TYPE)" = "library" ]; then ID_LBL="Identyfikator biblioteki Alire"; else ID_LBL="Identyfikator projektu Alire  "; fi; \
 	printf "  $(C_GRAY)%s :$(C_RESET) $(C_GREEN)%s$(C_RESET)\n" "$$ID_LBL" "$$N"; \
 	printf "  $(C_GRAY)Główny pakiet w kodzie Ada     :$(C_RESET) $(C_GREEN)%s$(C_RESET)\n" "$$GPR_ID"; \
@@ -123,7 +123,8 @@ setup-project:
 		dump-txt/snapshots dump-txt/reports dump-txt/tests dump-txt/backup dump-txt/build; \
 	rm -f "src/$$N.adb"; \
 	printf "      ├── src/\n"; \
-	for d in $(SRC_SUBDIRS); do printf "      │   ├── %s/\n" "$$d"; done; \
+	_subs="$(SRC_SUBDIRS)"; _last="$${_subs##* }"; \
+	for d in $$_subs; do if [ "$$d" = "$$_last" ]; then printf "      │   └── %s/\n" "$$d"; else printf "      │   ├── %s/\n" "$$d"; fi; done; \
 	printf "      ├── data/\n      │   ├── configs/\n      │   ├── toml/\n      │   ├── json/\n      │   ├── dbase/\n      │   ├── i18n/\n      │   ├── text/md/\n      │   └── assets/\n"; \
 	printf "      ├── tests/\n"; \
 	if [ "$$PTYPE" = "library" ]; then printf "      ├── example/\n"; fi; \
@@ -187,7 +188,7 @@ setup-project:
 		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" \
 		    -e "s|@EMAIL@|$$MAIL|g" -e "s|@LICENSE@|$$LIC_VAL|g" -e "s|@GITHUB@|$$GH_URL|g" "$$as" > "$$ad"; \
 	done; \
-	printf "      • data/configs/%-20s — bazowe: asercje Check, brak obsolescent, Overflow Minimized $(C_GREEN)[OK]$(C_RESET)\n" "$$N"; \
+	printf "      • data/configs/%-20s — bazowe: asercje Check, brak obsolescent, Overflow Minimized $(C_GREEN)[OK]$(C_RESET)\n" "$$N.adc"; \
 	printf "      • data/configs/debug.adc            — debug/validation: Initialize_Scalars, "; \
 	printf "Debug_Policy Check $(C_GREEN)[OK]$(C_RESET)\n"; \
 	printf "      • data/configs/release.adc          — produkcja: wyłączenie pragma Debug (Ignore) "; \
@@ -200,7 +201,7 @@ setup-project:
 		printf "\n$(C_CYAN)  Wybierz główny punkt wejścia programu w src/:$(C_RESET)\n"; \
 		printf "    \033[32m[1]\033[0m main.adb               $(C_GRAY)[standardowy, procedure "; \
 		printf "Main]$(C_RESET)\n"; \
-		printf "    \033[32m[2]\033[0m %s.adb          $(C_GRAY)[zbieżny z nazwą skrzynki]$(C_RESET)\n" "$$N"; \
+		printf "    \033[32m[2]\033[0m %s.adb          $(C_GRAY)[zbieżny z nazwą projektu]$(C_RESET)\n" "$$N"; \
 		printf "    \033[32m[3]\033[0m Własna nazwa pliku\n"; \
 		printf "$(C_CYAN)  Wybór [1]: $(C_RESET)"; \
 		read -r ENTRY_CHOICE || ENTRY_CHOICE=""; \
@@ -237,8 +238,8 @@ setup-project:
 		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
 		    -e "s|@DATE@|$$CURR_DATE|g" -e "s|@AUTHOR@|$$AUTH|g" -e "s|@EMAIL@|$$MAIL|g" -e "s|@LICENSE@|$$LIC_VAL|g" \
 		    -e "s|@GITHUB@|$$GH_URL|g" "$$TDIR/example/example.adb.tpl" > "src/example/$${N}_example.adb"; \
-		printf "      • src/example/%-21s — specyfikacja modułu startowego z SPARK i Pre/Post $(C_GREEN)[OK]$(C_RESET)\n" "$$N"; \
-		printf "      • src/example/%-21s — implementacja startowa modułu $(C_GREEN)[OK]$(C_RESET)\n" "$$N"; \
+		printf "      • src/example/%-21s — specyfikacja modułu startowego z SPARK i Pre/Post $(C_GREEN)[OK]$(C_RESET)\n" "$${N}_example.ads"; \
+		printf "      • src/example/%-21s — implementacja startowa modułu $(C_GREEN)[OK]$(C_RESET)\n" "$${N}_example.adb"; \
 	fi; \
 	printf "\n$(C_BLUE)[6/6] $(MSG_INIT_TESTS)$(C_RESET)\n"; \
 	if [ -d "$$TDIR/tests" ]; then \

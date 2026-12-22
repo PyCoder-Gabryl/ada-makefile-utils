@@ -42,9 +42,9 @@ prove-l1:
 	@printf "    $(C_GRAY)Checking: uninitialized reads, Global/Depends contracts -> "; \
 	printf "$(REPORTS_DIR)/spark_l1.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR)) \
+	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR) \
 		--no-subprojects --level=1 -j0 -XSPARK_MODE=On \
-		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l1.txt'
+		--timeout=$(PROVE_TIMEOUT)) | tee $(REPORTS_DIR)/spark_l1.txt'
 	@printf "$(C_GREEN)==> SPARK L1: Data Flow analysis passed.$(C_RESET)\n"
 	@printf "\n$(C_YELLOW)Next step: make prove-l2 (Absence of Run-Time Errors proof)$(C_RESET)\n"
 
@@ -56,9 +56,9 @@ prove-l2 prove:
 	@printf "    $(C_GRAY)Proving: no buffer overflows, division by zero, or range violations -> "; \
 	printf "$(REPORTS_DIR)/spark_l2.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR)) \
+	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR) \
 		--no-subprojects --level=2 -j0 -XSPARK_MODE=On \
-		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l2.txt'
+		--timeout=$(PROVE_TIMEOUT)) | tee $(REPORTS_DIR)/spark_l2.txt'
 	@printf "$(C_GREEN)==> SPARK L2: Absence of run-time errors formally proven.$(C_RESET)\n"
 	@printf "\n$(C_YELLOW)Next step: make prove-l3 (Pre/Post contract proof) or make "; \
 	printf "verify$(C_RESET)\n"
@@ -71,9 +71,9 @@ prove-l3:
 	@printf "    $(C_GRAY)Proving: full implementation compliance with Pre/Post contracts -> "; \
 	printf "$(REPORTS_DIR)/spark_l3.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
-	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR)) \
+	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR) \
 		--no-subprojects --level=3 -j0 -XSPARK_MODE=On \
-		--timeout=$(PROVE_TIMEOUT) | tee $(REPORTS_DIR)/spark_l3.txt'
+		--timeout=$(PROVE_TIMEOUT)) | tee $(REPORTS_DIR)/spark_l3.txt'
 	@printf "$(C_GREEN)==> SPARK L3: Functional contracts proven successfully.$(C_RESET)\n"
 
 ## test-all: Compound fast verification (test-aunit -> prove-l1)
