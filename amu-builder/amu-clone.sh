@@ -117,7 +117,7 @@ if [[ -f "$CANDIDATE_ROOT/.amu-repo" && -d "$CANDIDATE_ROOT/amu-engine/pl" && -d
     AMU_ROOT="$CANDIDATE_ROOT"
     PARENT_DIR="$(cd "$AMU_ROOT/.." && pwd -P)"
     WORKSPACE="${AMU_WORKSPACE:-$PARENT_DIR}"
-    LOCAL_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.0.3")" "$TEMP_CLONE_SRC"
+    LOCAL_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.0.3")"
 
     if command -v python3 >/dev/null 2>&1; then
         printf "\033[90m==> Sprawdzanie aktualności lokalnego repozytorium AMU (v%s) na GitHubie...\033[0m\n" "$LOCAL_VER"
@@ -399,7 +399,7 @@ while true; do
     break
 done
 
-AMU_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.0.3")" "$TEMP_CLONE_SRC"
+AMU_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.0.3")"
 if [[ "$WAS_CLEANED" -eq 1 ]]; then
     CLONE_MODE="Nadpisanie po wyczyszczeniu ($REMOVED_COUNT poz.: $REMOVED_PREVIEW)"
 elif [[ -d "$DEST_ABS" ]]; then
