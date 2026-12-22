@@ -382,7 +382,7 @@ git-init:
 		printf "$(C_YELLOW)[istnieje]$(C_RESET)\n"; \
 	fi; \
 	printf "$(C_GREEN)$(MSG_GIT_INIT_OK)$(C_RESET)\n"; \
-	if [ "$${AMU_SKIP_GH_PROMPT:-0}" != "1" ] && command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then \
+	if [ "$${AMU_SKIP_GH_PROMPT:-0}" != "1" ] && command -v gh >/dev/null 2>&1; then \
 		printf "\n$(C_GRAY)----------------------------------------------------------------------$(C_RESET)\n"; \
 		printf "$(C_CYAN)  TWORZENIE REPOZYTORIUM GITHUB$(C_RESET)\n"; \
 		printf "$(C_GRAY)----------------------------------------------------------------------$(C_RESET)\n"; \
@@ -402,6 +402,14 @@ gh-repo:
 		printf "$(C_RED)Błąd: Brak narzędzia GitHub CLI (gh). Zainstaluj: brew install gh$(C_RESET)\n"; exit 1; \
 	fi
 	@if [ ! -d .git ]; then $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 git-init; fi
+	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/pl/engine/scripts"; \
+	if [ -f "$$SDIR/amu-gh-ssh.sh" ] && ! bash "$$SDIR/amu-gh-ssh.sh"; then \
+		printf "$(C_GRAY)Wskazówka: po skonfigurowaniu SSH uruchom make gh-repo.$(C_RESET)\n"; exit 0; \
+	fi; \
+	if ! gh auth status >/dev/null 2>&1; then \
+		printf "$(C_YELLOW)SSH działa, ale GitHub CLI (gh) nie jest zalogowane — uruchamiam: gh auth login -p ssh -h github.com -w$(C_RESET)\n"; \
+		gh auth login -p ssh -h github.com -w || exit 0; \
+	fi
 	@R="$(REPO_NAME)"; if [ -z "$$R" ]; then R="$(PROJECT_NAME)"; fi; \
 	if [ -z "$$R" ]; then R="$$(basename "$$PWD")"; fi; \
 	U="$$(gh api user -q .login 2>/dev/null || echo "$(GITHUB_USER)")"; \

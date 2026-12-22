@@ -1,0 +1,22 @@
+================================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.0.3
+  Data wydania: 2026-12-22
+================================================================================
+
+[fix] Naprawy krytyczne wyłapane w żywym teście v3.0.2:
+  • Naprawiono SyntaxError w makrze print_banner (00-core.mk — chr(32)).
+  • Naprawiono składnię subshella w prove-l1 / prove-l2 / prove-l3 (03-test.mk).
+  • Wykluczono obj/, bin/, lib/, alire/, gnatcov_rts/ w project-stats.py.
+  • Naprawiono ucięte nazwy plików w [4/6] (.adc) i [5/6] (_example.ad[sb]),
+    resztkę słowa 'skrzynki', zamknięcie └── i18n/ i dwukropki w 01-init.mk.
+  • Naprawiono czyste wersje i ścieżki Alire w make doctor (m.in. zip v3.0).
+  • Rozszerzono trap w amu-self-test.sh o INT i TERM.
+
+[style] i [add] UX instalatora i asystent GitHub SSH:
+  • Nowa paleta pytań (fiolet + szare nawiasy + zielone [T/n]) w klonerze,
+    instalatorze i menu wyboru IDE.
+  • Pasek postępu pobierania z GitHuba oraz ścieżka /tmp/amu-src-* w clone.
+  • Pominięto zbędny ekran potwierdzenia planu dla nowego projektu.
+  • Rozszerzono etykietę JetBrains IDE (IDEA, CLion, PyCharm, RustRover...).
+  • Dodano linię OS/CPU/RAM/GPU i skrót kroków post-install.txt na końcu.
+  • Dodano interaktywnego asystenta SSH amu-gh-ssh.sh dla gh-repo.
