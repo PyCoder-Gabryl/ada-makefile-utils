@@ -48,7 +48,6 @@ test_profile() {
         if [[ "$prof" == "program" ]]; then
             LANG_CHOICE="$TEST_LANG" bash amu-builder/amu-install.sh "$pdir" <<'INPUT' >/dev/null
 T
-T
 Tester
 tester@example.com
 TesterGH
@@ -58,7 +57,6 @@ n
 INPUT
         else
             LANG_CHOICE="$TEST_LANG" bash amu-builder/amu-install.sh "$pdir" <<'INPUT' >/dev/null
-T
 T
 Tester
 tester@example.com

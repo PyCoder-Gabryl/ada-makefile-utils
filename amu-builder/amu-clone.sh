@@ -29,6 +29,45 @@ RAW_BASE_URL="https://raw.githubusercontent.com/PyCoder-Gabryl/ada-makefile-util
 UPSTREAM_GIT="https://github.com/PyCoder-Gabryl/ada-makefile-utils.git"
 CACHE_DIR="$HOME/.amu"
 
+clone_with_progress() {
+    local url="$1" dest="$2"
+    if [[ -t 1 ]] && command -v python3 >/dev/null 2>&1; then
+        python3 - "$url" "$dest" <<'PYCL'
+import os, re, subprocess, sys
+url, dest = sys.argv[1], sys.argv[2]
+env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C"}
+p = subprocess.Popen(["git", "clone", "--depth=1", "--progress", url, dest],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env=env)
+buf, last_pct = b"", -1
+pat = re.compile(rb"(?:Receiving objects|Counting objects|Resolving deltas):\s*(\d+)%")
+while True:
+    ch = p.stderr.read(1)
+    if not ch:
+        break
+    if ch in (b"\r", b"\n"):
+        m = pat.search(buf)
+        if m:
+            pct = int(m.group(1))
+            if pct != last_pct:
+                last_pct = pct
+                fill = pct // 5
+                bar = "█" * fill + "░" * (20 - fill)
+                sys.stdout.write(f"\r    [{bar}] {pct:3d}%  ")
+                sys.stdout.flush()
+        buf = b""
+    else:
+        buf += ch
+rc = p.wait()
+if last_pct >= 0:
+    sys.stdout.write("\r" + " " * 36 + "\r")
+    sys.stdout.flush()
+sys.exit(rc)
+PYCL
+    else
+        GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$url" "$dest" >/dev/null 2>&1
+    fi
+}
+
 TEMP_CLONE_SRC=""
 cleanup_src() {
     if [[ -n "$TEMP_CLONE_SRC" && -d "$TEMP_CLONE_SRC" ]]; then
@@ -78,7 +117,7 @@ if [[ -f "$CANDIDATE_ROOT/.amu-repo" && -d "$CANDIDATE_ROOT/amu-engine/pl" && -d
     AMU_ROOT="$CANDIDATE_ROOT"
     PARENT_DIR="$(cd "$AMU_ROOT/.." && pwd -P)"
     WORKSPACE="${AMU_WORKSPACE:-$PARENT_DIR}"
-    LOCAL_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.4.0")"
+    LOCAL_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.0.3")" "$TEMP_CLONE_SRC"
 
     if command -v python3 >/dev/null 2>&1; then
         printf "\033[90m==> Sprawdzanie aktualności lokalnego repozytorium AMU (v%s) na GitHubie...\033[0m\n" "$LOCAL_VER"
@@ -141,14 +180,14 @@ else
     # Wywołanie spoza źródłowego repozytorium AMU (np. z zainstalowanego projektu lub globalnie)
     WORKSPACE="${AMU_WORKSPACE:-$PWD}"
     printf "\n\033[33mInformacja:\033[0m Nie znajdujesz się w repozytorium źródłowym AMU z GitHuba.\n"
-    printf "\033[36m==> Pobieranie najnowszej wersji AMU z GitHuba do katalogu tymczasowego...\033[0m\n"
+    printf "\033[36m==> Pobieranie najnowszej wersji AMU z GitHuba...\033[0m\n"
     TEMP_CLONE_SRC="$(mktemp -d /tmp/amu-src-XXXXXX)"
 
     UPSTREAM_SSH="git@github.com:PyCoder-Gabryl/ada-makefile-utils.git"
     if GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_SSH" "$TEMP_CLONE_SRC" >/dev/null 2>&1 || \
        GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_GIT" "$TEMP_CLONE_SRC" >/dev/null 2>&1; then
         AMU_ROOT="$TEMP_CLONE_SRC"
-        printf "\033[32m    [OK] Pobrano AMU v%s z GitHuba.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.4.0")"
+        printf "\033[32m    [OK] Pobrano AMU v%s z GitHuba -> %s.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.0.3")" "$TEMP_CLONE_SRC"
     elif [[ -d "$CACHE_DIR/amu-engine/pl" && -d "$CACHE_DIR/amu-engine/en" ]]; then
         printf "\033[33m    [UWAGA] Nie udało się pobrać z GitHuba (brak sieci).\033[0m\n"
         CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "cache")"
@@ -360,7 +399,7 @@ while true; do
     break
 done
 
-AMU_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "2.4.0")"
+AMU_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.0.3")" "$TEMP_CLONE_SRC"
 if [[ "$WAS_CLEANED" -eq 1 ]]; then
     CLONE_MODE="Nadpisanie po wyczyszczeniu ($REMOVED_COUNT poz.: $REMOVED_PREVIEW)"
 elif [[ -d "$DEST_ABS" ]]; then
@@ -370,7 +409,7 @@ else
 fi
 
 printf "\n\033[1;36m======================================================================\033[0m\n"
-printf "\033[1;36m  KLONOWANIE FRAMEWORKA AMU (v%s)\033[0m\n" "$AMU_VER"
+printf "\033[1;36m  KLONOWANIE FRAMEWORKA AMU [Ada Makefile Utils] (v%s — 2026)\033[0m\n" "$AMU_VER"
 printf "\033[1;36m======================================================================\033[0m\n"
 printf "  \033[90mŹródło :\033[0m %s\n" "$AMU_ROOT"
 printf "  \033[90mCel    :\033[0m \033[1;37m%s\033[0m\n" "$DEST_ABS"
@@ -466,7 +505,7 @@ CLONEREP
 printf "\033[1;32m  SUKCES: Framework AMU został poprawnie sklonowany!\033[0m\n"
 printf "\033[1;32m======================================================================\033[0m\n\n"
 
-printf "\033[1;36mCzy chcesz teraz uruchomić instalator (make amu-install) w nowym katalogu? [T/n]: \033[0m"
+printf "\033[1;35mCzy chcesz teraz uruchomić instalator \033[90m(make amu-install)\033[1;35m w nowym katalogu? \033[1;32m[T/n]: \033[0m"
 read -r run_inst || run_inst=""
 case "$run_inst" in
     n|N|nie|no)

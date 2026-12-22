@@ -153,7 +153,7 @@ if [[ "$SELECTED_LANG" == "pl" ]]; then
         printf "  \033[90mZakres kroków    :\033[0m cache ~/.amu -> moduły amu/ -> SHA-256 -> Makefile -> weryfikacja\n"
     fi
     printf "\033[90m----------------------------------------------------------------------\033[0m\n"
-    printf "\033[1;36mCzy zatwierdzasz powyższy plan i rozpoczynamy instalację? [T/n]: \033[0m"
+    [[ "$IS_IN_PLACE" -eq 0 ]] && printf "\033[1;35mCzy zatwierdzasz plan instalacji w istniejącym projekcie? \033[1;32m[T/n]: \033[0m"
 else
     printf "\033[1;36m  AMU FRAMEWORK INSTALLATION PLAN (v%s)\033[0m\n" "$VERSION_VAL"
     printf "\033[1;36m======================================================================\033[0m\n"
@@ -171,20 +171,18 @@ else
         printf "  \033[90mPlanned steps    :\033[0m ~/.amu cache -> amu/ modules -> SHA-256 -> Makefile -> summary\n"
     fi
     printf "\033[90m----------------------------------------------------------------------\033[0m\n"
-    printf "\033[1;36mDo you confirm the plan above and proceed with installation? [Y/n]: \033[0m"
+    [[ "$IS_IN_PLACE" -eq 0 ]] && printf "\033[1;35mConfirm installation plan for existing project? \033[1;32m[Y/n]: \033[0m"
 fi
 
-read -r confirm_plan || confirm_plan=""
-case "$confirm_plan" in
-    n|N|nie|no)
-        if [[ "$SELECTED_LANG" == "pl" ]]; then
-            printf "\n\033[33mInstalacja została przerwana przez użytkownika.\033[0m\n"
-        else
-            printf "\n\033[33mInstallation aborted by user.\033[0m\n"
-        fi
-        exit 0
-        ;;
-esac
+if [[ "$IS_IN_PLACE" -eq 0 ]]; then
+    read -r confirm_plan || confirm_plan=""
+    case "$confirm_plan" in
+        n|N|nie|no)
+            printf "\n\033[33mInstalacja przerwana / Installation aborted.\033[0m\n"
+            exit 0
+            ;;
+    esac
+fi
 
 #  -----------------------------------------------------------------------------
 #  [1/4] Cache lokalny ~/.amu
@@ -265,12 +263,12 @@ CNT_SCRIPTS="$(find "$TARGET_DIR/amu/scripts" -type f 2>/dev/null | wc -l | tr -
 CNT_MISC="$(find "$TARGET_DIR/amu/misc" -type f 2>/dev/null | wc -l | tr -d ' ')"
 
 if [[ "$SELECTED_LANG" == "pl" ]]; then
-    printf "      • \033[36m[tools/]\033[0m   moduły Makefile 00..08 (%s plików) \033[1;32m[OK]\033[0m\n" "$CNT_TOOLS"
+    printf "      • \033[36m[tools/]\033[0m   moduły Makefile 00..09 (%s plików) \033[1;32m[OK]\033[0m\n" "$CNT_TOOLS"
     printf "      • \033[36m[hooks/]\033[0m   hooki Git commit-msg, pre-push (%s pliki) \033[1;32m[OK]\033[0m\n" "$CNT_HOOKS"
     printf "      • \033[36m[scripts/]\033[0m skrypty silnika i statystyk (%s plików) \033[1;32m[OK]\033[0m\n" "$CNT_SCRIPTS"
     printf "      • \033[36m[misc/]\033[0m    instrukcje i konwencje (%s pliki) \033[1;32m[OK]\033[0m\n" "$CNT_MISC"
 else
-    printf "      • \033[36m[tools/]\033[0m   Makefile modules 00..08 (%s files) \033[1;32m[OK]\033[0m\n" "$CNT_TOOLS"
+    printf "      • \033[36m[tools/]\033[0m   Makefile modules 00..09 (%s files) \033[1;32m[OK]\033[0m\n" "$CNT_TOOLS"
     printf "      • \033[36m[hooks/]\033[0m   Git hooks commit-msg, pre-push (%s files) \033[1;32m[OK]\033[0m\n" "$CNT_HOOKS"
     printf "      • \033[36m[scripts/]\033[0m engine and stats scripts (%s files) \033[1;32m[OK]\033[0m\n" "$CNT_SCRIPTS"
     printf "      • \033[36m[misc/]\033[0m    guides and commit conventions (%s files) \033[1;32m[OK]\033[0m\n" "$CNT_MISC"
@@ -423,11 +421,11 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     if [[ "$SELECTED_LANG" == "pl" ]]; then
         printf "\033[1;36m  OPCJONALNE UTWORZENIE SZKIELETU PROJEKTU ADA (alr init)\033[0m\n"
         printf "\033[1;36m======================================================================\033[0m\n"
-        printf "\033[1;36mCzy chcesz utworzyć szkielet nowego projektu Ada w tym katalogu? [T/n]: \033[0m"
+        printf "\033[1;35mCzy chcesz utworzyć szkielet nowego projektu Ada w tym katalogu? \033[1;32m[T/n]: \033[0m"
     else
         printf "\033[1;36m  OPTIONAL ADA PROJECT SCAFFOLDING (alr init)\033[0m\n"
         printf "\033[1;36m======================================================================\033[0m\n"
-        printf "\033[1;36mDo you want to scaffold a brand new Ada project in this directory? [Y/n]: \033[0m"
+        printf "\033[1;35mDo you want to scaffold a brand new Ada project in this directory? \033[1;32m[Y/n]: \033[0m"
     fi
 
     read -r make_proj || make_proj=""
@@ -474,9 +472,9 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     if [[ "$SELECTED_LANG" == "pl" ]]; then
         printf "\033[1;36m  AUTOMATYCZNA WERYFIKACJA STARTOWA PROJEKTU\033[0m\n"
         printf "\033[90m----------------------------------------------------------------------\033[0m\n"
-        printf "\033[1;36mCzy chcesz przeprowadzić automatyczną weryfikację startową (check + build + test-aunit + prove-l1)? [T/n]: \033[0m"
+        printf "\033[1;35mCzy chcesz przeprowadzić automatyczną weryfikację startową \033[90m(check + build + test-aunit + prove-l1)\033[1;35m? \033[1;32m[T/n]: \033[0m"
     else
-        printf "\033[1;36mDo you want to run initial verification (check + build + test-aunit + prove-l1)? [Y/n]: \033[0m"
+        printf "\033[1;35mDo you want to run initial verification \033[90m(check + build + test-aunit + prove-l1)\033[1;35m? \033[1;32m[Y/n]: \033[0m"
     fi
     read -r run_verify || run_verify=""
     case "$run_verify" in
@@ -507,7 +505,7 @@ INSTREP
         printf "╚══════════════════════════════════════════════════════════════════════╝\033[0m\n"
         printf "  \033[90mLokalizacja     :\033[0m %s\n" "$TARGET_DIR"
         printf "  \033[90mWersja AMU      :\033[0m v%s (%s)\n" "$VERSION_VAL" "$SELECTED_LANG"
-        printf "  \033[90mCodzienna praca :\033[0m \033[36mmake --no-print-directory check -> make --no-print-directory build -> make --no-print-directory test-aunit -> make run\033[0m\n"
+        printf "  \033[90mCodzienna praca :\033[0m \033[36mmake check -> make build -> make test-aunit -> make run\033[0m\n"
         printf "  \033[90mAktualizacje    :\033[0m \033[36mmake amu-status\033[0m | \033[36mmake amu-config-update\033[0m | \033[36mmake amu-workhelp\033[0m\n"
         amu_log "DONE Ada project created successfully"
         printf "  \033[90mWybrane IDE     :\033[0m %s\n" "$IDE_SUMMARY"
@@ -519,11 +517,44 @@ INSTREP
         printf "╚══════════════════════════════════════════════════════════════════════╝\033[0m\n"
         printf "  \033[90mLocation        :\033[0m %s\n" "$TARGET_DIR"
         printf "  \033[90mAMU version     :\033[0m v%s (%s)\n" "$VERSION_VAL" "$SELECTED_LANG"
-        printf "  \033[90mDaily workflow  :\033[0m \033[36mmake --no-print-directory check -> make --no-print-directory build -> make --no-print-directory test-aunit -> make run\033[0m\n"
+        printf "  \033[90mDaily workflow  :\033[0m \033[36mmake check -> make build -> make test-aunit -> make run\033[0m\n"
         printf "  \033[90mAMU updates     :\033[0m \033[36mmake amu-status\033[0m | \033[36mmake amu-config-update\033[0m | \033[36mmake amu-workhelp\033[0m\n"
         printf "  \033[90mIDE / Report    :\033[0m \033[36mmake ide-setup\033[0m | \033[36mdump-txt/reports/post-install.txt\033[0m\n"
         printf "  \033[90mGuide           :\033[0m \033[36mmake wf\033[0m | \033[36mmake help\033[0m\n\n"
     fi
+    if command -v python3 >/dev/null 2>&1; then
+        python3 - "$TARGET_DIR/dump-txt/reports/post-install.txt" "$SELECTED_LANG" <<'PYHW' || true
+import platform, subprocess, sys
+from pathlib import Path
+rep_p, lang = Path(sys.argv[1]), sys.argv[2]
+os_s, arch = platform.system(), platform.machine()
+cpu = ram = gpu = "-"
+try:
+    if os_s == "Darwin":
+        ver = subprocess.check_output(["sw_vers", "-productVersion"], text=True).strip()
+        os_s = f"macOS {ver}"
+        cpu = subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"], text=True).strip()
+        mem_b = int(subprocess.check_output(["sysctl", "-n", "hw.memsize"], text=True).strip())
+        ram = f"{mem_b // (1024**3)} GB"
+        gpu = cpu if "Apple" in cpu else "macOS GPU"
+    elif os_s == "Linux":
+        for l in Path("/proc/meminfo").read_text().splitlines():
+            if l.startswith("MemTotal:"):
+                ram = f"{int(l.split()[1]) // (1024**2)} GB"; break
+except Exception:
+    pass
+lbl = "Środowisko" if lang == "pl" else "Environment"
+print(f"  \033[90m{lbl:<16}:\033[0m {os_s} ({arch}) | {cpu} | RAM: {ram} | GPU: {gpu}")
+if rep_p.is_file():
+    todos = [l.strip() for l in rep_p.read_text(encoding="utf-8", errors="replace").splitlines() if l.strip().startswith("[ ]")]
+    if todos:
+        hdr = "Wskazówki z post-install.txt:" if lang == "pl" else "Notes from post-install.txt:"
+        print(f"\n  \033[33m{hdr}\033[0m")
+        for td in todos[:5]:
+            print(f"    {td}")
+PYHW
+    fi
+
     (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory workflow 2>/dev/null) || true
     printf "\n"; (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory workflow-test 2>/dev/null) || true
 else

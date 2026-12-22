@@ -545,7 +545,7 @@ def prompt_ides(lang: str, prefill: list[str]) -> list[str]:
     if lang == "pl":
         print(c("36;1", "  WYBÓR DOCELOWYCH ŚRODOWISK IDE ") + c("90", "(wybór wielokrotny, np. 1,2,3)"))
         print(c("36;1", "======================================================================"))
-        print(f"  {c('32;1', '[1]')} JetBrains IDE " + c("90", "(IntelliJ IDEA / CLion)"))
+        print(f"  {c('32;1', '[1]')} JetBrains IDE " + c("90", "(IntelliJ IDEA, CLion, PyCharm, RustRover, DataGrip, ...)"))
         print(f"  {c('32;1', '[2]')} VS Code i klony " + c("90", "(VS Code, Cursor, Antigravity, Windsurf, VSCodium)"))
         print(f"  {c('32;1', '[3]')} Zed")
         print(f"  {c('32;1', '[4]')} GNAT Studio " + c("90", "(sekcja package Ide w *.gpr)"))
@@ -559,7 +559,7 @@ def prompt_ides(lang: str, prefill: list[str]) -> list[str]:
     else:
         print(c("36;1", "  SELECT TARGET IDEs ") + c("90", "(multi-select supported, e.g. 1,2,3)"))
         print(c("36;1", "======================================================================"))
-        print(f"  {c('32;1', '[1]')} JetBrains IDE " + c("90", "(IntelliJ IDEA / CLion)"))
+        print(f"  {c('32;1', '[1]')} JetBrains IDE " + c("90", "(IntelliJ IDEA, CLion, PyCharm, RustRover, DataGrip, ...)"))
         print(f"  {c('32;1', '[2]')} VS Code & forks " + c("90", "(VS Code, Cursor, Antigravity, Windsurf, VSCodium)"))
         print(f"  {c('32;1', '[3]')} Zed")
         print(f"  {c('32;1', '[4]')} GNAT Studio " + c("90", "(package Ide section in *.gpr)"))
@@ -571,7 +571,7 @@ def prompt_ides(lang: str, prefill: list[str]) -> list[str]:
         print(f"  {c('31', '[q]')} Abort AMU Engine installation")
         q = f"Your choice [{def_str}]: "
 
-    raw = input(c("36;1", q)).strip().lower() or def_str
+    raw = input(c("35;1", q.split("[")[0]) + c("32;1", "[" + q.split("[")[1])).strip().lower() or def_str
     if raw in ("q", "quit", "exit", "abort", "przerwij"):
         msg = "Instalacja przerwana przez użytkownika." if lang == "pl" else "Installation aborted by user."
         print("\n" + c("33", msg))

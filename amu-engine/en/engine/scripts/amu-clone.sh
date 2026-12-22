@@ -29,6 +29,45 @@ RAW_BASE_URL="https://raw.githubusercontent.com/PyCoder-Gabryl/ada-makefile-util
 UPSTREAM_GIT="https://github.com/PyCoder-Gabryl/ada-makefile-utils.git"
 CACHE_DIR="$HOME/.amu"
 
+clone_with_progress() {
+    local url="$1" dest="$2"
+    if [[ -t 1 ]] && command -v python3 >/dev/null 2>&1; then
+        python3 - "$url" "$dest" <<'PYCL'
+import os, re, subprocess, sys
+url, dest = sys.argv[1], sys.argv[2]
+env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C"}
+p = subprocess.Popen(["git", "clone", "--depth=1", "--progress", url, dest],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env=env)
+buf, last_pct = b"", -1
+pat = re.compile(rb"(?:Receiving objects|Counting objects|Resolving deltas):\s*(\d+)%")
+while True:
+    ch = p.stderr.read(1)
+    if not ch:
+        break
+    if ch in (b"\r", b"\n"):
+        m = pat.search(buf)
+        if m:
+            pct = int(m.group(1))
+            if pct != last_pct:
+                last_pct = pct
+                fill = pct // 5
+                bar = "█" * fill + "░" * (20 - fill)
+                sys.stdout.write(f"\r    [{bar}] {pct:3d}%  ")
+                sys.stdout.flush()
+        buf = b""
+    else:
+        buf += ch
+rc = p.wait()
+if last_pct >= 0:
+    sys.stdout.write("\r" + " " * 36 + "\r")
+    sys.stdout.flush()
+sys.exit(rc)
+PYCL
+    else
+        GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$url" "$dest" >/dev/null 2>&1
+    fi
+}
+
 TEMP_CLONE_SRC=""
 cleanup_src() {
     if [[ -n "$TEMP_CLONE_SRC" && -d "$TEMP_CLONE_SRC" ]]; then
@@ -141,7 +180,7 @@ else
     # Wywołanie spoza źródłowego repozytorium AMU (np. z zainstalowanego projektu lub globalnie)
     WORKSPACE="${AMU_WORKSPACE:-$PWD}"
     printf "\n\033[33mInfo:\033[0m You are outside the AMU GitHub source repository.\n"
-    printf "\033[36m==> Fetching latest AMU from GitHub into temporary directory...\033[0m\n"
+    printf "\033[36m==> Fetching latest AMU from GitHub...\033[0m\n"
     TEMP_CLONE_SRC="$(mktemp -d /tmp/amu-src-XXXXXX)"
 
     UPSTREAM_SSH="git@github.com:PyCoder-Gabryl/ada-makefile-utils.git"
@@ -370,7 +409,7 @@ else
 fi
 
 printf "\n\033[1;36m======================================================================\033[0m\n"
-printf "\033[1;36m  CLONING AMU FRAMEWORK (v%s)\033[0m\n" "$AMU_VER"
+printf "\033[1;36m  CLONING AMU FRAMEWORK [Ada Makefile Utils] (v%s — 2026)\033[0m\n" "$AMU_VER"
 printf "\033[1;36m======================================================================\033[0m\n"
 printf "  \033[90mSource :\033[0m %s\n" "$AMU_ROOT"
 printf "  \033[90mTarget :\033[0m \033[1;37m%s\033[0m\n" "$DEST_ABS"
@@ -466,7 +505,7 @@ CLONEREP
 printf "\033[1;32m  SUCCESS: AMU Framework cloned successfully!\033[0m\n"
 printf "\033[1;32m======================================================================\033[0m\n\n"
 
-printf "\033[1;36mRun installer (make amu-install) in the new directory now? [Y/n]: \033[0m"
+printf "\033[1;35mRun installer \033[90m(make amu-install)\033[1;35m in the new directory now? \033[1;32m[Y/n]: \033[0m"
 read -r run_inst || run_inst=""
 case "$run_inst" in
     n|N|nie|no)
