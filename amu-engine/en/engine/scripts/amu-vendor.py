@@ -344,6 +344,13 @@ def cmd_update(project_dir: Path, lib: str, offline_src: str, auto_yes: bool) ->
         f"  Changes: +{diff['added']} ~{diff['modified']} -{diff['removed']} "
         f"(= {diff['unchanged']}) | {vgit.releases_url_for(entry['repo_url'])}"
     )
+    if not offline_src:
+        _rn_tag = tag if tag not in ("HEAD", "main", "master", "local") else ""
+        _notes = vgit.fetch_release_notes(entry["repo_url"], tag=_rn_tag)
+        if _notes:
+            print("  --- Release Notes ---")
+            for _nl in _notes.splitlines():
+                print(f"    {_nl}")
     if not auto_yes and not _ask_yes(f"Update (backup saved to dump-txt/backup/vendor/) '{name}'? [t/N]: "):
         shutil.rmtree(stage, ignore_errors=True)
         print("Canceled.")
