@@ -42,7 +42,7 @@ CATALOG: dict[str, dict] = {
     "ncursesada": {
         "display_name": "Ncursesada",
         "crate_name": "ncursesada",
-        "gpr_name": "ncursesada",
+        "gpr_name": "lib_adacurses",
         "repo_url": "https://github.com/Blady-Com/ncurses.git",
         "branch": "master",
         "license": "X11 OR MIT",

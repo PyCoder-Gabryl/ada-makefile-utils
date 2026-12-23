@@ -492,6 +492,7 @@ def main() -> int:
         for ts in sorted(tests_src.glob("*.tpl")):
             _render_file(ts, proj / "tests" / ts.stem, mapping)
     if profile == "spark":
+        _strip_ada_toml_from_gpr(proj / "tests" / "tests.gpr")
         _patch_spark_test_sample(proj, gpr_id)
 
     if idir is not None:

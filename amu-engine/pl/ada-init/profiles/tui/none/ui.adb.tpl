@@ -11,11 +11,12 @@
 --  CREATED:          @DATE@
 --  ============================================================================
 
+with Ada.Characters.Latin_1;
 with Ada.Text_IO;
 
 package body @PROJECT@_UI is
 
-   ESC         : constant Character := ASCII.ESC;
+   ESC         : constant Character := Ada.Characters.Latin_1.ESC;
    Clear_All   : constant String := ESC & "[2J" & ESC & "[H";
    Reset_Style : constant String := ESC & "[0m";
    Bold_Cyan   : constant String := ESC & "[1;36m";

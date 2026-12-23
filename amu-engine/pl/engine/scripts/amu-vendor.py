@@ -244,8 +244,11 @@ def cmd_add(project_dir: Path, args: argparse.Namespace) -> int:
     alire_ok = vlck.patch_alire_toml(project_dir / "alire.toml", crate_name, f"{vlck.VENDOR_DIR_NAME}/{crate_name}", mode)
     gpr_path = vlck.find_root_gpr(project_dir)
     gpr_ok = False
+    tests_gpr = project_dir / "tests" / "tests.gpr"
     if gpr_path is not None and not args.skip_with:
         gpr_ok = vlck.patch_gpr_with(gpr_path, meta["gpr_name"])
+        if tests_gpr.is_file():
+            vlck.patch_gpr_with(tests_gpr, meta["gpr_name"])
 
     entry = {
         "name": display_name,
@@ -412,6 +415,9 @@ def cmd_remove(project_dir: Path, lib: str, auto_yes: bool) -> int:
     alire_ok = vlck.unpatch_alire_toml(project_dir / "alire.toml", name)
     gpr_p = vlck.find_root_gpr(project_dir)
     gpr_ok = vlck.unpatch_gpr_with(gpr_p, str(entry.get("gpr_name", ""))) if gpr_p else False
+    tests_gpr = project_dir / "tests" / "tests.gpr"
+    if tests_gpr.is_file():
+        vlck.unpatch_gpr_with(tests_gpr, str(entry.get("gpr_name", "")))
     vlck.remove_lock_entry(project_dir, name)
     bkp_lbl = f" (backup: {bkp_path.relative_to(project_dir)})" if bkp_path else ""
     print(f"[OK] Odpieto biblioteke '{name}'{bkp_lbl} | alire={alire_ok} | gpr={gpr_ok}")

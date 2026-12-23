@@ -11,12 +11,14 @@
 --  CREATED:          @DATE@
 --  ============================================================================
 
+with Ada.Characters.Latin_1;
 with Ada.Text_IO;
 with AnsiAda;
 
 package body @PROJECT@_UI is
 
-   Clear_Screen : constant String := ASCII.ESC & "[2J" & ASCII.ESC & "[H";
+   ESC          : constant Character := Ada.Characters.Latin_1.ESC;
+   Clear_Screen : constant String := ESC & "[2J" & ESC & "[H";
 
    procedure Draw_Screen;
 

@@ -11,6 +11,7 @@
 --  CREATED:          @DATE@
 --  ============================================================================
 
+with Ada.Characters.Latin_1;
 with Ada.Text_IO;
 with AnsiAda;
 with Termicap.Capabilities;
@@ -19,7 +20,8 @@ with Termicap.Color;
 package body @PROJECT@_UI is
    use type Termicap.Color.Color_Level;
 
-   Clear_Screen : constant String := ASCII.ESC & "[2J" & ASCII.ESC & "[H";
+   ESC          : constant Character := Ada.Characters.Latin_1.ESC;
+   Clear_Screen : constant String := ESC & "[2J" & ESC & "[H";
 
    procedure Draw_Screen (Use_Color : Boolean; Color_Info : String);
 
