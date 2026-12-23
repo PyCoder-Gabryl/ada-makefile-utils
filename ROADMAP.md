@@ -3,19 +3,14 @@
 # Roadmapa rozwoju — Ada Makefile Utils Framework (AMU Builder)
 
 <p align="center">
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.3.0-brightgreen.svg?style=for-the-badge" alt="Version 3.3.0"></a>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.4.0-brightgreen.svg?style=for-the-badge" alt="Version 3.4.0"></a>
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a><br>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
 
-> Dokument zawiera wyłącznie **planowane prace i otwarte kierunki rozwoju** po wydaniu `v3.3.0`.
-> Zrealizowane kamienie milowe (`v1.0.0` – `v3.3.0`, w tym kreator CLI/TUI/SPARK i podsystem `vendor/`) znajdują się w katalogu [`CHANGELOG/`](CHANGELOG/).
-
----
-
-## 🚀 Wydanie `v3.4.0` — Narzędzia jakości i CI
-* `make alr-check` (`alr publish --dry-run`), `make doc` (`gnatdoc`), macierz CI profili PL/EN + mock `vendor/` oraz Release Notes z GitHub API w `make vendor-update`.
+> Dokument zawiera wyłącznie **planowane prace i otwarte kierunki rozwoju** po wydaniu `v3.4.0`.
+> Zrealizowane kamienie milowe (`v1.0.0` – `v3.4.0`, w tym kreator CLI/TUI/SPARK i podsystem `vendor/`) znajdują się w katalogu [`CHANGELOG/`](CHANGELOG/).
 
 ---
 
@@ -62,7 +57,7 @@
 
 | Atrybut | Szczegóły |
 | :--- | :--- |
-| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.3.0` |
+| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.4.0` |
 | **Autor** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

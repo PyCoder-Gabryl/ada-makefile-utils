@@ -1,0 +1,26 @@
+name: AMU Builder CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Python & Make
+        run: |
+          python3 --version
+          make --version | head -n 1
+      - name: Parity & Syntax (PL/EN + AST + Docs count)
+        run: make check-parity
+      - name: Self-test PL (program, library, attach, spark, tui, vendor)
+        run: make test-pl
+      - name: Self-test EN (program, library, attach, spark, tui, vendor)
+        run: make test-en

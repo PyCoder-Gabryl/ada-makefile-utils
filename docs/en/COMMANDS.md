@@ -1,6 +1,6 @@
-# Make Targets Catalog — AMU Engine (`00..10.mk`, 107 targets)
+# Make Targets Catalog — AMU Engine (`00..10.mk`, 109 targets)
 
-> Complete reference of all **107 documented targets** (`101` in Program projects + `4` `example/` targets in Library projects).
+> Complete reference of all **109 documented targets** (`101` in Program projects + `4` `example/` targets in Library projects).
 > In installed projects this guide is copied automatically to `amu/misc/COMMANDS.md`.
 
 ## [01-init] Project Initialization & Profiles (8)
@@ -44,7 +44,7 @@
 | `make coverage-summary` | Percentage coverage summary table |
 | `make show-coverage` | Interactive `fzf` viewer for `.xcov` reports |
 
-## [04-utils] Diagnostics, Style, Metrics & SemVer (15)
+## [04-utils] Diagnostics, Style, Metrics & SemVer (17)
 | Command | Description |
 | :--- | :--- |
 | `make check` | Read-only check: `doctor` -> `syntax` -> `format-check` |
@@ -60,6 +60,8 @@
 | `make bump` | Bumps SemVer version (`LEVEL=patch\|minor\|major`) |
 | `make index-update` | Updates Alire indexes (`alr index --update-all`) |
 | `make gpr-info` | Prints Ada units and deps via `gprls` |
+| `make alr-check` | Validates Alire manifest before publishing (`alr publish --skip-submit`) |
+| `make doc` | Generates API docs from `.ads` specs (`gnatdoc`, fail-safe) |
 | `make package` | Packages project ZIP in `dist/` |
 | `make release` | Full release: `verify` -> `bump` -> `commit` -> `tag` |
 

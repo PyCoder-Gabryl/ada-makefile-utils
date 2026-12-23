@@ -213,6 +213,75 @@ test_attach_legacy() {
 
 test_attach_legacy
 
+test_v3_profiles_and_vendor() {
+    printf "    [v3.x] Test profili SPARK/TUI oraz vendor/ offline..."
+    python3 -B - "$AMU_ROOT" "$TEST_DIR" "$TEST_LANG" <<'PYV3'
+import re, shutil, subprocess, sys
+from pathlib import Path
+
+root, tdir, lang = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+setup_py = root / "amu-engine" / lang / "engine" / "scripts" / "amu-setup.py"
+vendor_py = root / "amu-engine" / lang / "engine" / "scripts" / "amu-vendor.py"
+
+def mk_sandbox(name: str, args: list[str]) -> Path:
+    p = tdir / name
+    (p / "amu" / "scripts").mkdir(parents=True)
+    (p / "amu" / ".amu-meta").write_text(f"LANG={lang}\nVERSION=3.4.0\n", encoding="utf-8")
+    shutil.copytree(root / "amu-engine", p / "amu-engine")
+    for s in (root / "amu-engine" / lang / "engine" / "scripts").glob("amu-vendor*.py"):
+        shutil.copy2(s, p / "amu" / "scripts" / s.name)
+    subprocess.run(["python3", "-B", str(setup_py), "--project-dir", str(p), "--name", name, "--yes", *args], stdout=subprocess.DEVNULL, check=True)
+    return p
+
+# SPARK pure domain
+ps = mk_sandbox(f"v3_spark_{lang}", ["--profile", "spark", "--offline-vendor"])
+assert "PROFILE=spark" in (ps / "amu/.amu-meta").read_text()
+assert not re.search(r"(?m)^\s*ada_toml\s*=", (ps / "alire.toml").read_text())
+assert not re.search(r'(?im)^\s*with\s+"ada_toml"\s*;', (ps / f"v3_spark_{lang}.gpr").read_text())
+assert (ps / f"src/core/v3_spark_{lang}_core.ads").is_file()
+assert (ps / "src/main.adb").is_file()
+
+# TUI none + full vendor/ lifecycle
+pt = mk_sandbox(f"v3_tui_{lang}", ["--profile", "tui", "--tui-engine", "none", "--offline-vendor"])
+assert "PROFILE=tui" in (pt / "amu/.amu-meta").read_text()
+assert (pt / f"src/ui/v3_tui_{lang}_ui.ads").is_file()
+
+fake_v1 = tdir / f"fake_v1_{lang}"
+(fake_v1 / "src").mkdir(parents=True)
+(fake_v1 / "alire.toml").write_text('name = "ansiada"\nversion = "1.0.0"\nlicenses = "MIT"\n', encoding="utf-8")
+(fake_v1 / "ansiada.gpr").write_text("library project Ansiada is\nend Ansiada;\n", encoding="utf-8")
+(fake_v1 / "src/ansiada.ads").write_text("package Ansiada is end Ansiada;\n", encoding="utf-8")
+
+fake_v2 = tdir / f"fake_v2_{lang}"
+(fake_v2 / "src").mkdir(parents=True)
+(fake_v2 / "alire.toml").write_text('name = "ansiada"\nversion = "1.1.0"\nlicenses = "MIT"\n', encoding="utf-8")
+(fake_v2 / "ansiada.gpr").write_text("library project Ansiada is\nend Ansiada;\n", encoding="utf-8")
+(fake_v2 / "src/ansiada.ads").write_text("package Ansiada is -- v2\nend Ansiada;\n", encoding="utf-8")
+
+def vrun(*a: str) -> str:
+    r = subprocess.run(["python3", "-B", str(vendor_py), "--project-dir", str(pt), *a], capture_output=True, text=True, check=True)
+    return r.stdout
+
+vrun("add", "--lib", "ansiada", "--offline-src", str(fake_v1), "--yes")
+assert "[[pins]]" in (pt / "alire.toml").read_text()
+assert 'with "ansiada";' in (pt / f"v3_tui_{lang}.gpr").read_text()
+assert "tree_sha256 =" in (pt / "vendor/vendor-lock.toml").read_text()
+(pt / "vendor/ansiada/src/ansiada.ads").write_text("package Ansiada is -- tampered\nend Ansiada;\n", encoding="utf-8")
+assert "modified" in vrun("doctor")
+vrun("update", "--lib", "ansiada", "--offline-src", str(fake_v2), "--yes")
+assert "1.1.0" in (pt / "vendor/ansiada/alire.toml").read_text()
+vrun("rollback", "--lib", "ansiada", "--yes")
+assert "1.0.0" in (pt / "vendor/ansiada/alire.toml").read_text()
+vrun("remove", "--lib", "ansiada", "--yes")
+assert not (pt / "vendor/ansiada").exists()
+assert 'with "ansiada";' not in (pt / f"v3_tui_{lang}.gpr").read_text()
+PYV3
+    printf " \033[32m[OK]\033[0m\n"
+}
+
+test_v3_profiles_and_vendor
+
+
 
 printf "\033[32m==> SUKCES: Autotesty Buildera i Engine (Program + Library, %s) OK.\033[0m\n" \
     "$TEST_LANG"

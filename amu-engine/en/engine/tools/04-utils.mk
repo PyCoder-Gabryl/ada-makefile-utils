@@ -213,6 +213,34 @@ gpr-info:
 	@printf "$(C_BLUE)==> Listing units for $(ACTIVE_NAME) (gprls)...$(C_RESET)\n"
 	@(cd "$(WORK_DIR)" && alr exec gprls -- -P $(ACTIVE_GPR))
 
+## alr-check: Validates Alire manifest before publishing (alr publish --skip-submit)
+alr-check:
+	$(call print_banner,make alr-check)
+	$(call check_gpr)
+	@if ! command -v alr >/dev/null 2>&1; then \
+		printf "$(C_YELLOW)alr not found — skipping alr-check.$(C_RESET)\n"; exit 0; \
+	fi
+	@if [ ! -f "$(WORK_DIR)/alire.toml" ]; then \
+		printf "$(C_RED)Error: Missing alire.toml.$(C_RESET)\n"; exit 1; \
+	fi
+	@printf "$(C_BLUE)==> Validating Alire manifest ($(WORK_DIR)/alire.toml)...$(C_RESET)\n"
+	@(cd "$(WORK_DIR)" && alr -n publish --skip-submit) && \
+		printf "$(C_GREEN)==> Alire manifest looks good (alr-check OK).$(C_RESET)\n" || \
+		printf "$(C_YELLOW)==> Note: alr publish --skip-submit reported issues (see above).$(C_RESET)\n"
+
+## doc: Generates API documentation from .ads specs (gnatdoc, fail-safe)
+doc:
+	$(call print_banner,make doc)
+	$(call check_gpr)
+	@_gd="$$(command -v gnatdoc 2>/dev/null || (cd "$(WORK_DIR)" && alr exec -- which gnatdoc 2>/dev/null) || find "$$HOME/.local/share/alire" -name gnatdoc -type f 2>/dev/null | head -n 1 || true)"; \
+	if [ -z "$$_gd" ]; then \
+		printf "$(C_YELLOW)gnatdoc not found (optional). Install via: alr with gnatdoc_bin$(C_RESET)\n"; exit 0; \
+	fi; \
+	mkdir -p "$(ACTIVE_REP)/doc"; \
+	printf "$(C_BLUE)==> Generating API docs (gnatdoc) into %s/doc...$(C_RESET)\n" "$(ACTIVE_REP)"; \
+	(cd "$(WORK_DIR)" && "$$_gd" -P "$(ACTIVE_GPR)" --output="$(ACTIVE_REP)/doc") && \
+		printf "$(C_GREEN)==> Documentation generated: %s/doc/index.html$(C_RESET)\n" "$(ACTIVE_REP)"
+
 ## package: Archives clean project sources, tests, and docs into dist/*.zip
 package:
 	$(call print_banner,make package)
@@ -242,4 +270,4 @@ release:
 	printf "$(C_GREEN)==> Release v%s ready!$(C_RESET)\n" "$$NV"; \
 	printf "\n$(C_YELLOW)Next step: git push --follow-tags origin main$(C_RESET)\n"
 
-.PHONY: doctor syntax format format-check check metrics mt stats-ada stats-data stats stats-short todos index-update gpr-info package bump release
+.PHONY: doctor syntax format format-check check metrics mt stats-ada stats-data stats stats-short todos index-update gpr-info alr-check doc package bump release

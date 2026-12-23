@@ -1,6 +1,6 @@
-# Katalog poleceń Make — AMU Engine (`00..10.mk`, 107 celów)
+# Katalog poleceń Make — AMU Engine (`00..10.mk`, 109 celów)
 
-> Pełna referencja wszystkich **107 udokumentowanych celów** (`101` w projektach typu Program + `4` cele podprojektu `example/` w Bibliotece).
+> Pełna referencja wszystkich **109 udokumentowanych celów** (`101` w projektach typu Program + `4` cele podprojektu `example/` w Bibliotece).
 > W projekcie zainstalowanym ten plik trafia automatycznie do `amu/misc/COMMANDS.md`.
 
 ## [01-init] Inicjalizacja projektu i profili (8)
@@ -44,7 +44,7 @@
 | `make coverage-summary` | Podsumowanie procentowe pokrycia |
 | `make show-coverage` | Przeglądarka TUI raportów `.xcov` (`fzf`) |
 
-## [04-utils] Diagnostyka, styl, metryki i SemVer (15)
+## [04-utils] Diagnostyka, styl, metryki i SemVer (17)
 | Polecenie | Opis |
 | :--- | :--- |
 | `make check` | Kontrola Read-Only: `doctor` -> `syntax` -> `format-check` |
@@ -60,6 +60,8 @@
 | `make bump` | Podbicie wersji SemVer (`LEVEL=patch\|minor\|major`) |
 | `make index-update` | Aktualizacja indeksów Alire (`alr index --update-all`) |
 | `make gpr-info` | Lista jednostek Ada i zależności z `gprls` |
+| `make alr-check` | Walidacja manifestu Alire przed publikacją (`alr publish --skip-submit`) |
+| `make doc` | Dokumentacja API ze specyfikacji `.ads` (`gnatdoc`, fail-safe) |
 | `make package` | Paczka ZIP projektu w `dist/` |
 | `make release` | Pełne wydanie: `verify` -> `bump` -> `commit` -> `tag` |
 

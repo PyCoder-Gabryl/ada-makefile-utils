@@ -1,0 +1,20 @@
+======================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.4.0 (2026-12-23)
+======================================================================
+
+[PL] NOWOSCI I ZMIANY:
+- Nowe cele w 04-utils.mk (i EXAMPLE_ALLOWED w 09-example.mk; 109 celow):
+  * make alr-check — walidacja manifestu Alire (alr publish --skip-submit)
+  * make doc — dokumentacja API ze specyfikacji .ads (gnatdoc, fail-safe)
+- Podglad Release Notes z GitHub API w make vendor-update (TLS, fail-safe).
+- Rozszerzone autotesty amu-self-test.sh (PL i EN): profile spark i tui
+  oraz pelny cykl offline vendor/ (add -> tamper/doctor -> update -> rollback -> remove).
+- Workflow .github/workflows/ci.yml dla AMU Builder (ubuntu-latest + macos-latest).
+
+[EN] HIGHLIGHTS:
+- New targets in 04-utils.mk (and EXAMPLE_ALLOWED; 109 targets total):
+  make alr-check (alr publish --skip-submit) and make doc (gnatdoc, fail-safe).
+- GitHub API Release Notes preview in make vendor-update (TLS, fail-safe).
+- Extended amu-self-test.sh (PL & EN) covering spark, tui and full offline
+  vendor/ lifecycle (add -> tamper/doctor -> update -> rollback -> remove).
+- Added .github/workflows/ci.yml for AMU Builder (ubuntu-latest + macos-latest).
