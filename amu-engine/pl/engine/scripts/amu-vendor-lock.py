@@ -37,6 +37,7 @@ STRING_FIELDS = (
     "installed_date",
     "updated_date",
     "last_backup",
+    "tree_sha256",
 )
 
 
@@ -132,6 +133,21 @@ def ensure_vendor_readme(project_dir: Path) -> Path:
             encoding="utf-8",
         )
     return rp
+
+
+
+def remove_lock_entry(project_dir: Path, crate_name: str) -> dict | None:
+    entries = read_lock(project_dir)
+    kept: list[dict] = []
+    removed: dict | None = None
+    for item in entries:
+        if removed is None and (item.get("crate_name") == crate_name or item.get("name") == crate_name):
+            removed = item
+        else:
+            kept.append(item)
+    if removed is not None:
+        write_lock(project_dir, kept)
+    return removed
 
 
 def find_root_gpr(project_dir: Path) -> Path | None:
@@ -233,6 +249,33 @@ def patch_gpr_with(gpr_path: Path, gpr_name: str) -> bool:
     else:
         lines.append(stmt)
     gpr_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return True
+
+
+def unpatch_alire_toml(alire_path: Path, crate_name: str) -> bool:
+    if not alire_path.is_file():
+        return False
+    orig = alire_path.read_text(encoding="utf-8", errors="replace")
+    lines = orig.splitlines()
+    lines = _remove_from_toml_section(lines, "depends-on", crate_name)
+    lines = _remove_from_toml_section(lines, "pins", crate_name)
+    updated = "\n".join(lines) + "\n"
+    if updated != orig:
+        alire_path.write_text(updated, encoding="utf-8")
+        return True
+    return False
+
+
+def unpatch_gpr_with(gpr_path: Path, gpr_name: str) -> bool:
+    if not gpr_path.is_file() or not gpr_name:
+        return False
+    orig = gpr_path.read_text(encoding="utf-8", errors="replace")
+    pat = re.compile(rf'(?i)^\s*with\s+"{re.escape(gpr_name)}"\s*;\s*$')
+    lines = orig.splitlines()
+    kept = [ln for ln in lines if not pat.match(ln)]
+    if len(kept) == len(lines):
+        return False
+    gpr_path.write_text("\n".join(kept) + "\n", encoding="utf-8")
     return True
 
 

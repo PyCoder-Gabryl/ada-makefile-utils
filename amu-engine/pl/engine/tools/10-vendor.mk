@@ -67,6 +67,17 @@ vendor-update:
 		printf "$(C_YELLOW)Wymagany python3 oraz skrypt amu/scripts/amu-vendor.py.$(C_RESET)\n"; \
 	fi
 
+## vendor-remove: Odpina i usuwa biblioteke z vendor/ (backup + czyszczenie alire.toml/*.gpr)
+vendor-remove:
+	$(call print_banner,make vendor-remove)
+	@if command -v python3 >/dev/null 2>&1 && [ -f "$(VENDOR_PY)" ]; then \
+		python3 -B "$(VENDOR_PY)" --project-dir "$(CURDIR)" remove \
+			$(if $(LIB),--lib "$(LIB)",) \
+			$(if $(filter 1,$(AUTO)),--yes,); \
+	else \
+		printf "$(C_YELLOW)Requires python3 / amu-vendor.py.$(C_RESET)\n"; \
+	fi
+
 ## vendor-rollback: Przywraca poprzednia wersje biblioteki z kopii zapasowej (LIB=x)
 vendor-rollback:
 	$(call print_banner,make vendor-rollback)
@@ -109,10 +120,11 @@ help-vendor:
 	@printf "  $(C_GREEN)make vendor-add$(C_RESET)           - Dodaje biblioteke z katalogu AMU lub URL GitHub (LIB=x | URL=x | MODE=vendor|alire)\n"
 	@printf "  $(C_GREEN)make vendor-check$(C_RESET)         - Sprawdza w sieci, czy biblioteki vendor/ maja nowsze wersje (fail-safe)\n"
 	@printf "  $(C_GREEN)make vendor-update$(C_RESET)        - Aktualizuje biblioteke z diffem i kopia w dump-txt/backup/vendor/ (LIB=x)\n"
+	@printf "  $(C_GREEN)make vendor-remove$(C_RESET)        - Odepnij i usun biblioteke z vendor/ (LIB=x | AUTO=1)\n"
 	@printf "  $(C_GREEN)make vendor-rollback$(C_RESET)      - Przywraca poprzednia wersje biblioteki z kopii zapasowej (LIB=x)\n"
 	@printf "  $(C_CYAN)make vendor-backup-list$(C_RESET)   - Lista zapisanych kopii zapasowych bibliotek vendor/ i ich rozmiar\n"
 	@printf "  $(C_CYAN)make vendor-backup-clean$(C_RESET)  - Usuwa stare kopie zapasowe vendor/ (LIB=x | KEEP=1 | ALL=1 | CONFIRM=1)\n\n"
 	@printf "$(C_GRAY)  Przyklady: make vendor-add LIB=flyology_tui | make vendor-add URL=https://github.com/owner/repo | make vendor-backup-clean KEEP=1$(C_RESET)\n"
 
 .PHONY: vendor-list vendor-status vendor-scan vendor-add vendor-check vendor-update \
-        vendor-rollback vendor-backup-list vendor-backup-clean help-vendor
+        vendor-remove vendor-rollback vendor-backup-list vendor-backup-clean help-vendor

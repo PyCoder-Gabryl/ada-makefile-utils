@@ -83,7 +83,12 @@ def cmd_list(project_dir: Path) -> int:
         sz = vbkp.human_size(int(e.get("size_bytes", 0))) if e.get("mode") == "vendor" else "alire"
         ver = e.get("version") or e.get("tag") or e.get("commit") or "-"
         bkps = len(vbkp.list_backups(project_dir, item["name"]))
-        flag = "OK" if item["status"] == "ok" else ",".join(item["issues"])
+        issues = list(item["issues"])
+        if e.get("mode") == "vendor" and e.get("tree_sha256"):
+            _ld = project_dir / vlck.VENDOR_DIR_NAME / item["name"]
+            if _ld.is_dir() and vbkp.tree_sha256(_ld) != e["tree_sha256"]:
+                issues.append("modified")
+        flag = "OK" if not issues else ",".join(issues)
         print(f"  • {item['name']:<16} [{e.get('mode','vendor'):<6}] v={ver:<10} {sz:<9} bkp={bkps} [{flag}]")
     if scan["untracked_dirs"]:
         print(f"  ! Niezarejestrowane katalogi w vendor/ (uruchom make vendor-scan): {', '.join(scan['untracked_dirs'])}")
@@ -120,6 +125,7 @@ def cmd_scan(project_dir: Path, auto_yes: bool) -> int:
                 "updated_date": today,
                 "last_backup": "",
                 "size_bytes": vbkp.dir_size_bytes(ldir),
+                "tree_sha256": vbkp.tree_sha256(ldir),
             }
             vlck.upsert_lock_entry(project_dir, entry)
             print(f"  [OK] Zarejestrowano: {dirname}")
@@ -257,6 +263,7 @@ def cmd_add(project_dir: Path, args: argparse.Namespace) -> int:
         "updated_date": today,
         "last_backup": "",
         "size_bytes": size_bytes,
+        "tree_sha256": vbkp.tree_sha256(project_dir / vlck.VENDOR_DIR_NAME / crate_name) if mode == "vendor" else "",
     }
     vlck.upsert_lock_entry(project_dir, entry)
     _print_summary(entry, total_files, ada_files, alire_ok, gpr_path.name if gpr_path else "", gpr_ok)
@@ -352,6 +359,7 @@ def cmd_update(project_dir: Path, lib: str, offline_src: str, auto_yes: bool) ->
     entry["updated_date"] = datetime.date.today().isoformat()
     entry["last_backup"] = str(bkp_path.relative_to(project_dir)) if bkp_path else ""
     entry["size_bytes"] = vbkp.dir_size_bytes(target)
+    entry["tree_sha256"] = vbkp.tree_sha256(target)
     vlck.upsert_lock_entry(project_dir, entry)
     print(f"[OK] Zaktualizowano '{name}'. Sprawdz: make check && make build (w razie problemow: make vendor-rollback).")
     return 0
@@ -375,8 +383,54 @@ def cmd_rollback(project_dir: Path, lib: str, auto_yes: bool) -> int:
     entry["version"] = meta["version"] or entry.get("version", "")
     entry["updated_date"] = datetime.date.today().isoformat()
     entry["size_bytes"] = vbkp.dir_size_bytes(target)
+    entry["tree_sha256"] = vbkp.tree_sha256(target)
     vlck.upsert_lock_entry(project_dir, entry)
     print(f"[OK] Przywrocono z kopii: {restored.name}" + (f" (broken: {broken.name})" if broken else ""))
+    return 0
+
+
+def cmd_remove(project_dir: Path, lib: str, auto_yes: bool) -> int:
+    entry = _pick_locked(project_dir, lib)
+    if entry is None:
+        return 1
+    name = entry["crate_name"]
+    if not auto_yes and not _ask_yes(f"Usunac i odpiac biblioteke (backup trafi do dump-txt/backup/vendor/) '{name}'? [t/N]: "):
+        print("Anulowano.")
+        return 0
+    bkp_path: Path | None = None
+    target = project_dir / vlck.VENDOR_DIR_NAME / name
+    if entry.get("mode") == "vendor" and target.exists():
+        bkp_path = vbkp.create_backup(project_dir, name, target, suffix="removed")
+        shutil.rmtree(target)
+    alire_ok = vlck.unpatch_alire_toml(project_dir / "alire.toml", name)
+    gpr_p = vlck.find_root_gpr(project_dir)
+    gpr_ok = vlck.unpatch_gpr_with(gpr_p, str(entry.get("gpr_name", ""))) if gpr_p else False
+    vlck.remove_lock_entry(project_dir, name)
+    bkp_lbl = f" (backup: {bkp_path.relative_to(project_dir)})" if bkp_path else ""
+    print(f"[OK] Odpieto biblioteke '{name}'{bkp_lbl} | alire={alire_ok} | gpr={gpr_ok}")
+    return 0
+
+
+def cmd_doctor(project_dir: Path) -> int:
+    scan = vlck.scan_project_libs(project_dir)
+    if not scan["locked"] and not scan["untracked_dirs"]:
+        return 0
+    bad = 0
+    for item in scan["locked"]:
+        e = item["entry"]
+        issues = list(item["issues"])
+        if e.get("mode") == "vendor" and e.get("tree_sha256"):
+            ldir = project_dir / vlck.VENDOR_DIR_NAME / item["name"]
+            if ldir.is_dir() and vbkp.tree_sha256(ldir) != e["tree_sha256"]:
+                issues.append("modified")
+        if issues:
+            bad += 1
+            print(f"  [!] vendor/{item['name']:<14}: {','.join(issues)}")
+    if scan["untracked_dirs"]:
+        bad += len(scan["untracked_dirs"])
+        print(f"  [!] Niezarejestrowane katalogi w vendor/ (uruchom make vendor-scan): {', '.join(scan['untracked_dirs'])}")
+    if bad == 0:
+        print(f"  [OK]   vendor/       ({len(scan['locked'])} lib)  integralnosci i podpiecia zgodne")
     return 0
 
 
@@ -433,6 +487,10 @@ def main() -> int:
     p_rb = sub.add_parser("rollback")
     p_rb.add_argument("--lib", default="")
     p_rb.add_argument("--yes", action="store_true")
+    p_rm = sub.add_parser("remove")
+    p_rm.add_argument("--lib", default="")
+    p_rm.add_argument("--yes", action="store_true")
+    sub.add_parser("doctor")
     p_bl = sub.add_parser("backup-list")
     p_bl.add_argument("--lib", default="")
     p_bc = sub.add_parser("backup-clean")
@@ -455,6 +513,10 @@ def main() -> int:
         return cmd_update(proj, args.lib, args.offline_src, args.yes)
     if args.cmd == "rollback":
         return cmd_rollback(proj, args.lib, args.yes)
+    if args.cmd == "remove":
+        return cmd_remove(proj, args.lib, args.yes)
+    if args.cmd == "doctor":
+        return cmd_doctor(proj)
     if args.cmd == "backup-list":
         return cmd_backup_list(proj, args.lib)
     if args.cmd == "backup-clean":

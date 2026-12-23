@@ -67,6 +67,9 @@ doctor:
 			printf "  macOS SDK             : $(C_YELLOW)check xcode-select --install$(C_RESET)\n"; \
 		fi; \
 	fi; \
+	if [ -d vendor ] && [ -f "$(AMU_SCRIPTS_DIR)/amu-vendor.py" ] && command -v python3 >/dev/null 2>&1; then \
+		python3 -B "$(AMU_SCRIPTS_DIR)/amu-vendor.py" --project-dir "$(CURDIR)" doctor || true; \
+	fi; \
 	printf "  %s\n" "------------------------------------------------------------------"; \
 	if [ $$MISS -gt 0 ]; then \
 		printf "$(C_YELLOW)==> Missing core tools count: %s$(C_RESET)\n" "$$MISS"; \

@@ -184,3 +184,13 @@ def summarize_dir_diff(old_dir: Path, new_dir: Path) -> dict:
         "unchanged": unchanged,
         "sample": (added[:3] + modified[:3] + removed[:2]),
     }
+
+
+def tree_sha256(root: Path) -> str:
+    if not root.is_dir():
+        return ""
+    file_map = _hash_tree(root)
+    h = hashlib.sha256()
+    for rel, digest in file_map.items():
+        h.update(f"{rel}:{digest}\n".encode("utf-8"))
+    return h.hexdigest()[:16]
