@@ -23,7 +23,7 @@ package body @PROJECT@_UI is
       Curses.Init_Screen;
       Curses.Set_Cbreak_Mode (True);
       Curses.Set_Echo_Mode (False);
-      Curses.Set_KeyPad_Mode (Mode => True);
+      Curses.Set_KeyPad_Mode (Curses.Standard_Window, True);
       Curses.Clear;
       Curses.Box;
       Curses.Move_Cursor (Line => 1, Column => 2);
