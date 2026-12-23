@@ -21,6 +21,8 @@ package body @PROJECT@_UI is
 
    Clear_Screen : constant String := ASCII.ESC & "[2J" & ASCII.ESC & "[H";
 
+   procedure Draw_Screen (Use_Color : Boolean; Color_Info : String);
+
    procedure Draw_Screen (Use_Color : Boolean; Color_Info : String) is
       Border : constant String := "+--------------------------------------+";
       Header : constant String := "|   @PROJECT@ (AnsiAda + Termicap)     |";

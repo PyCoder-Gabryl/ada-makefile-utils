@@ -18,6 +18,8 @@ package body @PROJECT@_UI is
 
    Clear_Screen : constant String := ASCII.ESC & "[2J" & ASCII.ESC & "[H";
 
+   procedure Draw_Screen;
+
    procedure Draw_Screen is
       Border : constant String := AnsiAda.Color_Wrap
         (Text       => "+----------------------------------+",

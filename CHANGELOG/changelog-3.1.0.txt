@@ -1,0 +1,30 @@
+======================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.1.0 (2026-12-23)
+======================================================================
+
+[PL] NOWOSCI I ZMIANY:
+- Kreator 4 profili projektu (amu-setup.py, odchudzony 01-init.mk):
+  [1] Program CLI (domyslnie zero zewnetrznych bibliotek; opcja AnsiAda/Termicap)
+  [2] Program TUI (Flyology TUI, Ncursesada, AnsiAda, wlasny ANSI, wlasny URL)
+  [3] Czysta domena SPARK (src/main.adb + src/core/, zero I/O, bez ada_toml)
+  [4] Biblioteka Ada (z podprojektem example/)
+- Nowy podsystem bibliotek lokalnych vendor/ + modul 10-vendor.mk:
+  amu-vendor.py + catalog, preflight, git, lock, backup.
+  Cele: vendor-list, vendor-scan, vendor-add, vendor-check, vendor-update,
+  vendor-rollback, vendor-backup-list, vendor-backup-clean, help-vendor.
+- Dwujezyczne szablony profiles/ zgodne z rygorystycznym -gnatys/-gnatwe.
+- Okresowe pasywne sprawdzanie aktualizacji vendor/ w amu-check-update.py
+  (flaga check_vendor_updates, fail-safe offline).
+- Wykluczenie vendor/ w update-project-meta.py, amu-dump.py, amu-info.py
+  oraz ignorowanie artefaktow builda vendor/*/ w .gitignore.tpl.
+- Ochrona kroku [5/5] amu-install.sh przed automatycznym make run dla TUI.
+
+[EN] HIGHLIGHTS:
+- Modular 4-profile project wizard (amu-setup.py, slimmed 01-init.mk):
+  CLI, TUI (Flyology TUI / Ncursesada / AnsiAda / Termicap / custom URL),
+  pure SPARK domain (no ada_toml, zero I/O), and Ada Library.
+- Local vendor/ library subsystem + 10-vendor.mk (list/scan/add/check/
+  update/rollback/backup-list/backup-clean/help-vendor).
+- Verified PL/EN starter templates compliant with strict -gnatys/-gnatwe.
+- Periodic passive vendor/ update check in amu-check-update.py.
+- Excluded vendor/ from update-project-meta.py, amu-dump.py, amu-info.py.

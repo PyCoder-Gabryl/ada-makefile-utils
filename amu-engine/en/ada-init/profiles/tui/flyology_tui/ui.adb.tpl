@@ -41,6 +41,12 @@ package body @PROJECT@_UI is
    package Events is new Flyology_TUI.Application_Events (Message);
    package Transitions is new Flyology_TUI.Transitions (Command);
 
+   procedure Initialize (Item : in out Model; Next : in out Transitions.Transition);
+   procedure Update (Item : in out Model; Event : Events.Event; Next : in out Transitions.Transition);
+   function Number_Image (Value : Integer) return Wide_Wide_String;
+   function Present (Item : Model) return Flyology_TUI.Views.View;
+   procedure Execute (Item : Command; Result : out Message; Produced : out Boolean);
+
    procedure Initialize
      (Item : in out Model;
       Next : in out Transitions.Transition)

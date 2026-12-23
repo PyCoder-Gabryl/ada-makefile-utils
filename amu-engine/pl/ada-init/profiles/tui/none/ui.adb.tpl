@@ -21,6 +21,8 @@ package body @PROJECT@_UI is
    Bold_Cyan   : constant String := ESC & "[1;36m";
    Green_Text  : constant String := ESC & "[32m";
 
+   procedure Draw_Screen;
+
    procedure Draw_Screen is
    begin
       Ada.Text_IO.Put (Clear_All);

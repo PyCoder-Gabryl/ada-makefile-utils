@@ -20,6 +20,7 @@ import subprocess
 from pathlib import Path
 
 SKIP_DIRS = {
+    "vendor",
     ".git", "__pycache__", "dump", "dump-txt", "logs", "tmp", "dist",
     "obj", "bin", "lib", "alire", "gnatcov_rts",
 }

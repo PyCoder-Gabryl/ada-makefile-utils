@@ -22,6 +22,7 @@ from pathlib import Path
 DEFAULT_LANG = "en"
 # Katalogi bezwzględnie wykluczone (silnik AMU Engine i konfiguracje edytorów)
 SKIP_DIRS = {
+    "vendor",
     "amu", ".git", ".idea", ".vscode", ".zed", "dump-txt", "dump",
     "obj", "bin", "lib", "alire", "config", "gnatcov_rts", "__pycache__",
 }
