@@ -97,6 +97,7 @@ cp -Rf "$SRC_ENG_DIR/tools/"*.mk "$TARGET_DIR/amu/tools/"
 cp -Rf "$SRC_ENG_DIR/hooks/"* "$TARGET_DIR/amu/hooks/"
 cp -Rf "$SRC_ENG_DIR/scripts/"* "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
 cp -Rf "$SRC_ENG_DIR/misc/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
+[[ -d "$TEMP_WORK_DIR/docs" ]] && cp -Rf "$TEMP_WORK_DIR/docs/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
 cp -f "$SRC_ENG_DIR/VERSION" "$TARGET_DIR/amu/VERSION"
 [[ -d "$SRC_LANG_DIR/ide" ]] && { mkdir -p "$TARGET_DIR/amu/ide"; cp -Rf "$SRC_LANG_DIR/ide/"* "$TARGET_DIR/amu/ide/"; }
 

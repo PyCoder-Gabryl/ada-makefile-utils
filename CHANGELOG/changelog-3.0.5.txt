@@ -1,0 +1,12 @@
+================================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.0.5
+  Data wydania: 2026-12-23
+================================================================================
+
+[fix] Naprawa składni library.gpr.tpl (PL i EN):
+  • Rozbito spłaszczone przełączniki Mode_Switches, Pretty_Printer i Prove
+    na pojedyncze linie, eliminując komentarze zjadające nawias ');'.
+
+[add] Kopiowanie docs/AI-WORKFLOW.md do amu/misc/:
+  • amu-install.sh i amu-update.sh automatycznie kopiują dokumenty z docs/
+    do amu/misc/ każdego projektu i czyszczą tymczasowe docs/ po instalacji.

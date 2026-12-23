@@ -93,9 +93,16 @@ library project @PROJECT@ is
       Mode_Switches := ();
       case Build_Mode is
          when "debug" | "validation" =>
-            Mode_Switches := ("-g",               --  Debug symbols (LLDB/GDB) "-gnata",           --  Enable assertions and contracts "-gnato",           --  Numeric overflow checks "-O0");             --  No optimization (debug friendly)
+            Mode_Switches :=
+              ("-g",               --  Debug symbols (LLDB/GDB)
+               "-gnata",           --  Enable assertions and contracts
+               "-gnato",           --  Numeric overflow checks
+               "-O0");             --  No optimization (debug friendly)
          when "release" =>
-            Mode_Switches := ("-O2",              --  Balanced production optimization "-gnatwe",          --  Treat warnings as fatal errors "-gnatn");          --  Enable subprogram inlining
+            Mode_Switches :=
+              ("-O2",              --  Balanced production optimization
+               "-gnatwe",          --  Treat warnings as fatal errors
+               "-gnatn");          --  Enable subprogram inlining
       end case;
 
       for Default_Switches ("Ada") use
@@ -113,15 +120,27 @@ library project @PROJECT@ is
    --  EDUCATION: gnatpp formatting rules (3 spaces, MixedCase, UTF-8).
    package Pretty_Printer is
       for Switches ("Ada") use
-        ("-i3",   --  3-space indentation "-W8",   --  UTF-8 encoding "-M120", --  120-column line limit "-cl3",  --  3-space comment indentation "-nD",   --  Preserve doc comment layout "-c3",   --  Align declaration colons
-         "-A1", "-A2", "-A3", "-A4", "-kL",   --  Lowercase keywords "-aM",   --  MixedCase attributes (e.g. X'Length) "-pM",   --  MixedCase pragmas (e.g. SPARK_Mode) "-rnb"   --  Remove redundant blank lines);
+        ("-i3",   --  3-space indentation
+         "-W8",   --  UTF-8 encoding
+         "-M120", --  120-column line limit
+         "-cl3",  --  3-space comment indentation
+         "-nD",   --  Preserve doc comment layout
+         "-c3",   --  Align declaration colons
+         "-A1", "-A2", "-A3", "-A4",
+         "-kL",   --  Lowercase keywords
+         "-aM",   --  MixedCase attributes (e.g. X'Length)
+         "-pM",   --  MixedCase pragmas (e.g. SPARK_Mode)
+         "-rnb"); --  Remove redundant blank lines
    end Pretty_Printer;
 
    --  EDUCATION: SPARK prover configuration (Z3/CVC5).
    package Prove is
       Prove_Switches :=
-        ("--report=all",          --  Report every proved check "-j0", "--prover=z3,cvc5",      --  Z3 and CVC5 SMT provers
-         "--counterexamples=on",  --  Show counterexamples on failure "--checks-as-errors=on"); --  Treat SPARK checks as errors
+        ("--report=all",          --  Report every proved check
+         "-j0",                   --  Parallel proofs across all CPU cores
+         "--prover=z3,cvc5",      --  Z3 and CVC5 SMT provers
+         "--counterexamples=on",  --  Show counterexamples on failure
+         "--checks-as-errors=on"); --  Treat SPARK checks as errors
 
       case Build_Mode is
          when "debug" | "validation" =>

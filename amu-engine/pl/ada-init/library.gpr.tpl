@@ -93,9 +93,16 @@ library project @PROJECT@ is
       Mode_Switches := ();
       case Build_Mode is
          when "debug" | "validation" =>
-            Mode_Switches := ("-g",               --  Symbole debugowania (LLDB/GDB) "-gnata",           --  Włączenie asercji i kontraktów "-gnato",           --  Sprawdzanie przepełnień (Overflow) "-O0");             --  Brak optymalizacji (ułatwia debug)
+            Mode_Switches :=
+              ("-g",               --  Symbole debugowania (LLDB/GDB)
+               "-gnata",           --  Włączenie asercji i kontraktów
+               "-gnato",           --  Sprawdzanie przepełnień (Overflow)
+               "-O0");             --  Brak optymalizacji (ułatwia debug)
          when "release" =>
-            Mode_Switches := ("-O2",              --  Optymalizacja produkcyjna kodu "-gnatwe",          --  Ostrzeżenia jako błędy krytyczne "-gnatn");          --  Inlining podprogramów
+            Mode_Switches :=
+              ("-O2",              --  Optymalizacja produkcyjna kodu
+               "-gnatwe",          --  Ostrzeżenia jako błędy krytyczne
+               "-gnatn");          --  Inlining podprogramów
       end case;
 
       for Default_Switches ("Ada") use
@@ -113,15 +120,27 @@ library project @PROJECT@ is
    --  EDUKACJA: Reguły formatera gnatpp (3 spacje, MixedCase, UTF-8).
    package Pretty_Printer is
       for Switches ("Ada") use
-        ("-i3",   --  Wcięcia 3 spacje "-W8",   --  Kodowanie UTF-8 "-M120", --  Maksymalnie 120 znaków w linii "-cl3",  --  Wcięcia komentarzy 3 spacje "-nD",   --  Zachowaj układ komentarzy dokumentacyjnych "-c3",   --  Wyrównanie dwukropków w deklaracjach
-         "-A1", "-A2", "-A3", "-A4", "-kL",   --  Słowa kluczowe małymi literami "-aM",   --  Atrybuty MixedCase (np. X'Length) "-pM",   --  Pragmy MixedCase (np. SPARK_Mode) "-rnb"   --  Usuwanie zbędnych pustych linii);
+        ("-i3",   --  Wcięcia 3 spacje
+         "-W8",   --  Kodowanie UTF-8
+         "-M120", --  Maksymalnie 120 znaków w linii
+         "-cl3",  --  Wcięcia komentarzy 3 spacje
+         "-nD",   --  Zachowaj układ komentarzy dokumentacyjnych
+         "-c3",   --  Wyrównanie dwukropków w deklaracjach
+         "-A1", "-A2", "-A3", "-A4",
+         "-kL",   --  Słowa kluczowe małymi literami
+         "-aM",   --  Atrybuty MixedCase (np. X'Length)
+         "-pM",   --  Pragmy MixedCase (np. SPARK_Mode)
+         "-rnb"); --  Usuwanie zbędnych pustych linii
    end Pretty_Printer;
 
    --  EDUKACJA: Konfiguracja dowodzenia SPARK (Z3/CVC5).
    package Prove is
       Prove_Switches :=
-        ("--report=all",          --  Raportuj każdy dowiedziony warunek "-j0", "--prover=z3,cvc5",      --  Silniki SMT Z3 oraz CVC5
-         "--counterexamples=on",  --  Kontrprzykłady przy porażce dowodu "--checks-as-errors=on"); --  Naruszenia SPARK jako błędy
+        ("--report=all",          --  Raportuj każdy dowiedziony warunek
+         "-j0",                   --  Równoległe dowodzenie na wszystkich rdzeniach
+         "--prover=z3,cvc5",      --  Silniki SMT Z3 oraz CVC5
+         "--counterexamples=on",  --  Kontrprzykłady przy porażce dowodu
+         "--checks-as-errors=on"); --  Naruszenia SPARK jako błędy
 
       case Build_Mode is
          when "debug" | "validation" =>

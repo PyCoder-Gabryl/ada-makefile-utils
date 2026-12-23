@@ -255,6 +255,7 @@ if [[ "$SRC_ENG_DIR/scripts" != "$TARGET_DIR/amu/scripts" ]]; then
     cp -f "$SRC_ENG_DIR/scripts/"* "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
 fi
 cp -f "$SRC_ENG_DIR/misc/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
+[[ -d "$AMU_ROOT/docs" ]] && cp -f "$AMU_ROOT/docs/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
 [[ -d "$SOURCE_LANG_DIR/ide" ]] && { mkdir -p "$TARGET_DIR/amu/ide"; cp -Rf "$SOURCE_LANG_DIR/ide/"* "$TARGET_DIR/amu/ide/"; }
 
 if [[ "$SCRIPT_DIR" != "$TARGET_DIR/amu/scripts" ]]; then
@@ -452,7 +453,7 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     read -r make_proj || make_proj=""
     case "$make_proj" in
         n|N|nie|no)
-            rm -rf "$TARGET_DIR/amu-engine" "$TARGET_DIR/amu-builder" "$TARGET_DIR/pl" "$TARGET_DIR/en" "$TARGET_DIR/scripts" 2>/dev/null || true
+            rm -rf "$TARGET_DIR/amu-engine" "$TARGET_DIR/amu-builder" "$TARGET_DIR/docs" "$TARGET_DIR/pl" "$TARGET_DIR/en" "$TARGET_DIR/scripts" 2>/dev/null || true
             if [[ "$SELECTED_LANG" == "pl" ]]; then
                 printf "      • Etap [5/5] przerwany przez użytkownika — projekt Ada nie został utworzony \033[33m[pominięto]\033[0m\n"
                 printf "      • Usunięto tymczasowe katalogi instalatora (amu-engine/, amu-builder/) \033[1;32m[OK]\033[0m\n"
@@ -475,7 +476,7 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     AMU_BANNER_SHOWN=1 make --no-print-directory setup-project && printf "\n\033[1;34m==> Konfiguracja środowiska IDE...\033[0m\n" && AMU_BANNER_SHOWN=1 make ide-setup AUTO=1 && AMU_STAGE="git"
     AMU_BANNER_SHOWN=1 make --no-print-directory git-init)
 
-    rm -rf "$TARGET_DIR/amu-engine" "$TARGET_DIR/amu-builder" "$TARGET_DIR/pl" "$TARGET_DIR/en" "$TARGET_DIR/scripts" 2>/dev/null || true
+    rm -rf "$TARGET_DIR/amu-engine" "$TARGET_DIR/amu-builder" "$TARGET_DIR/docs" "$TARGET_DIR/pl" "$TARGET_DIR/en" "$TARGET_DIR/scripts" 2>/dev/null || true
     if [[ "$SELECTED_LANG" == "pl" ]]; then
         printf "      • Usunięto tymczasowe katalogi instalatora (amu-engine/, amu-builder/) \033[1;32m[OK]\033[0m\n"
     else
