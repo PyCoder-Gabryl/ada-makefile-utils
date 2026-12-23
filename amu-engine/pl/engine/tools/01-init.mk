@@ -26,6 +26,9 @@ MSG_GIT_INIT_OK   := ==> Repozytorium Git zainicjalizowane z gałęzią main i h
 ## setup-project: Inicjalizuje strukturę nowego projektu Ady (Program lub Biblioteka)
 setup-project:
 	$(call print_banner,make setup-project)
+	@if [ -f alire.toml ] && [ -n "$(GPR_FILE)" ]; then \
+		printf "$(C_YELLOW)Projekt Ada jest już zainicjalizowany ($(GPR_FILE) + alire.toml). Nic nie zmieniono.$(C_RESET)\n"; exit 0; \
+	fi
 	@DIR_NAME="$$(basename "$$PWD")"; \
 	CRATE_SUGG="$$(printf '%s' "$$DIR_NAME" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9_]/_/g; s/^_*//; s/_*$$//')"; \
 	[ -n "$$CRATE_SUGG" ] || CRATE_SUGG="ada_app"; \
@@ -386,6 +389,8 @@ git-init:
 		printf "\n$(C_GRAY)----------------------------------------------------------------------$(C_RESET)\n"; \
 		printf "$(C_CYAN)  TWORZENIE REPOZYTORIUM GITHUB$(C_RESET)\n"; \
 		printf "$(C_GRAY)----------------------------------------------------------------------$(C_RESET)\n"; \
+		_ssh_out="$$(ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new -T git@github.com 2>&1 || true)"; \
+		if printf '%s' "$$_ssh_out" | grep -qi "successfully authenticated"; then printf "  $(C_GREEN)Status SSH : [OK] połączenie z GitHubem aktywne$(C_RESET)\n"; else printf "  $(C_YELLOW)Status SSH : [!] brak połączenia — po wybraniu 't' uruchomię asystenta SSH$(C_RESET)\n"; fi; \
 		printf "$(C_CYAN)Czy chcesz utworzyć zdalne repozytorium na GitHubie (gh repo create via "; \
 		printf "SSH)? [t/N]: $(C_RESET)"; \
 		read -r make_gh || make_gh=""; \
@@ -414,110 +419,30 @@ gh-repo:
 	if [ -z "$$R" ]; then R="$$(basename "$$PWD")"; fi; \
 	U="$$(gh api user -q .login 2>/dev/null || echo "$(GITHUB_USER)")"; \
 	if gh repo view "$$U/$$R" >/dev/null 2>&1; then \
-		printf "-> Repozytorium %s/%s już istnieje na GitHubie.\n" "$$U" "$$R"; \
+		printf -- "-> Repozytorium %s/%s już istnieje na GitHubie.\n" "$$U" "$$R"; \
 	else \
-		printf "-> Tworzenie repozytorium %s/%s na GitHubie...\n" "$$U" "$$R"; \
+		printf -- "-> Tworzenie repozytorium %s/%s na GitHubie...\n" "$$U" "$$R"; \
 		gh repo create "$$R" --$(REPO_VISIBILITY) || exit 1; \
 	fi; \
 	git remote remove origin 2>/dev/null || true; \
 	git remote add origin "git@github.com:$$U/$$R.git"; \
 	git push -u origin main || printf "$(C_YELLOW)Wskazówka: Wykonaj najpierw commit w projekcie przed push.$(C_RESET)\n"
 
-## git-reset: Usuwa .git i cofa wersję do 0.1.0 (wymaga CONFIRM=1)
+## git-reset: Usuwa .git i cofa wersję do 0.1.0 (wymaga potwierdzenia KASUJ)
 git-reset:
 	$(call print_banner,make git-reset)
 	@if [ "$(CONFIRM)" != "1" ]; then \
-		printf "$(C_RED)Błąd bezpieczeństwa: Potwierdź operację przez: make git-reset CONFIRM=1$(C_RESET)\n"; exit 1; \
+		printf "$(C_YELLOW)UWAGA: ta operacja usunie historię .git i cofnie VERSION do 0.1.0.$(C_RESET)\n"; \
+		printf "\033[1;35mAby potwierdzić, wpisz KASUJ lub DELETE: \033[0m"; read -r _c || _c=""; \
+		if [ "$$_c" != "KASUJ" ] && [ "$$_c" != "DELETE" ]; then printf "Anulowano.\n"; exit 0; fi; \
 	fi
 	@$(RM) .git
 	@printf "0.1.0\n" > VERSION
-	@printf "$(C_GREEN)==> Repozytorium .git zostało usunięte, a wersja cofnięta do "; \
-	printf "0.1.0.$(C_RESET)\n"
-
-## new-module: Tworzy nowy moduł Ada w src/DIR/NAME.ad[sb] (NAME=nazwa DIR=core)
-new-module:
-	$(call print_banner,make new-module)
-	@if [ -z "$(NAME)" ]; then \
-		printf "Użycie: make new-module NAME=nazwa [DIR=core|app|driver|...]\n"; exit 1; \
-	fi
-	$(call check_gpr)
-	@N="$(NAME)"; D="$(DIR)"; \
-	P_LOWER="$$(printf '%s' "$(PROJECT_NAME)" | tr 'A-Z' 'a-z')"; \
-	P_PASCAL="$$(printf '%s' "$$P_LOWER" | awk -F_ '{for(i=1;i<=NF;i++) $$i=toupper(substr($$i,1,1)) substr($$i,2)}1' OFS=_)"; \
-	N_LOWER="$$(printf '%s' "$$N" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9_]/_/g')"; \
-	N_PASCAL="$$(printf '%s' "$$N_LOWER" | awk -F_ '{for(i=1;i<=NF;i++) $$i=toupper(substr($$i,1,1)) substr($$i,2)}1' OFS=_)"; \
-	D_LOWER="$$(printf '%s' "$$D" | tr 'A-Z' 'a-z')"; \
-	D_PASCAL="$$(printf '%s' "$$D_LOWER" | awk -F_ '{for(i=1;i<=NF;i++) $$i=toupper(substr($$i,1,1)) substr($$i,2)}1' OFS=_)"; \
-	TARGET_DIR="src/$$D_LOWER"; mkdir -p "$$TARGET_DIR"; \
-	if [ ! -f "src/$$P_LOWER.ads" ]; then \
-		( printf -- "--  ============================================================================\n"; \
-		  printf -- "--  PAKIET:           %s (korzeń przestrzeni nazw)\n" "$$P_PASCAL"; \
-		  printf -- "--  ----------------------------------------------------------------------------\n"; \
-		  printf -- "package %s is\n   pragma Pure;\nend %s;\n" "$$P_PASCAL" "$$P_PASCAL"; ) > "src/$$P_LOWER.ads"; \
-		printf "$(C_GREEN)==> Utworzono pakiet główny: %s (src/%s.ads)$(C_RESET)\n" "$$P_PASCAL" "$$P_LOWER"; \
-	fi; \
-	if [ -n "$$D_LOWER" ] && [ ! -f "$$TARGET_DIR/$$P_LOWER-$$D_LOWER.ads" ]; then \
-		( printf -- "--  ============================================================================\n"; \
-		  printf -- "--  PAKIET:           %s.%s (podsystem %s)\n" "$$P_PASCAL" "$$D_PASCAL" "$$D_LOWER"; \
-		  printf -- "--  ----------------------------------------------------------------------------\n"; \
-		  printf -- "package %s.%s is\n   pragma Pure;\nend %s.%s;\n" "$$P_PASCAL" "$$D_PASCAL" "$$P_PASCAL" "$$D_PASCAL"; ) > "$$TARGET_DIR/$$P_LOWER-$$D_LOWER.ads"; \
-		printf "$(C_GREEN)==> Utworzono pakiet nadrzędny: %s.%s (%s/%s-%s.ads)$(C_RESET)\n" "$$P_PASCAL" "$$D_PASCAL" "$$TARGET_DIR" "$$P_LOWER" "$$D_LOWER"; \
-	fi; \
-	if [ -n "$$D_LOWER" ]; then \
-		FILE_BASE="$$TARGET_DIR/$$P_LOWER-$$D_LOWER-$$N_LOWER"; \
-		PKG_NAME="$$P_PASCAL.$$D_PASCAL.$$N_PASCAL"; \
-	else \
-		FILE_BASE="src/$$P_LOWER-$$N_LOWER"; \
-		PKG_NAME="$$P_PASCAL.$$N_PASCAL"; \
-	fi; \
-	if [ -f "$$FILE_BASE.ads" ]; then \
-		printf "$(C_YELLOW)Plik już istnieje: %s.ads$(C_RESET)\n" "$$FILE_BASE"; exit 1; \
-	fi; \
-	( printf -- "--  ============================================================================\n"; \
-	  printf -- "--  PAKIET:           %s\n" "$$PKG_NAME"; \
-	  printf -- "--  ----------------------------------------------------------------------------\n"; \
-	  printf -- "package %s is\n   pragma SPARK_Mode (On);\n   pragma Elaborate_Body;\n\nend %s;\n" "$$PKG_NAME" "$$PKG_NAME"; ) > "$$FILE_BASE.ads"; \
-	( printf -- "package body %s is\n\nend %s;\n" "$$PKG_NAME" "$$PKG_NAME"; ) > "$$FILE_BASE.adb"; \
-	printf "$(C_GREEN)==> Utworzono moduł: %s (%s.ad[sb])$(C_RESET)\n" "$$PKG_NAME" "$$FILE_BASE"; \
-	printf "\n$(C_YELLOW)Następny krok: make header-ada FILE=%s.ads$(C_RESET)\n" "$$FILE_BASE"
-
-## new-test: Tworzy nowy szkielet testu jednostkowego AUnit w tests/ (NAME=nazwa)
-new-test:
-	$(call print_banner,make new-test)
-	@if [ -z "$(NAME)" ]; then \
-		printf "Użycie: make new-test NAME=nazwa (np. make new-test NAME=parser)\n"; exit 1; \
-	fi
-	$(call check_gpr)
-	@N="$(NAME)"; \
-	N_LOWER="$$(printf '%s' "$$N" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9_]/_/g; s/^test_//')"; \
-	N_PASCAL="$$(printf '%s' "$$N_LOWER" | awk '{print toupper(substr($$0,1,1)) substr($$0,2)}')"; \
-	PKG="Test_$$N_PASCAL"; \
-	FILE_BASE="tests/test_$$N_LOWER"; \
-	mkdir -p tests; \
-	if [ -f "$$FILE_BASE.ads" ]; then \
-		printf "$(C_YELLOW)Plik testowy już istnieje: %s.ads$(C_RESET)\n" "$$FILE_BASE"; exit 1; \
-	fi; \
-	( printf "with AUnit;\nwith AUnit.Test_Cases;\n\npackage %s is\n\n" "$$PKG"; \
-	  printf "   type Test_Case is new AUnit.Test_Cases.Test_Case with null record;\n\n"; \
-	  printf "   overriding procedure Register_Tests (T : in out Test_Case);\n\n"; \
-	  printf "   overriding function Name (T : Test_Case) return AUnit.Message_String;\n\n"; \
-	  printf "end %s;\n" "$$PKG"; ) > "$$FILE_BASE.ads"; \
-	( printf "with AUnit.Assertions;\n\npackage body %s is\n\n" "$$PKG"; \
-	  printf "   procedure Test_Basic (T : in out AUnit.Test_Cases.Test_Case'Class) is\n"; \
-	  printf "      pragma Unreferenced (T);\n   begin\n"; \
-	  printf "      AUnit.Assertions.Assert (True, \"Test podstawowy %s\");\n   end Test_Basic;\n\n" "$$PKG"; \
-	  printf "   procedure Register_Tests (T : in out Test_Case) is\n   begin\n"; \
-	  printf "      AUnit.Test_Cases.Registration.Register_Routine\n"; \
-	  printf "        (T, Test_Basic'Access, \"%s: Test podstawowy\");\n   end Register_Tests;\n\n" "$$PKG"; \
-	  printf "   function Name (T : Test_Case) return AUnit.Message_String is\n"; \
-	  printf "      pragma Unreferenced (T);\n   begin\n"; \
-	  printf "      return AUnit.Format (\"%s\");\n   end Name;\n\n" "$$PKG"; \
-	  printf "end %s;\n" "$$PKG"; ) > "$$FILE_BASE.adb"; \
-	printf "$(C_GREEN)==> Utworzono przypadek testowy AUnit: %s (%s.ad[sb])$(C_RESET)\n" "$$PKG" "$$FILE_BASE"; \
-	printf "\n$(C_YELLOW)Następny krok: dodaj 'with %s;' oraz 'Ret.Add_Test (new %s.Test_Case);' w tests/test_runner.adb$(C_RESET)\n" "$$PKG" "$$PKG"
+	@printf "$(C_GREEN)==> Repozytorium .git usunięte, VERSION cofnięte do 0.1.0.$(C_RESET)\n"
 
 ## header-ada: Uruchamia generator nagłówków plików Ada (FILE=sciezka)
 header-ada:
+	@printf "$(C_BLUE)==> Generator 80-znakowego nagłówka dla pliku .ads/.adb$(C_RESET)\n"
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/pl/engine/scripts"; \
 	AUTHOR="$(AUTHOR)" EMAIL="$(EMAIL)" GITHUB_URL="$(GITHUB_URL)" LICENSE="$(LICENSE)" \
 	bash "$$SDIR/header-ada.sh" "$(CURDIR)" "$(FILE)"
@@ -531,7 +456,7 @@ ide-setup:
 	IDE_ARG="$(IDE)"; AUTO_F=""; [ "$(AUTO)" = "1" ] && AUTO_F="--non-interactive"; \
 	if command -v python3 >/dev/null 2>&1 && [ -f "$$SDIR/amu-ide.py" ]; then \
 		python3 -B "$$SDIR/amu-ide.py" --project-dir "$(CURDIR)" --lang "$$LANG_V" \
-			--mode project-setup $${IDE_ARG:+--ide "$$IDE_ARG"} $$AUTO_F; \
+			--mode project-setup $${IDE_ARG:+--ide "$$IDE_ARG"} $$AUTO_F || { _rc=$$?; [ $$_rc -eq 130 ] && exit 0 || exit $$_rc; }; \
 	else \
 		printf "$(C_YELLOW)Wymagany python3 dla make ide-setup — skonfiguruj IDE ręcznie.$(C_RESET)\n"; \
 	fi
@@ -549,4 +474,4 @@ init-all:
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 setup-project
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 git-init
 
-.PHONY: setup-project git-init gh-repo git-reset new-module new-test header-ada ide-setup update-headers init-all
+.PHONY: setup-project git-init gh-repo git-reset header-ada ide-setup update-headers init-all

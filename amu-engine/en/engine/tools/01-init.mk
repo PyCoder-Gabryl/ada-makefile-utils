@@ -26,6 +26,9 @@ MSG_GIT_INIT_OK   := ==> Git repository initialized with main branch and hooks.
 ## setup-project: Initializes a new Ada project structure (Program or Library)
 setup-project:
 	$(call print_banner,make setup-project)
+	@if [ -f alire.toml ] && [ -n "$(GPR_FILE)" ]; then \
+		printf "$(C_YELLOW)Ada project is already initialized ($(GPR_FILE) + alire.toml). Nothing changed.$(C_RESET)\n"; exit 0; \
+	fi
 	@DIR_NAME="$$(basename "$$PWD")"; \
 	CRATE_SUGG="$$(printf '%s' "$$DIR_NAME" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9_]/_/g; s/^_*//; s/_*$$//')"; \
 	[ -n "$$CRATE_SUGG" ] || CRATE_SUGG="ada_app"; \
@@ -384,6 +387,8 @@ git-init:
 		printf "\n$(C_GRAY)----------------------------------------------------------------------$(C_RESET)\n"; \
 		printf "$(C_CYAN)  GITHUB REPOSITORY CREATION$(C_RESET)\n"; \
 		printf "$(C_GRAY)----------------------------------------------------------------------$(C_RESET)\n"; \
+		_ssh_out="$$(ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new -T git@github.com 2>&1 || true)"; \
+		if printf '%s' "$$_ssh_out" | grep -qi "successfully authenticated"; then printf "  $(C_GREEN)SSH status : [OK] GitHub SSH connected$(C_RESET)\n"; else printf "  $(C_YELLOW)SSH status : [!] not connected — answering 'y' launches SSH assistant$(C_RESET)\n"; fi; \
 		printf "$(C_CYAN)Do you want to create a remote GitHub repository (gh repo create via "; \
 		printf "SSH)? [y/N]: $(C_RESET)"; \
 		read -r make_gh || make_gh=""; \
@@ -412,109 +417,30 @@ gh-repo:
 	if [ -z "$$R" ]; then R="$$(basename "$$PWD")"; fi; \
 	U="$$(gh api user -q .login 2>/dev/null || echo "$(GITHUB_USER)")"; \
 	if gh repo view "$$U/$$R" >/dev/null 2>&1; then \
-		printf "-> Repository %s/%s already exists on GitHub.\n" "$$U" "$$R"; \
+		printf -- "-> Repository %s/%s already exists on GitHub.\n" "$$U" "$$R"; \
 	else \
-		printf "-> Creating repository %s/%s on GitHub...\n" "$$U" "$$R"; \
+		printf -- "-> Creating repository %s/%s on GitHub...\n" "$$U" "$$R"; \
 		gh repo create "$$R" --$(REPO_VISIBILITY) || exit 1; \
 	fi; \
 	git remote remove origin 2>/dev/null || true; \
 	git remote add origin "git@github.com:$$U/$$R.git"; \
 	git push -u origin main || printf "$(C_YELLOW)Hint: Create a commit in the project before pushing.$(C_RESET)\n"
 
-## git-reset: Removes .git and resets version to 0.1.0 (requires CONFIRM=1)
+## git-reset: Removes .git and resets version to 0.1.0 (prompts for DELETE)
 git-reset:
 	$(call print_banner,make git-reset)
 	@if [ "$(CONFIRM)" != "1" ]; then \
-		printf "$(C_RED)Safety error: Confirm operation with: make git-reset CONFIRM=1$(C_RESET)\n"; exit 1; \
+		printf "$(C_YELLOW)WARNING: this removes .git history and resets VERSION to 0.1.0.$(C_RESET)\n"; \
+		printf "\033[1;35mType DELETE to confirm: \033[0m"; read -r _c || _c=""; \
+		if [ "$$_c" != "DELETE" ] && [ "$$_c" != "KASUJ" ]; then printf "Aborted.\n"; exit 0; fi; \
 	fi
 	@$(RM) .git
 	@printf "0.1.0\n" > VERSION
 	@printf "$(C_GREEN)==> .git removed and VERSION reset to 0.1.0.$(C_RESET)\n"
 
-## new-module: Creates a new Ada module in src/DIR/NAME.ad[sb] (NAME=name DIR=core)
-new-module:
-	$(call print_banner,make new-module)
-	@if [ -z "$(NAME)" ]; then \
-		printf "Usage: make new-module NAME=name [DIR=core|app|driver|...]\n"; exit 1; \
-	fi
-	$(call check_gpr)
-	@N="$(NAME)"; D="$(DIR)"; \
-	P_LOWER="$$(printf '%s' "$(PROJECT_NAME)" | tr 'A-Z' 'a-z')"; \
-	P_PASCAL="$$(printf '%s' "$$P_LOWER" | awk -F_ '{for(i=1;i<=NF;i++) $$i=toupper(substr($$i,1,1)) substr($$i,2)}1' OFS=_)"; \
-	N_LOWER="$$(printf '%s' "$$N" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9_]/_/g')"; \
-	N_PASCAL="$$(printf '%s' "$$N_LOWER" | awk -F_ '{for(i=1;i<=NF;i++) $$i=toupper(substr($$i,1,1)) substr($$i,2)}1' OFS=_)"; \
-	D_LOWER="$$(printf '%s' "$$D" | tr 'A-Z' 'a-z')"; \
-	D_PASCAL="$$(printf '%s' "$$D_LOWER" | awk -F_ '{for(i=1;i<=NF;i++) $$i=toupper(substr($$i,1,1)) substr($$i,2)}1' OFS=_)"; \
-	TARGET_DIR="src/$$D_LOWER"; mkdir -p "$$TARGET_DIR"; \
-	if [ ! -f "src/$$P_LOWER.ads" ]; then \
-		( printf -- "--  ============================================================================\n"; \
-		  printf -- "--  PACKAGE:          %s (root namespace)\n" "$$P_PASCAL"; \
-		  printf -- "--  ----------------------------------------------------------------------------\n"; \
-		  printf -- "package %s is\n   pragma Pure;\nend %s;\n" "$$P_PASCAL" "$$P_PASCAL"; ) > "src/$$P_LOWER.ads"; \
-		printf "$(C_GREEN)==> Created root package: %s (src/%s.ads)$(C_RESET)\n" "$$P_PASCAL" "$$P_LOWER"; \
-	fi; \
-	if [ -n "$$D_LOWER" ] && [ ! -f "$$TARGET_DIR/$$P_LOWER-$$D_LOWER.ads" ]; then \
-		( printf -- "--  ============================================================================\n"; \
-		  printf -- "--  PACKAGE:          %s.%s (subsystem %s)\n" "$$P_PASCAL" "$$D_PASCAL" "$$D_LOWER"; \
-		  printf -- "--  ----------------------------------------------------------------------------\n"; \
-		  printf -- "package %s.%s is\n   pragma Pure;\nend %s.%s;\n" "$$P_PASCAL" "$$D_PASCAL" "$$P_PASCAL" "$$D_PASCAL"; ) > "$$TARGET_DIR/$$P_LOWER-$$D_LOWER.ads"; \
-		printf "$(C_GREEN)==> Created parent package: %s.%s (%s/%s-%s.ads)$(C_RESET)\n" "$$P_PASCAL" "$$D_PASCAL" "$$TARGET_DIR" "$$P_LOWER" "$$D_LOWER"; \
-	fi; \
-	if [ -n "$$D_LOWER" ]; then \
-		FILE_BASE="$$TARGET_DIR/$$P_LOWER-$$D_LOWER-$$N_LOWER"; \
-		PKG_NAME="$$P_PASCAL.$$D_PASCAL.$$N_PASCAL"; \
-	else \
-		FILE_BASE="src/$$P_LOWER-$$N_LOWER"; \
-		PKG_NAME="$$P_PASCAL.$$N_PASCAL"; \
-	fi; \
-	if [ -f "$$FILE_BASE.ads" ]; then \
-		printf "$(C_YELLOW)File already exists: %s.ads$(C_RESET)\n" "$$FILE_BASE"; exit 1; \
-	fi; \
-	( printf -- "--  ============================================================================\n"; \
-	  printf -- "--  PACKAGE:          %s\n" "$$PKG_NAME"; \
-	  printf -- "--  ----------------------------------------------------------------------------\n"; \
-	  printf -- "package %s is\n   pragma SPARK_Mode (On);\n   pragma Elaborate_Body;\n\nend %s;\n" "$$PKG_NAME" "$$PKG_NAME"; ) > "$$FILE_BASE.ads"; \
-	( printf -- "package body %s is\n\nend %s;\n" "$$PKG_NAME" "$$PKG_NAME"; ) > "$$FILE_BASE.adb"; \
-	printf "$(C_GREEN)==> Module created: %s (%s.ad[sb])$(C_RESET)\n" "$$PKG_NAME" "$$FILE_BASE"; \
-	printf "\n$(C_YELLOW)Next step: make header-ada FILE=%s.ads$(C_RESET)\n" "$$FILE_BASE"
-
-## new-test: Creates a new AUnit test case skeleton in tests/ (NAME=name)
-new-test:
-	$(call print_banner,make new-test)
-	@if [ -z "$(NAME)" ]; then \
-		printf "Usage: make new-test NAME=name (e.g. make new-test NAME=parser)\n"; exit 1; \
-	fi
-	$(call check_gpr)
-	@N="$(NAME)"; \
-	N_LOWER="$$(printf '%s' "$$N" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9_]/_/g; s/^test_//')"; \
-	N_PASCAL="$$(printf '%s' "$$N_LOWER" | awk '{print toupper(substr($$0,1,1)) substr($$0,2)}')"; \
-	PKG="Test_$$N_PASCAL"; \
-	FILE_BASE="tests/test_$$N_LOWER"; \
-	mkdir -p tests; \
-	if [ -f "$$FILE_BASE.ads" ]; then \
-		printf "$(C_YELLOW)Test file already exists: %s.ads$(C_RESET)\n" "$$FILE_BASE"; exit 1; \
-	fi; \
-	( printf "with AUnit;\nwith AUnit.Test_Cases;\n\npackage %s is\n\n" "$$PKG"; \
-	  printf "   type Test_Case is new AUnit.Test_Cases.Test_Case with null record;\n\n"; \
-	  printf "   overriding procedure Register_Tests (T : in out Test_Case);\n\n"; \
-	  printf "   overriding function Name (T : Test_Case) return AUnit.Message_String;\n\n"; \
-	  printf "end %s;\n" "$$PKG"; ) > "$$FILE_BASE.ads"; \
-	( printf "with AUnit.Assertions;\n\npackage body %s is\n\n" "$$PKG"; \
-	  printf "   procedure Test_Basic (T : in out AUnit.Test_Cases.Test_Case'Class) is\n"; \
-	  printf "      pragma Unreferenced (T);\n   begin\n"; \
-	  printf "      AUnit.Assertions.Assert (True, \"Basic test %s\");\n   end Test_Basic;\n\n" "$$PKG"; \
-	  printf "   procedure Register_Tests (T : in out Test_Case) is\n   begin\n"; \
-	  printf "      AUnit.Test_Cases.Registration.Register_Routine\n"; \
-	  printf "        (T, Test_Basic'Access, \"%s: Basic test\");\n   end Register_Tests;\n\n" "$$PKG"; \
-	  printf "   function Name (T : Test_Case) return AUnit.Message_String is\n"; \
-	  printf "      pragma Unreferenced (T);\n   begin\n"; \
-	  printf "      return AUnit.Format (\"%s\");\n   end Name;\n\n" "$$PKG"; \
-	  printf "end %s;\n" "$$PKG"; ) > "$$FILE_BASE.adb"; \
-	printf "$(C_GREEN)==> AUnit test case created: %s (%s.ad[sb])$(C_RESET)\n" "$$PKG" "$$FILE_BASE"; \
-	printf "\n$(C_YELLOW)Next step: register 'with %s;' and 'Ret.Add_Test (new %s.Test_Case);' in tests/test_runner.adb$(C_RESET)\n" "$$PKG" "$$PKG"
-
 ## header-ada: Launches Ada file header generator (FILE=path)
 header-ada:
+	@printf "$(C_BLUE)==> 80-col header generator for .ads/.adb file$(C_RESET)\n"
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/en/engine/scripts"; \
 	AUTHOR="$(AUTHOR)" EMAIL="$(EMAIL)" GITHUB_URL="$(GITHUB_URL)" LICENSE="$(LICENSE)" \
 	bash "$$SDIR/header-ada.sh" "$(CURDIR)" "$(FILE)"
@@ -528,7 +454,7 @@ ide-setup:
 	IDE_ARG="$(IDE)"; AUTO_F=""; [ "$(AUTO)" = "1" ] && AUTO_F="--non-interactive"; \
 	if command -v python3 >/dev/null 2>&1 && [ -f "$$SDIR/amu-ide.py" ]; then \
 		python3 -B "$$SDIR/amu-ide.py" --project-dir "$(CURDIR)" --lang "$$LANG_V" \
-			--mode project-setup $${IDE_ARG:+--ide "$$IDE_ARG"} $$AUTO_F; \
+			--mode project-setup $${IDE_ARG:+--ide "$$IDE_ARG"} $$AUTO_F || { _rc=$$?; [ $$_rc -eq 130 ] && exit 0 || exit $$_rc; }; \
 	else \
 		printf "$(C_YELLOW)python3 is required for make ide-setup — configure IDE manually.$(C_RESET)\n"; \
 	fi
@@ -546,4 +472,4 @@ init-all:
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 setup-project
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 git-init
 
-.PHONY: setup-project git-init gh-repo git-reset new-module new-test header-ada ide-setup update-headers init-all
+.PHONY: setup-project git-init gh-repo git-reset header-ada ide-setup update-headers init-all

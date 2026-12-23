@@ -23,15 +23,13 @@ help:
 	@printf "    ├─ setup-project     - Generuje strukturę src/, data/, tests/ i szablony\n"
 	@printf "    ├─ git-init          - Tworzy repo Git (main) + hooki commit-msg i pre-push\n"
 	@printf "    └─ gh-repo           - Tworzy repozytorium na GitHubie (SSH) i wysyła kod\n"
-	@printf "  make new-module        - Tworzy pakiet Ada w src/DIR/ (NAME=x DIR=core)\n"
-	@printf "  make new-test          - Tworzy test AUnit w tests/ (NAME=x)\n"
 	@printf "  make ide-setup         - Konfiguruje wybrane IDE (.idea/.vscode/.zed) i wtyczki\n"
 	@printf "  make header-ada        - Dodaje nagłówek projektu do pliku (FILE=sciezka)\n"
 	@printf "  make update-headers    - Aktualizuje autora/licencję projektu (pomija amu/)\n"
 	@printf "  make git-reset         - Usuwa .git i cofa wersję do 0.1.0 (CONFIRM=1)\n\n"
 	@printf "$(C_YELLOW)--- [2] BUDOWANIE, CZYSZCZENIE I URUCHAMIANIE ---$(C_RESET)\n"
 	@printf "  $(C_GREEN)make rebuild$(C_RESET)           - Czysta rekompilacja projektu (clean "; \
-	printf "-> build)\n"
+	printf -- "-> build)\n"
 	@printf "    ├─ clean             - Usuwa obj/, bin/, lib/, tests/obj/, ślady i .npp\n"
 	@printf "    └─ build             - Kompilacja deweloperska (-O0, -g, asercje -gnata)\n"
 	@printf "  make build-release     - Kompilacja produkcyjna (-O2, -gnatn, -gnatwe)\n"
@@ -39,7 +37,7 @@ help:
 	@printf "  make clean-all         - Gruntowne czyszczenie (clean + logs + reports + dump)\n\n"
 	@printf "$(C_YELLOW)--- [3] TESTY, DOWODY SPARK I POKRYCIE KODU ---$(C_RESET)\n"
 	@printf "  $(C_GREEN)make verify$(C_RESET)            - Bramka przed main: syntax -> rebuild "; \
-	printf "-> release -> aunit -> prove-l2\n"
+	printf -- "-> release -> aunit -> prove-l2\n"
 	@printf "  $(C_GREEN)make test-all$(C_RESET)          - Szybka weryfikacja automatyczna "; \
 	printf "(test-aunit -> prove-l1)\n"
 	@printf "    ├─ test-aunit        - Kompiluje i uruchamia testy jednostkowe (tests/)\n"
@@ -76,6 +74,9 @@ help:
 	@printf "  make amu-status        - Wersja, język i weryfikacja sum SHA-256 narzędzi AMU\n"
 	@printf "  make amu-self-test     - Autotest zdrowia silnika AMU Engine i audyt modyfikacji "; \
 	printf "(amu-test)\n"
+	@printf "  make amu-new [DEST=x]  - Tworzy/klonuje nowy projekt z AMU (alias: amu-clone)\n"
+	@printf "  make amu-global-install - Instaluje globalne CLI 'amu' i cache ~/.amu/\n"
+	@printf "  make amu-global-uninstall - Usuwa globalne CLI 'amu' i cache ~/.amu/\n"
 	@printf "  make amu-update        - Aktualizacja AMU z GitHuba (Alias: amu-upgrade)\n"
 	@printf "  make amu-reinstall     - Reinstalacja lub zmiana języka AMU (pl <-> en)\n"
 	@printf "  make amu-config-update - Częstotliwość sprawdzania aktualizacji (7/14/30 dni lub "; \
@@ -142,10 +143,8 @@ help-init:
 	@printf "  $(C_CYAN)make gh-repo$(C_RESET) [REPO_NAME=x] [REPO_VISIBILITY=private|public]\n"
 	@printf "    $(C_GRAY)Tworzy zdalne repozytorium na GitHubie przez CLI 'gh' (SSH) i wypycha "; \
 	printf "kod.$(C_RESET)\n\n"
-	@printf "  $(C_CYAN)make new-module NAME=nazwa [DIR=core]$(C_RESET)\n"
 	@printf "    $(C_GRAY)Generuje parę plików .ads/.adb w src/DIR/ z pragma SPARK_Mode "; \
 	printf "(On).$(C_RESET)\n\n"
-	@printf "  $(C_CYAN)make new-test NAME=nazwa$(C_RESET)\n"
 	@printf "    $(C_GRAY)Generuje szkielet testu AUnit tests/test_nazwa.ad[sb] gotowy pod "; \
 	printf "test_runner.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make ide-setup$(C_RESET) [IDE=jetbrains,vscode,zed] [AUTO=1]\n"
@@ -236,7 +235,7 @@ help-utils:
 	@printf "  $(C_CYAN)make bump LEVEL=patch|minor|major$(C_RESET) / $(C_CYAN)make release "; \
 	printf "LEVEL=...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Podbija numer SemVer lub robi pełne wydanie (verify -> bump -> commit "; \
-	printf "-> tag).$(C_RESET)\n"
+	printf -- "-> tag).$(C_RESET)\n"
 
 ## help-dump: Szczegółowa pomoc dla podsystemu zrzutów kontekstu (06-dump.mk)
 help-dump:
@@ -382,7 +381,6 @@ workflow wf:
 	@printf "  make git-branch NAME=x       - utworzenie bezpiecznej gałęzi roboczej\n"
 	@printf "  make doctor                  - kontrola toolchainu GNAT, Alire i SDK\n\n"
 	@printf "$(C_GREEN)[2/4] CODZIENNE WYTWARZANIE KODU:$(C_RESET)\n"
-	@printf "  make new-module NAME=x DIR=y - wygenerowanie nowego pakietu .ads/.adb\n"
 	@printf "  make build / rebuild         - kompilacja przyrostowa lub czysta (-O0, asercje)\n"
 	@printf "  make run / run-bin           - uruchomienie programu (dla aplikacji CLI)\n"
 	@printf "  make format / format-check   - formatowanie gnatpp / kontrola stylu Read-Only\n"
@@ -427,3 +425,9 @@ workflow-test wft:
 
 .PHONY: help help-all help-tui help-all-paged help-init help-build help-test \
         help-utils help-dump help-git help-amu workflow wf workflow-test wft
+
+ifeq ($(IS_LIBRARY),0)
+workflow-library wfl workflow-library-test wflt:
+	@printf "$(C_YELLOW)Informacja: ten projekt jest Programem — przewodnik biblioteki dotyczy wyłącznie Bibliotek.$(C_RESET)\n"
+	@printf "$(C_CYAN)Użyj: make workflow (wf) lub make workflow-test (wft).$(C_RESET)\n"
+endif

@@ -92,6 +92,11 @@ if grep -rnE "$ENG_PAT" "$BLD_DIR" "$PL_DIR" "$EN_DIR" >/dev/null 2>&1; then
     BAD_SCRIPTS=$((BAD_SCRIPTS + 1))
 fi
 
+BAD_PRINTF=$(grep -rnE 'printf[[:space:]]+"-' "$PL_TOOLS" "$EN_TOOLS" || true)
+if [[ -n "$BAD_PRINTF" ]]; then
+    printf "        \033[31m[BŁĄD] Niebezpieczne printf \"-...\" bez \"--\":\033[0m\n%s\n" "$BAD_PRINTF"
+    BAD_SCRIPTS=$((BAD_SCRIPTS + 1))
+fi
 if [[ $BAD_SCRIPTS -eq 0 ]]; then
     printf "        \033[32m[OK] Składnia skryptów i nagłówki (AMU Builder) poprawne.\033[0m\n"
 else

@@ -20,12 +20,10 @@ help:
 	@printf "$(C_BLUE)======================================================================$(C_RESET)\n"
 	@printf "$(C_YELLOW)--- [1] PROJECT INITIALIZATION & MODULES ---$(C_RESET)\n"
 	@printf "  $(C_GREEN)make init-all$(C_RESET)          - Full initialization (setup-project "; \
-	printf "-> git-init)\n"
+	printf -- "-> git-init)\n"
 	@printf "    ├─ setup-project     - Scaffolds src/, data/, tests/, and config templates\n"
 	@printf "    ├─ git-init          - Initializes Git (main) + commit-msg & pre-push hooks\n"
 	@printf "    └─ gh-repo           - Creates GitHub repo (SSH) and pushes code\n"
-	@printf "  make new-module        - Creates Ada package in src/DIR/ (NAME=x DIR=core)\n"
-	@printf "  make new-test          - Creates AUnit test case in tests/ (NAME=x)\n"
 	@printf "  make ide-setup         - Configures selected IDEs (.idea/.vscode/.zed) and plugins\n"
 	@printf "  make header-ada        - Prepends project header to file (FILE=path)\n"
 	@printf "  make update-headers    - Updates project author/license (skips amu/)\n"
@@ -39,7 +37,7 @@ help:
 	@printf "  make clean-all         - Deep cleanup (clean + logs + reports + dump)\n\n"
 	@printf "$(C_YELLOW)--- [3] TESTS, SPARK PROOFS & CODE COVERAGE ---$(C_RESET)\n"
 	@printf "  $(C_GREEN)make verify$(C_RESET)            - Gate before main: syntax -> rebuild "; \
-	printf "-> release -> aunit -> prove-l2\n"
+	printf -- "-> release -> aunit -> prove-l2\n"
 	@printf "  $(C_GREEN)make test-all$(C_RESET)          - Fast automated verification "; \
 	printf "(test-aunit -> prove-l1)\n"
 	@printf "    ├─ test-aunit        - Compiles and runs AUnit test suite (tests/)\n"
@@ -75,6 +73,9 @@ help:
 	@printf "  make amu-status        - Version, language, and SHA-256 checksum audit\n"
 	@printf "  make amu-self-test     - Health self-test of AMU Engine & local modifications "; \
 	printf "audit (amu-test)\n"
+	@printf "  make amu-new [DEST=x]     - Creates/clones new project with AMU (alias: amu-clone)\n"
+	@printf "  make amu-global-install   - Installs global 'amu' CLI and ~/.amu/ cache\n"
+	@printf "  make amu-global-uninstall - Removes global 'amu' CLI and ~/.amu/ cache\n"
 	@printf "  make amu-update        - Update AMU from GitHub (Alias: amu-upgrade)\n"
 	@printf "  make amu-reinstall     - Reinstall or switch AMU language (pl <-> en)\n"
 	@printf "  make amu-config-update - Update check interval (7/14/30 days or off)\n"
@@ -139,10 +140,8 @@ help-init:
 	@printf "  $(C_CYAN)make gh-repo$(C_RESET) [REPO_NAME=x] [REPO_VISIBILITY=private|public]\n"
 	@printf "    $(C_GRAY)Creates remote repository on GitHub via 'gh' CLI (SSH) and pushes "; \
 	printf "code.$(C_RESET)\n\n"
-	@printf "  $(C_CYAN)make new-module NAME=name [DIR=core]$(C_RESET)\n"
 	@printf "    $(C_GRAY)Generates .ads/.adb pair in src/DIR/ with pragma SPARK_Mode "; \
 	printf "(On).$(C_RESET)\n\n"
-	@printf "  $(C_CYAN)make new-test NAME=name$(C_RESET)\n"
 	@printf "    $(C_GRAY)Generates AUnit test skeleton tests/test_name.ad[sb] ready for "; \
 	printf "test_runner.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make ide-setup$(C_RESET) [IDE=jetbrains,vscode,zed] [AUTO=1]\n"
@@ -372,7 +371,6 @@ workflow wf:
 	@printf "  make git-branch NAME=x       - create a safe working branch\n"
 	@printf "  make doctor                  - verify GNAT, Alire, and platform SDK\n\n"
 	@printf "$(C_GREEN)[2/4] DAILY DEVELOPMENT:$(C_RESET)\n"
-	@printf "  make new-module NAME=x DIR=y - generate a new .ads/.adb package\n"
 	@printf "  make build / rebuild         - incremental or clean build (-O0, assertions)\n"
 	@printf "  make run / run-bin           - run executable (for CLI applications)\n"
 	@printf "  make format / format-check   - gnatpp formatting / Read-Only style check\n"
@@ -417,3 +415,9 @@ workflow-test wft:
 
 .PHONY: help help-all help-tui help-all-paged help-init help-build help-test \
         help-utils help-dump help-git help-amu workflow wf workflow-test wft
+
+ifeq ($(IS_LIBRARY),0)
+workflow-library wfl workflow-library-test wflt:
+	@printf "$(C_YELLOW)Info: this project is a Program — library workflow applies to Libraries only.$(C_RESET)\n"
+	@printf "$(C_CYAN)Use: make workflow (wf) or make workflow-test (wft).$(C_RESET)\n"
+endif

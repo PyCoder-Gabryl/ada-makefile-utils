@@ -23,7 +23,7 @@ doctor:
 	for t in alr git gh python3 fzf zip; do \
 		if command -v $$t >/dev/null 2>&1; then \
 			_raw="$$($$t --version 2>&1 | head -n 2)"; \
-			_v="$$(printf '%s' "$$_raw" | grep -m1 -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' || true)"; \
+			_v="$$(printf '%s' "$$_raw" | grep -m1 -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)"; \
 			[ -n "$$_v" ] && _v="v$$_v" || _v="-"; \
 			printf "  $(C_GREEN)[OK]  $(C_RESET) %-11s %-10s $(C_GRAY)%s$(C_RESET)\n" "$$t" "$$_v" "$$(command -v $$t)"; \
 		else \
@@ -33,7 +33,7 @@ doctor:
 	for t in gprbuild gnatprove gnatcov; do \
 		_p="$$(command -v $$t 2>/dev/null || (cd "$(WORK_DIR)" && alr exec -- which $$t 2>/dev/null) || find "$$HOME/.local/share/alire" -name "$$t" -type f 2>/dev/null | head -n 1 || true)"; \
 		if [ -n "$$_p" ]; then \
-			_v="$$($$_p --version 2>&1 | head -n 2 | grep -m1 -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' || true)"; \
+			_v="$$($$_p --version 2>&1 | head -n 2 | grep -m1 -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)"; \
 			[ -n "$$_v" ] && _v="v$$_v" || _v="alr"; \
 			printf "  $(C_GREEN)[OK]  $(C_RESET) %-11s %-10s $(C_GRAY)%s$(C_RESET)\n" "$$t" "$$_v" "$$_p"; \
 		else \
@@ -104,25 +104,23 @@ format-check:
 	$(call print_banner,make format-check)
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> Verifying code style in Read-Only mode (-gnatyM120 + "; \
-	printf "-gnatwe)...$(C_RESET)\n"
+	printf -- "-gnatwe)...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Checking 3-space indent, comment spacing, and casing without editing "; \
 	printf "files$(C_RESET)\n"
 	@(cd "$(WORK_DIR)" && alr exec gprbuild -- -u -f -c -P $(ACTIVE_GPR) -cargs:Ada -gnatc -gnatwe)
 	@printf "$(C_GREEN)==> Source code style matches project standards.$(C_RESET)\n"
 
-## check: Compound safe quality review (doctor -> syntax -> format-check)
+## check: Fast project code check (syntax -> format-check, without doctor)
 check:
 	$(call print_banner,make check)
-	@printf "$(C_BLUE)==> Compound quality check (doctor -> syntax -> format-check)...$(C_RESET)\n"
-	@printf "$(C_BLUE)[1/3] Environment diagnostics (doctor)...$(C_RESET)\n"
-	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 doctor
-	@printf "$(C_BLUE)\n[2/3] Semantics and syntax check (syntax)...$(C_RESET)\n"
-	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 syntax
-	@printf "$(C_BLUE)[3/3] Read-Only style check (format-check)...$(C_RESET)\n"
-	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 format-check
-	@printf "$(C_GREEN)==> Quality check (make check) passed.$(C_RESET)\n"
-	@printf "\n$(C_YELLOW)Next step: make build && make test-aunit$(C_RESET)\n"
-
+	@printf "$(C_BLUE)==> Fast project code check (syntax -> format-check)...$(C_RESET)\n"
+	@printf "$(C_BLUE)[1/2] Semantics and syntax check (syntax)...$(C_RESET)\n"
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 SCOPE=$(SCOPE) syntax
+	@printf "\n$(C_BLUE)[2/2] Read-Only style check (format-check)...$(C_RESET)\n"
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 SCOPE=$(SCOPE) format-check
+	@printf "\n$(C_GREEN)==> Code check (make check) passed.$(C_RESET)\n"
+	@printf "$(C_GRAY)Hint: system toolchain diagnostics run separately: make doctor$(C_RESET)\n"
+	@printf "\n$(C_YELLOW)Next step: make build && make test$(C_RESET)\n"
 	$(call check_amu_updates)
 
 ## metrics: Code metrics and McCabe complexity analysis (gnatmetric) (Alias: mt)

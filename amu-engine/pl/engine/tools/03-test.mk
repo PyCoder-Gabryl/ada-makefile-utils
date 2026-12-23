@@ -28,11 +28,11 @@ test-aunit:
 	@printf "$(C_GREEN)==> Wszystkie testy jednostkowe AUnit zakończone sukcesem.$(C_RESET)\n"
 	@printf "\n$(C_YELLOW)Następny krok: make prove-l1 (analiza przepływu danych SPARK)$(C_RESET)\n"
 
-## test: Uruchamia testy skonfigurowane w manifeście Alire (alr test)
+## test: Uruchamia testy jednostkowe AUnit (skrót dla make test-aunit)
 test:
 	$(call print_banner,make test)
-	@printf "$(C_BLUE)==> Uruchamianie testów zdefiniowanych w alire.toml (alr test)...$(C_RESET)\n"
-	@(cd "$(WORK_DIR)" && alr test)
+	@printf "$(C_BLUE)==> Uruchamianie testów jednostkowych AUnit (test-aunit)...$(C_RESET)\n"
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 SCOPE=$(SCOPE) test-aunit
 
 ## prove-l1: SPARK Poziom 1 — analiza przepływu danych (Data Flow)
 prove-l1:
@@ -70,7 +70,7 @@ prove-l3:
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> SPARK Poziom 3: Weryfikacja kontraktów funkcyjnych Pre/Post...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Weryfikacja: formalna zgodność implementacji ze specyfikacją Pre/Post "; \
-	printf "-> $(REPORTS_DIR)/spark_l3.txt$(C_RESET)\n"
+	printf -- "-> $(REPORTS_DIR)/spark_l3.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
 	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR) \
 		--no-subprojects --level=3 -j0 -XSPARK_MODE=On \
@@ -114,31 +114,19 @@ coverage cov:
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> Analiza pokrycia kodu testami AUnit (GNATcov: $(COV_LEVEL))...$(C_RESET)\n"
 	@printf "    $(C_GRAY)[1/5] Czyszczenie poprzednich artefaktów...$(C_RESET)\n"
-	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 clean
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 SCOPE=$(SCOPE) clean
 	@mkdir -p $(REPORTS_DIR)/coverage $(ACTIVE_RTS)
-	@printf "    $(C_GRAY)[2/5] Konfiguracja środowiska uruchomieniowego GNATcov RTS...$(C_RESET)\n"
-	@(cd "$(WORK_DIR)" && alr exec -- gnatcov setup --prefix=$(ACTIVE_RTS)
+	@printf "    $(C_GRAY)[2/5] Konfiguracja środowiska GNATcov RTS...$(C_RESET)\n"
+	@(cd "$(WORK_DIR)" && alr exec -- gnatcov setup --prefix=$(ACTIVE_RTS))
 	@printf "    $(C_GRAY)[3/5] Instrumentacja źródeł projektu $(ACTIVE_NAME)...$(C_RESET)\n"
-	@(cd "$(WORK_DIR)" && alr exec -- sh -c '\
-		GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" \
-		gnatcov instrument -P $(ACTIVE_GPR) --no-subprojects \
-		--level=$(COV_LEVEL) --dump-trigger=atexit \
-		--projects=$(ACTIVE_NAME)')
-	@printf "    $(C_GRAY)[4/5] Kompilacja uprzęży testowej i zbieranie śladu "; \
-	printf "wykonania...$(C_RESET)\n"
-	@(cd "$(WORK_DIR)" && alr exec -- sh -c '\
-		GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" \
-		gprbuild -P $(TEST_GPR) -j0 --src-subdirs=gnatcov-instr \
-		--implicit-with=gnatcov_rts.gpr -cargs:Ada -gnatwn -gnatyN')
+	@(cd "$(WORK_DIR)" && alr exec -- sh -c 'GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" gnatcov instrument -P $(ACTIVE_GPR) --no-subprojects --level=$(COV_LEVEL) --dump-trigger=atexit --projects=$(ACTIVE_NAME)')
+	@printf "    $(C_GRAY)[4/5] Kompilacja testów i zbieranie śladu wykonania...$(C_RESET)\n"
+	@(cd "$(WORK_DIR)" && alr exec -- sh -c 'GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" gprbuild -P $(TEST_GPR) -j0 --src-subdirs=gnatcov-instr --implicit-with=gnatcov_rts.gpr -cargs:Ada -gnatwn -gnatyN')
 	@(cd "$(WORK_DIR)" && alr exec -- sh -c 'GNATCOV_TRACE_FILE="$(CURDIR)/$(ACTIVE_NAME).srctrace" $(TEST_RUNNER)')
 	@printf "    $(C_GRAY)[5/5] Generowanie raportów .xcov w $(REPORTS_DIR)/coverage/...$(C_RESET)\n"
-	@(cd "$(WORK_DIR)" && alr exec -- sh -c '\
-		GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" \
-		gnatcov coverage -P $(ACTIVE_GPR) --no-subprojects \
-		--level=$(COV_LEVEL) --annotate=xcov \
-		--output-dir=$(REPORTS_DIR)/coverage "$(CURDIR)/$(ACTIVE_NAME).srctrace"')
+	@(cd "$(WORK_DIR)" && alr exec -- sh -c 'GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" gnatcov coverage -P $(ACTIVE_GPR) --no-subprojects --level=$(COV_LEVEL) --annotate=xcov --output-dir=$(REPORTS_DIR)/coverage "$(CURDIR)/$(ACTIVE_NAME).srctrace"')
 	@printf "$(C_GREEN)==> Raport pokrycia wygenerowany w $(REPORTS_DIR)/coverage/$(C_RESET)\n"
-	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 coverage-summary
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 SCOPE=$(SCOPE) coverage-summary
 
 ## coverage-app: Analiza pokrycia przez uruchomienie manualne aplikacji
 coverage-app:

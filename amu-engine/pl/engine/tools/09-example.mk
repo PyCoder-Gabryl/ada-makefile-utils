@@ -1,7 +1,7 @@
 EXAMPLE_ALLOWED := build build-release build-prod rebuild run run-bin clean clean-reports \
    clean-all test-aunit test prove-l1 prove-l2 prove prove-l3 test-all verify coverage cov \
    coverage-app coverage-summary cov-sum show-coverage cov-view doctor syntax format \
-   format-check check metrics mt gpr-info stats-ada stats-data stats todos new-module new-test \
+   format-check check metrics mt gpr-info stats-ada stats-data stats todos \
    header-ada dump dump-full dump-all dump-list dump-src dump-ads dump-adb dump-dir \
    dump-tests dump-data dump-src-data dump-headers
 
@@ -70,4 +70,23 @@ example-%:
 	fi; \
 	$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 SCOPE=example $*
 
-.PHONY: init-example help-example
+
+## workflow-library: Przewodnik cyklu życia Biblioteki + example/ (Alias: wfl)
+workflow-library wfl:
+	$(call print_banner,make workflow-library)
+	@printf "$(C_BLUE)=== CYKL ŻYCIA BIBLIOTEKI + PODPROJEKTU example/ ===$(C_RESET)\n\n"
+	@printf "$(C_GREEN)[1/4] Rozwój biblioteki:$(C_RESET) make check -> make build -> make test\n"
+	@printf "$(C_GREEN)[2/4] Test integracyjny:$(C_RESET) make example-build -> make example-run\n"
+	@printf "$(C_GREEN)[3/4] Bramka jakości   :$(C_RESET) make verify && make example-verify\n"
+	@printf "$(C_GREEN)[4/4] Paczka i wydanie :$(C_RESET) make stats -> make package -> make release LEVEL=patch\n"
+
+## workflow-library-test: 4 poziomy testów Biblioteki i example/ (Alias: wflt)
+workflow-library-test wflt:
+	$(call print_banner,make workflow-library-test)
+	@printf "$(C_BLUE)=== 4 POZIOMY TESTOWANIA BIBLIOTEKI + example/ ===$(C_RESET)\n\n"
+	@printf "$(C_CYAN)L1 (szybka pętla):$(C_RESET) make syntax && make test && make example-run\n"
+	@printf "$(C_CYAN)L2 (przed commit):$(C_RESET) make test-all && make example-test-aunit\n"
+	@printf "$(C_CYAN)L3 (przed main)  :$(C_RESET) make verify && make example-verify\n"
+	@printf "$(C_CYAN)L4 (audyt wydania):$(C_RESET) make verify && make prove-l3 && make coverage && make stats\n"
+
+.PHONY: init-example help-example workflow-library wfl workflow-library-test wflt

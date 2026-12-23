@@ -124,7 +124,7 @@ def main() -> int:
     else:
         hdr = "AKTUALIZACJA METADANYCH I NAGŁÓWKÓW PROJEKTU ADA" if lang == "pl" else "UPDATE ADA PROJECT METADATA & HEADERS"
         note = "Pomija: amu/ (AMU Engine) oraz konfiguracje edytorów." if lang == "pl" else "Skips: amu/ (AMU Engine) and editor configs."
-        print(f"\n=== {hdr} ===\n  {note}")
+        print(f"\n=== {hdr} ===")
         meta = {
             "author": input(f"  1. Author [{cur['author']}]: ").strip() or cur["author"],
             "email": input(f"  2. E-mail [{cur['email']}]: ").strip() or cur["email"],

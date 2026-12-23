@@ -111,7 +111,7 @@ git-workhelp:
 	@printf "$(C_BLUE)======================================================================$(C_RESET)\n"
 	@printf "$(C_GREEN)1. START NA DRUGIEJ MASZYNIE:$(C_RESET) $(C_CYAN)make git-getsync$(C_RESET)\n"
 	@printf "   $(C_GRAY)Pobiera zmiany i układa Twoje commity w czystą linię (pull "; \
-	printf "--rebase).$(C_RESET)\n\n"
+	printf -- "--rebase).$(C_RESET)\n\n"
 	@printf "$(C_GREEN)2. NOWA FUNKCJONALNOŚĆ:       $(C_RESET) $(C_CYAN)make git-branch "; \
 	printf "NAME=feat/twoja-nazwa$(C_RESET)\n"
 	@printf "   $(C_GRAY)Gałąź main musi zawsze się budować i przechodzić testy.$(C_RESET)\n\n"

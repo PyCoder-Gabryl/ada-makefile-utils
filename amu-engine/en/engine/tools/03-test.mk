@@ -28,11 +28,11 @@ test-aunit:
 	@printf "$(C_GREEN)==> All AUnit unit tests passed successfully.$(C_RESET)\n"
 	@printf "\n$(C_YELLOW)Next step: make prove-l1 (SPARK data flow analysis)$(C_RESET)\n"
 
-## test: Runs tests configured in Alire manifest (alr test)
+## test: Runs AUnit unit tests (shortcut for make test-aunit)
 test:
 	$(call print_banner,make test)
-	@printf "$(C_BLUE)==> Running tests defined in alire.toml (alr test)...$(C_RESET)\n"
-	@(cd "$(WORK_DIR)" && alr test)
+	@printf "$(C_BLUE)==> Running AUnit unit tests (test-aunit)...$(C_RESET)\n"
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 SCOPE=$(SCOPE) test-aunit
 
 ## prove-l1: SPARK Level 1 — Data Flow analysis
 prove-l1:
@@ -112,30 +112,19 @@ coverage cov:
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> GNATcov code coverage analysis ($(COV_LEVEL))...$(C_RESET)\n"
 	@printf "    $(C_GRAY)[1/5] Cleaning previous artifacts...$(C_RESET)\n"
-	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 clean
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 SCOPE=$(SCOPE) clean
 	@mkdir -p $(REPORTS_DIR)/coverage $(ACTIVE_RTS)
 	@printf "    $(C_GRAY)[2/5] Setting up GNATcov runtime library...$(C_RESET)\n"
-	@(cd "$(WORK_DIR)" && alr exec -- gnatcov setup --prefix=$(ACTIVE_RTS)
+	@(cd "$(WORK_DIR)" && alr exec -- gnatcov setup --prefix=$(ACTIVE_RTS))
 	@printf "    $(C_GRAY)[3/5] Instrumenting sources of $(ACTIVE_NAME)...$(C_RESET)\n"
-	@(cd "$(WORK_DIR)" && alr exec -- sh -c '\
-		GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" \
-		gnatcov instrument -P $(ACTIVE_GPR) --no-subprojects \
-		--level=$(COV_LEVEL) --dump-trigger=atexit \
-		--projects=$(ACTIVE_NAME)')
+	@(cd "$(WORK_DIR)" && alr exec -- sh -c 'GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" gnatcov instrument -P $(ACTIVE_GPR) --no-subprojects --level=$(COV_LEVEL) --dump-trigger=atexit --projects=$(ACTIVE_NAME)')
 	@printf "    $(C_GRAY)[4/5] Building test environment and collecting trace...$(C_RESET)\n"
-	@(cd "$(WORK_DIR)" && alr exec -- sh -c '\
-		GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" \
-		gprbuild -P $(TEST_GPR) -j0 --src-subdirs=gnatcov-instr \
-		--implicit-with=gnatcov_rts.gpr -cargs:Ada -gnatwn -gnatyN')
+	@(cd "$(WORK_DIR)" && alr exec -- sh -c 'GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" gprbuild -P $(TEST_GPR) -j0 --src-subdirs=gnatcov-instr --implicit-with=gnatcov_rts.gpr -cargs:Ada -gnatwn -gnatyN')
 	@(cd "$(WORK_DIR)" && alr exec -- sh -c 'GNATCOV_TRACE_FILE="$(CURDIR)/$(ACTIVE_NAME).srctrace" $(TEST_RUNNER)')
 	@printf "    $(C_GRAY)[5/5] Generating .xcov reports in $(REPORTS_DIR)/coverage/...$(C_RESET)\n"
-	@(cd "$(WORK_DIR)" && alr exec -- sh -c '\
-		GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" \
-		gnatcov coverage -P $(ACTIVE_GPR) --no-subprojects \
-		--level=$(COV_LEVEL) --annotate=xcov \
-		--output-dir=$(REPORTS_DIR)/coverage "$(CURDIR)/$(ACTIVE_NAME).srctrace"')
+	@(cd "$(WORK_DIR)" && alr exec -- sh -c 'GPR_PROJECT_PATH="$(ACTIVE_RTS)/share/gpr:$$GPR_PROJECT_PATH" gnatcov coverage -P $(ACTIVE_GPR) --no-subprojects --level=$(COV_LEVEL) --annotate=xcov --output-dir=$(REPORTS_DIR)/coverage "$(CURDIR)/$(ACTIVE_NAME).srctrace"')
 	@printf "$(C_GREEN)==> Coverage report generated in $(REPORTS_DIR)/coverage/$(C_RESET)\n"
-	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 coverage-summary
+	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 SCOPE=$(SCOPE) coverage-summary
 
 ## coverage-app: Code coverage via manual application run
 coverage-app:

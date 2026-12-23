@@ -539,7 +539,7 @@ def load_ide_pref() -> list[str]:
     return []
 
 
-def prompt_ides(lang: str, prefill: list[str]) -> list[str]:
+def prompt_ides(lang: str, prefill: list[str], mode: str = "install") -> list[str]:
     def_str = ",".join(str(VALID_PROFILES.index(x) + 1) for x in prefill) if prefill else "0"
     print(f"\n{c('36;1', '======================================================================')}")
     if lang == "pl":
@@ -554,7 +554,8 @@ def prompt_ides(lang: str, prefill: list[str]) -> list[str]:
         print()
         print(f"  {c('33', '[0]')} Tylko pliki uniwersalne")
         print("      " + c("90", "(.editorconfig, .gitignore, .cz.toml — bez folderów .idea, .vscode, .zed)"))
-        print(f"  {c('31', '[q]')} Przerwij instalację AMU Engine")
+        q_lbl = "Przerwij instalację AMU Engine" if mode == "install" else "Anuluj / Wyjdź"
+        print(f"  {c('31', '[q]')} {q_lbl}")
         q = f"Twój wybór [{def_str}]: "
     else:
         print(c("36;1", "  SELECT TARGET IDEs ") + c("90", "(multi-select supported, e.g. 1,2,3)"))
@@ -568,12 +569,13 @@ def prompt_ides(lang: str, prefill: list[str]) -> list[str]:
         print()
         print(f"  {c('33', '[0]')} Universal files only")
         print("      " + c("90", "(.editorconfig, .gitignore, .cz.toml — no .idea, .vscode, .zed folders)"))
-        print(f"  {c('31', '[q]')} Abort AMU Engine installation")
+        q_lbl = "Abort AMU Engine installation" if mode == "install" else "Cancel / Exit"
+        print(f"  {c('31', '[q]')} {q_lbl}")
         q = f"Your choice [{def_str}]: "
 
     raw = input(c("35;1", q.split("[")[0]) + c("32;1", "[" + q.split("[")[1])).strip().lower() or def_str
     if raw in ("q", "quit", "exit", "abort", "przerwij"):
-        msg = "Instalacja przerwana przez użytkownika." if lang == "pl" else "Installation aborted by user."
+        msg = ("Instalacja przerwana przez użytkownika." if mode == "install" else "Anulowano bez zmian.") if lang == "pl" else ("Installation aborted by user." if mode == "install" else "Canceled with no changes.")
         print("\n" + c("33", msg))
         raise SystemExit(130)
     if raw in ("0", "none"):
@@ -684,7 +686,7 @@ def main() -> int:
     elif non_int:
         selected = prefill
     else:
-        selected = prompt_ides(args.lang, prefill)
+        selected = prompt_ides(args.lang, prefill, args.mode)
 
     if os.environ.get("AMU_NO_SAVE_PREF") != "1":
         save_ide_pref(selected)
