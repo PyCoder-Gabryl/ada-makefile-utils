@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+#  =============================================================================
+#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
+#  AUTHOR:           PyCoder Gabryl
+#  EMAIL:            pycoder.gabryl@gmail.com
+#  GITHUB:           https://github.com/PyCoder-Gabryl
+#  LICENSE:          Apache License 2.0
+#  -----------------------------------------------------------------------------
+#  DESCRIPTION:      Detects system tools and GNAT/Alire versions before fetching a library.
+#  -----------------------------------------------------------------------------
+#  PATH:             amu-engine/en/engine/scripts/amu-vendor-preflight.py
+#  CREATED:          2026-12-23
+#  =============================================================================
+
+"""Preflight check of system tools and Ada toolchain for vendor/ libraries."""
+
+from __future__ import annotations
+
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+
+def parse_ver(text: str) -> tuple[int, int, int] | None:
+    m = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", text)
+    if not m:
+        return None
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0))
+
+
+def ver_str(ver: tuple[int, int, int] | None) -> str:
+    if ver is None:
+        return ""
+    return f"{ver[0]}.{ver[1]}.{ver[2]}"
+
+
+def ver_ge(have: tuple[int, int, int] | None, need_raw: str) -> bool:
+    need = parse_ver(need_raw)
+    if have is None or need is None:
+        return False
+    return have >= need
+
+
+def _run_first_line(cmd: list[str], timeout: float = 5.0) -> str:
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        out = (r.stdout or r.stderr or "").strip()
+        return out.splitlines()[0].strip() if out else ""
+    except Exception:
+        return ""
+
+
+def _find_alr_release_bin(name: str) -> str:
+    direct = shutil.which(name)
+    if direct:
+        return direct
+    rel_dir = Path.home() / ".local" / "share" / "alire" / "releases"
+    if rel_dir.is_dir():
+        for hit in rel_dir.rglob(name):
+            if hit.is_file() and os.access(hit, os.X_OK):
+                return str(hit)
+    return ""
+
+
+def detect_os() -> str:
+    sys_name = platform.system().lower()
+    if sys_name == "darwin":
+        return "macos"
+    if sys_name == "linux":
+        return "linux"
+    if sys_name == "windows":
+        return "windows"
+    return "other"
+
+
+def detect_environment() -> dict:
+    info: dict = {
+        "os": detect_os(),
+        "arch": platform.machine(),
+        "git": shutil.which("git") or "",
+        "curl": shutil.which("curl") or "",
+        "m4": shutil.which("m4") or "",
+        "cc": shutil.which("cc") or shutil.which("gcc") or shutil.which("clang") or "",
+        "alr": shutil.which("alr") or "",
+        "alr_ver": None,
+        "gnat": shutil.which("gnat") or "",
+        "gnat_ver": None,
+        "gprbuild": shutil.which("gprbuild") or "",
+        "gnatprove": _find_alr_release_bin("gnatprove"),
+    }
+    if info["alr"]:
+        info["alr_ver"] = parse_ver(_run_first_line([info["alr"], "--version"]))
+        tc_out = ""
+        try:
+            r = subprocess.run([info["alr"], "toolchain"], capture_output=True, text=True, timeout=6.0)
+            tc_out = r.stdout or ""
+        except Exception:
+            tc_out = ""
+        if not info["gprbuild"] and "gprbuild" in tc_out:
+            info["gprbuild"] = "alr-toolchain"
+        if not info["gnat"] and "gnat_native" in tc_out:
+            info["gnat"] = "alr-toolchain"
+            m = re.search(r"gnat_native\s+(\d+\.\d+(?:\.\d+)?)", tc_out)
+            if m:
+                info["gnat_ver"] = parse_ver(m.group(1))
+    if info["gnat"] and info["gnat"] != "alr-toolchain" and info["gnat_ver"] is None:
+        info["gnat_ver"] = parse_ver(_run_first_line([info["gnat"], "--version"]))
+    return info
+
+
+def _install_hint(tool: str, os_name: str) -> str:
+    hints = {
+        "git": {"macos": "xcode-select --install", "linux": "apt/dnf install git"},
+        "curl": {"macos": "brew install curl", "linux": "apt/dnf install curl"},
+        "m4": {"macos": "brew install m4", "linux": "apt/dnf install m4"},
+        "cc": {"macos": "xcode-select --install", "linux": "apt/dnf install build-essential"},
+        "alr": {"macos": "brew install alire", "linux": "https://alire.ada.dev/"},
+        "gnat": {"macos": "alr toolchain --select", "linux": "alr toolchain --select"},
+        "gprbuild": {"macos": "alr toolchain --select", "linux": "alr toolchain --select"},
+    }
+    by_os = hints.get(tool, {})
+    return by_os.get(os_name, by_os.get("linux", "https://alire.ada.dev/"))
+
+
+def check_requirements(
+    requires: list[str],
+    platforms: list[str],
+    info: dict | None = None,
+) -> tuple[list[str], list[str]]:
+    env = info if info is not None else detect_environment()
+    errors: list[str] = []
+    warnings: list[str] = []
+    os_name = env["os"]
+
+    if platforms and os_name not in platforms:
+        warnings.append(
+            f"Library does not declare full support for OS: {os_name} ({', '.join(platforms)})"
+        )
+
+    for req in requires:
+        parts = req.split(">=")
+        tool = parts[0].strip().lower()
+        min_ver = parts[1].strip() if len(parts) > 1 else ""
+        present = bool(env.get(tool, ""))
+        if not present:
+            hint = _install_hint(tool, os_name)
+            msg = f"Missing tool '{tool}' ({hint})"
+            if tool in ("git", "alr"):
+                errors.append(msg)
+            else:
+                warnings.append(msg)
+            continue
+        if min_ver:
+            have_ver = env.get(f"{tool}_ver")
+            if have_ver is None:
+                warnings.append(f"Could not determine version of '{tool}' (>= {min_ver})")
+            elif not ver_ge(have_ver, min_ver):
+                warnings.append(
+                    f"Detected version is older than recommended for '{tool}': {ver_str(have_ver)} < {min_ver}"
+                )
+    return errors, warnings
+
+
+def format_env_line(info: dict) -> str:
+    gnat_lbl = ver_str(info["gnat_ver"]) or ("alr" if info["gnat"] else "missing")
+    alr_lbl = ver_str(info["alr_ver"]) or ("ok" if info["alr"] else "missing")
+    gpr_lbl = "ok" if info["gprbuild"] else "missing"
+    m4_lbl = "ok" if info["m4"] else "missing"
+    cc_lbl = "ok" if info["cc"] else "missing"
+    return (
+        f"OS={info['os']} ({info['arch']}) | alr={alr_lbl} | gnat={gnat_lbl} "
+        f"| gprbuild={gpr_lbl} | m4={m4_lbl} | cc={cc_lbl}"
+    )
+
+
+def main() -> int:
+    info = detect_environment()
+    print(format_env_line(info))
+    if os.environ.get("AMU_PREFLIGHT_JSON") == "1":
+        print(json.dumps(info, indent=2, default=str))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
