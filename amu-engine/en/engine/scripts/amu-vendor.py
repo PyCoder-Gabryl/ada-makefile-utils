@@ -56,12 +56,12 @@ def _print_summary(entry: dict, total_files: int, ada_files: int, alire_ok: bool
     print(f"  LIBRARY INTEGRATION SUMMARY: {entry['name']} ({entry['crate_name']})")
     print("======================================================================")
     if entry["mode"] == "vendor":
-        print(f"  Location      : vendor/{entry['crate_name']}/ (inner .git removed, safe to push to GitHub)")
+        print(f"  {'Location':<17}: vendor/{entry['crate_name']}/ (inner .git removed, safe to push to GitHub)")
         print(f"  {'Size':<17}: {vbkp.human_size(int(entry['size_bytes']))} ({total_files} files, {ada_files} .ads/.adb)")
     else:
-        print("  Location      : Alire index (not copied into vendor/)")
+        print(f"  {'Location':<17}: Alire index (not copied into vendor/)")
     ver_lbl = entry["version"] or entry["tag"] or entry["commit"] or "-"
-    print(f"  Version/commit      : {ver_lbl} | License: {entry['license'] or '-'}")
+    print(f"  {'Version/commit':<17}: {ver_lbl} | License: {entry['license'] or '-'}")
     print(f"  {'Platforms':<17}: {entry['platforms'] or '-'}")
     print(f"  alire.toml       : {'[WIRED]' if alire_ok else '[unchanged]'}")
     print(f"  {gpr_name or '*.gpr':<16} : {'[WIRED]' if gpr_ok else '[unchanged]'}")

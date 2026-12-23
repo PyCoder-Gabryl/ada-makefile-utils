@@ -56,12 +56,12 @@ def _print_summary(entry: dict, total_files: int, ada_files: int, alire_ok: bool
     print(f"  PODSUMOWANIE PODPIECIA BIBLIOTEKI: {entry['name']} ({entry['crate_name']})")
     print("======================================================================")
     if entry["mode"] == "vendor":
-        print(f"  Lokalizacja      : vendor/{entry['crate_name']}/ (usunieto .git, gotowe do pusha na GitHub)")
+        print(f"  {'Lokalizacja':<17}: vendor/{entry['crate_name']}/ (usunieto .git, gotowe do pusha na GitHub)")
         print(f"  {'Rozmiar':<17}: {vbkp.human_size(int(entry['size_bytes']))} ({total_files} plikow, {ada_files} .ads/.adb)")
     else:
-        print("  Lokalizacja      : indeks Alire (bez kopiowania do vendor/)")
+        print(f"  {'Lokalizacja':<17}: indeks Alire (bez kopiowania do vendor/)")
     ver_lbl = entry["version"] or entry["tag"] or entry["commit"] or "-"
-    print(f"  Wersja/commit      : {ver_lbl} | Licencja: {entry['license'] or '-'}")
+    print(f"  {'Wersja/commit':<17}: {ver_lbl} | Licencja: {entry['license'] or '-'}")
     print(f"  {'Platformy':<17}: {entry['platforms'] or '-'}")
     print(f"  alire.toml       : {'[PODPIETO]' if alire_ok else '[bez zmian]'}")
     print(f"  {gpr_name or '*.gpr':<16} : {'[PODPIETO]' if gpr_ok else '[bez zmian]'}")

@@ -234,7 +234,11 @@ def _choose_libs(profile: str, args: argparse.Namespace) -> tuple[str, list[str]
 def _strip_ada_toml_from_alire(path: Path) -> None:
     if not path.is_file():
         return
-    kept = [ln for ln in path.read_text(encoding="utf-8", errors="replace").splitlines() if not re.match(r"^\s*ada_toml\s*=", ln)]
+    kept = [
+        ln.replace("ada_toml, ", "")
+        for ln in path.read_text(encoding="utf-8", errors="replace").splitlines()
+        if not re.match(r"^\s*ada_toml\s*=", ln)
+    ]
     path.write_text("\n".join(kept) + "\n", encoding="utf-8")
 
 

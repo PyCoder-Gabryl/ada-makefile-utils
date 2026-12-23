@@ -113,9 +113,7 @@ def fetch_text(url: str, timeout: float = 2.5) -> str | None:
     try:
         import ssl
         ctx = ssl.create_default_context()
-        ctx.check_hostname = False
-        ctx.verify_mode = ssl.CERT_NONE
-        req = urllib.request.Request(url, headers={"User-Agent": "AMU-Updater/2.2"})
+        req = urllib.request.Request(url, headers={"User-Agent": "AMU-Updater/3.2"})
         with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
             if resp.status == 200:
                 return resp.read().decode("utf-8", errors="replace")
