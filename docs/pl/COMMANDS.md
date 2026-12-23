@@ -10,7 +10,7 @@
 | `make init-all` | Pełna inicjalizacja: `setup-project` + `git-init` |
 | `make git-init` | Inicjalizuje Git (`main`), instaluje hooki `commit-msg` i `pre-push`, pyta o GitHub |
 | `make gh-repo` | Tworzy repozytorium na GitHubie przez `gh` (SSH) i wypycha kod |
-| `make ide-setup` | Konfiguruje profile IDE (JetBrains, VS Code/forki, Zed, GNAT Studio) i `post-install.txt` |
+| `make ide-setup` | Konfiguruje profile IDE (JetBrains, VS Code (i forki), Zed, GNAT Studio, Helix, Kate, Sublime Text, Vim/Neovim, Emacs, Pulsar) i `post-install.txt` |
 | `make update-headers` | Aktualizuje nagłówki projektu (pomija `amu/` i `vendor/`) |
 | `make header-ada` | Dodaje 80-znakowy nagłówek do pliku Ada (`FILE=sciezka`) |
 | `make git-reset` | Usuwa `.git` i cofa `VERSION` do `0.1.0` (`CONFIRM=1`) |

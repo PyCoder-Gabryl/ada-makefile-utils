@@ -1,0 +1,25 @@
+======================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.3.0 (2026-12-23)
+======================================================================
+
+[PL] NOWOSCI I ZMIANY:
+- 6 nowych profili IDE w amu-ide.py (Builder + Engine PL/EN) oraz
+  amu-engine/{pl,en}/ide/profiles/:
+  [5] Helix (.helix/languages.toml + ada_language_server)
+  [6] Kate (.kateproject + cele build/release/sanitized/check/test/verify)
+  [7] Sublime Text (*.sublime-project + LSP Ada + wykluczenia vendor/)
+  [8] Vim / Neovim (.nvim.lua + bezpieczne opcjonalne ada_ls)
+  [9] Emacs (.dir-locals.el dla ada-mode / ada-ts-mode + eglot)
+  [10] Pulsar (.pulsar/ada-lsp.json + wskazowki .editorconfig)
+- Automatyczna detekcja nowych edytorow (hx, kate, subl, nvim/vim, emacs, pulsar)
+  oraz wskazowki LSP w dump-txt/reports/post-install.txt.
+- Zaktualizowana dokumentacja README*.md, docs/{pl,en}/ i ROADMAP*.md
+  (plan: v3.4.0 jakosc/CI, v3.5.0 profil GUI).
+
+[EN] HIGHLIGHTS:
+- 6 new IDE profiles in amu-ide.py (Builder + Engine PL/EN) and
+  amu-engine/{pl,en}/ide/profiles/: Helix, Kate, Sublime Text, Vim/Neovim,
+  Emacs, and Pulsar.
+- Auto-detection for hx/kate/subl/nvim/vim/emacs/pulsar plus LSP checklist
+  hints in dump-txt/reports/post-install.txt.
+- Updated README*.md, docs/{pl,en}/, and ROADMAP*.md.

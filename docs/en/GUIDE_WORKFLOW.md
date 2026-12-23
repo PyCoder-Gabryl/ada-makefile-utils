@@ -28,5 +28,5 @@
 4. `make git-push-inprogress` works only on feature branches (`main` is strictly protected).
 
 ## 5. IDEs & AI Context Dumps (`dump-txt/`)
-* `make ide-setup` configures JetBrains, VS Code (and forks: Cursor, Antigravity, Windsurf, VSCodium), Zed, and GNAT Studio with backup/diff and `dump-txt/reports/post-install.txt`.
+* `make ide-setup` configures JetBrains, VS Code (and forks), Zed, GNAT Studio, Helix, Kate, Sublime Text, Vim/Neovim, Emacs, Pulsar with backup/diff and `dump-txt/reports/post-install.txt`.
 * `make dump-full COMPACT=1` produces clean LLM context excluding `obj/`, `bin/`, `alire/`, `.git/`, and `vendor/`.

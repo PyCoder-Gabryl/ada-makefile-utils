@@ -28,5 +28,5 @@
 4. `make git-push-inprogress` działa wyłącznie na gałęziach roboczych (twarda blokada na `main`).
 
 ## 5. IDE i zrzuty kontekstu AI (`dump-txt/`)
-* `make ide-setup` konfiguruje JetBrains, VS Code (i forki: Cursor, Antigravity, Windsurf, VSCodium), Zed oraz GNAT Studio, robiąc backup przed nadpisaniem i generując `dump-txt/reports/post-install.txt`.
+* `make ide-setup` konfiguruje JetBrains, VS Code (i forki), Zed, GNAT Studio, Helix, Kate, Sublime Text, Vim/Neovim, Emacs, Pulsar, robiąc backup przed nadpisaniem i generując `dump-txt/reports/post-install.txt`.
 * `make dump-full COMPACT=1` generuje czysty kontekst kodu do rozmowy z AI (z pominięciem `obj/`, `bin/`, `alire/`, `.git/` i `vendor/`).

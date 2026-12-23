@@ -10,7 +10,7 @@
 | `make init-all` | Compound setup: `setup-project` + `git-init` |
 | `make git-init` | Initializes Git (`main`), installs `commit-msg` and `pre-push` hooks, prompts for GitHub |
 | `make gh-repo` | Creates remote GitHub repo via `gh` (SSH) and pushes |
-| `make ide-setup` | Configures IDE profiles (JetBrains, VS Code/forks, Zed, GNAT Studio) and `post-install.txt` |
+| `make ide-setup` | Configures IDE profiles (JetBrains, VS Code (and forks), Zed, GNAT Studio, Helix, Kate, Sublime Text, Vim/Neovim, Emacs, Pulsar) and `post-install.txt` |
 | `make update-headers` | Updates project file headers (skips `amu/` and `vendor/`) |
 | `make header-ada` | Prepends 80-col header to an Ada file (`FILE=path`) |
 | `make git-reset` | Removes `.git` and resets `VERSION` to `0.1.0` (`CONFIRM=1`) |

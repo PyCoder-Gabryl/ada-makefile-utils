@@ -3,27 +3,27 @@
 # Development Roadmap — Ada Makefile Utils Framework (AMU Builder)
 
 <p align="center">
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.2.0-brightgreen.svg?style=for-the-badge" alt="Version 3.2.0"></a>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.3.0-brightgreen.svg?style=for-the-badge" alt="Version 3.3.0"></a>
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a><br>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
 
-> This document lists **planned work and upcoming exploration tracks** after `v3.2.0`.
-> Completed milestones (`v1.0.0` – `v3.2.0`, including CLI/TUI/SPARK wizard and `vendor/` subsystem) are archived in [`CHANGELOG/`](CHANGELOG/).
+> This document lists **planned work and upcoming exploration tracks** after `v3.3.0`.
+> Completed milestones (`v1.0.0` – `v3.3.0`, including CLI/TUI/SPARK wizard and `vendor/` subsystem) are archived in [`CHANGELOG/`](CHANGELOG/).
 
 ---
 
-## 🚀 Release `v3.3.0` — GUI Profile & New IDE Profiles
+## 🚀 Release `v3.4.0` — Quality Tooling & CI
+* `make alr-check` (`alr publish --dry-run`), `make doc` (`gnatdoc`), CI matrix for all profiles (PL/EN) + offline `vendor/` mocks, and GitHub API Release Notes in `make vendor-update`.
+
+---
+
+## 🚀 Release `v3.5.0` — GUI Profile
 
 * **GUI Profile (formerly Track B3):** desktop GUI starter template using `vendor/` (lightweight Ada libs) vs **Alire** index (heavier C bindings + `pkg-config`, `sdl2`, `gtk3` preflight), plus skipping auto `make run` at step `[5/5]`.
   * Verified in Alire index: `ada_gui`, `gnoga`, `aicwl`, `sdlada`, `asfml`, `gwindows` *(Windows)*.
   * Not standalone Alire crates (system/alternative handling): `GtkAda`, `JEWL`.
-* **New IDE Profiles** in `amu-ide.py` and `ide/profiles/`:
-  * **Helix** (`.helix/languages.toml` + `ada_language_server`)
-  * **Kate** (`.kateproject` + LSP snippet in `post-install.txt`)
-  * **Sublime Text** (`*.sublime-project` + `LSP`)
-  * **Vim / Neovim**, **Emacs** (`.dir-locals.el`), and **Pulsar**
 
 ---
 
@@ -62,7 +62,7 @@
 
 | Attribute | Details |
 | :--- | :--- |
-| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.2.0` |
+| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.3.0` |
 | **Author** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

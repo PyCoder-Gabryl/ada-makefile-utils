@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 DEFAULT_LANG = "pl"
-VALID_PROFILES = ("jetbrains", "vscode", "zed", "gnat-studio")
+VALID_PROFILES = ("jetbrains", "vscode", "zed", "gnat-studio", "helix", "kate", "sublime", "neovim", "emacs", "pulsar")
 
 VSCODE_FORKS = [
     ("code", "VS Code", ["/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"]),
@@ -271,6 +271,25 @@ def check_jetbrains(detected_ides: list[str]) -> None:
                     if (base / app).is_dir():
                         detected_ides.append(f"{name} ({base / app})")
                         break
+
+
+def check_extra_editors(selected: list[str], detected_ides: list[str]) -> None:
+    checks = [
+        ("helix", "Helix", ("hx", "helix"), []),
+        ("kate", "Kate", ("kate",), []),
+        ("sublime", "Sublime Text", ("subl",), ["/Applications/Sublime Text.app/Contents/SharedSupport/bin/subl"]),
+        ("neovim", "Vim/Neovim", ("nvim", "vim"), []),
+        ("emacs", "Emacs", ("emacs",), ["/Applications/Emacs.app/Contents/MacOS/Emacs"]),
+        ("pulsar", "Pulsar", ("pulsar",), ["/Applications/Pulsar.app/Contents/MacOS/Pulsar"]),
+    ]
+    for key, title, cmds, extras in checks:
+        if key not in selected:
+            continue
+        for cmd in cmds:
+            hit = find_cli(cmd, extras)
+            if hit:
+                detected_ides.append(f"{title} ({hit})")
+                break
 
 def check_vscode_plugins(
     lang: str, non_interactive: bool, auto_yes: bool,
@@ -522,6 +541,85 @@ def apply_profiles(
                 manual_steps.append(f"GNAT Studio: dodaj sekcję package Ide z {snip} do {gprs[0].name}")
 
 
+    if "helix" in selected:
+        tpl = pdir / "helix" / "languages.toml.tpl"
+        if tpl.is_file():
+            backup_and_write(
+                project_dir / ".helix" / "languages.toml",
+                render_tpl(tpl.read_text(encoding="utf-8"), proj_pas, proj_low),
+                project_dir, backup_stamp, lang, non_interactive, manual_steps, backups_made, created_files,
+            )
+
+    if "kate" in selected:
+        tpl = pdir / "kate" / ".kateproject.tpl"
+        if tpl.is_file():
+            backup_and_write(
+                project_dir / ".kateproject",
+                render_tpl(tpl.read_text(encoding="utf-8"), proj_pas, proj_low),
+                project_dir, backup_stamp, lang, non_interactive, manual_steps, backups_made, created_files,
+            )
+            manual_steps.append(
+                f"Kate LSP: ustaw serwer Ada na ada_language_server (projectFile: {proj_low}.gpr)"
+                if lang == "pl" else
+                f"Kate LSP: configure Ada server as ada_language_server (projectFile: {proj_low}.gpr)"
+            )
+
+    if "sublime" in selected:
+        tpl = pdir / "sublime" / "project.sublime-project.tpl"
+        if tpl.is_file():
+            backup_and_write(
+                project_dir / f"{proj_low}.sublime-project",
+                render_tpl(tpl.read_text(encoding="utf-8"), proj_pas, proj_low),
+                project_dir, backup_stamp, lang, non_interactive, manual_steps, backups_made, created_files,
+            )
+            manual_steps.append(
+                "Sublime Text: zainstaluj pakiet 'LSP' przez Package Control dla obslugi ada_language_server"
+                if lang == "pl" else
+                "Sublime Text: install 'LSP' via Package Control to enable ada_language_server"
+            )
+
+    if "neovim" in selected:
+        tpl = pdir / "neovim" / ".nvim.lua.tpl"
+        if tpl.is_file():
+            backup_and_write(
+                project_dir / ".nvim.lua",
+                render_tpl(tpl.read_text(encoding="utf-8"), proj_pas, proj_low),
+                project_dir, backup_stamp, lang, non_interactive, manual_steps, backups_made, created_files,
+            )
+            manual_steps.append(
+                "Neovim/Vim: wlacz 'exrc' dla .nvim.lua (lub uzyj vim-lsp z ada_language_server)"
+                if lang == "pl" else
+                "Neovim/Vim: enable 'exrc' for .nvim.lua (or configure vim-lsp with ada_language_server)"
+            )
+
+    if "emacs" in selected:
+        tpl = pdir / "emacs" / ".dir-locals.el.tpl"
+        if tpl.is_file():
+            backup_and_write(
+                project_dir / ".dir-locals.el",
+                render_tpl(tpl.read_text(encoding="utf-8"), proj_pas, proj_low),
+                project_dir, backup_stamp, lang, non_interactive, manual_steps, backups_made, created_files,
+            )
+            manual_steps.append(
+                "Emacs: zainstaluj ada-mode/ada-ts-mode i uruchom M-x eglot z ada_language_server"
+                if lang == "pl" else
+                "Emacs: install ada-mode/ada-ts-mode and run M-x eglot with ada_language_server"
+            )
+
+    if "pulsar" in selected:
+        tpl = pdir / "pulsar" / "ada-lsp.json.tpl"
+        if tpl.is_file():
+            backup_and_write(
+                project_dir / ".pulsar" / "ada-lsp.json",
+                render_tpl(tpl.read_text(encoding="utf-8"), proj_pas, proj_low),
+                project_dir, backup_stamp, lang, non_interactive, manual_steps, backups_made, created_files,
+            )
+            manual_steps.append(
+                "Pulsar: zainstaluj pakiet editorconfig oraz wtyczke LSP/ide-ada (wzor: .pulsar/ada-lsp.json)"
+                if lang == "pl" else
+                "Pulsar: install editorconfig and an LSP/ide-ada package (see .pulsar/ada-lsp.json)"
+            )
+
 def save_ide_pref(selected: list[str]) -> None:
     cfg = Path.home() / ".amu" / "ide-config.toml"
     cfg.parent.mkdir(parents=True, exist_ok=True)
@@ -549,6 +647,12 @@ def prompt_ides(lang: str, prefill: list[str], mode: str = "install") -> list[st
         print(f"  {c('32;1', '[2]')} VS Code i klony " + c("90", "(VS Code, Cursor, Antigravity, Windsurf, VSCodium)"))
         print(f"  {c('32;1', '[3]')} Zed")
         print(f"  {c('32;1', '[4]')} GNAT Studio " + c("90", "(sekcja package Ide w *.gpr)"))
+        print(f"  {c('32;1', '[5]')} Helix " + c("90", "(.helix/languages.toml + ada_language_server)"))
+        print(f"  {c('32;1', '[6]')} Kate " + c("90", "(.kateproject + wskazowka LSP)"))
+        print(f"  {c('32;1', '[7]')} Sublime Text " + c("90", "(*.sublime-project + LSP)"))
+        print(f"  {c('32;1', '[8]')} Vim / Neovim " + c("90", "(.nvim.lua + opcjonalne ada_ls)"))
+        print(f"  {c('32;1', '[9]')} Emacs " + c("90", "(.dir-locals.el + eglot)"))
+        print(f"  {c('32;1', '[10]')} Pulsar " + c("90", "(.pulsar/ada-lsp.json + .editorconfig)"))
         print()
         print(f"  {c('36;1', '[a]')} Wszystkie powyższe")
         print()
@@ -564,6 +668,12 @@ def prompt_ides(lang: str, prefill: list[str], mode: str = "install") -> list[st
         print(f"  {c('32;1', '[2]')} VS Code & forks " + c("90", "(VS Code, Cursor, Antigravity, Windsurf, VSCodium)"))
         print(f"  {c('32;1', '[3]')} Zed")
         print(f"  {c('32;1', '[4]')} GNAT Studio " + c("90", "(package Ide section in *.gpr)"))
+        print(f"  {c('32;1', '[5]')} Helix " + c("90", "(.helix/languages.toml + ada_language_server)"))
+        print(f"  {c('32;1', '[6]')} Kate " + c("90", "(.kateproject + LSP hint)"))
+        print(f"  {c('32;1', '[7]')} Sublime Text " + c("90", "(*.sublime-project + LSP)"))
+        print(f"  {c('32;1', '[8]')} Vim / Neovim " + c("90", "(.nvim.lua + optional ada_ls)"))
+        print(f"  {c('32;1', '[9]')} Emacs " + c("90", "(.dir-locals.el + eglot)"))
+        print(f"  {c('32;1', '[10]')} Pulsar " + c("90", "(.pulsar/ada-lsp.json + .editorconfig)"))
         print()
         print(f"  {c('36;1', '[a]')} All of the above")
         print()
@@ -592,6 +702,18 @@ def prompt_ides(lang: str, prefill: list[str], mode: str = "install") -> list[st
             chosen.append("zed")
         elif tok in ("4", "gnat-studio", "gnatstudio"):
             chosen.append("gnat-studio")
+        elif tok in ("5", "helix", "hx"):
+            chosen.append("helix")
+        elif tok in ("6", "kate"):
+            chosen.append("kate")
+        elif tok in ("7", "sublime", "sublime-text", "subl"):
+            chosen.append("sublime")
+        elif tok in ("8", "neovim", "nvim", "vim"):
+            chosen.append("neovim")
+        elif tok in ("9", "emacs"):
+            chosen.append("emacs")
+        elif tok in ("10", "pulsar"):
+            chosen.append("pulsar")
     return list(dict.fromkeys(chosen))
 
 
@@ -707,6 +829,7 @@ def main() -> int:
 
     if "jetbrains" in selected:
         check_jetbrains(detected_ides)
+    check_extra_editors(selected, detected_ides)
     if not args.skip_plugins and os.environ.get("AMU_IDE_SKIP_PLUGINS") != "1":
         if "vscode" in selected:
             check_vscode_plugins(args.lang, non_int, args.yes, detected_ides, manual_steps)
