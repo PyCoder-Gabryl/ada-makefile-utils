@@ -32,6 +32,9 @@ def run_suite(lang: str = "pl", keep_on_fail: bool = False) -> list[str]:
                 encoding="utf-8",
             )
             run_cmd(["alr", "-n", "build"], cwd=p, timeout=240)
+            run_cmd(["alr", "-n", "build", "--release", "--", "-j0", "-XBUILD_MODE=release"], cwd=p, timeout=240)
+            if eng != "ncursesada":
+                run_cmd(["alr", "-n", "build", "--", "-j0", "-XBUILD_MODE=sanitized"], cwd=p, timeout=240)
             run_cmd(["alr", "-n", "exec", "--", "gprbuild", "-p", "-P", "tests/tests.gpr"], cwd=p, timeout=120)
             run_cmd([str(p / "tests/bin/test_runner")], cwd=p)
             results.append(f"live:tui:{lbl}:{lg}")

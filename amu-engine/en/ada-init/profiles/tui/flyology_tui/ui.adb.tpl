@@ -28,14 +28,17 @@ with Flyology_TUI.Views;
 
 package body @PROJECT@_UI is
    package Text renames Ada.Strings.Wide_Wide_Unbounded;
+   use type Flyology_TUI.Events.Mouse_Button;
 
    type Message is (Unused_Message);
    type Command is (No_Command);
 
    type Model is limited record
-      Count  : Integer := 0;
-      Width  : Natural := 80;
-      Height : Natural := 24;
+      Count   : Integer := 0;
+      Width   : Natural := 80;
+      Height  : Natural := 24;
+      Mouse_X : Natural := 0;
+      Mouse_Y : Natural := 0;
    end record;
 
    package Events is new Flyology_TUI.Application_Events (Message);
@@ -72,6 +75,21 @@ package body @PROJECT@_UI is
                   Item.Height := Event.Terminal.Height;
                when Flyology_TUI.Events.Interrupt =>
                   Transitions.Quit (Next);
+               when Flyology_TUI.Events.Mouse_Input =>
+                  Item.Mouse_X := Event.Terminal.Mouse.X;
+                  Item.Mouse_Y := Event.Terminal.Mouse.Y;
+                  case Event.Terminal.Mouse.Action is
+                     when Flyology_TUI.Events.Mouse_Click =>
+                        if Event.Terminal.Mouse.Button = Flyology_TUI.Events.Left_Button then
+                           Item.Count := Item.Count + 1;
+                        elsif Event.Terminal.Mouse.Button = Flyology_TUI.Events.Right_Button then
+                           Item.Count := Item.Count - 1;
+                        end if;
+                     when Flyology_TUI.Events.Mouse_Wheel =>
+                        Item.Count := Item.Count + Event.Terminal.Mouse.Wheel_Y;
+                     when others =>
+                        null;
+                  end case;
                when Flyology_TUI.Events.Key_Press =>
                   case Event.Terminal.Key.Kind is
                      when Flyology_TUI.Events.Arrow_Up_Key =>
@@ -127,10 +145,11 @@ package body @PROJECT@_UI is
       Stats : constant Flyology_TUI.Surfaces.Surface :=
         Flyology_TUI.Surfaces.From_Text
           ("Count:" & Number_Image (Item.Count)
-           & "  | " & Number_Image (Item.Width) & "x" & Number_Image (Item.Height),
+           & "  | " & Number_Image (Item.Width) & "x" & Number_Image (Item.Height)
+           & "  | M:" & Number_Image (Item.Mouse_X) & "," & Number_Image (Item.Mouse_Y),
            Accent);
       Help : constant Flyology_TUI.Surfaces.Surface :=
-        Flyology_TUI.Surfaces.From_Text ("k/+ increase   j/- decrease   q quit", Muted);
+        Flyology_TUI.Surfaces.From_Text ("k/+ increase   j/- decrease   click/wheel   q quit", Muted);
       Content : constant Flyology_TUI.Surfaces.Surface :=
         Flyology_TUI.Layouts.Join_Vertically
           (Heading,

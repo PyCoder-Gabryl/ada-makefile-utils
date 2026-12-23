@@ -263,6 +263,10 @@ if [[ "$AMU_QUIET" == "1" ]]; then
                 if [[ "$PROFILE" == "tui" ]]; then
                     printf "  Silnik TUI [flyology_tui/ncursesada/ansiada/none] [flyology_tui]: "; read -r _qe || _qe=""
                     export TUI_ENGINE="${_qe:-flyology_tui}"
+                    if [[ "$TUI_ENGINE" != "none" ]]; then
+                        printf "  Dodac Termicap? [t/N]: "; read -r _qt || _qt=""
+                        case "$_qt" in t|T|tak|y|Y|yes) export TERMICAP="1" ;; *) export TERMICAP="0" ;; esac
+                    fi
                 elif [[ "$PROFILE" == "gui" ]]; then
                     printf "  Silnik GUI [ada_gui/gnoga/sdlada/asfml/aicwl/none] [ada_gui]: "; read -r _qg || _qg=""
                     export GUI_ENGINE="${_qg:-ada_gui}"

@@ -22,8 +22,11 @@ package body @PROJECT@_UI is
 
    ESC          : constant Character := Ada.Characters.Latin_1.ESC;
    Clear_Screen : constant String := ESC & "[2J" & ESC & "[H";
+   Hide_Cursor  : constant String := ESC & "[?25l";
+   Show_Cursor  : constant String := ESC & "[?25h";
 
    procedure Draw_Screen (Use_Color : Boolean; Color_Info : String);
+   procedure Cleanup_Terminal (Use_Color : Boolean);
 
    procedure Draw_Screen (Use_Color : Boolean; Color_Info : String) is
       Border : constant String := "+--------------------------------------+";
@@ -50,6 +53,17 @@ package body @PROJECT@_UI is
       Ada.Text_IO.Flush;
    end Draw_Screen;
 
+   procedure Cleanup_Terminal (Use_Color : Boolean) is
+   begin
+      if Use_Color then
+         Ada.Text_IO.Put (Show_Cursor & AnsiAda.Reset);
+      else
+         Ada.Text_IO.Put (Show_Cursor);
+      end if;
+      Ada.Text_IO.New_Line;
+      Ada.Text_IO.Flush;
+   end Cleanup_Terminal;
+
    procedure Run is
       Caps      : constant Termicap.Capabilities.Terminal_Capabilities :=
         Termicap.Capabilities.Get;
@@ -60,6 +74,9 @@ package body @PROJECT@_UI is
       Key       : Character := ' ';
       Done      : Boolean := False;
    begin
+      if Use_Color then
+         Ada.Text_IO.Put (Hide_Cursor);
+      end if;
       while not Done loop
          Draw_Screen (Use_Color, Info);
          if Ada.Text_IO.End_Of_File then
@@ -71,9 +88,11 @@ package body @PROJECT@_UI is
             end if;
          end if;
       end loop;
-      if Use_Color then
-         Ada.Text_IO.Put_Line (AnsiAda.Reset);
-      end if;
+      Cleanup_Terminal (Use_Color);
+   exception
+      when others =>
+         Cleanup_Terminal (Use_Color);
+         raise;
    end Run;
 
 end @PROJECT@_UI;

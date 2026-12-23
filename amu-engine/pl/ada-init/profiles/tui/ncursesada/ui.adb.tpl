@@ -23,7 +23,9 @@ package body @PROJECT@_UI is
       Curses.Init_Screen;
       Curses.Set_Cbreak_Mode (True);
       Curses.Set_Echo_Mode (False);
+      Curses.Set_KeyPad_Mode (Mode => True);
       Curses.Clear;
+      Curses.Box;
       Curses.Move_Cursor (Line => 1, Column => 2);
       Curses.Add (Str => "@PROJECT@ (Ncursesada TUI)");
       Curses.Move_Cursor (Line => 3, Column => 2);
