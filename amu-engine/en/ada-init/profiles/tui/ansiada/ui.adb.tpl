@@ -1,0 +1,60 @@
+--  ============================================================================
+--  PROJECT:          @PROJECT@
+--  AUTHOR:           @AUTHOR@
+--  EMAIL:            @EMAIL@
+--  GITHUB:           @GITHUB@
+--  LICENSE:          @LICENSE@
+--  ----------------------------------------------------------------------------
+--  DESCRIPTION:      TUI screen implementation with AnsiAda.
+--  ----------------------------------------------------------------------------
+--  PATH:             src/ui/@PROJECT_LOWER@_ui.adb
+--  CREATED:          @DATE@
+--  ============================================================================
+
+with Ada.Text_IO;
+with AnsiAda;
+
+package body @PROJECT@_UI is
+
+   Clear_Screen : constant String := ASCII.ESC & "[2J" & ASCII.ESC & "[H";
+
+   procedure Draw_Screen is
+      Border : constant String := AnsiAda.Color_Wrap
+        (Text       => "+----------------------------------+",
+         Foreground => AnsiAda.Foreground (AnsiAda.Light_Cyan));
+      Header : constant String := AnsiAda.Color_Wrap
+        (Text       => "|   @PROJECT@ (TUI + AnsiAda)      |",
+         Foreground => AnsiAda.Foreground (AnsiAda.Light_Cyan));
+      Status : constant String := AnsiAda.Color_Wrap
+        (Text       => "TUI mode (AnsiAda).",
+         Foreground => AnsiAda.Foreground (AnsiAda.Green));
+   begin
+      Ada.Text_IO.Put (Clear_Screen);
+      Ada.Text_IO.Put_Line (Border);
+      Ada.Text_IO.Put_Line (Header);
+      Ada.Text_IO.Put_Line (Border);
+      Ada.Text_IO.New_Line;
+      Ada.Text_IO.Put_Line (Status);
+      Ada.Text_IO.Put ("Press 'q' to quit: ");
+      Ada.Text_IO.Flush;
+   end Draw_Screen;
+
+   procedure Run is
+      Key  : Character := ' ';
+      Done : Boolean := False;
+   begin
+      while not Done loop
+         Draw_Screen;
+         if Ada.Text_IO.End_Of_File then
+            Done := True;
+         else
+            Ada.Text_IO.Get_Immediate (Key);
+            if Key = 'q' or else Key = 'Q' then
+               Done := True;
+            end if;
+         end if;
+      end loop;
+      Ada.Text_IO.Put_Line (AnsiAda.Reset);
+   end Run;
+
+end @PROJECT@_UI;
