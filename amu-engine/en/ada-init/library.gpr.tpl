@@ -21,7 +21,7 @@ library project @PROJECT@ is
    Host_OS : Host_OS_Type := external ("ALIRE_HOST_OS", "others");
 
    --  EDUCATION: Mode switch (debug: -O0/assertions, release: -O2/-gnatwe).
-   type Build_Mode_Type is ("debug", "release", "validation");
+   type Build_Mode_Type is ("debug", "release", "validation", "sanitized");
    Build_Mode : Build_Mode_Type := external ("BUILD_MODE", "debug");
 
    --  EDUCATION: Scenario variable for gnatprove formal verification.
@@ -43,7 +43,7 @@ library project @PROJECT@ is
 
       Adc_Mode_Switches := ();
       case Build_Mode is
-         when "debug" | "validation" =>
+         when "debug" | "validation" | "sanitized" =>
             Adc_Mode_Switches := ("-gnatec=" & Config_Dir & "debug.adc");
          when "release" =>
             Adc_Mode_Switches := ("-gnatec=" & Config_Dir & "release.adc");
@@ -92,6 +92,15 @@ library project @PROJECT@ is
 
       Mode_Switches := ();
       case Build_Mode is
+         when "sanitized" =>
+            Mode_Switches :=
+              ("-g",
+               "-gnata",
+               "-gnato",
+               "-O1",
+               "-fno-omit-frame-pointer",
+               "-fsanitize=address",
+               "-fsanitize=undefined");
          when "debug" | "validation" =>
             Mode_Switches :=
               ("-g",               --  Debug symbols (LLDB/GDB)
@@ -143,7 +152,7 @@ library project @PROJECT@ is
          "--checks-as-errors=on"); --  Treat SPARK checks as errors
 
       case Build_Mode is
-         when "debug" | "validation" =>
+         when "debug" | "validation" | "sanitized" =>
             for Proof_Switches ("Ada") use
               Prove_Switches & ("--level=1", "--timeout=15");
          when "release" =>

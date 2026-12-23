@@ -1,6 +1,6 @@
-# Make Targets Catalog — AMU Engine (`00..10.mk`, 105 targets)
+# Make Targets Catalog — AMU Engine (`00..10.mk`, 107 targets)
 
-> Complete reference of all **105 documented targets** (`101` in Program projects + `4` `example/` targets in Library projects).
+> Complete reference of all **107 documented targets** (`101` in Program projects + `4` `example/` targets in Library projects).
 > In installed projects this guide is copied automatically to `amu/misc/COMMANDS.md`.
 
 ## [01-init] Project Initialization & Profiles (8)
@@ -15,11 +15,12 @@
 | `make header-ada` | Prepends 80-col header to an Ada file (`FILE=path`) |
 | `make git-reset` | Removes `.git` and resets `VERSION` to `0.1.0` (`CONFIRM=1`) |
 
-## [02-build] Build, Run & Cleanup (9)
+## [02-build] Build, Run & Cleanup (10)
 | Command | Description |
 | :--- | :--- |
 | `make build` | Debug build (`-O0`, `-g`, `-gnata`, `-gnato`) |
 | `make build-release` | Production build (`-O2`, `-gnatn`, `-gnatwe`) |
+| `make build-sanitized` | Diagnostic build with sanitizers (ASan + UBSan, `-O1 -g`) |
 | `make rebuild` | Clean rebuild (`clean` + `build`) |
 | `make run` | Runs project via `alr run` |
 | `make run-bin` | Runs compiled binary directly from `bin/` |
@@ -128,7 +129,7 @@
 | `make workflow-library-test` (`wflt`) | 4-level Library + `example/` testing guide |
 | `make example-<target>` | Runs allowed target inside `example/` (e.g. `example-build`, `example-run`) |
 
-## [10-vendor] External Libraries `vendor/` (9)
+## [10-vendor] External Libraries `vendor/` (10)
 | Command | Description |
 | :--- | :--- |
 | `make vendor-list` (`vendor-status`) | Lists libraries from `vendor-lock.toml`, size, backups, and wiring health |
@@ -136,6 +137,7 @@
 | `make vendor-add` | Adds a library from catalog or GitHub URL (`LIB=x`, `URL=x`, `MODE=vendor\|alire`, `AUTO=1`) |
 | `make vendor-check` | Checks upstream tags/commits (fail-safe offline) |
 | `make vendor-update` | Staging + diff + confirm + backup to `dump-txt/backup/vendor/` + update |
+| `make vendor-remove` | Detaches and removes a library (backup + cleans `alire.toml` / `*.gpr`) |
 | `make vendor-rollback` | Restores latest backup (keeps broken copy as `*-broken`) |
 | `make vendor-backup-list` | Lists saved backups with timestamps and sizes |
 | `make vendor-backup-clean` | Deletes old backups (`LIB=x`, `KEEP=1`, `ALL=1`, `CONFIRM=1`) |

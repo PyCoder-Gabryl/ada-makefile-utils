@@ -6,7 +6,7 @@ EMAIL:            pycoder.gabryl@gmail.com
 GITHUB:           https://github.com/PyCoder-Gabryl/ada-makefile-utils
 LICENSE:          Apache License 2.0
 --------------------------------------------------------------------------------
-DESCRIPTION:      Główna dokumentacja i samouczek frameworka AMU v3.1.0 (PL).
+DESCRIPTION:      Główna dokumentacja i samouczek frameworka AMU v3.2.0 (PL).
 --------------------------------------------------------------------------------
 PATH:             README.md
 CREATED:          2026-12-14
@@ -21,12 +21,12 @@ CREATED:          2026-12-14
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a><br>
   <a href="https://alire.ada.dev/"><img src="https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge" alt="Alire"></a>
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.1.0-brightgreen.svg?style=for-the-badge" alt="Version 3.1.0"></a><br>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.2.0-brightgreen.svg?style=for-the-badge" alt="Version 3.2.0"></a><br>
   <a href="#-wymagania-i-platformy"><img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux_(Win_WIP)-lightgrey.svg?style=for-the-badge" alt="Platform"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
 
-> **AMU** to kompletny zestaw inżynierski dla **Ada 2022** i **SPARK**: łączy **Builder** (źródłowy framework i instalator), **kreator 4 profili projektu** (`CLI`, `TUI`, `SPARK`, `Library`), **Engine** (**105 celów Make** w `00..10.mk`) oraz **menedżer bibliotek lokalnych `vendor/`** z bezpiecznymi kopiami zapasowymi i rollbackiem.
+> **AMU** to kompletny zestaw inżynierski dla **Ada 2022** i **SPARK**: łączy **Builder** (źródłowy framework i instalator), **kreator 4 profili projektu** (`CLI`, `TUI`, `SPARK`, `Library`), **Engine** (**107 celów Make** w `00..10.mk`) oraz **menedżer bibliotek lokalnych `vendor/`** z bezpiecznymi kopiami zapasowymi i rollbackiem.
 
 ---
 
@@ -126,7 +126,7 @@ flowchart LR
 
 ---
 
-## Top 15 poleceń na co dzień (pełna lista 105 celów w `docs/pl/COMMANDS.md`)
+## Top 15 poleceń na co dzień (pełna lista 107 celów w `docs/pl/COMMANDS.md`)
 
 | Polecenie | Co robi |
 | :--- | :--- |
@@ -170,8 +170,8 @@ flowchart LR
 ```text
 ada-makefile-utils/
 ├── Makefile                  # Cienki punkt wejścia (Builder vs Engine)
-├── VERSION                   # 3.1.0
-├── CHANGELOG/                # Historia zmian (changelog-1.0.0.txt .. 3.1.0.txt)
+├── VERSION                   # 3.2.0
+├── CHANGELOG/                # Historia zmian (changelog-1.0.0.txt .. 3.2.0.txt)
 ├── docs/
 │   ├── pl/                   # COMMANDS.md, GUIDE_VENDOR.md, GUIDE_WORKFLOW.md
 │   └── en/                   # Angielskie odpowiedniki 1:1
@@ -181,7 +181,7 @@ ada-makefile-utils/
     └── en/                   # 100% parzystości AST i celów Make z pl/
 ```
 
-* **Pełny katalog 105 celów Make:** [docs/pl/COMMANDS.md](docs/pl/COMMANDS.md)
+* **Pełny katalog 107 celów Make:** [docs/pl/COMMANDS.md](docs/pl/COMMANDS.md)
 * **Poradnik `vendor/`:** [docs/pl/GUIDE_VENDOR.md](docs/pl/GUIDE_VENDOR.md)
 * **Poradnik pracy w Engine (profile, testy, Git, IDE, AI):** [docs/pl/GUIDE_WORKFLOW.md](docs/pl/GUIDE_WORKFLOW.md)
 * **Plany rozwoju (`v3.2.0` GUI, `sanitized`, nowe IDE):** [ROADMAP.md](ROADMAP.md)
@@ -200,7 +200,7 @@ ada-makefile-utils/
 
 | Atrybut | Szczegóły |
 | :--- | :--- |
-| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.1.0` |
+| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.2.0` |
 | **Autor** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

@@ -1,4 +1,4 @@
-EXAMPLE_ALLOWED := build build-release build-prod rebuild run run-bin clean clean-reports \
+EXAMPLE_ALLOWED := build build-release build-prod build-sanitized rebuild run run-bin clean clean-reports \
    clean-all test-aunit test prove-l1 prove-l2 prove prove-l3 test-all verify coverage cov \
    coverage-app coverage-summary cov-sum show-coverage cov-view doctor syntax format \
    format-check check metrics mt gpr-info stats-ada stats-data stats todos \

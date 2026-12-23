@@ -1,0 +1,25 @@
+======================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.2.0 (2026-12-23)
+======================================================================
+
+[PL] NOWOSCI I ZMIANY:
+- Czwarty profil kompilacji GPRbuild: sanitized (ASan + UBSan, -O1 -g),
+  nowy cel make build-sanitized (oraz example-build-sanitized w Bibliotece).
+- Domkniecie podsystemu vendor/: make vendor-remove LIB=x (backup + odpiecie
+  z alire.toml, *.gpr i vendor-lock.toml), sumy integralnosci tree_sha256
+  wykrywajace lokalne zmiany oraz status zdrowia vendor/ w make doctor.
+- Higiena i bezpieczenstwo: wlaczenie weryfikacji TLS w amu-check-update.py
+  (usuniecie ssl.CERT_NONE), czystszy komentarz alire.toml w profilu spark,
+  wyrownanie kolumn podsumowania amu-vendor.py.
+- Nowa kontrola [5/5] w amu-check-parity.sh pilnujaca zgodnosci liczby
+  celow Make (107) z README*.md oraz docs/{pl,en}/COMMANDS.md.
+
+[EN] HIGHLIGHTS:
+- Fourth GPRbuild build mode: sanitized (ASan + UBSan, -O1 -g) with
+  make build-sanitized (and example-build-sanitized for libraries).
+- vendor/ v2: make vendor-remove LIB=x (backup + unwire alire.toml/*.gpr),
+  tree_sha256 tamper detection, and vendor/ health check in make doctor.
+- Security & hygiene: removed ssl.CERT_NONE in amu-check-update.py, cleaned
+  SPARK alire.toml header comment, aligned amu-vendor.py summary columns.
+- New [5/5] check in amu-check-parity.sh verifying Make target count (107)
+  matches README*.md and docs/{pl,en}/COMMANDS.md.

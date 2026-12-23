@@ -75,5 +75,5 @@ ada_toml = "*"        # TOML configuration parser
 #  ============================================================================
 
 [gpr-externals]
-BUILD_MODE = ["debug", "release", "validation"]
+BUILD_MODE = ["debug", "release", "validation", "sanitized"]
 SPARK_MODE = ["Off", "On"]

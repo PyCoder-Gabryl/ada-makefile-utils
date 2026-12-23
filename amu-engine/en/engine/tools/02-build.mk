@@ -46,6 +46,17 @@ build-release build-prod:
 		printf "\n$(C_YELLOW)Next step: make run-bin (run ./bin/$(EXE_NAME) directly)$(C_RESET)\n"; \
 	fi
 
+## build-sanitized: Builds project with memory sanitizers (ASan + UBSan, -O1 -g)
+build-sanitized:
+	$(call print_banner,make build-sanitized)
+	$(call check_gpr)
+	@if ! grep -q '"sanitized"' "$(WORK_DIR)/$(ACTIVE_GPR)" 2>/dev/null; then \
+		printf "$(C_YELLOW)NOTE: This .gpr file does not yet define "sanitized" in Build_Mode_Type.$(C_RESET)\n"; exit 1; \
+	fi
+	@printf "$(C_BLUE)==> Building $(PROJECT_NAME) with sanitizers (ASan + UBSan)...$(C_RESET)\n"
+	@(cd "$(WORK_DIR)" && alr build -- -j0 -XBUILD_MODE=sanitized)
+	@printf "$(C_GREEN)==> Sanitized build completed successfully.$(C_RESET)\n"
+
 ## rebuild: Clean project rebuild (clean -> build)
 rebuild:
 	$(call print_banner,make rebuild)
@@ -135,4 +146,4 @@ clean-all:
 		dist share config *_install_manifest.xml
 	@printf "$(C_GREEN)==> Deep project cleanup completed.$(C_RESET)\n"
 
-.PHONY: build build-release build-prod rebuild run run-bin clean clean-logs clean-reports clean-all
+.PHONY: build build-release build-prod build-sanitized rebuild run run-bin clean clean-logs clean-reports clean-all

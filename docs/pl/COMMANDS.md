@@ -1,6 +1,6 @@
-# Katalog poleceń Make — AMU Engine (`00..10.mk`, 105 celów)
+# Katalog poleceń Make — AMU Engine (`00..10.mk`, 107 celów)
 
-> Pełna referencja wszystkich **105 udokumentowanych celów** (`101` w projektach typu Program + `4` cele podprojektu `example/` w Bibliotece).
+> Pełna referencja wszystkich **107 udokumentowanych celów** (`101` w projektach typu Program + `4` cele podprojektu `example/` w Bibliotece).
 > W projekcie zainstalowanym ten plik trafia automatycznie do `amu/misc/COMMANDS.md`.
 
 ## [01-init] Inicjalizacja projektu i profili (8)
@@ -15,11 +15,12 @@
 | `make header-ada` | Dodaje 80-znakowy nagłówek do pliku Ada (`FILE=sciezka`) |
 | `make git-reset` | Usuwa `.git` i cofa `VERSION` do `0.1.0` (`CONFIRM=1`) |
 
-## [02-build] Budowanie, uruchamianie i czyszczenie (9)
+## [02-build] Budowanie, uruchamianie i czyszczenie (10)
 | Polecenie | Opis |
 | :--- | :--- |
 | `make build` | Kompilacja deweloperska (`-O0`, `-g`, `-gnata`, `-gnato`) |
 | `make build-release` | Kompilacja produkcyjna (`-O2`, `-gnatn`, `-gnatwe`) |
+| `make build-sanitized` | Kompilacja diagnostyczna z sanitizerami (ASan + UBSan, `-O1 -g`) |
 | `make rebuild` | Czysta rekompilacja (`clean` + `build`) |
 | `make run` | Uruchomienie przez `alr run` |
 | `make run-bin` | Bezpośrednie uruchomienie binarki z `bin/` |
@@ -128,7 +129,7 @@
 | `make workflow-library-test` (`wflt`) | 4 poziomy testów Biblioteki + `example/` |
 | `make example-<cel>` | Uruchamia dozwolony cel wewnątrz `example/` (np. `example-build`, `example-run`) |
 
-## [10-vendor] Biblioteki zewnętrzne `vendor/` (9)
+## [10-vendor] Biblioteki zewnętrzne `vendor/` (10)
 | Polecenie | Opis |
 | :--- | :--- |
 | `make vendor-list` (`vendor-status`) | Lista bibliotek z `vendor-lock.toml`, rozmiar, liczba kopii i spójność |
@@ -136,6 +137,7 @@
 | `make vendor-add` | Dodaje bibliotekę z katalogu AMU lub własnego URL (`LIB=x`, `URL=x`, `MODE=vendor\|alire`, `AUTO=1`) |
 | `make vendor-check` | Sprawdza w sieci dostępność nowszych tagów/commitów (fail-safe offline) |
 | `make vendor-update` | Staging + diff + potwierdzenie + kopia do `dump-txt/backup/vendor/` + aktualizacja |
+| `make vendor-remove` | Odpina i usuwa bibliotekę (backup + czyszczenie `alire.toml` / `*.gpr`) |
 | `make vendor-rollback` | Cofnięcie do ostatniej kopii zapasowej (uszkodzoną zachowuje jako `*-broken`) |
 | `make vendor-backup-list` | Lista kopii zapasowych z datami i rozmiarem na dysku |
 | `make vendor-backup-clean` | Usuwa stare kopie (`LIB=x`, `KEEP=1`, `ALL=1`, `CONFIRM=1`) |
