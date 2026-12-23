@@ -239,6 +239,10 @@ fi
 LOG_FILE="$TARGET_DIR/dump-txt/reports/install.log"
 mkdir -p "$(dirname "$LOG_FILE")"
 amu_log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" >> "$LOG_FILE"; }
+IS_IN_PLACE=0
+if [[ "$TARGET_DIR" == "$AMU_ROOT" ]] || [[ -f "$TARGET_DIR/.amu-repo" ]]; then
+    IS_IN_PLACE=1
+fi
 AMU_STAGE="engine"
 amu_log "START install v$VERSION_VAL lang=$SELECTED_LANG ide=$IDE_SUMMARY quiet=$AMU_QUIET target=$TARGET_DIR"
 QUIET_MAKE_PROJ=""
@@ -328,7 +332,7 @@ else
     [[ "$IS_IN_PLACE" -eq 0 ]] && printf "\033[1;35mConfirm installation plan for existing project? \033[1;32m[Y/n]: \033[0m"
 fi
 
-if [[ "$IS_IN_PLACE" -eq 0 ]]; then
+if [[ "$IS_IN_PLACE" -eq 0 && "$AMU_QUIET" != "1" ]]; then
     read -r confirm_plan || confirm_plan=""
     case "$confirm_plan" in
         n|N|nie|no)
