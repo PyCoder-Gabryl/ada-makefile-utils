@@ -241,6 +241,11 @@ assert not re.search(r'(?im)^\s*with\s+"ada_toml"\s*;', (ps / f"v3_spark_{lang}.
 assert (ps / f"src/core/v3_spark_{lang}_core.ads").is_file()
 assert (ps / "src/main.adb").is_file()
 
+# GUI none
+pg = mk_sandbox(f"v3_gui_{lang}", ["--profile", "gui", "--gui-engine", "none", "--offline-vendor"])
+assert "PROFILE=gui" in (pg / "amu/.amu-meta").read_text()
+assert (pg / f"src/ui/v3_gui_{lang}_ui.ads").is_file()
+
 # TUI none + full vendor/ lifecycle
 pt = mk_sandbox(f"v3_tui_{lang}", ["--profile", "tui", "--tui-engine", "none", "--offline-vendor"])
 assert "PROFILE=tui" in (pt / "amu/.amu-meta").read_text()

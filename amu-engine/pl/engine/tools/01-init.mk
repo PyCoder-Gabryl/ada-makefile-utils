@@ -34,6 +34,7 @@ setup-project:
 			$(if $(TYPE),--type "$(TYPE)",) \
 			$(if $(PROFILE),--profile "$(PROFILE)",) \
 			$(if $(TUI_ENGINE),--tui-engine "$(TUI_ENGINE)",) \
+			$(if $(GUI_ENGINE),--gui-engine "$(GUI_ENGINE)",) \
 			$(if $(TERMICAP),--termicap "$(TERMICAP)",) \
 			$(if $(VENDOR_URL),--vendor-url "$(VENDOR_URL)",) \
 			$(if $(VENDOR_MODE),--vendor-mode "$(VENDOR_MODE)",) \

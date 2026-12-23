@@ -123,7 +123,7 @@ def _macos_target() -> str:
 def _choose_profile(args: argparse.Namespace) -> str:
     if args.profile:
         raw = args.profile.strip().lower()
-        if raw in ("cli", "tui", "spark", "library"):
+        if raw in ("cli", "tui", "gui", "spark", "library"):
             return raw
     if args.type:
         t = args.type.strip().lower()
@@ -135,27 +135,56 @@ def _choose_profile(args: argparse.Namespace) -> str:
     print("\nSelect Ada project profile:")
     print("  [1] CLI Program (lightweight, zero extra libs by default)")
     print("  [2] TUI Program (full-screen / games, terminal engine picker)")
-    print("  [3] Pure SPARK Domain (src/main.adb + src/core/, zero I/O, AoRTE)")
-    print("  [4] Ada Library (with demo subproject example/)")
+    print("  [3] GUI Program (desktop / web: Ada_GUI, Gnoga, SDLAda, ASFML, AICWL, GWindows)")
+    print("  [4] Pure SPARK Domain (src/main.adb + src/core/, zero I/O, AoRTE)")
+    print("  [5] Ada Library (with demo subproject example/)")
     ch = _safe_input("Profile [1]: ", "1").lower()
     if ch in ("2", "tui"):
         return "tui"
-    if ch in ("3", "spark"):
+    if ch in ("3", "gui"):
+        return "gui"
+    if ch in ("4", "spark"):
         return "spark"
-    if ch in ("4", "lib", "library"):
+    if ch in ("5", "lib", "library"):
         return "library"
     return "cli"
 
 
 def _choose_libs(profile: str, args: argparse.Namespace) -> tuple[str, list[str], str]:
     custom_url = args.vendor_url.strip()
-    if profile not in ("cli", "tui"):
+    if profile not in ("cli", "tui", "gui"):
         return "none", [], ""
     if custom_url:
         return "custom", [], custom_url
 
     eng = args.tui_engine.strip().lower()
     use_tcap_raw = args.termicap.strip().lower()
+
+    if profile == "gui":
+        geng = args.gui_engine.strip().lower()
+        if not geng and sys.stdin.isatty() and not args.yes:
+            print("\nSelect GUI engine (defaults to Alire index):")
+            print("  [1] Ada_GUI   [macOS | Linux | Windows] (alire)")
+            print("  [2] Gnoga     [macOS | Linux | Windows] (alire)")
+            print("  [3] SDLAda    [macOS | Linux | Windows] (alire, pkg:sdl2)")
+            print("  [4] ASFML     [macOS | Linux | Windows] (alire, pkg:sfml-graphics)")
+            print("  [5] AICWL     [macOS | Linux | Windows] (alire, pkg:gtk+-3.0)")
+            print("  [6] GWindows  [Windows]                 (alire)")
+            print("  [0] No external libraries")
+            print("  [u] Custom GitHub URL")
+            ch = _safe_input("Choice [1]: ", "1").lower()
+            if ch in ("0", "none"):
+                return "none", [], ""
+            if ch == "u":
+                u = _safe_input("GitHub URL: ", "")
+                return ("custom", [], u) if u else ("none", [], "")
+            gmap = {"1": "ada_gui", "2": "gnoga", "3": "sdlada", "4": "asfml", "5": "aicwl", "6": "gwindows"}
+            geng = gmap.get(ch, "ada_gui")
+        if geng in ("", "0", "none"):
+            return "none", [], ""
+        if geng in ("ada_gui", "gnoga", "sdlada", "asfml", "aicwl", "gwindows"):
+            return geng, [geng], ""
+        return "none", [], ""
 
     if profile == "cli":
         if not eng and sys.stdin.isatty() and not args.yes:
@@ -269,6 +298,7 @@ def main() -> int:
     parser.add_argument("--type", default="")
     parser.add_argument("--profile", default="")
     parser.add_argument("--tui-engine", default="")
+    parser.add_argument("--gui-engine", default="")
     parser.add_argument("--termicap", default="")
     parser.add_argument("--vendor-url", default="")
     parser.add_argument("--vendor-mode", default="")
@@ -364,7 +394,7 @@ def main() -> int:
     print("[2/6] Creating directory layout...")
     if profile == "spark":
         subdirs = ["core"]
-    elif profile == "tui":
+    elif profile in ("tui", "gui"):
         subdirs = [d for d in args.src_subdirs.split() if d != "dbase"]
         if "ui" not in subdirs:
             subdirs.append("ui")
@@ -432,6 +462,11 @@ def main() -> int:
         _render_file(prof_root / "spark" / "main.adb.tpl", proj / "src" / main_file, mapping)
         _render_file(prof_root / "spark" / "core.ads.tpl", proj / "src" / "core" / f"{slug}_core.ads", mapping)
         _render_file(prof_root / "spark" / "core.adb.tpl", proj / "src" / "core" / f"{slug}_core.adb", mapping)
+    elif profile == "gui" and (prof_root / "gui" / variant).is_dir():
+        pdir = prof_root / "gui" / variant
+        _render_file(pdir / "main.adb.tpl", proj / "src" / main_file, mapping)
+        _render_file(pdir / "ui.ads.tpl", proj / "src" / "ui" / f"{slug}_ui.ads", mapping)
+        _render_file(pdir / "ui.adb.tpl", proj / "src" / "ui" / f"{slug}_ui.adb", mapping)
     elif profile == "tui" and (prof_root / "tui" / variant).is_dir():
         pdir = prof_root / "tui" / variant
         _render_file(pdir / "main.adb.tpl", proj / "src" / main_file, mapping)

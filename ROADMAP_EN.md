@@ -3,14 +3,14 @@
 # Development Roadmap — Ada Makefile Utils Framework (AMU Builder)
 
 <p align="center">
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.4.0-brightgreen.svg?style=for-the-badge" alt="Version 3.4.0"></a>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.5.0-brightgreen.svg?style=for-the-badge" alt="Version 3.5.0"></a>
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a><br>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
 
-> This document lists **planned work and upcoming exploration tracks** after `v3.4.0`.
-> Completed milestones (`v1.0.0` – `v3.4.0`, including CLI/TUI/SPARK wizard and `vendor/` subsystem) are archived in [`CHANGELOG/`](CHANGELOG/).
+> This document lists **planned work and upcoming exploration tracks** after `v3.5.0`.
+> Completed milestones (`v1.0.0` – `v3.5.0`, including CLI/TUI/SPARK wizard and `vendor/` subsystem) are archived in [`CHANGELOG/`](CHANGELOG/).
 
 ---
 
@@ -57,7 +57,7 @@
 
 | Attribute | Details |
 | :--- | :--- |
-| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.4.0` |
+| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.5.0` |
 | **Author** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |
