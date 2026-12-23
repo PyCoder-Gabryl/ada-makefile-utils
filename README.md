@@ -21,7 +21,7 @@ CREATED:          2026-12-14
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a><br>
   <a href="https://alire.ada.dev/"><img src="https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge" alt="Alire"></a>
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.0.3-brightgreen.svg?style=for-the-badge" alt="Version 2.4.0"></a><br>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.0.4-brightgreen.svg?style=for-the-badge" alt="Version 2.4.0"></a><br>
   <a href="#-wymagania-i-platformy"><img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux_(Win_WIP)-lightgrey.svg?style=for-the-badge" alt="Platform"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
@@ -110,6 +110,9 @@ Cienki plik `Makefile` automatycznie wykrywa kontekst uruchomienia:
 
 | Polecenie | Gdzie uruchamiać | Co robi i jaki jest efekt |
 | :--- | :--- | :--- |
+| `make amu-new` | Tworzy/klonuje nowy projekt z AMU (alias: `amu-clone`) |
+| `make amu-global-install` | Instaluje globalne CLI `amu` i cache `~/.amu/` |
+| `make amu-global-uninstall` | Usuwa globalne CLI `amu` i cache `~/.amu/` |
 | `make amu-clone` | Repo AMU (lub z zewnątrz) | W repo sprawdza wersję na GitHubie (timeout 2s) i proponuje update przed kopią; z zewnątrz pobiera z GH do `/tmp`, kopiuje do nowego katalogu, sprząta `/tmp` i odpala instalator. |
 | `make amu-install` | Katalog docelowy | Instaluje moduły w `amu/`, zapisuje `amu/config-amu/amu-config.toml`, sumy SHA-256 i cache `~/.amu/`, a w kroku `[5/5]` opcjonalnie inicjuje nowy projekt Ada. |
 | `make amu-status` | Zainstalowany projekt | Audytuje sumy SHA-256, pokazuje ustawienia `amu-config.toml`, porównuje wersję z GitHubem, wyświetla `CHANGELOG` i pyta czy aktualizować. |
@@ -345,7 +348,6 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 
 - **`make workflow` (alias: `make wf`)** — 4 główne etapy życia projektu:
   1. *Start i synchronizacja* (`git-getsync` -> `git-branch` -> `doctor`)
-  2. *Codzienne wytwarzanie* (`new-module` -> `build` -> `run` -> `git-push-inprogress`)
   3. *Weryfikacja jakości* (`test-aunit` -> `prove-l1` -> `verify` -> `coverage`)
   4. *Diagnostyka i wydanie* (`dump-full` -> `metrics` -> `bump` -> `release`)
 - **`make workflow-test` (alias: `make wft`)** — 4 poziomy procedury testowej:
@@ -365,8 +367,6 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 | `make setup-project` | Tworzy strukturę projektu, manifest `alire.toml`, `.gpr` i szablony |
 | `make git-init` | Inicjalizuje Git (gałąź `main`) i instaluje hooki `commit-msg` oraz `pre-push` |
 | `make gh-repo` | Tworzy repozytorium zdalne na GitHubie przez GitHub CLI (`gh`) po SSH |
-| `make new-module` | Generuje parę plików `.ads`/`.adb` ze SPARK (`NAME=nazwa [DIR=core]`) |
-| `make new-test` | Generuje szkielet testu AUnit w `tests/test_nazwa.ad[sb]` (`NAME=nazwa`) |
 | `make ide-setup` | Konfiguruje profile IDE (JetBrains, VS Code/klony, Zed, GNAT Studio), wtyczki i `post-install.txt` |
 | `make update-headers` | Aktualizuje autora/e-mail/GitHub/licencję projektu (pomija `amu/` i IDE) |
 | `make header-ada` | Dodaje standardowy 80-znakowy nagłówek do pliku (`FILE=sciezka`) |
@@ -472,6 +472,9 @@ AMU uczy dobrych nawyków programistycznych poprzez interaktywne przewodniki:
 | `make amu-reinstall` | Reinstalacja narzędzi lub zmiana języka frameworka (`pl` ⟷ `en`) |
 | `make amu-self-test` | Autotest zdrowia silnika AMU Engine i wykrywanie modyfikacji lokalnych |
 | `make amu-workhelp` | Przewodnik po 3 trybach pracy AMU (`copy/clone`, `install`, `update`) |
+| `make amu-new` | Tworzy/klonuje nowy projekt z AMU (alias: `amu-clone`) |
+| `make amu-global-install` | Instaluje globalne CLI `amu` i cache `~/.amu/` |
+| `make amu-global-uninstall` | Usuwa globalne CLI `amu` i cache `~/.amu/` |
 | `make amu-clone` | Klonowanie AMU do nowego projektu z poziomu Engine (`DEST=ścieżka`) |
 | `make amu-config-update` | Zmiana interwału sprawdzania aktualizacji (7/14/30 dni lub off) |
 
@@ -518,7 +521,7 @@ make dump-full COMPACT=1
 
 | Atrybut | Szczegóły |
 | :--- | :--- |
-| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.0.3` |
+| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.0.4` |
 | **Autor** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

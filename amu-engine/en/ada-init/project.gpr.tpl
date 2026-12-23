@@ -65,50 +65,50 @@ project @PROJECT@ is
 
       --  EDUCATION: Strict compiler switches (Ada 2022, UTF-8, validity checks).
       Base_Switches :=
-        ("-gnat2022",
+        ("-gnat2022",              --  Enable Ada 2022 standard
          "-gnatec=" & Config_Dir & "@PROJECT_LOWER@.adc",
-         "-gnatW8",
-         "-gnatf",
-         "-gnatU",
-         "-gnatwa",
-         "-gnatVa",
-         "-fstack-check",
-         "-fstack-usage",
-         "-ffunction-sections",
-         "-fdata-sections",
-         "-fno-strict-aliasing");
+         "-gnatW8",                --  UTF-8 source encoding
+         "-gnatf",                 --  Full error reporting
+         "-gnatU",                 --  Tag error messages with unit names
+         "-gnatwa",                --  Enable almost all warnings
+         "-gnatVa",                --  Full validity checks
+         "-fstack-check",          --  Runtime stack overflow checking
+         "-fstack-usage",          --  Static stack usage output
+         "-ffunction-sections",    --  Separate function sections (dead_strip)
+         "-fdata-sections",        --  Separate data sections
+         "-fno-strict-aliasing");  --  Disable strict aliasing assumptions
 
       --  EDUCATION: 3-space style discipline, no tabs, 120-column line limit.
       Style_Switches :=
-        ("-gnaty3",
-         "-gnatya",
-         "-gnatyb",
-         "-gnatyc",
-         "-gnatyh",
-         "-gnatyi",
-         "-gnatyk",
-         "-gnatyl",
-         "-gnatym",
-         "-gnatyn",
-         "-gnatyp",
-         "-gnatyr",
-         "-gnatys",
-         "-gnatyt",
-         "-gnatyM120");
+        ("-gnaty3",                --  Enforce 3-space indentation
+         "-gnatya",                --  Check attribute casing
+         "-gnatyb",                --  Forbid trailing whitespace
+         "-gnatyc",                --  Require space after -- comments
+         "-gnatyh",                --  Forbid horizontal tabs
+         "-gnatyi",                --  Enforce if-then layout
+         "-gnatyk",                --  Enforce lowercase keywords
+         "-gnatyl",                --  Check declarative layout
+         "-gnatym",                --  Check subprogram length
+         "-gnatyn",                --  Check Standard identifier casing
+         "-gnatyp",                --  Check pragma casing
+         "-gnatyr",                --  Enforce identifier casing consistency
+         "-gnatys",                --  Require separate .ads specs
+         "-gnatyt",                --  Check token spacing
+         "-gnatyM120");            --  Max line length: 120 columns
 
       Mode_Switches := ();
       case Build_Mode is
          when "debug" | "validation" =>
             Mode_Switches :=
-              ("-g",
-               "-gnata",
-               "-gnato",
-               "-O0");
+              ("-g",               --  Debug symbols (LLDB/GDB)
+               "-gnata",           --  Enable assertions and contracts
+               "-gnato",           --  Numeric overflow checks
+               "-O0");             --  No optimization (debug friendly)
          when "release" =>
             Mode_Switches :=
-              ("-O2",
-               "-gnatwe",
-               "-gnatn");
+              ("-O2",              --  Balanced production optimization
+               "-gnatwe",          --  Treat warnings as fatal errors
+               "-gnatn");          --  Enable subprogram inlining
       end case;
 
       for Default_Switches ("Ada") use
@@ -141,7 +141,7 @@ project @PROJECT@ is
    --  =========================================================================
 
    package Binder is
-      for Switches ("Ada") use ("-Es");
+      for Switches ("Ada") use ("-Es");  --  Symbolic exception tracebacks
    end Binder;
 
    --  =========================================================================
@@ -154,16 +154,16 @@ project @PROJECT@ is
          when "macos" =>
             for Map_File_Option use "-Wl,-map,@PROJECT_LOWER@.map";
             for Switches ("Ada") use (
-               "-g",
-               "-Wl,-dead_strip",
+               "-g",               --  Debug symbols (LLDB/GDB)
+               "-Wl,-dead_strip",        --  Strip unused code (macOS)
                "-lm",
                "-lpthread"
             );
          when "linux" | "windows" =>
             for Map_File_Option use "-Wl,-Map=@PROJECT_LOWER@.map";
             for Switches ("Ada") use (
-               "-Wl,--gc-sections",
-               "-Wl,--as-needed",
+               "-Wl,--gc-sections",      --  Garbage-collect unused sections (GNU)
+               "-Wl,--as-needed",        --  Link shared libs only when needed
                "-lm"
             );
          when others =>
@@ -180,17 +180,17 @@ project @PROJECT@ is
 
    package Pretty_Printer is
       for Switches ("Ada") use (
-         "-i3",
-         "-W8",
-         "-M120",
-         "-cl3",
-         "-nD",
-         "-c3",
+         "-i3",   --  3-space indentation
+         "-W8",   --  UTF-8 encoding
+         "-M120", --  120-column line limit
+         "-cl3",  --  3-space comment indentation
+         "-nD",   --  Preserve doc comment layout
+         "-c3",   --  Align declaration colons
          "-A1", "-A2", "-A3", "-A4",
-         "-kL",
-         "-aM",
-         "-pM",
-         "-rnb"
+         "-kL",   --  Lowercase keywords
+         "-aM",   --  MixedCase attributes (e.g. X'Length)
+         "-pM",   --  MixedCase pragmas (e.g. SPARK_Mode)
+         "-rnb"   --  Remove redundant blank lines
       );
    end Pretty_Printer;
 
@@ -200,10 +200,10 @@ project @PROJECT@ is
 
    package Prove is
       Prove_Switches := (
-         "--report=all",
+         "--report=all",          --  Report every proved check
          "-j0",
-         "--prover=z3,cvc5",
-         "--counterexamples=on",
+         "--prover=z3,cvc5",      --  Z3 and CVC5 SMT provers
+         "--counterexamples=on",  --  Show counterexamples on failure
          "--checks-as-errors=on"
       );
 

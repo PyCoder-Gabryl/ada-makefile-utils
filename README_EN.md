@@ -21,7 +21,7 @@ CREATED:          2026-12-14
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a><br>
   <a href="https://alire.ada.dev/"><img src="https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge" alt="Alire"></a>
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.0.3-brightgreen.svg?style=for-the-badge" alt="Version 2.4.0"></a><br>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.0.4-brightgreen.svg?style=for-the-badge" alt="Version 2.4.0"></a><br>
   <a href="#-requirements--platforms"><img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux_(Win_WIP)-lightgrey.svg?style=for-the-badge" alt="Platform"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
@@ -111,6 +111,9 @@ The thin `Makefile` automatically detects the execution context:
 
 | Command | Where to Run | Behavior & Effect |
 | :--- | :--- | :--- |
+| `make amu-new` | Creates/clones new project with AMU (alias: `amu-clone`) |
+| `make amu-global-install` | Installs global `amu` CLI and `~/.amu/` cache |
+| `make amu-global-uninstall` | Removes global `amu` CLI and `~/.amu/` cache |
 | `make amu-clone` | AMU repo (or outside) | Inside repo: checks GitHub for newer version (2s timeout) and offers to pull first. Outside repo: clones from GitHub to `/tmp`, copies to target, cleans `/tmp`, launches installer. |
 | `make amu-install` | Target directory | Installs modules into `amu/`, creates `amu/config-amu/amu-config.toml`, SHA-256 checksums, and `~/.amu/` cache; step `[5/5]` optionally scaffolds the Ada project. |
 | `make amu-status` | Installed project | Audits SHA-256 checksums, displays `amu-config.toml` settings, checks GitHub version, shows `CHANGELOG`, and asks whether to update. |
@@ -345,7 +348,6 @@ AMU teaches good engineering habits through built-in workflow guides:
 
 - **`make workflow` (alias: `make wf`)** — 4 main project lifecycle stages:
   1. *Start & Sync* (`git-getsync` -> `git-branch` -> `doctor`)
-  2. *Daily Development* (`new-module` -> `build` -> `run` -> `git-push-inprogress`)
   3. *Quality Verification* (`test-aunit` -> `prove-l1` -> `verify` -> `coverage`)
   4. *Diagnostics & Release* (`dump-full` -> `metrics` -> `bump` -> `release`)
 - **`make workflow-test` (alias: `make wft`)** — 4-level testing procedure:
@@ -365,8 +367,6 @@ AMU teaches good engineering habits through built-in workflow guides:
 | `make setup-project` | Scaffolds project structure, `alire.toml`, `.gpr`, and templates |
 | `make git-init` | Initializes Git (`main` branch) and installs `commit-msg` and `pre-push` hooks |
 | `make gh-repo` | Creates remote GitHub repository via `gh` CLI (SSH) and pushes code |
-| `make new-module` | Generates `.ads`/`.adb` pair with SPARK (`NAME=name [DIR=core]`) |
-| `make new-test` | Generates AUnit test skeleton in `tests/test_name.ad[sb]` (`NAME=name`) |
 | `make ide-setup` | Configures IDE profiles (JetBrains, VS Code/forks, Zed, GNAT Studio), plugins, and `post-install.txt` |
 | `make update-headers` | Updates project author/email/GitHub/license (skips `amu/` and IDE) |
 | `make header-ada` | Prepends standard 80-col project header to file (`FILE=path`) |
@@ -391,7 +391,7 @@ AMU teaches good engineering habits through built-in workflow guides:
 | `make verify` | **Main quality gate:** `syntax` -> `rebuild` -> `build-release` -> `test-aunit` -> `prove-l2` |
 | `make test-all` | Fast automated verification: `test-aunit` -> `prove-l1` |
 | `make test-aunit` | Compiles and runs AUnit unit test harness (`tests/`) |
-| `make test` | Runs tests configured in `alire.toml` |
+| `make test` | Runs AUnit unit tests (shortcut for `make test-aunit`) |
 | `make prove-l1` | **SPARK Level 1:** Data Flow analysis (uninitialized reads, `Global`) |
 | `make prove-l2` | **SPARK Level 2:** Mathematical proof of Absence of Run-Time Errors (*AoRTE*) |
 | `make prove-l3` | **SPARK Level 3:** Full verification of functional `Pre`/`Post` contracts |
@@ -472,6 +472,9 @@ AMU teaches good engineering habits through built-in workflow guides:
 | `make amu-reinstall` | Reinstalls tooling or switches language (`pl` ⟷ `en`) |
 | `make amu-self-test` | Health self-test of AMU Engine and local customization audit |
 | `make amu-workhelp` | Guide to the 3 AMU modes (`copy/clone`, `install`, `update`) |
+| `make amu-new` | Creates/clones new project with AMU (alias: `amu-clone`) |
+| `make amu-global-install` | Installs global `amu` CLI and `~/.amu/` cache |
+| `make amu-global-uninstall` | Removes global `amu` CLI and `~/.amu/` cache |
 | `make amu-clone` | Clones AMU to a new project from within Engine (`DEST=path`) |
 | `make amu-config-update` | Configures update check interval (7/14/30 days or off) |
 
@@ -518,7 +521,7 @@ make dump-full COMPACT=1
 
 | Attribute | Details |
 | :--- | :--- |
-| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.0.3` |
+| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.0.4` |
 | **Author** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

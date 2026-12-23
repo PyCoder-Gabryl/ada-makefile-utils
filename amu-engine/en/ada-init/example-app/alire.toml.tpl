@@ -48,6 +48,7 @@ MACOSX_DEPLOYMENT_TARGET.set = "@MACOS_TARGET@"
 CFLAGS.set = "-isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
 CXXFLAGS.set = "-isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
 LDFLAGS.set = "-isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
+#  Forces Apple CommandLineTools SDK across tools (prevents "-lSystem" linker error).
 SDKROOT.set = "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
 
 [environment.'case(os)'.windows]
@@ -64,10 +65,10 @@ ALIRE_HOST_OS.set = "linux"
 #  ============================================================================
 
 [[depends-on]]
-gnatprove = "*"
-gnatcov = "*"
-aunit = "*"
-ada_toml = "*"
+gnatprove = "*"       # SPARK formal verification tool
+gnatcov = "*"         # Code coverage analysis tool
+aunit = "*"           # Unit testing framework (xUnit style)
+ada_toml = "*"        # TOML configuration parser
 
 #  ============================================================================
 #  GPRBUILD EXTERNALS
@@ -76,10 +77,6 @@ ada_toml = "*"
 [gpr-externals]
 BUILD_MODE = ["debug", "release", "validation"]
 SPARK_MODE = ["Off", "On"]
-
-#  ============================================================================
-#  PIN -> PARENT LIBRARY
-#  ============================================================================
 
 [[depends-on]]
 @PROJECT_LOWER@ = "*"

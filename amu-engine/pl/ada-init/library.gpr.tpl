@@ -59,43 +59,43 @@ library project @PROJECT@ is
 
       --  EDUKACJA: Flagi rygoru kompilatora (Ada 2022, UTF-8, pełna walidacja).
       Base_Switches :=
-        ("-gnat2022",
+        ("-gnat2022",              --  Standard języka Ada 2022
          "-gnatec=" & Config_Dir & "@PROJECT_LOWER@.adc",
-         "-gnatW8",
-         "-gnatf",
-         "-gnatU",
-         "-gnatwa",
-         "-gnatVa",
-         "-fstack-check",
-         "-fstack-usage",
-         "-ffunction-sections",
-         "-fdata-sections",
-         "-fno-strict-aliasing");
+         "-gnatW8",                --  Kodowanie źródeł UTF-8
+         "-gnatf",                 --  Pełne komunikaty o błędach
+         "-gnatU",                 --  Unikalne tagi jednostek przy błędach
+         "-gnatwa",                --  Włączenie większości ostrzeżeń
+         "-gnatVa",                --  Pełna walidacja wartości skalarnych
+         "-fstack-check",          --  Sprawdzanie przepełnienia stosu
+         "-fstack-usage",          --  Statyczna analiza użycia stosu
+         "-ffunction-sections",    --  Osobne sekcje funkcji (dead_strip)
+         "-fdata-sections",        --  Osobne sekcje danych (optymalizacja)
+         "-fno-strict-aliasing");  --  Wyłączenie restrykcyjnego aliasingu
 
       --  EDUKACJA: Styl 3-spacjowy, brak tabulacji, limit 120 znaków.
       Style_Switches :=
-        ("-gnaty3",
-         "-gnatya",
-         "-gnatyb",
-         "-gnatyc",
-         "-gnatyh",
-         "-gnatyi",
-         "-gnatyk",
-         "-gnatyl",
-         "-gnatym",
-         "-gnatyn",
-         "-gnatyp",
-         "-gnatyr",
-         "-gnatys",
-         "-gnatyt",
-         "-gnatyM120");
+        ("-gnaty3",                --  Wcięcie dokładnie 3 spacje
+         "-gnatya",                --  Sprawdzanie wielkości liter atrybutów
+         "-gnatyb",                --  Zakaz spacji na końcach linii
+         "-gnatyc",                --  Wymóg spacji po komentarzu --
+         "-gnatyh",                --  Zakaz znaków tabulacji
+         "-gnatyi",                --  Układ instrukcji warunkowych if
+         "-gnatyk",                --  Słowa kluczowe małymi literami
+         "-gnatyl",                --  Układ sekcji deklaratywnych
+         "-gnatym",                --  Kontrola długości podprogramów
+         "-gnatyn",                --  Wielkość liter jednostek Standard
+         "-gnatyp",                --  Spójność wielkości liter pragm
+         "-gnatyr",                --  Spójność nazw identyfikatorów
+         "-gnatys",                --  Wymóg osobnych plików .ads
+         "-gnatyt",                --  Odstępy między tokenami
+         "-gnatyM120");            --  Limit długości linii: 120 znaków
 
       Mode_Switches := ();
       case Build_Mode is
          when "debug" | "validation" =>
-            Mode_Switches := ("-g", "-gnata", "-gnato", "-O0");
+            Mode_Switches := ("-g",               --  Symbole debugowania (LLDB/GDB) "-gnata",           --  Włączenie asercji i kontraktów "-gnato",           --  Sprawdzanie przepełnień (Overflow) "-O0");             --  Brak optymalizacji (ułatwia debug)
          when "release" =>
-            Mode_Switches := ("-O2", "-gnatwe", "-gnatn");
+            Mode_Switches := ("-O2",              --  Optymalizacja produkcyjna kodu "-gnatwe",          --  Ostrzeżenia jako błędy krytyczne "-gnatn");          --  Inlining podprogramów
       end case;
 
       for Default_Switches ("Ada") use
@@ -113,15 +113,15 @@ library project @PROJECT@ is
    --  EDUKACJA: Reguły formatera gnatpp (3 spacje, MixedCase, UTF-8).
    package Pretty_Printer is
       for Switches ("Ada") use
-        ("-i3", "-W8", "-M120", "-cl3", "-nD", "-c3",
-         "-A1", "-A2", "-A3", "-A4", "-kL", "-aM", "-pM", "-rnb");
+        ("-i3",   --  Wcięcia 3 spacje "-W8",   --  Kodowanie UTF-8 "-M120", --  Maksymalnie 120 znaków w linii "-cl3",  --  Wcięcia komentarzy 3 spacje "-nD",   --  Zachowaj układ komentarzy dokumentacyjnych "-c3",   --  Wyrównanie dwukropków w deklaracjach
+         "-A1", "-A2", "-A3", "-A4", "-kL",   --  Słowa kluczowe małymi literami "-aM",   --  Atrybuty MixedCase (np. X'Length) "-pM",   --  Pragmy MixedCase (np. SPARK_Mode) "-rnb"   --  Usuwanie zbędnych pustych linii);
    end Pretty_Printer;
 
    --  EDUKACJA: Konfiguracja dowodzenia SPARK (Z3/CVC5).
    package Prove is
       Prove_Switches :=
-        ("--report=all", "-j0", "--prover=z3,cvc5",
-         "--counterexamples=on", "--checks-as-errors=on");
+        ("--report=all",          --  Raportuj każdy dowiedziony warunek "-j0", "--prover=z3,cvc5",      --  Silniki SMT Z3 oraz CVC5
+         "--counterexamples=on",  --  Kontrprzykłady przy porażce dowodu "--checks-as-errors=on"); --  Naruszenia SPARK jako błędy
 
       case Build_Mode is
          when "debug" | "validation" =>

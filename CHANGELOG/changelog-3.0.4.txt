@@ -1,0 +1,23 @@
+================================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.0.4
+  Data wydania: 2026-12-23
+================================================================================
+
+[fix] Krytyczne naprawy po testach /tmp/test-v303:
+  • Naprawiono błąd 'printf: ->: invalid option' w 07-help.mk (odblokował pełny
+    make help wraz z sekcją [7], amu-update, workflow i help-*) oraz w prove-l3.
+  • Dodano strażnika niebezpiecznych wywołań 'printf "-...' w amu-check-parity.sh.
+  • Naprawiono niedomknięty nawias w make coverage (03-test.mk).
+  • Naprawiono łamanie wersji gprbuild w make doctor oraz odpięto doctor z make check.
+  • Naprawiono obsługę anulowania [q] w make ide-setup (czysty kod wyjścia 0).
+
+[add] i [refactor] Globalne CLI, przerwania, terminologia i komentarze:
+  • Dodano make amu-new, make amu-global-install i make amu-global-uninstall
+    w AMU Engine (08-amu.mk), Builderze (amu-dev.mk) i amu.sh.
+  • Automatyczne odświeżanie globalnego 'amu' i ~/.amu/ podczas make amu-update.
+  • Dodano trap przerwań w amu-install.sh (zapis install.log i pozostałych kroków
+    do post-install.txt niezależnie od etapu przerwania) oraz usunięto blok
+    'Zakres kroków' dla nowego projektu.
+  • Przekierowano make test -> test-aunit; dodano make workflow-library (wfl) oraz
+    workflow-library-test (wflt); usunięto zbędne new-module i new-test.
+  • Przywrócono pełne komentarze przy każdej fladze w *.gpr.tpl i alire.toml.tpl.
