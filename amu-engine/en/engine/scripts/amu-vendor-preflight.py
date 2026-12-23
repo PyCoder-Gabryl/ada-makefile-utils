@@ -85,6 +85,7 @@ def detect_environment() -> dict:
         "curl": shutil.which("curl") or "",
         "m4": shutil.which("m4") or "",
         "cc": shutil.which("cc") or shutil.which("gcc") or shutil.which("clang") or "",
+        "pkg-config": shutil.which("pkg-config") or "",
         "alr": shutil.which("alr") or "",
         "alr_ver": None,
         "gnat": shutil.which("gnat") or "",
@@ -121,6 +122,10 @@ def _install_hint(tool: str, os_name: str) -> str:
         "alr": {"macos": "brew install alire", "linux": "https://alire.ada.dev/"},
         "gnat": {"macos": "alr toolchain --select", "linux": "alr toolchain --select"},
         "gprbuild": {"macos": "alr toolchain --select", "linux": "alr toolchain --select"},
+        "pkg-config": {"macos": "brew install pkg-config", "linux": "apt/dnf install pkg-config"},
+        "pkg:sdl2": {"macos": "brew install sdl2", "linux": "apt install libsdl2-dev"},
+        "pkg:sfml-graphics": {"macos": "brew install sfml csfml", "linux": "apt install libcsfml-dev"},
+        "pkg:gtk+-3.0": {"macos": "brew install gtk+3", "linux": "apt install libgtk-3-dev"},
     }
     by_os = hints.get(tool, {})
     return by_os.get(os_name, by_os.get("linux", "https://alire.ada.dev/"))
@@ -145,6 +150,16 @@ def check_requirements(
         parts = req.split(">=")
         tool = parts[0].strip().lower()
         min_ver = parts[1].strip() if len(parts) > 1 else ""
+        if tool.startswith("pkg:"):
+            pkg_name = tool.split(":", 1)[1]
+            pc = env.get("pkg-config", "")
+            if not pc:
+                warnings.append(f"Missing pkg-config to verify '{pkg_name}' ({_install_hint('pkg-config', os_name)})")
+                continue
+            r = subprocess.run([pc, "--exists", pkg_name], capture_output=True, check=False)
+            if r.returncode != 0:
+                warnings.append(f"Missing system library '{pkg_name}' ({_install_hint(tool, os_name)})")
+            continue
         present = bool(env.get(tool, ""))
         if not present:
             hint = _install_hint(tool, os_name)
