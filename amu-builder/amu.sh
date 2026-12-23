@@ -139,6 +139,17 @@ case "$CMD" in
         fi
         printf "\033[32m==> Sukces: Globalne 'amu' zaktualizowane do v%s.\033[0m\n" "$(cat "$CACHE_DIR/VERSION")"
         ;;
+    uninstall)
+        printf "\033[33mUWAGA: Usunie globalne CLI (%s) oraz cache (%s).\033[0m\n" "$SELF_PATH" "$CACHE_DIR"
+        printf "\033[1;35mAby potwierdzić usunięcie, wpisz KASUJ lub DELETE: \033[0m"
+        read -r _c || _c=""
+        if [[ "$_c" == "KASUJ" || "$_c" == "DELETE" ]]; then
+            rm -f "$SELF_PATH" && rm -rf "$CACHE_DIR"
+            printf "\033[32m==> Usunięto globalne CLI 'amu' oraz ~/.amu/.\033[0m\n"
+        else
+            printf "Anulowano.\n"
+        fi
+        ;;
     workhelp|how)
         if [[ -f "$PWD/amu/scripts/amu-workhelp.sh" ]]; then
             exec bash "$PWD/amu/scripts/amu-workhelp.sh"
@@ -160,6 +171,7 @@ case "$CMD" in
         printf "  \033[32mamu config\033[0m             Konfiguruje interwał aktualizacji (lub profil ~/.amu)\n"
         printf "  \033[32mamu workhelp\033[0m           Wyjaśnia 3 tryby pracy (copy, install, update)\n"
         printf "  \033[32mamu self-update\033[0m        Aktualizuje globalne CLI 'amu' i cache ~/.amu\n"
+        printf "  \033[32mamu uninstall\033[0m          Usuwa globalne CLI 'amu' i cache ~/.amu\n"
         ;;
     *)
         printf "\033[31mNieznane polecenie: '%s'. Użyj: amu help\033[0m\n" "$CMD" >&2

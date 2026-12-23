@@ -48,11 +48,21 @@ amu-update:
 amu-reinstall:
 	@bash amu-builder/amu-reinstall.sh "$(TARGET)"
 
-amu-clone:
+amu-clone amu-new:
 	@bash amu-builder/amu-clone.sh "$(DEST)"
 
 amu-global-install:
 	@BIN_DIR="$${BIN_DIR:-$$HOME/.local/bin}"; 	CACHE="$$HOME/.amu"; 	mkdir -p "$$BIN_DIR" "$$CACHE"; 	if [ -d "$$CACHE/pl" ] && [ ! -d "$$CACHE/amu-engine" ]; then 		BKP="$$CACHE/backup-v2"; mkdir -p "$$BKP"; 		for old in pl en scripts Makefile VERSION; do 			[ -e "$$CACHE/$$old" ] && mv "$$CACHE/$$old" "$$BKP/"; 		done; 		printf "\033[33m==> Przeniesiono stary cache v2.x do %s\033[0m\n" "$$BKP"; 	fi; 	mkdir -p "$$CACHE/amu-builder" "$$CACHE/amu-engine"; 	cp -Rf amu-engine/* "$$CACHE/amu-engine/"; 	cp -Rf amu-builder/* "$$CACHE/amu-builder/"; 	cp -f Makefile VERSION "$$CACHE/"; 	chmod +x "$$CACHE/amu-builder/"*.sh "$$CACHE/amu-builder/"*.py 2>/dev/null || true; 	cp -f amu-builder/amu.sh "$$BIN_DIR/amu" && chmod +x "$$BIN_DIR/amu"; 	printf "\033[32m==> Zainstalowano globalne polecenie: %s/amu\033[0m\n" "$$BIN_DIR"; 	case ":$$PATH:" in *":$$BIN_DIR:"*) : ;; *) 		printf "\033[33mUwaga: dodaj %s do PATH (np. export PATH=\"%s:\$PATH\")\033[0m\n" "$$BIN_DIR" "$$BIN_DIR" ;; 	esac
+
+amu-global-uninstall:
+	@BIN_P="$${BIN_DIR:-$$HOME/.local/bin}/amu"; CACHE="$$HOME/.amu"; \
+	printf "\033[33mUWAGA: Usunie globalne CLI (%s) oraz cache (%s).\033[0m\n" "$$BIN_P" "$$CACHE"; \
+	if [ "$(CONFIRM)" != "1" ]; then \
+		printf "\033[1;35mAby potwierdzić usunięcie, wpisz KASUJ lub DELETE: \033[0m"; read -r _c || _c=""; \
+		if [ "$$_c" != "KASUJ" ] && [ "$$_c" != "DELETE" ]; then printf "Anulowano.\n"; exit 0; fi; \
+	fi; \
+	rm -f "$$BIN_P"; rm -rf "$$CACHE"; \
+	printf "\033[32m==> Usunięto globalne CLI 'amu' oraz ~/.amu/.\033[0m\n"
 
 amu-workhelp amu-how:
 	@bash amu-builder/amu-workhelp.sh

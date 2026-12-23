@@ -185,6 +185,24 @@ PY
     fi
 )
 
+
+GLOB_BIN="${BIN_DIR:-$HOME/.local/bin}/amu"
+if [[ -x "$GLOB_BIN" && -d "$TEMP_WORK_DIR/amu-builder" ]]; then
+    mkdir -p "$HOME/.amu/amu-builder" "$HOME/.amu/amu-engine"
+    cp -Rf "$TEMP_WORK_DIR/amu-engine/"* "$HOME/.amu/amu-engine/"
+    cp -Rf "$TEMP_WORK_DIR/amu-builder/"* "$HOME/.amu/amu-builder/"
+    cp -f "$TEMP_WORK_DIR/Makefile" "$TEMP_WORK_DIR/VERSION" "$HOME/.amu/" 2>/dev/null || true
+    cp -f "$TEMP_WORK_DIR/amu-builder/amu.sh" "$GLOB_BIN"
+    chmod +x "$GLOB_BIN" "$HOME/.amu/amu-builder/"*.sh "$HOME/.amu/amu-builder/"*.py 2>/dev/null || true
+    printf "    • Global CLI 'amu' & ~/.amu/ -> v%s\n" "$NEW_VER"
+elif [[ -t 0 && -t 1 && "${AMU_SKIP_GLOBAL_PROMPT:-0}" != "1" && -d "$TEMP_WORK_DIR/amu-builder" ]]; then
+    printf "\033[1;35mZainstalować globalne polecenie 'amu' w ~/.local/bin? \033[1;32m[t/N]: \033[0m"
+    read -r ig || ig=""
+    if [[ "$ig" == "t" || "$ig" == "T" || "$ig" == "y" || "$ig" == "Y" ]]; then
+        (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory amu-global-install) || true
+    fi
+fi
+
 printf "\033[32m==> Success: AMU tooling updated to v%s.\033[0m\n" "$NEW_VER"
 printf "    • Updated: amu/tools/, amu/hooks/, amu/scripts/, amu/misc/, amu-config.toml, SHA-256\n"
 printf "    • Preserved untouched: src/, tests/, data/, Makefile, *.gpr, alire.toml\n"

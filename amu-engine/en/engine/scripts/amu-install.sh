@@ -29,6 +29,28 @@ TARGET_DIR="$(cd "$RAW_TARGET" && pwd -P)"
 CACHE_DIR="$HOME/.amu"
 VERSION_VAL="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.0.0")"
 
+AMU_STAGE="init"
+on_install_exit() {
+    local rc=$?
+    if [[ -n "${TARGET_DIR:-}" && -d "${TARGET_DIR:-}" && "${AMU_STAGE:-}" != "done" && "${AMU_STAGE:-}" != "init" ]]; then
+        local rep_dir="$TARGET_DIR/dump-txt/reports"
+        mkdir -p "$rep_dir" 2>/dev/null || true
+        printf '[%s] EXIT stage=%s rc=%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$AMU_STAGE" "$rc" >> "$rep_dir/install.log" 2>/dev/null || true
+        {
+            echo ""
+            echo "--- POZOSTAŁE KROKI / REMAINING STEPS ---"
+            [[ "$AMU_STAGE" == "engine" ]] && echo "  [ ] make setup-project"
+            [[ "$AMU_STAGE" == "engine" || "$AMU_STAGE" == "project" ]] && echo "  [ ] make ide-setup"
+            [[ "$AMU_STAGE" == "engine" || "$AMU_STAGE" == "project" || "$AMU_STAGE" == "ide" ]] && echo "  [ ] make git-init"
+            echo "  [ ] make gh-repo"
+        } >> "$rep_dir/post-install.txt" 2>/dev/null || true
+        if [[ "$AMU_STAGE" != "aborted_quiet" ]]; then
+            printf "\n\033[33mRaporty zapisano w:\033[0m %s/dump-txt/reports/ (install.log, post-install.txt)\n" "$TARGET_DIR"
+        fi
+    fi
+}
+trap on_install_exit EXIT INT TERM
+
 AMU_ROLE_LBL="AMU Engine"
 [[ -f "$AMU_ROOT/.amu-repo" ]] && AMU_ROLE_LBL="AMU Builder"
 if command -v python3 >/dev/null 2>&1; then
@@ -97,7 +119,7 @@ if [[ "${AMU_SKIP_IDE_PROMPT:-0}" != "1" && -f "$IDE_PY" ]] && command -v python
     python3 -B "$IDE_PY" --project-dir "$TARGET_DIR" --mode install --lang "$SELECTED_LANG" --quiet-report
     IDE_RC=$?
     set -e
-    [[ "$IDE_RC" -eq 130 ]] && exit 0
+    [[ "$IDE_RC" -eq 130 ]] && { AMU_STAGE="aborted_quiet"; exit 0; }
 fi
 
 IDE_SUMMARY="uniwersalne / universal"
@@ -108,6 +130,7 @@ fi
 LOG_FILE="$TARGET_DIR/dump-txt/reports/install.log"
 mkdir -p "$(dirname "$LOG_FILE")"
 amu_log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" >> "$LOG_FILE"; }
+AMU_STAGE="engine"
 amu_log "START install v$VERSION_VAL lang=$SELECTED_LANG ide=$IDE_SUMMARY target=$TARGET_DIR"
 
 SOURCE_LANG_DIR="$AMU_ROOT/amu-engine/$SELECTED_LANG"
@@ -136,18 +159,13 @@ fi
 #  -----------------------------------------------------------------------------
 printf "\n\033[1;36m======================================================================\033[0m\n"
 if [[ "$SELECTED_LANG" == "pl" ]]; then
-    printf "\033[1;36m  PLAN INSTALACJI FRAMEWORKA AMU (v%s)\033[0m\n" "$VERSION_VAL"
+    printf "\033[1;36m  INSTALACJA FRAMEWORKA AMU (v%s)\033[0m\n" "$VERSION_VAL"
     printf "\033[1;36m======================================================================\033[0m\n"
     printf "  \033[90mKatalog docelowy :\033[0m \033[1;37m%s\033[0m\n" "$TARGET_DIR"
     printf "  \033[90mWersja językowa  :\033[0m \033[32mPolski (pl)\033[0m\n"
     if [[ "$IS_IN_PLACE" -eq 1 ]]; then
         printf "  \033[90mWybrane IDE      :\033[0m \033[36m%s\033[0m\n" "$IDE_SUMMARY"
         printf "  \033[90mTryb instalacji  :\033[0m Instalacja narzędzi AMU Engine w sklonowanym katalogu\n\n"
-        printf "  \033[90mZakres kroków:\033[0m\n"
-        printf "    • [1/4] zapis kopii szablonów AMU Engine w lokalnym cache (~/.amu)\n"
-        printf "    • [2/4] instalacja modułów narzędziowych AMU Engine w katalogu amu/\n"
-        printf "    • [3/4] zapis metadanych (.amu-meta), konfiguracji (amu-config.toml) i sum SHA-256\n"
-        printf "    • [4/4] konfiguracja Makefile i uprzątnięcie plików instalacyjnych AMU Buildera\n"
         else
         printf "  \033[90mTryb instalacji  :\033[0m Wpięcie narzędzi AMU do istniejącego katalogu\n"
         printf "  \033[90mZakres kroków    :\033[0m cache ~/.amu -> moduły amu/ -> SHA-256 -> Makefile -> weryfikacja\n"
@@ -155,17 +173,12 @@ if [[ "$SELECTED_LANG" == "pl" ]]; then
     printf "\033[90m----------------------------------------------------------------------\033[0m\n"
     [[ "$IS_IN_PLACE" -eq 0 ]] && printf "\033[1;35mCzy zatwierdzasz plan instalacji w istniejącym projekcie? \033[1;32m[T/n]: \033[0m"
 else
-    printf "\033[1;36m  AMU FRAMEWORK INSTALLATION PLAN (v%s)\033[0m\n" "$VERSION_VAL"
+    printf "\033[1;36m  AMU FRAMEWORK INSTALLATION (v%s)\033[0m\n" "$VERSION_VAL"
     printf "\033[1;36m======================================================================\033[0m\n"
     printf "  \033[90mTarget directory :\033[0m \033[1;37m%s\033[0m\n" "$TARGET_DIR"
     printf "  \033[90mLanguage version :\033[0m \033[32mEnglish (en)\033[0m\n"
     if [[ "$IS_IN_PLACE" -eq 1 ]]; then
         printf "  \033[90mMode             :\033[0m Installing AMU tooling in cloned directory\n"
-        printf "  \033[90mPlanned steps    :\033[0m\n"
-        printf "    • [1/4] cache AMU Engine templates locally (~/.amu)\n"
-        printf "    • [2/4] install AMU Engine tooling modules into amu/\n"
-        printf "    • [3/4] write metadata (.amu-meta), config (amu-config.toml), and SHA-256 checksums\n"
-        printf "    • [4/4] configure Makefile and remove AMU Builder installer files\n"
         else
         printf "  \033[90mMode             :\033[0m Attaching AMU tooling to an existing directory\n"
         printf "  \033[90mPlanned steps    :\033[0m ~/.amu cache -> amu/ modules -> SHA-256 -> Makefile -> summary\n"
@@ -418,6 +431,14 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     #  [5/5] Inicjalizacja nowego projektu Ada (może zostać przerwana lub zrealizowana)
     #  -------------------------------------------------------------------------
     printf "\n\033[1;36m======================================================================\033[0m\n"
+    if [[ -t 0 && -t 1 && "${AMU_SKIP_GLOBAL_PROMPT:-0}" != "1" && ! -x "$HOME/.local/bin/amu" ]]; then
+        printf "\n\033[1;35mBrak globalnego polecenia 'amu' w ~/.local/bin — zainstalować teraz? \033[1;32m[t/N]: \033[0m"
+        read -r inst_glob || inst_glob=""
+        case "$inst_glob" in
+            t|T|tak|y|Y|yes) (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory amu-global-install) || true ;;
+        esac
+    fi
+
     if [[ "$SELECTED_LANG" == "pl" ]]; then
         printf "\033[1;36m  OPCJONALNE UTWORZENIE SZKIELETU PROJEKTU ADA (alr init)\033[0m\n"
         printf "\033[1;36m======================================================================\033[0m\n"
@@ -450,7 +471,9 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     esac
 
     printf "\n"
-    (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory setup-project && printf "\n\033[1;34m==> Konfiguracja środowiska IDE...\033[0m\n" && AMU_BANNER_SHOWN=1 make ide-setup AUTO=1 && AMU_BANNER_SHOWN=1 make --no-print-directory git-init)
+    (cd "$TARGET_DIR" && AMU_STAGE="project"
+    AMU_BANNER_SHOWN=1 make --no-print-directory setup-project && printf "\n\033[1;34m==> Konfiguracja środowiska IDE...\033[0m\n" && AMU_BANNER_SHOWN=1 make ide-setup AUTO=1 && AMU_STAGE="git"
+    AMU_BANNER_SHOWN=1 make --no-print-directory git-init)
 
     rm -rf "$TARGET_DIR/amu-engine" "$TARGET_DIR/amu-builder" "$TARGET_DIR/pl" "$TARGET_DIR/en" "$TARGET_DIR/scripts" 2>/dev/null || true
     if [[ "$SELECTED_LANG" == "pl" ]]; then
@@ -507,7 +530,8 @@ INSTREP
         printf "  \033[90mWersja AMU      :\033[0m v%s (%s)\n" "$VERSION_VAL" "$SELECTED_LANG"
         printf "  \033[90mCodzienna praca :\033[0m \033[36mmake check -> make build -> make test-aunit -> make run\033[0m\n"
         printf "  \033[90mAktualizacje    :\033[0m \033[36mmake amu-status\033[0m | \033[36mmake amu-config-update\033[0m | \033[36mmake amu-workhelp\033[0m\n"
-        amu_log "DONE Ada project created successfully"
+        AMU_STAGE="done"
+amu_log "DONE Ada project created successfully"
         printf "  \033[90mWybrane IDE     :\033[0m %s\n" "$IDE_SUMMARY"
         printf "  \033[90mRaport i log    :\033[0m \033[36mdump-txt/reports/post-install.txt\033[0m | \033[36mdump-txt/reports/install.log\033[0m\n"
         printf "  \033[90mRekonfiguracja  :\033[0m \033[36mamu config\033[0m | \033[36mmake ide-setup\033[0m | \033[36mmake amu-config-update\033[0m\n"

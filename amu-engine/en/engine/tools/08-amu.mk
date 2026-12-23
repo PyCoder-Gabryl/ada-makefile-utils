@@ -103,10 +103,43 @@ amu-doctor:
 		printf "$(C_RED)Error: Missing amu-doctor.sh in %s$(C_RESET)\n" "$$SDIR"; exit 1; \
 	fi
 
-## amu-clone: Clones AMU framework to a new project from within the Engine (DEST=path)
-amu-clone:
+## amu-clone amu-new: Clones AMU framework to a new project from within the Engine (DEST=path)
+amu-clone amu-new:
 	$(call print_banner,make amu-clone)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/en/engine/scripts"; \
 	bash "$$SDIR/amu-clone.sh" "$(DEST)"
 
-.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-config-update amu-workhelp amu-how amu-self-test amu-test amu-info amu-doctor amu-clone
+
+## amu-global-install: Installs or updates global 'amu' CLI and ~/.amu/ cache
+amu-global-install:
+	$(call print_banner,make amu-global-install)
+	@BIN_DIR="$${BIN_DIR:-$$HOME/.local/bin}"; CACHE="$$HOME/.amu"; \
+	mkdir -p "$$BIN_DIR" "$$CACHE/amu-builder" "$$CACHE/amu-engine"; \
+	TMP_G="$$(mktemp -d /tmp/amu-glob-XXXXXX)"; \
+	trap 'rm -rf "$$TMP_G"' EXIT; \
+	if GIT_TERMINAL_PROMPT=0 git clone --depth=1 https://github.com/PyCoder-Gabryl/ada-makefile-utils.git "$$TMP_G/repo" >/dev/null 2>&1; then \
+		cp -Rf "$$TMP_G/repo/amu-engine/"* "$$CACHE/amu-engine/"; \
+		cp -Rf "$$TMP_G/repo/amu-builder/"* "$$CACHE/amu-builder/"; \
+		cp -f "$$TMP_G/repo/Makefile" "$$TMP_G/repo/VERSION" "$$CACHE/"; \
+		cp -f "$$TMP_G/repo/amu-builder/amu.sh" "$$BIN_DIR/amu"; \
+	elif [ -f "$$CACHE/amu-builder/amu.sh" ]; then \
+		cp -f "$$CACHE/amu-builder/amu.sh" "$$BIN_DIR/amu"; \
+	else \
+		printf "$(C_RED)Error: Offline and no ~/.amu/amu-builder/amu.sh cache.$(C_RESET)\n"; exit 1; \
+	fi; \
+	chmod +x "$$BIN_DIR/amu" "$$CACHE/amu-builder/"*.sh "$$CACHE/amu-builder/"*.py 2>/dev/null || true; \
+	printf "$(C_GREEN)==> Installed global CLI: %s/amu (v%s)$(C_RESET)\n" "$$BIN_DIR" "$$(cat "$$CACHE/VERSION" 2>/dev/null || echo "3.0.4")"
+
+## amu-global-uninstall: Removes global 'amu' CLI and ~/.amu/ cache from system
+amu-global-uninstall:
+	$(call print_banner,make amu-global-uninstall)
+	@BIN_P="$${BIN_DIR:-$$HOME/.local/bin}/amu"; CACHE="$$HOME/.amu"; \
+	printf "$(C_YELLOW)WARNING: This removes global CLI (%s) and cache (%s).$(C_RESET)\n" "$$BIN_P" "$$CACHE"; \
+	if [ "$(CONFIRM)" != "1" ]; then \
+		printf "\033[1;35mType DELETE to confirm: \033[0m"; read -r _c || _c=""; \
+		if [ "$$_c" != "DELETE" ] && [ "$$_c" != "KASUJ" ]; then printf "Aborted.\n"; exit 0; fi; \
+	fi; \
+	rm -f "$$BIN_P"; rm -rf "$$CACHE"; \
+	printf "$(C_GREEN)==> Removed global 'amu' CLI and ~/.amu/.$(C_RESET)\n"
+
+.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-config-update amu-workhelp amu-how amu-self-test amu-test amu-info amu-doctor amu-clone amu-new amu-global-install amu-global-uninstall
