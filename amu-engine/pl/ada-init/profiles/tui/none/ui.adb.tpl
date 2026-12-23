@@ -1,0 +1,54 @@
+--  ============================================================================
+--  PROJECT:          @PROJECT@
+--  AUTHOR:           @AUTHOR@
+--  EMAIL:            @EMAIL@
+--  GITHUB:           @GITHUB@
+--  LICENSE:          @LICENSE@
+--  ----------------------------------------------------------------------------
+--  DESCRIPTION:      Implementacja prostego ekranu TUI ANSI dla @PROJECT@.
+--  ----------------------------------------------------------------------------
+--  PATH:             src/ui/@PROJECT_LOWER@_ui.adb
+--  CREATED:          @DATE@
+--  ============================================================================
+
+with Ada.Text_IO;
+
+package body @PROJECT@_UI is
+
+   ESC         : constant Character := ASCII.ESC;
+   Clear_All   : constant String := ESC & "[2J" & ESC & "[H";
+   Reset_Style : constant String := ESC & "[0m";
+   Bold_Cyan   : constant String := ESC & "[1;36m";
+   Green_Text  : constant String := ESC & "[32m";
+
+   procedure Draw_Screen is
+   begin
+      Ada.Text_IO.Put (Clear_All);
+      Ada.Text_IO.Put_Line (Bold_Cyan & "+----------------------------------+" & Reset_Style);
+      Ada.Text_IO.Put_Line (Bold_Cyan & "|   @PROJECT@ (TUI ANSI)           |" & Reset_Style);
+      Ada.Text_IO.Put_Line (Bold_Cyan & "+----------------------------------+" & Reset_Style);
+      Ada.Text_IO.New_Line;
+      Ada.Text_IO.Put_Line (Green_Text & "Tryb bez zewnetrznych bibliotek (ANSI)." & Reset_Style);
+      Ada.Text_IO.Put ("Nacisnij 'q', aby wyjsc: ");
+      Ada.Text_IO.Flush;
+   end Draw_Screen;
+
+   procedure Run is
+      Key  : Character := ' ';
+      Done : Boolean := False;
+   begin
+      while not Done loop
+         Draw_Screen;
+         if Ada.Text_IO.End_Of_File then
+            Done := True;
+         else
+            Ada.Text_IO.Get_Immediate (Key);
+            if Key = 'q' or else Key = 'Q' then
+               Done := True;
+            end if;
+         end if;
+      end loop;
+      Ada.Text_IO.Put_Line (Reset_Style);
+   end Run;
+
+end @PROJECT@_UI;
