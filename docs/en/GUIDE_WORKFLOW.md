@@ -1,0 +1,32 @@
+# AMU Engine Workflow Guide (Profiles, Testing, Git, IDE, AI)
+
+## 1. Four Project Profiles in `make setup-project`
+
+| Profile | `src/` Layout | `ada_toml` Dep | Typical Use Case |
+| :--- | :--- | :--- | :--- |
+| **`[1] CLI Program`** | `main.adb` + `app/ configs/ core/ dbase/ driver/ example/ i18n/` *(optional `ui/`)* | Yes | Console utilities (zero extra libs by default; optional `ansiada` / `termicap`) |
+| **`[2] TUI Program`** | `main.adb` + `app/ configs/ core/ driver/ example/ i18n/ ui/` | Yes | Full-screen apps and games (`flyology_tui`, `ncursesada`, `ansiada` + optional `termicap`, or raw ANSI) |
+| **`[3] Pure SPARK Domain`** | `main.adb` + `core/` *(zero I/O)* | **No** | Algorithmic cores focused on AoRTE proofs (`gnatprove`) |
+| **`[4] Ada Library`** | No `main.adb` + `example/` subproject | Yes | Reusable libraries (`make example-build`, `make example-run`) |
+
+## 2. Quartet of GNAT Pragmas (`data/configs/*.adc`)
+* `<project>.adc` — always active: `Assertion_Policy (Check)`, `No_Obsolescent_Features`, `Overflow_Mode (Minimized/Eliminated)`.
+* `debug.adc` — debug/validation: `Initialize_Scalars`, `Debug_Policy (Check)`.
+* `release.adc` — release: `Debug_Policy (Ignore)`.
+* `spark.adc` — SPARK proofs: `Unevaluated_Use_Of_Old (Allow)`.
+
+## 3. Four Testing Levels (`make wft`)
+* **L1 (fast loop):** `make syntax && make build && make test-aunit`
+* **L2 (before commit):** `make format-check && make build && make test-all`
+* **L3 (before merging to `main`):** `make verify`
+* **L4 (release audit):** `make verify && make prove-l3 && make coverage && make metrics && make stats`
+
+## 4. Git Discipline & Two-Machine Sync
+1. `commit-msg` enforces Conventional Commits (`add:`, `fix:`, `docs:`, `feat:`, `chore:`...).
+2. `pre-push` runs `make check && make test-all` before pushing to `origin/main`.
+3. Work on branches (`make git-branch NAME=feat/xyz`), sync via `make git-getsync`.
+4. `make git-push-inprogress` works only on feature branches (`main` is strictly protected).
+
+## 5. IDEs & AI Context Dumps (`dump-txt/`)
+* `make ide-setup` configures JetBrains, VS Code (and forks: Cursor, Antigravity, Windsurf, VSCodium), Zed, and GNAT Studio with backup/diff and `dump-txt/reports/post-install.txt`.
+* `make dump-full COMPACT=1` produces clean LLM context excluding `obj/`, `bin/`, `alire/`, `.git/`, and `vendor/`.

@@ -57,16 +57,16 @@ def _print_summary(entry: dict, total_files: int, ada_files: int, alire_ok: bool
     print("======================================================================")
     if entry["mode"] == "vendor":
         print(f"  Location      : vendor/{entry['crate_name']}/ (inner .git removed, safe to push to GitHub)")
-        print(f"  Size     : {vbkp.human_size(int(entry['size_bytes']))} ({total_files} files, {ada_files} .ads/.adb)")
+        print(f"  {'Size':<17}: {vbkp.human_size(int(entry['size_bytes']))} ({total_files} files, {ada_files} .ads/.adb)")
     else:
         print("  Location      : Alire index (not copied into vendor/)")
     ver_lbl = entry["version"] or entry["tag"] or entry["commit"] or "-"
     print(f"  Version/commit      : {ver_lbl} | License: {entry['license'] or '-'}")
-    print(f"  Platforms     : {entry['platforms'] or '-'}")
+    print(f"  {'Platforms':<17}: {entry['platforms'] or '-'}")
     print(f"  alire.toml       : {'[WIRED]' if alire_ok else '[unchanged]'}")
     print(f"  {gpr_name or '*.gpr':<16} : {'[WIRED]' if gpr_ok else '[unchanged]'}")
     print("  vendor-lock.toml : [UPDATED]")
-    print("  Next step     : make check && make build")
+    print(f"  {'Next step':<17}: make check && make build")
     print("======================================================================\n")
 
 

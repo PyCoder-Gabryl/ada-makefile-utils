@@ -255,7 +255,12 @@ if [[ "$SRC_ENG_DIR/scripts" != "$TARGET_DIR/amu/scripts" ]]; then
     cp -f "$SRC_ENG_DIR/scripts/"* "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
 fi
 cp -f "$SRC_ENG_DIR/misc/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
-[[ -d "$AMU_ROOT/docs" ]] && cp -f "$AMU_ROOT/docs/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
+if [[ -d "$AMU_ROOT/docs" ]]; then
+    for _df in "$AMU_ROOT/docs/"*; do
+        [[ -f "$_df" ]] && cp -f "$_df" "$TARGET_DIR/amu/misc/" 2>/dev/null || true
+    done
+    [[ -d "$AMU_ROOT/docs/$SELECTED_LANG" ]] && cp -f "$AMU_ROOT/docs/$SELECTED_LANG/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
+fi
 [[ -d "$SOURCE_LANG_DIR/ide" ]] && { mkdir -p "$TARGET_DIR/amu/ide"; cp -Rf "$SOURCE_LANG_DIR/ide/"* "$TARGET_DIR/amu/ide/"; }
 
 if [[ "$SCRIPT_DIR" != "$TARGET_DIR/amu/scripts" ]]; then

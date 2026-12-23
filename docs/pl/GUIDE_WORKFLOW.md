@@ -1,0 +1,32 @@
+# Poradnik pracy w AMU Engine (profile, testy, Git, IDE, AI)
+
+## 1. Cztery profile projektu w `make setup-project`
+
+| Profil | Układ `src/` | Zależność `ada_toml` | Typowe zastosowanie |
+| :--- | :--- | :--- | :--- |
+| **`[1] Program CLI`** | `main.adb` + `app/ configs/ core/ dbase/ driver/ example/ i18n/` *(opcjonalnie `ui/`)* | Tak | Narzędzia konsolowe (domyślnie zero dodatkowych bibliotek; opcjonalnie `ansiada` / `termicap`) |
+| **`[2] Program TUI`** | `main.adb` + `app/ configs/ core/ driver/ example/ i18n/ ui/` | Tak | Aplikacje pełnoekranowe i gry (`flyology_tui`, `ncursesada`, `ansiada` + opcjonalny `termicap`, lub czysty ANSI) |
+| **`[3] Czysta domena SPARK`** | `main.adb` + `core/` *(zero I/O)* | **Nie** | Rdzenie algorytmiczne i weryfikacja formalna AoRTE (`gnatprove`) |
+| **`[4] Biblioteka Ada`** | Bez `main.adb` + podprojekt `example/` | Tak | Biblioteki wielomodułowe (`make example-build`, `make example-run`) |
+
+## 2. Kwartet pragm GNAT (`data/configs/*.adc`)
+* `<projekt>.adc` — zawsze aktywne: `Assertion_Policy (Check)`, `No_Obsolescent_Features`, `Overflow_Mode (Minimized/Eliminated)`.
+* `debug.adc` — tryb debug/validation: `Initialize_Scalars`, `Debug_Policy (Check)`.
+* `release.adc` — tryb release: `Debug_Policy (Ignore)`.
+* `spark.adc` — dowody SPARK: `Unevaluated_Use_Of_Old (Allow)`.
+
+## 3. Cztery poziomy testów (`make wft`)
+* **L1 (co kilka minut):** `make syntax && make build && make test-aunit`
+* **L2 (przed commitem):** `make format-check && make build && make test-all`
+* **L3 (przed merge na `main`):** `make verify`
+* **L4 (audyt wydania):** `make verify && make prove-l3 && make coverage && make metrics && make stats`
+
+## 4. Dyscyplina Git i dwa komputery
+1. Hook `commit-msg` wymusza Conventional Commits (`add:`, `fix:`, `docs:`, `feat:`, `chore:`...).
+2. Hook `pre-push` uruchamia `make check && make test-all` przed wysłaniem na `origin/main`.
+3. Pracuj na gałęziach (`make git-branch NAME=feat/xyz`), synchronizuj przez `make git-getsync`.
+4. `make git-push-inprogress` działa wyłącznie na gałęziach roboczych (twarda blokada na `main`).
+
+## 5. IDE i zrzuty kontekstu AI (`dump-txt/`)
+* `make ide-setup` konfiguruje JetBrains, VS Code (i forki: Cursor, Antigravity, Windsurf, VSCodium), Zed oraz GNAT Studio, robiąc backup przed nadpisaniem i generując `dump-txt/reports/post-install.txt`.
+* `make dump-full COMPACT=1` generuje czysty kontekst kodu do rozmowy z AI (z pominięciem `obj/`, `bin/`, `alire/`, `.git/` i `vendor/`).
