@@ -430,7 +430,7 @@ for item in "$AMU_ROOT"/*; do
     [[ -e "$item" ]] || continue
     base="$(basename "$item")"
     case "$base" in
-        dumt|dump|dump-txt|tmp|logs|obj|bin|out|dist|CHANGELOG|ROADMAP*|road*)
+        dumt|dump|dump-txt|tmp|logs|obj|bin|out|dist|CHANGELOG|ROADMAP*|road*|tests-amu)
             if [[ -d "$item" ]]; then SKIPPED_LIST+=("$base/"); else SKIPPED_LIST+=("$base"); fi
             continue
             ;;

@@ -1,0 +1,25 @@
+# =============================================================================
+# AMU Builder — Przykladowy preset do cichej / powtarzalnej instalacji
+# Uzycie: bash amu-builder/amu-install.sh --quiet --config amu-install.toml.example
+# =============================================================================
+
+[installer]
+quiet = true
+# target_dir = "../moj-projekt-tui"
+lang = "pl"                      # "pl" lub "en"
+ide = "vscode,jetbrains"         # "0", "all" lub lista po przecinku
+skip_ide_prompt = true
+skip_global_prompt = true
+skip_gh_prompt = true
+create_project = true
+run_verify = false               # w trybie cichym domyslnie pomijane
+
+[ada_project]
+name = "moj_projekt"
+# gpr_name = "Moj_Projekt"
+profile = "tui"                  # "cli" | "tui" | "gui" | "spark" | "library"
+tui_engine = "flyology_tui"      # "flyology_tui" | "ncursesada" | "ansiada" | "none"
+# gui_engine = "ada_gui"         # "ada_gui" | "gnoga" | "sdlada" | "asfml" | "aicwl" | "gwindows" | "none"
+termicap = "0"                   # "1" lub "0"
+offline_vendor = false
+auto = true

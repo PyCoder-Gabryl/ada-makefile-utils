@@ -22,7 +22,90 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 AMU_ROOT="$(cd "$SCRIPT_DIR/.." && pwd -P)"
-RAW_TARGET="${1:-$(pwd)}"
+RAW_TARGET=""
+AMU_QUIET="${AMU_QUIET:-}"
+AMU_INSTALL_CONFIG="${AMU_INSTALL_CONFIG:-}"
+AMU_CREATE_PROJECT="${AMU_CREATE_PROJECT:-}"
+AMU_RUN_VERIFY="${AMU_RUN_VERIFY:-}"
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -q|--quiet) AMU_QUIET="1"; shift ;;
+        --config) AMU_INSTALL_CONFIG="${2:-}"; shift 2 ;;
+        --config=*) AMU_INSTALL_CONFIG="${1#*=}"; shift ;;
+        -h|--help)
+            printf "Uzycie / Usage: %s [TARGET_DIR] [--quiet] [--config preset.toml]\n" "$0"
+            exit 0
+            ;;
+        --) shift; [[ $# -gt 0 && -z "$RAW_TARGET" ]] && RAW_TARGET="$1"; shift || true ;;
+        -*) printf "Nieznana opcja / Unknown option: %s\n" "$1" >&2; exit 2 ;;
+        *) [[ -z "$RAW_TARGET" ]] && RAW_TARGET="$1"; shift ;;
+    esac
+done
+
+if [[ -n "$AMU_INSTALL_CONFIG" ]]; then
+    if [[ ! -f "$AMU_INSTALL_CONFIG" ]]; then
+        printf "BLAD: Brak pliku konfiguracji TOML: %s\n" "$AMU_INSTALL_CONFIG" >&2
+        exit 1
+    fi
+    eval "$(python3 - "$AMU_INSTALL_CONFIG" <<'PYTOML'
+import shlex, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+data = {}
+try:
+    import tomllib
+    data = tomllib.loads(p.read_text(encoding="utf-8"))
+except Exception:
+    sec = ""
+    for raw in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        ln = raw.strip()
+        if not ln or ln.startswith("#"): continue
+        if ln.startswith("[") and ln.endswith("]"):
+            sec = ln[1:-1].strip(); data.setdefault(sec, {}); continue
+        if "=" in ln and sec:
+            k, v = (x.strip() for x in ln.split("=", 1))
+            if v.lower() == "true": val = True
+            elif v.lower() == "false": val = False
+            elif v.startswith('"') and v.endswith('"'): val = v[1:-1]
+            else: val = v
+            data[sec][k] = val
+
+inst = data.get("installer", {})
+proj = data.get("ada_project", {})
+def emit(env_k, val, is_bool=False):
+    if val is None or val == "": return
+    if is_bool: val = "1" if bool(val) else "0"
+    print(f"export {env_k}={shlex.quote(str(val))}")
+
+emit("AMU_QUIET", inst.get("quiet"), True)
+emit("PRESET_TARGET", inst.get("target_dir"))
+emit("LANG_CHOICE", inst.get("lang"))
+emit("AMU_IDE", inst.get("ide"))
+emit("AMU_SKIP_IDE_PROMPT", inst.get("skip_ide_prompt"), True)
+emit("AMU_SKIP_GLOBAL_PROMPT", inst.get("skip_global_prompt"), True)
+emit("AMU_SKIP_GH_PROMPT", inst.get("skip_gh_prompt"), True)
+emit("AMU_CREATE_PROJECT", inst.get("create_project"), True)
+emit("AMU_RUN_VERIFY", inst.get("run_verify"), True)
+emit("NAME", proj.get("name"))
+emit("GPR_NAME", proj.get("gpr_name"))
+emit("PROFILE", proj.get("profile"))
+emit("TUI_ENGINE", proj.get("tui_engine"))
+emit("GUI_ENGINE", proj.get("gui_engine"))
+emit("TERMICAP", proj.get("termicap"))
+emit("VENDOR_URL", proj.get("vendor_url"))
+emit("VENDOR_MODE", proj.get("vendor_mode"))
+emit("OFFLINE_VENDOR", proj.get("offline_vendor"), True)
+emit("AUTO", proj.get("auto"), True)
+emit("AUTHOR", proj.get("author"))
+emit("EMAIL", proj.get("email"))
+emit("GITHUB_USER", proj.get("github_user"))
+emit("LICENSE", proj.get("license"))
+PYTOML
+)"
+fi
+
+[[ -n "$RAW_TARGET" ]] || RAW_TARGET="${PRESET_TARGET:-$(pwd)}"
 mkdir -p "$RAW_TARGET"
 TARGET_DIR="$(cd "$RAW_TARGET" && pwd -P)"
 
@@ -30,8 +113,20 @@ CACHE_DIR="$HOME/.amu"
 VERSION_VAL="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.1.0")"
 
 AMU_STAGE="init"
+exec 3>&1
+quiet_say() { if [[ "${AMU_QUIET:-0}" == "1" ]]; then printf "%b\n" "$1" >&3; fi; }
 on_install_exit() {
     local rc=$?
+    exec 1>&3 2>&3 || true
+    if [[ -n "${LOG_FILE:-}" && -f "${LOG_FILE:-}" ]] && command -v python3 >/dev/null 2>&1; then
+        python3 - "$LOG_FILE" <<'PYCLEAN' 2>/dev/null || true
+import re, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+txt = p.read_text(encoding="utf-8", errors="replace")
+p.write_text(re.sub(r"\x1b\[[0-9;]*m", "", txt), encoding="utf-8")
+PYCLEAN
+    fi
     if [[ -n "${TARGET_DIR:-}" && -d "${TARGET_DIR:-}" && "${AMU_STAGE:-}" != "done" && "${AMU_STAGE:-}" != "init" ]]; then
         local rep_dir="$TARGET_DIR/dump-txt/reports"
         mkdir -p "$rep_dir" 2>/dev/null || true
@@ -72,6 +167,16 @@ else
     printf "================================================================================\033[0m\n\n"
 fi
 
+if [[ -z "${AMU_QUIET:-}" && -z "${LANG_CHOICE:-}" && "${AMU_NONINTERACTIVE:-0}" != "1" && -t 0 && -t 1 ]]; then
+    printf "\033[1;36mTryb instalacji / Install mode:\033[0m\n"
+    printf "  \033[32m[1]\033[0m Pelny (interaktywny + testy)   \033[90m[domyslny / default]\033[0m\n"
+    printf "  \033[32m[2]\033[0m Cichy (pytania na starcie -> raporty w dump-txt/reports/)\n"
+    printf "\033[1;36mWybor / Choice [1]: \033[0m"
+    read -r _mode_ans || _mode_ans=""
+    case "$_mode_ans" in 2|q|quiet|cichy) AMU_QUIET=1 ;; *) AMU_QUIET=0 ;; esac
+    printf "\n"
+fi
+AMU_QUIET="${AMU_QUIET:-0}"
 SELECTED_LANG="${LANG_CHOICE:-}"
 if [[ -z "$SELECTED_LANG" ]]; then
     while true; do
@@ -114,12 +219,16 @@ fi
 IDE_PY="$AMU_ROOT/amu-builder/amu-ide.py"
 [[ -f "$IDE_PY" ]] || IDE_PY="$SCRIPT_DIR/amu-ide.py"
 [[ -f "$IDE_PY" ]] || IDE_PY="$CACHE_DIR/amu-builder/amu-ide.py"
-if [[ "${AMU_SKIP_IDE_PROMPT:-0}" != "1" && -f "$IDE_PY" ]] && command -v python3 >/dev/null 2>&1; then
-    set +e
-    python3 -B "$IDE_PY" --project-dir "$TARGET_DIR" --mode install --lang "$SELECTED_LANG" --quiet-report
-    IDE_RC=$?
-    set -e
-    [[ "$IDE_RC" -eq 130 ]] && { AMU_STAGE="aborted_quiet"; exit 0; }
+if [[ -f "$IDE_PY" ]] && command -v python3 >/dev/null 2>&1; then
+    if [[ "${AMU_SKIP_IDE_PROMPT:-0}" != "1" ]]; then
+        set +e
+        python3 -B "$IDE_PY" --project-dir "$TARGET_DIR" --mode install --lang "$SELECTED_LANG" --quiet-report
+        IDE_RC=$?
+        set -e
+        [[ "$IDE_RC" -eq 130 ]] && { AMU_STAGE="aborted_quiet"; exit 0; }
+    elif [[ -n "${AMU_IDE:-}" ]]; then
+        python3 -B "$IDE_PY" --project-dir "$TARGET_DIR" --mode install --lang "$SELECTED_LANG" --ide "$AMU_IDE" --non-interactive --quiet-report >/dev/null 2>&1 || true
+    fi
 fi
 
 IDE_SUMMARY="uniwersalne / universal"
@@ -131,7 +240,39 @@ LOG_FILE="$TARGET_DIR/dump-txt/reports/install.log"
 mkdir -p "$(dirname "$LOG_FILE")"
 amu_log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" >> "$LOG_FILE"; }
 AMU_STAGE="engine"
-amu_log "START install v$VERSION_VAL lang=$SELECTED_LANG ide=$IDE_SUMMARY target=$TARGET_DIR"
+amu_log "START install v$VERSION_VAL lang=$SELECTED_LANG ide=$IDE_SUMMARY quiet=$AMU_QUIET target=$TARGET_DIR"
+QUIET_MAKE_PROJ=""
+if [[ "$AMU_QUIET" == "1" ]]; then
+    if [[ "$IS_IN_PLACE" -eq 1 ]]; then
+        if [[ -n "$AMU_CREATE_PROJECT" ]]; then
+            [[ "$AMU_CREATE_PROJECT" == "1" ]] && QUIET_MAKE_PROJ="t" || QUIET_MAKE_PROJ="n"
+        elif [[ -t 0 && -t 1 && "${AMU_NONINTERACTIVE:-0}" != "1" ]]; then
+            printf "\033[1;35mUtworzyc nowy szkielet projektu Ada w %s? [T/n]: \033[0m" "$TARGET_DIR"
+            read -r _qp || _qp=""
+            case "$_qp" in n|N|nie|no) QUIET_MAKE_PROJ="n" ;; *) QUIET_MAKE_PROJ="t" ;; esac
+            if [[ "$QUIET_MAKE_PROJ" == "t" && -z "${PROFILE:-}" ]]; then
+                _def_n="$(basename "$TARGET_DIR" | tr "A-Z" "a-z" | sed "s/[^a-z0-9_]/_/g")"
+                printf "  Nazwa projektu [%s]: " "$_def_n"; read -r _qn || _qn=""
+                export NAME="${_qn:-$_def_n}"
+                printf "  Profil [1=cli, 2=tui, 3=gui, 4=spark, 5=library] [1]: "; read -r _qprof || _qprof=""
+                case "$_qprof" in 2|tui) export PROFILE="tui";; 3|gui) export PROFILE="gui";; 4|spark) export PROFILE="spark";; 5|lib|library) export PROFILE="library";; *) export PROFILE="cli";; esac
+                if [[ "$PROFILE" == "tui" ]]; then
+                    printf "  Silnik TUI [flyology_tui/ncursesada/ansiada/none] [flyology_tui]: "; read -r _qe || _qe=""
+                    export TUI_ENGINE="${_qe:-flyology_tui}"
+                elif [[ "$PROFILE" == "gui" ]]; then
+                    printf "  Silnik GUI [ada_gui/gnoga/sdlada/asfml/aicwl/none] [ada_gui]: "; read -r _qg || _qg=""
+                    export GUI_ENGINE="${_qg:-ada_gui}"
+                fi
+                export AUTO="1"
+            fi
+        else
+            QUIET_MAKE_PROJ="t"
+        fi
+    fi
+    export NO_COLOR=1
+    quiet_say "\033[1;34m[1/3]\033[0m Instalacja AMU Engine -> $TARGET_DIR/amu/ ..."
+    exec >> "$LOG_FILE" 2>&1
+fi
 
 SOURCE_LANG_DIR="$AMU_ROOT/amu-engine/$SELECTED_LANG"
 [[ -d "$SOURCE_LANG_DIR" ]] || SOURCE_LANG_DIR="$AMU_ROOT/$SELECTED_LANG"
@@ -417,7 +558,7 @@ fi
 
 if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     rm -f "$TARGET_DIR/.amu-repo" "$TARGET_DIR/feat:" 2>/dev/null || true
-    rm -rf "$TARGET_DIR/.git" "$TARGET_DIR/CHANGELOG"
+    rm -rf "$TARGET_DIR/.git" "$TARGET_DIR/CHANGELOG" "$TARGET_DIR/tests-amu"
     rm -f "$TARGET_DIR/VERSION" "$TARGET_DIR/README.md" "$TARGET_DIR/ROADMAP.md" "$TARGET_DIR/ROADMAP_EN.md" "$TARGET_DIR/road.md" "$TARGET_DIR/README_EN.md" \
           "$TARGET_DIR/NOTICE" "$TARGET_DIR/LICENSE" "$TARGET_DIR/LICENSE_PL.md" "$TARGET_DIR/.editorconfig" "$TARGET_DIR/.gitignore" \
           "$TARGET_DIR/CONTRIBUTING.md" "$TARGET_DIR/.cz.toml" 2>/dev/null || true
@@ -456,7 +597,12 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
         printf "\033[1;35mDo you want to scaffold a brand new Ada project in this directory? \033[1;32m[Y/n]: \033[0m"
     fi
 
-    read -r make_proj || make_proj=""
+    if [[ "$AMU_QUIET" == "1" ]]; then
+        make_proj="${QUIET_MAKE_PROJ:-t}"
+        quiet_say "      -> AMU Engine \033[32m[OK]\033[0m"
+    else
+        read -r make_proj || make_proj=""
+    fi
     case "$make_proj" in
         n|N|nie|no)
             rm -rf "$TARGET_DIR/amu-engine" "$TARGET_DIR/amu-builder" "$TARGET_DIR/docs" "$TARGET_DIR/pl" "$TARGET_DIR/en" "$TARGET_DIR/scripts" 2>/dev/null || true
@@ -473,10 +619,15 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
                 printf "\033[1;33mReady:\033[0m To scaffold an Ada project later, run: \033[1;32mmake --no-print-directory setup-project\033[0m\n"
                 printf "Commands: \033[36mmake help\033[0m | Diagnostics: \033[36mmake doctor\033[0m\n\n"
             fi
+            if [[ "$AMU_QUIET" == "1" ]]; then
+                quiet_say "\033[1;34m[2/3]\033[0m Projekt Ada: pominiety (utworz pozniej: make setup-project)"
+                quiet_say "\033[1;32m[OK]\033[0m Log instalacji: $TARGET_DIR/dump-txt/reports/install.log"
+            fi
             exit 0
             ;;
     esac
 
+    quiet_say "\033[1;34m[2/3]\033[0m Generowanie projektu Ada (${PROFILE:-cli}) + IDE + Git ..."
     printf "\n"
     (cd "$TARGET_DIR" && AMU_STAGE="project"
     AMU_BANNER_SHOWN=1 make --no-print-directory setup-project && printf "\n\033[1;34m==> Konfiguracja środowiska IDE...\033[0m\n" && AMU_BANNER_SHOWN=1 make ide-setup AUTO=1 && AMU_STAGE="git"
@@ -506,7 +657,12 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     else
         printf "\033[1;35mDo you want to run initial verification \033[90m(check + build + test-aunit + prove-l1)\033[1;35m? \033[1;32m[Y/n]: \033[0m"
     fi
-    read -r run_verify || run_verify=""
+    if [[ "$AMU_QUIET" == "1" ]]; then
+        [[ "${AMU_RUN_VERIFY:-0}" == "1" ]] && run_verify="t" || run_verify="n"
+        quiet_say "\033[1;34m[3/3]\033[0m Testy post-inicjacyjne: pominiete (tryb cichy)"
+    else
+        read -r run_verify || run_verify=""
+    fi
     case "$run_verify" in
         n|N|nie|no)
             if [[ "$SELECTED_LANG" == "pl" ]]; then
@@ -588,6 +744,18 @@ PYHW
 
     (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory workflow 2>/dev/null) || true
     printf "\n"; (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory workflow-test 2>/dev/null) || true
+    if [[ "$AMU_QUIET" == "1" ]]; then
+        {
+            printf "\n\033[1;32m======================================================================\033[0m\n"
+            printf "\033[1;32m  INSTALACJA ZAKONCZONA (tryb cichy)\033[0m\n"
+            printf "\033[1;32m======================================================================\033[0m\n"
+            printf "  Projekt : %s (%s)\n" "$TARGET_DIR" "${PROFILE:-cli}"
+            printf "  Raporty : %s/dump-txt/reports/install.log\n" "$TARGET_DIR"
+            printf "            %s/dump-txt/reports/post-install.txt\n" "$TARGET_DIR"
+            printf "            %s/dump-txt/reports/install-report.txt\n" "$TARGET_DIR"
+            printf "  Start   : cd %s && make check && make build\n\n" "$TARGET_DIR"
+        } >&3
+    fi
 else
     #  -------------------------------------------------------------------------
     #  [5/5] Finalizacja wpięcia do istniejącego projektu
