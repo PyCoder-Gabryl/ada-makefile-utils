@@ -30,6 +30,8 @@ help-amu-dev help:
 	@printf "  \033[33mmake amu-doctor\033[0m             - Diagnostyka narzędzi, Ady, IDE i spójności\n"
 	@printf "  \033[33mmake test-pl / test-en\033[0m      - Autotesty instalatora i Engine w /tmp\n"
 	@printf "  \033[33mmake check-parity\033[0m           - Kontrola parzystości amu-engine/pl <-> en\n"
+	@printf "  \033[33mmake test-suite [SUITE=x]\033[0m  - System tests-amu/ (builder|installer|init|engine|all)\n"
+	@printf "  \033[33mmake test-live\033[0m              - Pelne testy live TUI z sieci (alr build)\n"
 	@printf "  \033[36mmake dump\033[0m                   - Menu zrzutów Buildera (dump-txt/snapshots/)\n"
 	@printf "  \033[36mmake dump-builder (dump-all)\033[0m- Pełny zrzut repozytorium (Opcje: COMPACT=1 CLIP=1)\n"
 	@printf "  \033[36mmake dump-diff [CLIP=1]\033[0m     - Zrzut bieżących zmian git diff\n"
@@ -86,6 +88,12 @@ test-pl:
 test-en:
 	@bash amu-builder/amu-self-test.sh en
 
+test-suite:
+	@python3 -B tests-amu/run-tests.py --suite "$(or $(SUITE),all)" --lang "$(or $(LANG_TEST),both)" $(if $(filter 1,$(KEEP)),--keep-on-fail,)
+
+test-live:
+	@python3 -B tests-amu/run-tests.py --suite live --lang "$(or $(LANG_TEST),pl)" $(if $(filter 1,$(KEEP)),--keep-on-fail,)
+
 check-parity:
 	@bash amu-builder/amu-check-parity.sh
 
@@ -122,4 +130,4 @@ clean:
 	@rm -rf dump/ $(DUMP_DIR)/snapshots $(DUMP_DIR)/build $(DUMP_DIR)/tests logs/ tmp/ context.txt *.log
 	@printf "\033[32m==> Wyczyszczono zrzuty robocze i logi testowe (backup/ i reports/ zachowane).\033[0m\n"
 
-.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone         amu-global-install amu-workhelp amu-how amu-status amu-info amu-doctor         doctor test-pl test-en check-parity dump dump-builder dump-all         dump-builder-installer dump-engine-pl dump-engine-en dump-builder-pl         dump-builder-tree dump-diff dump-clean clean
+.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone         amu-global-install amu-workhelp amu-how amu-status amu-info amu-doctor         doctor test-pl test-en test-suite test-live check-parity dump dump-builder dump-all         dump-builder-installer dump-engine-pl dump-engine-en dump-builder-pl         dump-builder-tree dump-diff dump-clean clean
