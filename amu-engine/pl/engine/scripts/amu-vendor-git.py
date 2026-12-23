@@ -257,3 +257,48 @@ def check_upstream_latest(
         else:
             result["status"] = "up_to_date"
     return result
+
+
+def fetch_release_notes(repo_url: str, tag: str = "", timeout: float = 3.0) -> str:
+    import json
+    import ssl
+    import urllib.request
+
+    gh = github_owner_repo(normalize_repo_url(repo_url))
+    if gh is None:
+        return ""
+    owner, repo = gh
+    endpoint = (
+        f"https://api.github.com/repos/{owner}/{repo}/releases/tags/{tag}"
+        if tag
+        else f"https://api.github.com/repos/{owner}/{repo}/releases/latest"
+    )
+    try:
+        ctx = ssl.create_default_context()
+        req = urllib.request.Request(
+            endpoint,
+            headers={
+                "User-Agent": "AMU-Vendor/3.4",
+                "Accept": "application/vnd.github+json",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+            if resp.status != 200:
+                return ""
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+    except Exception:
+        return ""
+
+    tname = str(data.get("tag_name") or "").strip()
+    title = str(data.get("name") or "").strip()
+    pub = str(data.get("published_at") or "")[:10]
+    body = str(data.get("body") or "").strip()
+    header = " | ".join(x for x in (tname, title if title != tname else "", pub) if x)
+    lines = [header] if header else []
+    if body:
+        body_lines = [ln.rstrip() for ln in body.splitlines() if ln.strip()]
+        lines.extend(body_lines[:10])
+        if len(body_lines) > 10:
+            lines.append("...")
+    text = "\n".join(lines)
+    return text[:900]
