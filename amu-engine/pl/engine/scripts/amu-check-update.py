@@ -58,6 +58,7 @@ def read_config(cfg_path: Path, amu_dir: Path) -> dict:
         "version": fallback_ver,
         "auto_check": True,
         "check_system_updates": False,
+        "check_vendor_updates": True,
         "check_interval_days": 7,
         "last_check_date": "",
         "clock_warned_date": "",
@@ -98,6 +99,7 @@ def write_config(cfg_path: Path, cfg: dict) -> None:
         f'version = "{cfg.get("version", "3.0.0")}"',
         f"auto_check = {auto_str}",
         f'check_system_updates = {"true" if cfg.get("check_system_updates", False) else "false"}',
+        f'check_vendor_updates = {"true" if cfg.get("check_vendor_updates", True) else "false"}',
         f'check_interval_days = {int(cfg.get("check_interval_days", 7))}',
         f'last_check_date = "{cfg.get("last_check_date", "")}"',
         f'clock_warned_date = "{cfg.get("clock_warned_date", "")}"',
@@ -164,6 +166,24 @@ def check_system_updates_opt(cfg: dict, lang: str) -> None:
             if ask_yes_no("\033[33m" + msg + "\033[0m", default_no=True):
                 subprocess.run(["brew", "upgrade"], check=False)
 
+
+def check_vendor_updates_opt(amu_dir: Path, cfg: dict, lang: str) -> None:
+    if not cfg.get("check_vendor_updates", True):
+        return
+    proj_dir = amu_dir.parent
+    lock_file = proj_dir / "vendor" / "vendor-lock.toml"
+    vendor_py = amu_dir / "scripts" / "amu-vendor.py"
+    if not lock_file.is_file() or not vendor_py.is_file():
+        return
+    try:
+        subprocess.run(
+            ["python3", "-B", str(vendor_py), "--project-dir", str(proj_dir), "check", "--passive"],
+            timeout=12,
+            check=False,
+        )
+    except Exception:
+        pass
+
 def run_passive(amu_dir: Path, cfg_path: Path, cfg: dict, lang: str) -> int:
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         return 0
@@ -213,6 +233,7 @@ def run_passive(amu_dir: Path, cfg_path: Path, cfg: dict, lang: str) -> int:
     rem_t = parse_semver(remote_ver)
 
     check_system_updates_opt(cfg, lang)
+    check_vendor_updates_opt(amu_dir, cfg, lang)
     if rem_t <= loc_t:
         return 0
 
