@@ -14,13 +14,6 @@
 
 ---
 
-## 🚀 Wydanie `v3.5.0` — Profil GUI
-
-* **Profil GUI (dawna ścieżka B3):** szablon aplikacji okienkowej z podziałem na `vendor/` (lekkie biblioteki Ada) oraz indeks **Alire** (cięższe wiązania C + preflight `pkg-config`, `sdl2`, `gtk3`), plus blokada automatycznego `make run` w kroku `[5/5]`.
-  * Zweryfikowane w indeksie Alire: `ada_gui`, `gnoga`, `aicwl`, `sdlada`, `asfml`, `gwindows` *(Windows)*.
-  * Brak samodzielnych skrzynek w indeksie Alire (obsługa alternatywna/systemowa): `GtkAda`, `JEWL`.
-
----
 
 ## 🧭 Ścieżki badawczo-rozwojowe
 

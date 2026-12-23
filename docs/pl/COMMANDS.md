@@ -6,7 +6,7 @@
 ## [01-init] Inicjalizacja projektu i profili (8)
 | Polecenie | Opis |
 | :--- | :--- |
-| `make setup-project` | Kreator 4 profili (`PROFILE=cli\|tui\|spark\|library`, `TUI_ENGINE=`, `TERMICAP=`, `VENDOR_URL=`, `VENDOR_MODE=`, `OFFLINE_VENDOR=1`, `AUTO=1`) |
+| `make setup-project` | Kreator 5 profili (`PROFILE=cli\|tui\|gui\|spark\|library`, `TUI_ENGINE=`, `TERMICAP=`, `VENDOR_URL=`, `VENDOR_MODE=`, `OFFLINE_VENDOR=1`, `AUTO=1`) |
 | `make init-all` | Pełna inicjalizacja: `setup-project` + `git-init` |
 | `make git-init` | Inicjalizuje Git (`main`), instaluje hooki `commit-msg` i `pre-push`, pyta o GitHub |
 | `make gh-repo` | Tworzy repozytorium na GitHubie przez `gh` (SSH) i wypycha kod |

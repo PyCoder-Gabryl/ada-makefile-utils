@@ -6,7 +6,7 @@
 ## [01-init] Project Initialization & Profiles (8)
 | Command | Description |
 | :--- | :--- |
-| `make setup-project` | 4-profile wizard (`PROFILE=cli\|tui\|spark\|library`, `TUI_ENGINE=`, `TERMICAP=`, `VENDOR_URL=`, `VENDOR_MODE=`, `OFFLINE_VENDOR=1`, `AUTO=1`) |
+| `make setup-project` | 5-profile wizard (`PROFILE=cli\|tui\|gui\|spark\|library`, `TUI_ENGINE=`, `TERMICAP=`, `VENDOR_URL=`, `VENDOR_MODE=`, `OFFLINE_VENDOR=1`, `AUTO=1`) |
 | `make init-all` | Compound setup: `setup-project` + `git-init` |
 | `make git-init` | Initializes Git (`main`), installs `commit-msg` and `pre-push` hooks, prompts for GitHub |
 | `make gh-repo` | Creates remote GitHub repo via `gh` (SSH) and pushes |

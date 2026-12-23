@@ -1,13 +1,14 @@
 # AMU Engine Workflow Guide (Profiles, Testing, Git, IDE, AI)
 
-## 1. Four Project Profiles in `make setup-project`
+## 1. Five Project Profiles in `make setup-project`
 
 | Profile | `src/` Layout | `ada_toml` Dep | Typical Use Case |
 | :--- | :--- | :--- | :--- |
 | **`[1] CLI Program`** | `main.adb` + `app/ configs/ core/ dbase/ driver/ example/ i18n/` *(optional `ui/`)* | Yes | Console utilities (zero extra libs by default; optional `ansiada` / `termicap`) |
 | **`[2] TUI Program`** | `main.adb` + `app/ configs/ core/ driver/ example/ i18n/ ui/` | Yes | Full-screen apps and games (`flyology_tui`, `ncursesada`, `ansiada` + optional `termicap`, or raw ANSI) |
-| **`[3] Pure SPARK Domain`** | `main.adb` + `core/` *(zero I/O)* | **No** | Algorithmic cores focused on AoRTE proofs (`gnatprove`) |
-| **`[4] Ada Library`** | No `main.adb` + `example/` subproject | Yes | Reusable libraries (`make example-build`, `make example-run`) |
+| **`[3] GUI Program`** | `main.adb` + `app/ configs/ core/ driver/ example/ i18n/ ui/` | Yes | Desktop & web UI apps (`ada_gui`, `gnoga`, `sdlada`, `asfml`, `aicwl`, `gwindows`) |
+| **`[4] Pure SPARK Domain`** | `main.adb` + `core/` *(zero I/O)* | **No** | Algorithmic cores focused on AoRTE proofs (`gnatprove`) |
+| **`[5] Ada Library`** | No `main.adb` + `example/` subproject | Yes | Reusable libraries (`make example-build`, `make example-run`) |
 
 ## 2. Quartet of GNAT Pragmas (`data/configs/*.adc`)
 * `<project>.adc` — always active: `Assertion_Policy (Check)`, `No_Obsolescent_Features`, `Overflow_Mode (Minimized/Eliminated)`.

@@ -1,0 +1,24 @@
+======================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.5.0 (2026-12-23)
+======================================================================
+
+[PL] NOWOSCI I ZMIANY:
+- Kreator rozszerzony do 5 profili (amu-setup.py, 01-init.mk):
+  [1] CLI  [2] TUI  [3] GUI  [4] SPARK  [5] Biblioteka Ada.
+- Profil GUI z 6 bibliotekami w amu-vendor-catalog.py (domyslnie Alire):
+  Ada_GUI, Gnoga (lib_gnoga.gpr), SDLAda (pkg:sdl2), ASFML (pkg:sfml-graphics),
+  AICWL (pkg:gtk+-3.0), GWindows (Windows).
+- Preflight pkg-config / pkg:<name> w amu-vendor-preflight.py.
+- Dwujezyczne szablony profiles/gui/ (none, ada_gui, gnoga, sdlada oraz
+  czyste szkielety asfml, aicwl, gwindows).
+- Ochrona kroku [5/5] w amu-install.sh rozszerzona na PROFILE=(tui|gui).
+- Test profilu GUI w amu-self-test.sh (PL i EN) oraz aktualizacja dokumentacji.
+
+[EN] HIGHLIGHTS:
+- 5-profile wizard (CLI, TUI, GUI, SPARK, Library) in amu-setup.py / 01-init.mk.
+- 6 curated GUI libraries in amu-vendor-catalog.py (Alire index default):
+  Ada_GUI, Gnoga (lib_gnoga.gpr), SDLAda, ASFML, AICWL, GWindows.
+- System pkg-config / pkg:<name> preflight checks in amu-vendor-preflight.py.
+- Bilingual profiles/gui/ templates (none, ada_gui, gnoga, sdlada, plus clean
+  starters for asfml, aicwl, gwindows).
+- Installer step [5/5] skips auto make run for both TUI and GUI profiles.

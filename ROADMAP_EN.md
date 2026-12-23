@@ -14,13 +14,6 @@
 
 ---
 
-## 🚀 Release `v3.5.0` — GUI Profile
-
-* **GUI Profile (formerly Track B3):** desktop GUI starter template using `vendor/` (lightweight Ada libs) vs **Alire** index (heavier C bindings + `pkg-config`, `sdl2`, `gtk3` preflight), plus skipping auto `make run` at step `[5/5]`.
-  * Verified in Alire index: `ada_gui`, `gnoga`, `aicwl`, `sdlada`, `asfml`, `gwindows` *(Windows)*.
-  * Not standalone Alire crates (system/alternative handling): `GtkAda`, `JEWL`.
-
----
 
 ## 🧭 R&D Exploration Tracks
 

@@ -84,7 +84,7 @@ make run          # run application (run TUI apps in an interactive terminal)
 
 ---
 
-## Installer & 4-Profile Wizard (`make setup-project`)
+## Installer & 5-Profile Wizard (`make setup-project`)
 
 ```mermaid
 flowchart TD
@@ -102,7 +102,7 @@ flowchart TD
 * **`TUI` profile:** two-step picker — primary engine (`flyology_tui` recommended for games, `ncursesada` defaulting to Alire index, `ansiada`, or raw Ada `none`), then optional `termicap`. Auto `make run` at installer step `[5/5]` is skipped safely for `PROFILE=tui`.
 * **`SPARK` profile:** always `src/main.adb` + `src/core/` with `pragma SPARK_Mode (On);`, zero I/O, and no `ada_toml` — ready for `make prove-l1..l3`.
 * **`Library` profile:** `library project` without `main.adb`, paired with `example/` (`09-example.mk`).
-* **Non-interactive mode (CI/tests):** `PROFILE=cli|tui|spark|library`, `TUI_ENGINE=`, `TERMICAP=`, `VENDOR_URL=`, `VENDOR_MODE=vendor|alire`, `OFFLINE_VENDOR=1`, `AUTO=1`.
+* **Non-interactive mode (CI/tests):** `PROFILE=cli|tui|gui|spark|library`, `TUI_ENGINE=`, `TERMICAP=`, `VENDOR_URL=`, `VENDOR_MODE=vendor|alire`, `OFFLINE_VENDOR=1`, `AUTO=1`.
 
 ---
 
