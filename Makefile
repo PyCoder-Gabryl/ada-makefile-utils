@@ -47,7 +47,7 @@ COV_RTS_DIR     := $(CURDIR)/gnatcov_rts
 COV_LEVEL       := stmt+decision
 
 VERSION         := $(shell cat VERSION 2>/dev/null || echo "0.1.0")
-AMU_VERSION     := $(shell cat $(AMU_DIR)/VERSION 2>/dev/null || cat VERSION 2>/dev/null || echo "3.0.0")
+AMU_VERSION     := $(shell cat $(AMU_DIR)/VERSION 2>/dev/null || cat VERSION 2>/dev/null || echo "3.1.0")
 
 PROVE_TIMEOUT   ?= 30
 REPO_VISIBILITY ?= private
@@ -92,5 +92,6 @@ else
       "$(GPR_FILE)" 2>/dev/null && echo 1))
       -include $(AMU_TOOLS_DIR)/09-example.mk
    endif
+   -include $(AMU_TOOLS_DIR)/10-vendor.mk
    -include $(CURDIR)/project.mk
 endif

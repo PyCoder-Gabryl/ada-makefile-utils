@@ -6,7 +6,7 @@
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
 #  DESCRIPTION:      Moduł rdzenia AMU. Definiuje kolory terminala, makra
-#                    bannera AMU v2.2.1, kroki łańcucha oraz pomiary czasu.
+#                    bannera AMU, kroki łańcucha oraz pomiary czasu.
 #  -----------------------------------------------------------------------------
 #  PATH:             pl/amu/tools/00-core.mk
 #  CREATED:          2026-12-14

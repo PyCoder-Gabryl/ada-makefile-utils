@@ -94,3 +94,10 @@ cmake-build-*/
 Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
+
+# Artefakty budowania bibliotek lokalnych w vendor/ (sam kod jest śledzony)
+vendor/*/obj/
+vendor/*/lib/
+vendor/*/bin/
+vendor/*/alire/
+vendor/*/config/

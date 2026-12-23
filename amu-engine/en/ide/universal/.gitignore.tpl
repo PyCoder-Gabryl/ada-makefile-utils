@@ -94,3 +94,10 @@ cmake-build-*/
 Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
+
+# Build artifacts inside vendored libraries (source code itself stays tracked)
+vendor/*/obj/
+vendor/*/lib/
+vendor/*/bin/
+vendor/*/alire/
+vendor/*/config/

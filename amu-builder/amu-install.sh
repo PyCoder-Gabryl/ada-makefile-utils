@@ -27,7 +27,7 @@ mkdir -p "$RAW_TARGET"
 TARGET_DIR="$(cd "$RAW_TARGET" && pwd -P)"
 
 CACHE_DIR="$HOME/.amu"
-VERSION_VAL="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.0.0")"
+VERSION_VAL="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.1.0")"
 
 AMU_STAGE="init"
 on_install_exit() {
@@ -277,12 +277,12 @@ CNT_SCRIPTS="$(find "$TARGET_DIR/amu/scripts" -type f 2>/dev/null | wc -l | tr -
 CNT_MISC="$(find "$TARGET_DIR/amu/misc" -type f 2>/dev/null | wc -l | tr -d ' ')"
 
 if [[ "$SELECTED_LANG" == "pl" ]]; then
-    printf "      • \033[36m[tools/]\033[0m   moduły Makefile 00..09 (%s plików) \033[1;32m[OK]\033[0m\n" "$CNT_TOOLS"
+    printf "      • \033[36m[tools/]\033[0m   moduły Makefile 00..10 (%s plików) \033[1;32m[OK]\033[0m\n" "$CNT_TOOLS"
     printf "      • \033[36m[hooks/]\033[0m   hooki Git commit-msg, pre-push (%s pliki) \033[1;32m[OK]\033[0m\n" "$CNT_HOOKS"
     printf "      • \033[36m[scripts/]\033[0m skrypty silnika i statystyk (%s plików) \033[1;32m[OK]\033[0m\n" "$CNT_SCRIPTS"
     printf "      • \033[36m[misc/]\033[0m    instrukcje i konwencje (%s pliki) \033[1;32m[OK]\033[0m\n" "$CNT_MISC"
 else
-    printf "      • \033[36m[tools/]\033[0m   Makefile modules 00..09 (%s files) \033[1;32m[OK]\033[0m\n" "$CNT_TOOLS"
+    printf "      • \033[36m[tools/]\033[0m   Makefile modules 00..10 (%s files) \033[1;32m[OK]\033[0m\n" "$CNT_TOOLS"
     printf "      • \033[36m[hooks/]\033[0m   Git hooks commit-msg, pre-push (%s files) \033[1;32m[OK]\033[0m\n" "$CNT_HOOKS"
     printf "      • \033[36m[scripts/]\033[0m engine and stats scripts (%s files) \033[1;32m[OK]\033[0m\n" "$CNT_SCRIPTS"
     printf "      • \033[36m[misc/]\033[0m    guides and commit conventions (%s files) \033[1;32m[OK]\033[0m\n" "$CNT_MISC"
@@ -298,7 +298,7 @@ else
     printf "\033[1;34mWriting metadata (.amu-meta) and generating SHA-256 checksums...\033[0m\n"
 fi
 
-VERSION_VAL="$(cat "$TARGET_DIR/amu/VERSION" 2>/dev/null || echo "3.0.0")"
+VERSION_VAL="$(cat "$TARGET_DIR/amu/VERSION" 2>/dev/null || echo "3.1.0")"
 cat <<META >| "$TARGET_DIR/amu/.amu-meta"
 LANG=$SELECTED_LANG
 VERSION=$VERSION_VAL
@@ -315,6 +315,7 @@ if [[ ! -f "$TARGET_DIR/amu/config-amu/amu-config.toml" ]]; then
 version = "$VERSION_VAL"
 auto_check = true
 check_system_updates = false
+check_vendor_updates = true
 check_interval_days = 7
 last_check_date = "$(date +%Y-%m-%d)"
 clock_warned_date = ""
@@ -511,7 +512,7 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
             ;;
         *)
             printf "\n\033[1;34m==> Uruchamianie weryfikacji startowej projektu...\033[0m\n"
-            (cd "$TARGET_DIR" && make --no-print-directory check && make --no-print-directory build && make --no-print-directory test-aunit && (make --no-print-directory prove-l1 2>/dev/null || echo "SPARK prove-l1 pominięte.") && make --no-print-directory run) 2>&1 | python3 -c 'import re,sys; p=open(sys.argv[1],"a",encoding="utf-8"); r=re.compile(r"\x1b\[[0-9;]*m"); [ (sys.stdout.write(l), sys.stdout.flush(), p.write(r.sub("",l))) for l in sys.stdin ]; p.close()' "$LOG_FILE" || true
+            (cd "$TARGET_DIR" && make --no-print-directory check && make --no-print-directory build && make --no-print-directory test-aunit && (make --no-print-directory prove-l1 2>/dev/null || echo "SPARK prove-l1 pominięte.") && if grep -qE "^PROFILE=tui$" "$TARGET_DIR/amu/.amu-meta" 2>/dev/null; then echo "[INFO] TUI: pominięto automatyczne make run (uruchom ręcznie w terminalu)."; else make --no-print-directory run; fi) 2>&1 | python3 -c 'import re,sys; p=open(sys.argv[1],"a",encoding="utf-8"); r=re.compile(r"\x1b\[[0-9;]*m"); [ (sys.stdout.write(l), sys.stdout.flush(), p.write(r.sub("",l))) for l in sys.stdin ]; p.close()' "$LOG_FILE" || true
             ;;
     esac
 
