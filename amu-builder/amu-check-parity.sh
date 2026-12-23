@@ -151,6 +151,43 @@ else
     ERRORS=$((ERRORS + 1))
 fi
 
+printf "  [5/5] Kontrola zgodnosci liczby celow Make z dokumentacja...\n"
+DOC_ERR=0
+if ! python3 -B - "$AMU_ROOT" "$PL_TOOLS" <<'PYDOC'
+import re, sys
+from pathlib import Path
+
+root, tools_dir = Path(sys.argv[1]), Path(sys.argv[2])
+total = 0
+for mk in sorted(tools_dir.glob("*.mk")):
+    total += len(re.findall(r"^##\s+[a-zA-Z0-9_%-]+:", mk.read_text(encoding="utf-8"), flags=re.M))
+
+checks = [
+    (root / "docs/pl/COMMANDS.md", f"{total} celów", "docs/pl/COMMANDS.md"),
+    (root / "docs/en/COMMANDS.md", f"{total} targets", "docs/en/COMMANDS.md"),
+    (root / "README.md", f"{total} celów", "README.md"),
+    (root / "README_EN.md", f"{total} Make targets", "README_EN.md"),
+]
+errs = 0
+for fp, needle, lbl in checks:
+    if not fp.is_file():
+        print(f"        [BŁĄD DOC] Brak pliku: {lbl}")
+        errs += 1
+        continue
+    if needle not in fp.read_text(encoding="utf-8"):
+        print(f"        [BŁĄD DOC] {lbl} nie zawiera aktualnej liczby '{needle}'")
+        errs += 1
+if errs == 0:
+    print(f"        [OK] Dokumentacja zgodna z liczba celow Make ({total}).")
+raise SystemExit(1 if errs else 0)
+PYDOC
+then
+    DOC_ERR=1
+fi
+if [[ $DOC_ERR -ne 0 ]]; then
+    ERRORS=$((ERRORS + 1))
+fi
+
 echo "----------------------------------------------------------------------"
 if [[ $ERRORS -eq 0 ]]; then
     printf "\033[32m==> SUKCES: Pełna zgodność parzystości i składni PL/EN.\033[0m\n"
