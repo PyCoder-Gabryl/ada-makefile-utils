@@ -31,3 +31,12 @@
 ## 5. IDE i zrzuty kontekstu AI (`dump-txt/`)
 * `make ide-setup` konfiguruje JetBrains, VS Code (i forki), Zed, GNAT Studio, Helix, Kate, Sublime Text, Vim/Neovim, Emacs, Pulsar, robiąc backup przed nadpisaniem i generując `dump-txt/reports/post-install.txt`.
 * `make dump-full COMPACT=1` generuje czysty kontekst kodu do rozmowy z AI (z pominięciem `obj/`, `bin/`, `alire/`, `.git/` i `vendor/`).
+
+## 6. Własne profile użytkownika (`~/.amu/custom-profiles/`)
+Możesz dodać własny szablon projektu bez ruszania kodu AMU:
+* Utwórz katalog `~/.amu/custom-profiles/<nazwa>/` z opcjonalnym `profile.toml` (`description`, `subdirs`, `strip_ada_toml`, `extra_gpr_withs`), `main.adb.tpl` oraz plikami w `src/`.
+* Wybierz profil z listy w `make setup-project` lub podaj `PROFILE=custom:<nazwa>`.
+
+## 7. Cicha instalacja i tabela podsumowania SPARK
+* `amu-install.sh --quiet --config preset.toml` zbiera parametry z góry lub z pliku TOML (wzorzec: `amu-builder/amu-install.toml.example`), zapisuje przebieg do `dump-txt/reports/install.log` i wyświetla ścieżki raportów.
+* Polecenia `make prove-l1..l3` automatycznie drukują tabelę `Proved | Flow | Unproved | Timeout` i dopisują ją do raportu.

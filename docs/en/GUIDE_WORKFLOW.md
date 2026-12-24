@@ -31,3 +31,12 @@
 ## 5. IDEs & AI Context Dumps (`dump-txt/`)
 * `make ide-setup` configures JetBrains, VS Code (and forks), Zed, GNAT Studio, Helix, Kate, Sublime Text, Vim/Neovim, Emacs, Pulsar with backup/diff and `dump-txt/reports/post-install.txt`.
 * `make dump-full COMPACT=1` produces clean LLM context excluding `obj/`, `bin/`, `alire/`, `.git/`, and `vendor/`.
+
+## 6. Custom User Profiles (`~/.amu/custom-profiles/`)
+Add personal or company project templates without editing AMU core:
+* Create `~/.amu/custom-profiles/<name>/` with optional `profile.toml` (`description`, `subdirs`, `strip_ada_toml`, `extra_gpr_withs`), `main.adb.tpl`, and files under `src/`.
+* Pick it in `make setup-project` or pass `PROFILE=custom:<name>`.
+
+## 7. Quiet Install & SPARK Summary Table
+* `amu-install.sh --quiet --config preset.toml` collects answers upfront or from TOML (template: `amu-builder/amu-install.toml.example`), logs to `dump-txt/reports/install.log`, and prints report paths.
+* `make prove-l1..l3` automatically prints a `Proved | Flow | Unproved | Timeout` summary table and appends it to the report.

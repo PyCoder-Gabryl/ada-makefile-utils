@@ -6,7 +6,7 @@ EMAIL:            pycoder.gabryl@gmail.com
 GITHUB:           https://github.com/PyCoder-Gabryl/ada-makefile-utils
 LICENSE:          Apache License 2.0
 --------------------------------------------------------------------------------
-DESCRIPTION:      Główna dokumentacja i samouczek frameworka AMU v3.5.0 (PL).
+DESCRIPTION:      Główna dokumentacja i samouczek frameworka AMU v3.6.0 (PL).
 --------------------------------------------------------------------------------
 PATH:             README.md
 CREATED:          2026-12-14
@@ -21,7 +21,7 @@ CREATED:          2026-12-14
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a><br>
   <a href="https://alire.ada.dev/"><img src="https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge" alt="Alire"></a>
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.5.0-brightgreen.svg?style=for-the-badge" alt="Version 3.5.0"></a><br>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.6.0-brightgreen.svg?style=for-the-badge" alt="Version 3.6.0"></a><br>
   <a href="#-wymagania-i-platformy"><img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux_(Win_WIP)-lightgrey.svg?style=for-the-badge" alt="Platform"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
@@ -69,6 +69,8 @@ make amu-clone DEST=../moj-projekt
 ### Ścieżka C — Wpięcie w istniejący projekt Ada
 ```bash
 bash amu-builder/amu-install.sh /sciezka/do/starego/projektu
+# Lub cicha instalacja z presetem TOML (wzorzec: amu-builder/amu-install.toml.example):
+bash amu-builder/amu-install.sh ../moj-projekt --quiet --config preset.toml
 ```
 *(Uruchamia `amu-attach.py`: archiwizuje stare pliki `Makefile`/`*.mk` i bezpiecznie scala `.gitignore`.)*
 
@@ -102,6 +104,7 @@ flowchart TD
 * **Profil `TUI`:** dwustopniowy wybór — najpierw silnik (`flyology_tui` rekomendowany do gier, `ncursesada` domyślnie przez indeks Alire, `ansiada` albo `none` w czystej Adzie), potem opcjonalny dodatek `termicap`. W kroku `[5/5]` instalatora automatyczne `make run` jest dla `PROFILE=tui` bezpiecznie pomijane.
 * **Profil `SPARK`:** zawsze `src/main.adb` + `src/core/` z `pragma SPARK_Mode (On);`, bez zależności `ada_toml` i bez I/O — gotowe pod `make prove-l1..l3`.
 * **Profil `Library`:** projekt `library project` bez `main.adb`, z dedykowanym podprojektem `example/` (`09-example.mk`).
+* **Własne profile (`~/.amu/custom-profiles/<nazwa>/`):** wrzucasz opcjonalny `profile.toml` + `src/*.tpl` i wybierasz je w kreatorze (`PROFILE=custom:<nazwa>`).
 * **Tryb nieinteraktywny (CI/testy):** `PROFILE=cli|tui|gui|spark|library`, `TUI_ENGINE=`, `TERMICAP=`, `VENDOR_URL=`, `VENDOR_MODE=vendor|alire`, `OFFLINE_VENDOR=1`, `AUTO=1`.
 
 ---
@@ -135,7 +138,7 @@ flowchart LR
 | `make check` | `doctor` + `syntax` + `format-check` (Read-Only) |
 | `make build` / `make build-release` | Kompilacja debug / produkcja (`-O2 -gnatwe`) |
 | `make test-aunit` / `make test-all` | Testy AUnit / AUnit + SPARK L1 |
-| `make prove-l1` / `prove-l2` / `prove-l3` | Dowody SPARK (Data Flow / AoRTE / kontrakty) |
+| `make prove-l1` / `prove-l2` / `prove-l3` | Dowody SPARK + tabela `Proved/Flow/Unproved/Timeout` |
 | `make verify` | Główna bramka jakości przed `main` |
 | `make coverage` / `make show-coverage` | Pokrycie kodu `GNATcov` i podgląd `.xcov` |
 | `make ide-setup` | Profile JetBrains, VS Code (i forki), Zed, GNAT Studio, Helix, Kate, Sublime Text, Vim/Neovim, Emacs, Pulsar |
@@ -170,12 +173,13 @@ flowchart LR
 ```text
 ada-makefile-utils/
 ├── Makefile                  # Cienki punkt wejścia (Builder vs Engine)
-├── VERSION                   # 3.5.0
-├── CHANGELOG/                # Historia zmian (changelog-1.0.0.txt .. 3.5.0.txt)
+├── VERSION                   # 3.6.0
+├── CHANGELOG/                # Historia zmian (changelog-1.0.0.txt .. 3.6.0.txt)
 ├── docs/
 │   ├── pl/                   # COMMANDS.md, GUIDE_VENDOR.md, GUIDE_WORKFLOW.md
 │   └── en/                   # Angielskie odpowiedniki 1:1
-├── amu-builder/              # Narzędzia źródłowe, instalator, IDE, attach, dump, testy
+├── amu-builder/              # Narzędzia źródłowe, instalator (--quiet/--config), IDE, attach, dump
+├── tests-amu/                # Modułowy system self-testów (make test-suite / make test-live)
 └── amu-engine/
     ├── pl/                   # engine/tools/ (00..10.mk), scripts/ (amu-setup.py, amu-vendor*.py), ada-init/profiles/, ide/
     └── en/                   # 100% parzystości AST i celów Make z pl/
@@ -184,7 +188,7 @@ ada-makefile-utils/
 * **Pełny katalog 109 celów Make:** [docs/pl/COMMANDS.md](docs/pl/COMMANDS.md)
 * **Poradnik `vendor/`:** [docs/pl/GUIDE_VENDOR.md](docs/pl/GUIDE_VENDOR.md)
 * **Poradnik pracy w Engine (profile, testy, Git, IDE, AI):** [docs/pl/GUIDE_WORKFLOW.md](docs/pl/GUIDE_WORKFLOW.md)
-* **Plany rozwoju (`v3.5.0` GUI, `sanitized`, nowe IDE):** [ROADMAP.md](ROADMAP.md)
+* **Plany rozwoju (`v3.6.0` GUI, `sanitized`, nowe IDE):** [ROADMAP.md](ROADMAP.md)
 
 ---
 
@@ -200,7 +204,7 @@ ada-makefile-utils/
 
 | Atrybut | Szczegóły |
 | :--- | :--- |
-| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.5.0` |
+| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.6.0` |
 | **Autor** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

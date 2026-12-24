@@ -1,0 +1,23 @@
+======================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.6.0 (2026-12-24)
+======================================================================
+
+[PL] NOWOSCI I ZMIANY:
+- Tabela podsumowania wynikow SPARK (Proved | Flow | Unproved | Timeout)
+  po make prove-l1..l3 (amu-spark-summary.py + 03-test.mk, fail-safe).
+- Wlasne profile uzytkownika w ~/.amu/custom-profiles/<nazwa>/
+  (profile.toml, main.adb.tpl, src/*.tpl, wybor w setup-project / PROFILE=).
+- Tryb cichej instalacji (--quiet / --config preset.toml + amu-install.toml.example).
+- Modulowy system testow tests-amu/ (make test-suite / make test-live)
+  oraz pelne testy kompilacji 5/5 trybow TUI (w tym obsluga myszy Flyology).
+- Pelna synchronizacja README*.md, docs/{pl,en}/GUIDE_WORKFLOW.md i ROADMAP*.md.
+
+[EN] HIGHLIGHTS:
+- SPARK proof summary table (Proved | Flow | Unproved | Timeout) after
+  make prove-l1..l3 (amu-spark-summary.py + 03-test.mk, fail-safe).
+- Custom user profiles under ~/.amu/custom-profiles/<name>/ (profile.toml,
+  main.adb.tpl, src/*.tpl, selectable in setup-project / PROFILE=).
+- Quiet install mode (--quiet / --config preset.toml + amu-install.toml.example).
+- Modular tests-amu/ self-test suite (make test-suite / make test-live) and
+  verified 5/5 live TUI builds (including Flyology mouse support).
+- Full sync of README*.md, docs/{pl,en}/GUIDE_WORKFLOW.md, and ROADMAP*.md.

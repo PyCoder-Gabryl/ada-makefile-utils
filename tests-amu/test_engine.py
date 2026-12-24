@@ -55,4 +55,14 @@ def run_suite(lang: str = "both", keep_on_fail: bool = False) -> list[str]:
             assert 'with "ansiada";' not in (proj / "tests/tests.gpr").read_text()
             run_cmd(["make", "--no-print-directory", "vendor-backup-clean", "ALL=1", "CONFIRM=1"], cwd=proj)
             results.append(f"engine:vendor-cycle:{lg}")
+
+            gout = proj / "obj/debug/gnatprove/gnatprove.out"
+            gout.parent.mkdir(parents=True, exist_ok=True)
+            gout.write_text('{"proof":[{"rule":"VC_RANGE","result":"Valid"}],"flow":[{"severity":"info"}]}', encoding="utf-8")
+            srep = proj / "dump-txt/reports/spark_l1.txt"
+            srep.parent.mkdir(parents=True, exist_ok=True)
+            srep.write_text("info: proved\n", encoding="utf-8")
+            sr = run_cmd(["python3", "-B", str(proj / "amu/scripts/amu-spark-summary.py"), "--work-dir", str(proj), "--level", "L1", "--report", str(srep)], cwd=proj)
+            assert "SPARK L1" in sr.stdout and "|      1 |      1 |        0 |       0 |" in sr.stdout
+            results.append(f"engine:spark-summary:{lg}")
     return results

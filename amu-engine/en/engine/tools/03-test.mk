@@ -44,7 +44,12 @@ prove-l1:
 	@mkdir -p $(REPORTS_DIR)
 	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR) \
 		--no-subprojects --level=1 -j0 -XSPARK_MODE=On \
-		--timeout=$(PROVE_TIMEOUT)) | tee $(REPORTS_DIR)/spark_l1.txt'
+		--timeout=$(PROVE_TIMEOUT)) | tee $(REPORTS_DIR)/spark_l1.txt'; \
+	_rc=$$?; \
+	if command -v python3 >/dev/null 2>&1 && [ -f "$(AMU_SCRIPTS_DIR)/amu-spark-summary.py" ]; then \
+		python3 -B "$(AMU_SCRIPTS_DIR)/amu-spark-summary.py" --work-dir "$(WORK_DIR)" --level L1 --report "$(REPORTS_DIR)/spark_l1.txt" || true; \
+	fi; \
+	exit $$_rc
 	@printf "$(C_GREEN)==> SPARK L1: Data Flow analysis passed.$(C_RESET)\n"
 	@printf "\n$(C_YELLOW)Next step: make prove-l2 (Absence of Run-Time Errors proof)$(C_RESET)\n"
 
@@ -58,7 +63,12 @@ prove-l2 prove:
 	@mkdir -p $(REPORTS_DIR)
 	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR) \
 		--no-subprojects --level=2 -j0 -XSPARK_MODE=On \
-		--timeout=$(PROVE_TIMEOUT)) | tee $(REPORTS_DIR)/spark_l2.txt'
+		--timeout=$(PROVE_TIMEOUT)) | tee $(REPORTS_DIR)/spark_l2.txt'; \
+	_rc=$$?; \
+	if command -v python3 >/dev/null 2>&1 && [ -f "$(AMU_SCRIPTS_DIR)/amu-spark-summary.py" ]; then \
+		python3 -B "$(AMU_SCRIPTS_DIR)/amu-spark-summary.py" --work-dir "$(WORK_DIR)" --level L2 --report "$(REPORTS_DIR)/spark_l2.txt" || true; \
+	fi; \
+	exit $$_rc
 	@printf "$(C_GREEN)==> SPARK L2: Absence of run-time errors formally proven.$(C_RESET)\n"
 	@printf "\n$(C_YELLOW)Next step: make prove-l3 (Pre/Post contract proof) or make "; \
 	printf "verify$(C_RESET)\n"
@@ -73,7 +83,12 @@ prove-l3:
 	@mkdir -p $(REPORTS_DIR)
 	@bash -o pipefail -c '(cd "$(WORK_DIR)" && alr exec gnatprove -- -P $(ACTIVE_GPR) \
 		--no-subprojects --level=3 -j0 -XSPARK_MODE=On \
-		--timeout=$(PROVE_TIMEOUT)) | tee $(REPORTS_DIR)/spark_l3.txt'
+		--timeout=$(PROVE_TIMEOUT)) | tee $(REPORTS_DIR)/spark_l3.txt'; \
+	_rc=$$?; \
+	if command -v python3 >/dev/null 2>&1 && [ -f "$(AMU_SCRIPTS_DIR)/amu-spark-summary.py" ]; then \
+		python3 -B "$(AMU_SCRIPTS_DIR)/amu-spark-summary.py" --work-dir "$(WORK_DIR)" --level L3 --report "$(REPORTS_DIR)/spark_l3.txt" || true; \
+	fi; \
+	exit $$_rc
 	@printf "$(C_GREEN)==> SPARK L3: Functional contracts proven successfully.$(C_RESET)\n"
 
 ## test-all: Compound fast verification (test-aunit -> prove-l1)

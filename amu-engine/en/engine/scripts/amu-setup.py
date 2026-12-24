@@ -120,11 +120,78 @@ def _macos_target() -> str:
     return "26.0"
 
 
-def _choose_profile(args: argparse.Namespace) -> str:
+def _discover_custom_profiles() -> dict[str, dict]:
+    base = Path.home() / ".amu" / "custom-profiles"
+    found: dict[str, dict] = {}
+    if not base.is_dir():
+        return found
+    for pdir in sorted(p for p in base.iterdir() if p.is_dir() and not p.name.startswith(".")):
+        meta = {
+            "name": pdir.name,
+            "path": pdir,
+            "description": "",
+            "subdirs": [],
+            "strip_ada_toml": False,
+            "extra_gpr_withs": [],
+        }
+        pt = pdir / "profile.toml"
+        if pt.is_file():
+            data: dict = {}
+            try:
+                import tomllib
+                data = tomllib.loads(pt.read_text(encoding="utf-8"))
+            except Exception:
+                for raw in pt.read_text(encoding="utf-8", errors="replace").splitlines():
+                    ln = raw.strip()
+                    if not ln or ln.startswith("#") or "=" not in ln:
+                        continue
+                    k, v = (x.strip() for x in ln.split("=", 1))
+                    if v.lower() == "true":
+                        data[k] = True
+                    elif v.lower() == "false":
+                        data[k] = False
+                    elif v.startswith('"') and v.endswith('"'):
+                        data[k] = v[1:-1]
+            meta["description"] = str(data.get("description", ""))
+            if isinstance(data.get("subdirs"), list):
+                meta["subdirs"] = [str(x) for x in data["subdirs"] if str(x).strip()]
+            meta["strip_ada_toml"] = bool(data.get("strip_ada_toml", False))
+            if isinstance(data.get("extra_gpr_withs"), list):
+                meta["extra_gpr_withs"] = [str(x) for x in data["extra_gpr_withs"] if str(x).strip()]
+        found[pdir.name] = meta
+    return found
+
+
+def _deploy_custom_profile(cdir: Path, proj: Path, main_file: str, mapping: dict[str, str]) -> None:
+    main_tpl = cdir / "main.adb.tpl"
+    if main_tpl.is_file():
+        _render_file(main_tpl, proj / "src" / main_file, mapping)
+    src_root = cdir / "src"
+    if src_root.is_dir():
+        for item in sorted(src_root.rglob("*")):
+            if not item.is_file():
+                continue
+            rel = item.relative_to(src_root)
+            if item.name.endswith(".tpl"):
+                out_name = rel.name[:-4]
+                for k, v in (("@PROJECT_LOWER@", mapping["@PROJECT_LOWER@"]), ("@MAIN_FILE@", main_file)):
+                    out_name = out_name.replace(k, v)
+                _render_file(item, proj / "src" / rel.parent / out_name, mapping)
+            else:
+                dst = proj / "src" / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(item, dst)
+
+
+def _choose_profile(args: argparse.Namespace, custom_map: dict[str, dict]) -> str:
     if args.profile:
-        raw = args.profile.strip().lower()
-        if raw in ("cli", "tui", "gui", "spark", "library"):
-            return raw
+        raw = args.profile.strip()
+        low = raw.lower()
+        if low in ("cli", "tui", "gui", "spark", "library"):
+            return low
+        cname = raw[7:] if low.startswith("custom:") else raw
+        if cname in custom_map:
+            return f"custom:{cname}"
     if args.type:
         t = args.type.strip().lower()
         if t in ("2", "lib", "library"):
@@ -138,6 +205,12 @@ def _choose_profile(args: argparse.Namespace) -> str:
     print("  [3] GUI Program (desktop / web: Ada_GUI, Gnoga, SDLAda, ASFML, AICWL, GWindows)")
     print("  [4] Pure SPARK Domain (src/main.adb + src/core/, zero I/O, AoRTE)")
     print("  [5] Ada Library (with demo subproject example/)")
+    custom_keys = list(custom_map.keys())
+    if custom_keys:
+        print("  --- Custom profiles (~/.amu/custom-profiles/): ---")
+        for idx, ck in enumerate(custom_keys, 1):
+            cdesc = custom_map[ck].get("description", "") or "Custom profile"
+            print(f"  [c{idx}] {ck} — {cdesc}")
     ch = _safe_input("Profile [1]: ", "1").lower()
     if ch in ("2", "tui"):
         return "tui"
@@ -147,6 +220,12 @@ def _choose_profile(args: argparse.Namespace) -> str:
         return "spark"
     if ch in ("5", "lib", "library"):
         return "library"
+    if ch.startswith("c") and ch[1:].isdigit():
+        cidx = int(ch[1:]) - 1
+        if 0 <= cidx < len(custom_keys):
+            return f"custom:{custom_keys[cidx]}"
+    if ch in custom_map:
+        return f"custom:{ch}"
     return "cli"
 
 
@@ -321,7 +400,9 @@ def main() -> int:
     pascal_sugg = _pascal_id(slug)
     gpr_id = args.gpr_name or (_safe_input(f"Main Ada package name [{pascal_sugg}]: ", pascal_sugg) if not args.yes else pascal_sugg)
 
-    profile = _choose_profile(args)
+    custom_map = _discover_custom_profiles()
+    profile = _choose_profile(args, custom_map)
+    custom_meta = custom_map.get(profile[7:], {}) if profile.startswith("custom:") else {}
     variant, libs, custom_url = _choose_libs(profile, args)
 
     user_cfg = Path.home() / ".amu" / "user-config.toml"
@@ -392,7 +473,9 @@ def main() -> int:
         subprocess.run(["alr", "-n", "init", "--in-place", "--no-skel", slug], cwd=proj, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
 
     print("[2/6] Creating directory layout...")
-    if profile == "spark":
+    if profile.startswith("custom:") and custom_meta.get("subdirs"):
+        subdirs = list(custom_meta["subdirs"])
+    elif profile == "spark":
         subdirs = ["core"]
     elif profile in ("tui", "gui"):
         subdirs = [d for d in args.src_subdirs.split() if d != "dbase"]
@@ -437,7 +520,7 @@ def main() -> int:
         if profile == "library":
             al_txt = (proj / "alire.toml").read_text(encoding="utf-8")
             (proj / "alire.toml").write_text("\n".join(ln for ln in al_txt.splitlines() if not ln.startswith("executables = ")) + "\n", encoding="utf-8")
-        if profile == "spark":
+        if profile == "spark" or custom_meta.get("strip_ada_toml"):
             _strip_ada_toml_from_alire(proj / "alire.toml")
 
     gpr_tpl = (tdir / "library.gpr.tpl") if (profile == "library" and (tdir / "library.gpr.tpl").is_file()) else (tdir / "project.gpr.tpl")
@@ -447,8 +530,12 @@ def main() -> int:
         if profile != "library" and main_file != "main.adb":
             gtxt = gpr_dst.read_text(encoding="utf-8").replace('"main.adb"', f'"{main_file}"')
             gpr_dst.write_text(gtxt, encoding="utf-8")
-        if profile == "spark":
+        if profile == "spark" or custom_meta.get("strip_ada_toml"):
             _strip_ada_toml_from_gpr(gpr_dst)
+        for ew in custom_meta.get("extra_gpr_withs", []):
+            gtxt = gpr_dst.read_text(encoding="utf-8")
+            if f'with "{ew}";' not in gtxt:
+                gpr_dst.write_text(f'with "{ew}";\n' + gtxt, encoding="utf-8")
 
     print("[4/6] Deploying 4 GNAT pragma files (data/configs/)...")
     for tpl_n, dst_n in (("project.adc.tpl", f"{slug}.adc"), ("debug.adc.tpl", "debug.adc"), ("release.adc.tpl", "release.adc"), ("spark.adc.tpl", "spark.adc")):
@@ -458,7 +545,9 @@ def main() -> int:
 
     print("[5/6] Deploying profile starter sources...")
     prof_root = tdir / "profiles"
-    if profile == "spark" and (prof_root / "spark").is_dir():
+    if profile.startswith("custom:") and custom_meta:
+        _deploy_custom_profile(custom_meta["path"], proj, main_file, mapping)
+    elif profile == "spark" and (prof_root / "spark").is_dir():
         _render_file(prof_root / "spark" / "main.adb.tpl", proj / "src" / main_file, mapping)
         _render_file(prof_root / "spark" / "core.ads.tpl", proj / "src" / "core" / f"{slug}_core.ads", mapping)
         _render_file(prof_root / "spark" / "core.adb.tpl", proj / "src" / "core" / f"{slug}_core.adb", mapping)
@@ -491,7 +580,7 @@ def main() -> int:
     if tests_src.is_dir():
         for ts in sorted(tests_src.glob("*.tpl")):
             _render_file(ts, proj / "tests" / ts.stem, mapping)
-    if profile == "spark":
+    if profile == "spark" or custom_meta.get("strip_ada_toml"):
         _strip_ada_toml_from_gpr(proj / "tests" / "tests.gpr")
         _patch_spark_test_sample(proj, gpr_id)
 

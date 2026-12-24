@@ -66,4 +66,31 @@ def run_suite(lang: str = "both", keep_on_fail: bool = False) -> list[str]:
                 elif prof == "library":
                     assert "library project" in (p / f"{name}.gpr").read_text().lower()
                 results.append(f"init:{prof}:{lg}")
+
+            # Custom user profile (~/.amu/custom-profiles/)
+            fake_home = tmp / f"home_{lg}"
+            cdir = fake_home / ".amu/custom-profiles/my_custom/src/net"
+            cdir.mkdir(parents=True)
+            (fake_home / ".amu/custom-profiles/my_custom/profile.toml").write_text(
+                'description = "Custom test"\nsubdirs = ["core", "net"]\nstrip_ada_toml = true\n',
+                encoding="utf-8",
+            )
+            (fake_home / ".amu/custom-profiles/my_custom/main.adb.tpl").write_text(
+                "procedure @MAIN_PROCEDURE@ is begin null; end @MAIN_PROCEDURE@;\n",
+                encoding="utf-8",
+            )
+            (cdir / "@PROJECT_LOWER@_net.ads.tpl").write_text(
+                "package @PROJECT@_Net is end @PROJECT@_Net;\n",
+                encoding="utf-8",
+            )
+            pc = _prep(tmp / f"p_cust_{lg}", lg)
+            run_cmd(
+                ["python3", "-B", str(setup_py), "--project-dir", str(pc), "--name", f"p_cust_{lg}",
+                 "--profile", "custom:my_custom", "--offline-vendor", "--yes"],
+                cwd=pc, env={"HOME": str(fake_home)},
+            )
+            assert "PROFILE=custom:my_custom" in (pc / "amu/.amu-meta").read_text(encoding="utf-8")
+            assert (pc / f"src/net/p_cust_{lg}_net.ads").is_file()
+            assert not re.search(r"(?m)^\s*ada_toml\s*=", (pc / "alire.toml").read_text())
+            results.append(f"init:custom:{lg}")
     return results
