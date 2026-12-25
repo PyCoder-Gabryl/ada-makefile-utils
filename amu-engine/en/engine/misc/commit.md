@@ -6,7 +6,7 @@ EMAIL:            pycoder.gabryl@gmail.com
 GITHUB:           https://github.com/PyCoder-Gabryl/ada-makefile-utils
 LICENSE:          Apache License 2.0
 --------------------------------------------------------------------------------
-DESCRIPTION:      Konwencje commitów i wersjonowanie SemVer dla AMU.
+DESCRIPTION:      Conventional Commits and Semantic Versioning (SemVer) for AMU.
 --------------------------------------------------------------------------------
 PATH:             en/amu/misc/commit.md
 CREATED:          2026-12-14

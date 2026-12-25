@@ -90,19 +90,19 @@ if [[ -f "$TARGET_DIR/.amu-repo" ]]; then
     if command -v shasum >/dev/null 2>&1 || command -v sha256sum >/dev/null 2>&1; then
         printf "  ${C_GREEN}[OK]  ${C_RESET} %-14s available\n" "sha256"
     else
-        printf "  ${C_RED}[MISS]${C_RESET} %-14s (required: shasum lub sha256sum)\n" "sha256"
+        printf "  ${C_RED}[MISS]${C_RESET} %-14s (required: shasum or sha256sum)\n" "sha256"
         MISS=$((MISS + 1))
     fi
 
     printf "\n${C_BLUE}[2/4] Ada toolchain, LSP, and optional tools:${C_RESET}\n"
     chk_tool opt alr "Alire"
     chk_alire_toolchain
-    chk_tool opt gnatprove "SPARK (lub skrzynka Alire)"
-    chk_tool opt gnatcov "GNATcov (lub skrzynka Alire)"
+    chk_tool opt gnatprove "SPARK (or Alire crate)"
+    chk_tool opt gnatcov "GNATcov (or Alire crate)"
     chk_als
     chk_tool opt gh "GitHub CLI"
-    chk_tool opt tree "podgląd katalogów"
-    chk_tool opt fzf "menu TUI"
+    chk_tool opt tree "directory tree"
+    chk_tool opt fzf "TUI menu"
 
     printf "\n${C_BLUE}[3/4] Repository consistency and global cache:${C_RESET}\n"
     V_ROOT="$(cat "$TARGET_DIR/VERSION" 2>/dev/null || echo "-")"
@@ -117,12 +117,12 @@ if [[ -f "$TARGET_DIR/.amu-repo" ]]; then
         printf "  ${C_GREEN}[OK]  ${C_RESET} Versions consistent (v%s)\n" "$V_ROOT"
     fi
 
-    CACHE_V="$(cat "$HOME/.amu/VERSION" 2>/dev/null || echo "brak")"
+    CACHE_V="$(cat "$HOME/.amu/VERSION" 2>/dev/null || echo "none")"
     printf "  Cache ~/.amu/           : v%s\n" "$CACHE_V"
     if command -v amu >/dev/null 2>&1; then
-        printf "  ${C_GREEN}[OK]  ${C_RESET} Globalne CLI  : %s\n" "$(command -v amu)"
+        printf "  ${C_GREEN}[OK]  ${C_RESET} Global CLI  : %s\n" "$(command -v amu)"
     else
-        printf "  ${C_YELLOW}[OPT] ${C_RESET} Globalne CLI  : not installed (make amu-global-install)\n"
+        printf "  ${C_YELLOW}[OPT] ${C_RESET} Global CLI  : not installed (make amu-global-install)\n"
     fi
 
     printf "\n${C_BLUE}[4/4] Detected IDEs on system:${C_RESET}\n"
@@ -147,16 +147,16 @@ elif [[ -d "$TARGET_DIR/amu" ]]; then
     chk_tool opt alr "Alire"
     chk_alire_toolchain
     chk_als
-    chk_tool opt fzf "menu TUI"
+    chk_tool opt fzf "TUI menu"
 
     printf "\n${C_BLUE}[2/3] Modules amu/tools/ and scripts amu/scripts/:${C_RESET}\n"
-    for m in 00-core 01-init 02-build 03-test 04-utils 05-git 06-dump 07-help 08-amu; do
+    for m in 00-core 01-init 02-build 03-test 04-utils 05-git 06-dump 07-help 08-amu 09-example 10-vendor; do
         if [[ ! -f "$TARGET_DIR/amu/tools/${m}.mk" ]]; then
             printf "  ${C_RED}[MISS]${C_RESET} amu/tools/%s.mk\n" "$m"
             MISS=$((MISS + 1))
         fi
     done
-    printf "  ${C_GREEN}[OK]  ${C_RESET} All 00..08 modules verified\n"
+    printf "  ${C_GREEN}[OK]  ${C_RESET} All 00..10 modules verified\n"
 
     printf "\n${C_BLUE}[3/3] Metadata, config, and hooks:${C_RESET}\n"
     for mf in "$TARGET_DIR/amu/.amu-meta" "$TARGET_DIR/amu/config-amu/amu-config.toml"; do
@@ -177,7 +177,7 @@ else
     chk_tool opt alr "Alire"
     chk_alire_toolchain
     chk_als
-    chk_tool opt amu "globalne CLI (make amu-global-install)"
+    chk_tool opt amu "global CLI (make amu-global-install)"
 fi
 
 printf -- "${C_GRAY}----------------------------------------------------------------------${C_RESET}\n"

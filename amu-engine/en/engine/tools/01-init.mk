@@ -23,7 +23,7 @@ MSG_INIT_DONE     := ==> Ada project structure prepared successfully.
 MSG_GIT_INIT_OK   := ==> Git repository initialized with main branch and hooks.
 # MSG END
 
-## setup-project: Initializes a new Ada project structure (CLI/TUI/SPARK/Library)
+## setup-project: Initializes a new Ada project structure (CLI/TUI/GUI/SPARK/Library)
 setup-project:
 	$(call print_banner,make setup-project)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/en/engine/scripts"; \
@@ -93,13 +93,15 @@ git-init:
 		printf "$(C_GRAY)----------------------------------------------------------------------$(C_RESET)\n"; \
 		_ssh_out="$$(ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new -T git@github.com 2>&1 || true)"; \
 		if printf '%s' "$$_ssh_out" | grep -qi "successfully authenticated"; then printf "  $(C_GREEN)SSH status : [OK] GitHub SSH connected$(C_RESET)\n"; else printf "  $(C_YELLOW)SSH status : [!] not connected — answering 'y' launches SSH assistant$(C_RESET)\n"; fi; \
-		printf "$(C_CYAN)Do you want to create a remote GitHub repository (gh repo create via "; \
-		printf "SSH)? [y/N]: $(C_RESET)"; \
-		read -r make_gh || make_gh=""; \
-		case "$$make_gh" in \
-			t|T|tak|Tak|y|Y|yes) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 gh-repo ;; \
-			*) printf "      • Skipped GitHub repository creation (run later: make gh-repo) $(C_YELLOW)[skipped]$(C_RESET)\n" ;; \
-		esac; \
+		while true; do \
+			printf "\n$(C_CYAN)Do you want to create a remote GitHub repository (gh repo create via SSH)? [y/N]: $(C_RESET)"; \
+			read -r make_gh || make_gh=""; \
+			case "$$make_gh" in \
+				t|T|tak|Tak|y|Y|yes) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 gh-repo; break ;; \
+				""|n|N|nie|Nie|no|No) printf "      • Skipped GitHub repository creation (run later: make gh-repo) $(C_YELLOW)[skipped]$(C_RESET)\n"; break ;; \
+				*) printf "$(C_YELLOW)  Enter y/yes/t/tak or n/no/nie.$(C_RESET)\n" ;; \
+			esac; \
+		done; \
 	fi
 
 ## gh-repo: Creates GitHub repository via gh (SSH) and pushes code
@@ -111,10 +113,10 @@ gh-repo:
 	@if [ ! -d .git ]; then $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 git-init; fi
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/en/engine/scripts"; \
 	if [ -f "$$SDIR/amu-gh-ssh.sh" ] && ! bash "$$SDIR/amu-gh-ssh.sh"; then \
-		printf "$(C_GRAY)Wskazówka: po skonfigurowaniu SSH uruchom make gh-repo.$(C_RESET)\n"; exit 0; \
+		printf "$(C_GRAY)Hint: after configuring SSH, run make gh-repo.$(C_RESET)\n"; exit 0; \
 	fi; \
 	if ! gh auth status >/dev/null 2>&1; then \
-		printf "$(C_YELLOW)SSH działa, ale GitHub CLI (gh) nie jest zalogowane — uruchamiam: gh auth login -p ssh -h github.com -w$(C_RESET)\n"; \
+		printf "$(C_YELLOW)SSH works, but GitHub CLI (gh) is not logged in — running: gh auth login -p ssh -h github.com -w$(C_RESET)\n"; \
 		gh auth login -p ssh -h github.com -w || exit 0; \
 	fi
 	@R="$(REPO_NAME)"; if [ -z "$$R" ]; then R="$(PROJECT_NAME)"; fi; \
@@ -150,7 +152,7 @@ header-ada:
 	bash "$$SDIR/header-ada.sh" "$(CURDIR)" "$(FILE)"
 
 
-## ide-setup: Configures IDE profiles (JetBrains/VS Code/Zed/GNAT Studio) and plugins
+## ide-setup: Configures IDE profiles (10 editors) and plugins
 ide-setup:
 	$(call print_banner,make ide-setup)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/en/engine/scripts"; \

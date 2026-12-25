@@ -16,7 +16,13 @@ init-example:
 	[ -d "$$TROOT" ] || TROOT="$(HOME)/.amu/amu-engine/en/ada-init"; \
 	if [ -d example ]; then \
 		if [ "$${AMU_FORCE_EXAMPLE:-0}" = "1" ]; then ans="t"; \
-		else printf "$(C_CYAN)example/ already exists. Back up to dump-txt/backup/ and overwrite? [y/N]: $(C_RESET)"; read -r ans || ans=""; fi; \
+		else \
+			while true; do \
+				printf "\n$(C_CYAN)example/ already exists. Back up to dump-txt/backup/ and overwrite? [y/N]: $(C_RESET)"; \
+				read -r ans || ans="n"; \
+				case "$$ans" in t|T|tak|Tak|y|Y|yes|""|n|N|nie|Nie|no|No) break ;; *) printf "$(C_YELLOW)  Enter y/yes/t/tak or n/no/nie.$(C_RESET)\n" ;; esac; \
+			done; \
+		fi; \
 		case "$$ans" in t|T|tak|y|Y|yes) \
 			TS="$$(date +%Y%m%d-%H%M%S)"; mkdir -p "dump-txt/backup/$$TS"; \
 			mv example "dump-txt/backup/$$TS/example" ;; \
@@ -58,7 +64,7 @@ help-example:
 	@printf "$(C_BLUE)=== DEMO SUBPROJECT example/ (LIBRARY PROJECTS ONLY) ===$(C_RESET)\n\n"
 	@printf "$(C_GREEN)  make init-example      - Creates or recreates example/ (lang from .amu-meta)$(C_RESET)\n"
 	@printf "$(C_CYAN)  make example-<target>  - Runs an Ada target inside example/, e.g.:$(C_RESET)\n"
-	@printf "$(C_GRAY)    example-build | example-build-release | example-rebuild | example-run\n    example-check | example-syntax | example-format | example-format-check\n    example-test-aunit | example-prove-l1..l3 | example-verify | example-coverage\n    example-stats | example-metrics | example-todos | example-clean | example-dump-*$(C_RESET)\n\n"
+	@printf "$(C_GRAY)    example-build | example-build-release | example-build-sanitized | example-rebuild | example-run | example-alr-check | example-doc\n    example-check | example-syntax | example-format | example-format-check\n    example-test-aunit | example-prove-l1..l3 | example-verify | example-coverage\n    example-stats | example-metrics | example-todos | example-clean | example-dump-*$(C_RESET)\n\n"
 	@printf "$(C_YELLOW)  Reports and dumps are saved to dump-txt/{reports,snapshots}/{library,example}/.$(C_RESET)\n"
 
 example-%:

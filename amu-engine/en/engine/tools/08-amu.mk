@@ -121,6 +121,7 @@ amu-global-install:
 		cp -Rf "$$TMP_G/repo/amu-engine/"* "$$CACHE/amu-engine/"; \
 		cp -Rf "$$TMP_G/repo/amu-builder/"* "$$CACHE/amu-builder/"; \
 		cp -f "$$TMP_G/repo/Makefile" "$$TMP_G/repo/VERSION" "$$CACHE/"; \
+		[ -d "$$TMP_G/repo/docs" ] && { rm -rf "$$CACHE/docs"; cp -Rf "$$TMP_G/repo/docs" "$$CACHE/docs"; }; \
 		cp -f "$$TMP_G/repo/amu-builder/amu.sh" "$$BIN_DIR/amu"; \
 	elif [ -f "$$CACHE/amu-builder/amu.sh" ]; then \
 		cp -f "$$CACHE/amu-builder/amu.sh" "$$BIN_DIR/amu"; \
@@ -128,7 +129,7 @@ amu-global-install:
 		printf "$(C_RED)Error: Offline and no ~/.amu/amu-builder/amu.sh cache.$(C_RESET)\n"; exit 1; \
 	fi; \
 	chmod +x "$$BIN_DIR/amu" "$$CACHE/amu-builder/"*.sh "$$CACHE/amu-builder/"*.py 2>/dev/null || true; \
-	printf "$(C_GREEN)==> Installed global CLI: %s/amu (v%s)$(C_RESET)\n" "$$BIN_DIR" "$$(cat "$$CACHE/VERSION" 2>/dev/null || echo "3.0.4")"
+	printf "$(C_GREEN)==> Installed global CLI: %s/amu (v%s)$(C_RESET)\n" "$$BIN_DIR" "$$(cat "$$CACHE/VERSION" 2>/dev/null || echo "3.8.0")"
 
 ## amu-global-uninstall: Removes global 'amu' CLI and ~/.amu/ cache from system
 amu-global-uninstall:

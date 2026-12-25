@@ -401,7 +401,7 @@ done
 
 AMU_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.0.0")"
 if [[ "$WAS_CLEANED" -eq 1 ]]; then
-    CLONE_MODE="Overwrite after wipe ($REMOVED_COUNT poz.: $REMOVED_PREVIEW)"
+    CLONE_MODE="Overwrite after wipe ($REMOVED_COUNT item(s): $REMOVED_PREVIEW)"
 elif [[ -d "$DEST_ABS" ]]; then
     CLONE_MODE="Write to empty directory"
 else
@@ -418,7 +418,7 @@ printf "\033[90m----------------------------------------------------------------
 
 printf "\033[1;34m[1/3] Preparing target directory...\033[0m\n"
 if [[ "$WAS_CLEANED" -eq 1 ]]; then
-    printf "      • Removed old contents (%s poz.: %s) \033[1;32m[OK]\033[0m\n" "$REMOVED_COUNT" "$REMOVED_PREVIEW"
+    printf "      • Removed old contents (%s item(s): %s) \033[1;32m[OK]\033[0m\n" "$REMOVED_COUNT" "$REMOVED_PREVIEW"
 fi
 mkdir -p "$DEST_ABS"
 printf "      • Target directory is empty and ready \033[1;32m[OK]\033[0m\n\n"
@@ -456,8 +456,8 @@ find "$DEST_ABS" -name ".DS_Store" -delete 2>/dev/null || true
 PL_COUNT="$(find "$DEST_ABS/amu-engine/pl" -type f 2>/dev/null | wc -l | tr -d ' ')"
 EN_COUNT="$(find "$DEST_ABS/amu-engine/en" -type f 2>/dev/null | wc -l | tr -d ' ')"
 SCR_COUNT="$(find "$DEST_ABS/amu-builder" -type f 2>/dev/null | wc -l | tr -d ' ')"
-ROOT_STR="${ROOT_FILES[*]:-brak}"
-DOT_STR="${DOTFILES_COPIED[*]:-brak}"
+ROOT_STR="${ROOT_FILES[*]:-none}"
+DOT_STR="${DOTFILES_COPIED[*]:-none}"
 
 printf "      • \033[36m[pl/]\033[0m             tooling modules, hooks, scripts, and templates (%s files) \033[1;32m[OK]\033[0m\n" "$PL_COUNT"
 printf "      • \033[36m[en/]\033[0m             tooling modules, hooks, scripts, and templates (%s files) \033[1;32m[OK]\033[0m\n" "$EN_COUNT"
@@ -465,9 +465,9 @@ printf "      • \033[36m[scripts/]\033[0m installer, updater, and self-test sc
 printf "      • \033[36m[root]\033[0m            %s \033[1;32m[OK]\033[0m\n" "$ROOT_STR"
 printf "      • \033[36m[dotfiles]\033[0m        %s \033[1;32m[OK]\033[0m\n" "$DOT_STR"
 if (( ${#SKIPPED_LIST[@]} > 0 )); then
-    printf "      • \033[33m[pominięto]\033[0m       .git, .idea, .DS_Store oraz robocze: %s\n\n" "${SKIPPED_LIST[*]}"
+    printf "      • \033[33m[skipped]\033[0m       .git, .idea, .DS_Store and workspace: %s\n\n" "${SKIPPED_LIST[*]}"
 else
-    printf "      • \033[33m[pominięto]\033[0m       AMU .git history, .idea, and .DS_Store\n\n"
+    printf "      • \033[33m[skipped]\033[0m       AMU .git history, .idea, and .DS_Store\n\n"
 fi
 
 printf "\033[1;34m[3/3] Verifying copied structure...\033[0m\n"
@@ -494,13 +494,13 @@ printf "      • Copied total: \033[1;37m%s\033[0m directories, \033[1;37m%s\03
 printf "\033[1;32m======================================================================\033[0m\n"
 mkdir -p "$DEST_ABS/dump-txt/reports"
 cat <<CLONEREP >| "$DEST_ABS/dump-txt/reports/clone-report.txt"
-=== RAPORT KLONOWANIA AMU FRAMEWORK ===
-Data operacji    : $(date '+%Y-%m-%d %H:%M:%S')
-Katalog źródłowy : $AMU_ROOT
-Katalog docelowy : $DEST_ABS
-Wersja AMU       : $AMU_VER
-Tryb klonowania  : $CLONE_MODE
-Skopiowano       : $TOTAL_DIRS directories, $TOTAL_FILES files ($TOTAL_SIZE)
+=== AMU FRAMEWORK CLONE REPORT ===
+Operation date   : $(date '+%Y-%m-%d %H:%M:%S')
+Source directory : $AMU_ROOT
+Target directory : $DEST_ABS
+AMU version      : $AMU_VER
+Clone mode       : $CLONE_MODE
+Copied           : $TOTAL_DIRS directories, $TOTAL_FILES files ($TOTAL_SIZE)
 CLONEREP
 printf "\033[1;32m  SUCCESS: AMU Framework cloned successfully!\033[0m\n"
 printf "\033[1;32m======================================================================\033[0m\n\n"

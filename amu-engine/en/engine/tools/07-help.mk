@@ -11,7 +11,7 @@
 #  CREATED:          2026-12-14
 #  =============================================================================
 
-## help: Grouped main cockpit of project commands across 7 sections
+## help: Grouped main cockpit of project commands across 8 sections
 help:
 	$(call print_banner,make help)
 	@printf "$(C_BLUE)======================================================================$(C_RESET)\n"
@@ -33,6 +33,7 @@ help:
 	@printf "    ├─ clean             - Removes obj/, bin/, lib/, tests/obj/, traces & .npp\n"
 	@printf "    └─ build             - Development build (-O0, -g, assertions -gnata)\n"
 	@printf "  make build-release     - Production build (-O2, -gnatn, -gnatwe)\n"
+	@printf "  make build-sanitized   - Diagnostic build (ASan + UBSan, -O1 -g)\n"
 	@printf "  make run / run-bin     - Runs application via Alire / directly from bin/\n"
 	@printf "  make clean-all         - Deep cleanup (clean + logs + reports + dump)\n\n"
 	@printf "$(C_YELLOW)--- [3] TESTS, SPARK PROOFS & CODE COVERAGE ---$(C_RESET)\n"
@@ -46,12 +47,13 @@ help:
 	@printf "  make coverage          - AUnit code coverage analysis (GNATcov)\n"
 	@printf "  make cov-view / sum    - TUI browser (.xcov) / coverage percentage table\n\n"
 	@printf "$(C_YELLOW)--- [4] DIAGNOSTICS, STYLE, METRICS & VERSIONING ---$(C_RESET)\n"
-	@printf "  $(C_GREEN)make check$(C_RESET)             - Safe Read-Only check (doctor -> "; \
-	printf "syntax -> format-check)\n"
+	@printf "  $(C_GREEN)make check$(C_RESET)             - Safe Read-Only check (syntax -> format-check)\n"
+	@printf "  make doctor            - Diagnostics for tools, Alire, SDK & vendor/\n"
 	@printf "  make format / check    - Format code (gnatpp) / verify style (-gnaty)\n"
 	@printf "  make metrics (mt)      - McCabe complexity and SPARK contracts (gnatmetric)\n"
 	@printf "  make stats / todos     - Source/asset stats / scan for TODO & FIXME\n"
 	@printf "  make gpr-info / index  - GPR units (gprls) / Alire index update\n"
+	@printf "  make alr-check / doc   - Validate Alire manifest / gnatdoc API docs\n"
 	@printf "  make package           - Creates release ZIP archive in dist/\n"
 	@printf "  make bump / release    - Bump version / full release (LEVEL=patch|minor|major)\n\n"
 	@printf "$(C_YELLOW)--- [5] AI CONTEXT DUMPS (dump-txt/) ---$(C_RESET)\n"
@@ -81,6 +83,13 @@ help:
 	@printf "  make amu-config-update - Update check interval (7/14/30 days or off)\n"
 	@printf "  make amu-workhelp      - How copy, install, and update modes work (Alias: "; \
 	printf "amu-how)\n\n"
+	@printf "$(C_YELLOW)--- [8] EXTERNAL LIBRARIES (vendor/) ---$(C_RESET)\n"
+	@printf "  $(C_GREEN)make vendor-add$(C_RESET)        - Add library (AMU catalog or GitHub URL)\n"
+	@printf "  make vendor-list / scan - Status + integrity / adopt manual dirs\n"
+	@printf "  make vendor-check      - Check upstream updates (fail-safe)\n"
+	@printf "  make vendor-update     - Release Notes + diff + backup + update\n"
+	@printf "  make vendor-rollback / remove - Rollback / detach library with backup\n"
+	@printf "  make vendor-backup-list / clean - Inspect and prune backups\n\n"
 ifeq ($(IS_LIBRARY),1)
 	@printf "\n$(C_YELLOW)--- [EXAMPLE] LIBRARY DEMO SUBPROJECT ---$(C_RESET)\n"
 	@printf "  make init-example      - Creates/recreates example/ subproject\n"
@@ -96,7 +105,7 @@ endif
 	@printf "      $(C_CYAN)make help-init$(C_RESET) | $(C_CYAN)help-build$(C_RESET) | "; \
 	printf "$(C_CYAN)help-test$(C_RESET) | $(C_CYAN)help-utils$(C_RESET) | "; \
 	printf "$(C_CYAN)help-dump$(C_RESET) | $(C_CYAN)help-git$(C_RESET) | "; \
-	printf "$(C_CYAN)help-amu$(C_RESET)\n"
+	printf "$(C_CYAN)help-amu$(C_RESET) | $(C_CYAN)help-vendor$(C_RESET)\n"
 	@printf "  • Workflow & testing guides         : $(C_GREEN)make workflow (wf)$(C_RESET) | "; \
 	printf "$(C_GREEN)make workflow-test (wft)$(C_RESET)\n"
 	@printf "$(C_CYAN)======================================================================$(C_RESET)\n"
@@ -117,7 +126,7 @@ help-all:
 	done
 	@printf "$(C_GRAY)%s$(C_RESET)\n" "----------------------------------------------------------------------"
 	@printf "  $(C_GRAY)Aliases: build-prod | mt | gs | gl | wf | wft | prove | cov | cov-sum | "; \
-	printf "cov-view | amu-upgrade | dump-make | dump-all | clean-dump$(C_RESET)\n"
+	printf "cov-view | amu-upgrade | dump-make | dump-all | clean-dump | vendor-status | wfl | wflt$(C_RESET)\n"
 	@printf "  $(C_YELLOW)Detailed module help: make help-init | help-build | help-test | "; \
 	printf "help-utils | help-dump | help-git | help-amu$(C_RESET)\n"
 
@@ -127,7 +136,7 @@ help-init:
 	@printf "$(C_BLUE)=== MODULE 01-init.mk: PROJECT INITIALIZATION & MODULES ===$(C_RESET)\n\n"
 	@printf "  $(C_GREEN)make init-all$(C_RESET)\n"
 	@printf "    $(C_GRAY)Compound target: runs setup-project -> git-init in sequence.$(C_RESET)\n\n"
-	@printf "  $(C_CYAN)make setup-project$(C_RESET) [TYPE=program|library] [NAME=x] [GPR_NAME=X]\n"
+	@printf "  $(C_CYAN)make setup-project$(C_RESET) [PROFILE=cli|tui|gui|spark|library] [NAME=x] [GPR_NAME=X]\n"
 	@printf "    $(C_GRAY)Creates src/, data/, tests/, doc/, configures alire.toml, .gpr "; \
 	printf "file$(C_RESET)\n"
 	@printf "    $(C_GRAY)(Program or Library), 4 .adc pragma files, and AUnit test "; \
@@ -140,10 +149,7 @@ help-init:
 	@printf "  $(C_CYAN)make gh-repo$(C_RESET) [REPO_NAME=x] [REPO_VISIBILITY=private|public]\n"
 	@printf "    $(C_GRAY)Creates remote repository on GitHub via 'gh' CLI (SSH) and pushes "; \
 	printf "code.$(C_RESET)\n\n"
-	@printf "    $(C_GRAY)Generates .ads/.adb pair in src/DIR/ with pragma SPARK_Mode "; \
-	printf "(On).$(C_RESET)\n\n"
-	@printf "    $(C_GRAY)Generates AUnit test skeleton tests/test_name.ad[sb] ready for "; \
-	printf "test_runner.$(C_RESET)\n\n"
+	@printf "
 	@printf "  $(C_CYAN)make ide-setup$(C_RESET) [IDE=jetbrains,vscode,zed] [AUTO=1]\n"
 	@printf "    $(C_GRAY)Generates/merges IDE configs (.idea/, .vscode/, .zed/, package Ide), checks plugins,\n"
 	@printf "    $(C_GRAY)creates diff + backup in dump-txt/backup/, and writes post-install.txt.$(C_RESET)\n\n"
@@ -166,6 +172,8 @@ help-build:
 	@printf "  $(C_CYAN)make build-release$(C_RESET) (Alias: build-prod)\n"
 	@printf "    $(C_GRAY)Release build: optimization (-O2), inlining (-gnatn), warnings as "; \
 	printf "errors (-gnatwe).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make build-sanitized$(C_RESET)\n"
+	@printf "    $(C_GRAY)Diagnostic build with ASan + UBSan (-O1, -g, -fno-omit-frame-pointer).$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make run$(C_RESET) / $(C_CYAN)make run-bin$(C_RESET)\n"
 	@printf "    $(C_GRAY)Runs application via 'alr run' or directly from "; \
 	printf "bin/$(EXE_NAME).$(C_RESET)\n"
@@ -214,7 +222,7 @@ help-utils:
 	@printf "$(C_BLUE)=== MODULE 04-utils.mk: DIAGNOSTICS, STYLE, METRICS & VERSION "; \
 	printf "===$(C_RESET)\n\n"
 	@printf "  $(C_GREEN)make check$(C_RESET)\n"
-	@printf "    $(C_GRAY)Safe Read-Only review: doctor -> syntax -> format-check.$(C_RESET)\n\n"
+	@printf "    $(C_GRAY)Safe Read-Only review: syntax -> format-check.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make doctor$(C_RESET)\n"
 	@printf "    $(C_GRAY)Verifies system tools, GNAT/Alire toolchain, Git hooks, and macOS "; \
 	printf "SDK.$(C_RESET)\n\n"
@@ -302,7 +310,9 @@ help-amu:
 	@printf "    $(C_GRAY)Configures auto-check frequency in "; \
 	printf "amu/config-amu/amu-config.toml.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make amu-workhelp$(C_RESET) (Alias: amu-how)\n"
-	@printf "    $(C_GRAY)Guide to the 3 AMU modes: copy/clone, install, and update.$(C_RESET)\n"
+	@printf "    $(C_GRAY)Guide to the 3 AMU modes: copy/clone, install, and update.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make amu-clone / amu-global-install / amu-global-uninstall$(C_RESET)\n"
+	@printf "    $(C_GRAY)Clone to a new project and install/remove global amu CLI.$(C_RESET)\n"
 
 ## help-tui: Interactive fzf browser for all help sections
 help-tui:
@@ -321,6 +331,7 @@ help-tui:
 			"10. Project lifecycle      (make workflow)" \
 			"11. Testing procedures     (make workflow-test)" \
 			"12. Git workflow guide     (make git-workhelp)" \
+			"13. External vendor/ libs  (make help-vendor)" \
 		| fzf --ansi --prompt="Select help section > " \
 			--height=100% --reverse --preview-window=right:70%:wrap \
 			--preview 'case {} in \
@@ -336,6 +347,7 @@ help-tui:
 				*10.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 workflow ;; \
 				*11.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 workflow-test ;; \
 				*12.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 git-workhelp ;; \
+				*13.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-vendor ;; \
 			esac' || true; \
 	else \
 		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-all-paged; \
@@ -354,6 +366,7 @@ help-all-paged:
 		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-dump; printf "\n"; \
 		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-git; printf "\n"; \
 		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-amu; printf "\n"; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-vendor; printf "\n"; \
 		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 workflow; printf "\n"; \
 		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 workflow-test; printf "\n"; \
 		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-all; \

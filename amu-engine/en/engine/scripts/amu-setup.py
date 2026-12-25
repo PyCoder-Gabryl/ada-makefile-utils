@@ -291,7 +291,7 @@ def _choose_libs(profile: str, args: argparse.Namespace) -> tuple[str, list[str]
         while not eng and sys.stdin.isatty() and not args.yes:
             print("\n" + _c("36;1", "Optional library for CLI:"))
             print("  " + _c("32;1", "[1]") + " ANSI-Ada  [macOS | Linux | Windows]")
-            print("  " + _c("32;1", "[2]") + "Termicap  [macOS | Linux | Windows] (built-in Terminfo parser + TTY/colors, GNAT >= 16)")
+            print("  " + _c("32;1", "[2]") + " Termicap  [macOS | Linux | Windows] (built-in Terminfo parser + TTY/colors, GNAT >= 16)")
             print("  " + _c("32;1", "[3]") + " ANSI-Ada + Termicap")
             print("  " + _c("32;1", "[4]") + " Custom GitHub URL")
             print("")
@@ -368,7 +368,7 @@ def _choose_libs(profile: str, args: argparse.Namespace) -> tuple[str, list[str]
     elif use_tcap_raw in ("0", "no", "false", "n"):
         add_tcap = False
     elif sys.stdin.isatty() and not args.yes and eng == "ansiada":
-        add_tcap = _ask_yes("Add Termicap (TTY/color/Unicode/SIGWINCH detection)? [T/n]: ", default_yes=True)
+        add_tcap = _ask_yes("Add Termicap (TTY/color/Unicode/SIGWINCH detection)? [Y/n]: ", default_yes=True)
     else:
         add_tcap = False
 

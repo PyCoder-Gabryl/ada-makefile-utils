@@ -6,7 +6,7 @@ EMAIL:            pycoder.gabryl@gmail.com
 GITHUB:           https://github.com/PyCoder-Gabryl/ada-makefile-utils
 LICENSE:          Apache License 2.0
 --------------------------------------------------------------------------------
-DESCRIPTION:      Ogólna instrukcja pisania kodu Ada 2022 i SPARK dla AMU.
+DESCRIPTION:      General guidelines for writing Ada 2022 and SPARK code for AMU.
 --------------------------------------------------------------------------------
 PATH:             en/amu/misc/INSTRUKCJA-ADA.md
 CREATED:          2026-12-14

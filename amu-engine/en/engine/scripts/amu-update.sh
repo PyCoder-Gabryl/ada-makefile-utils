@@ -97,13 +97,18 @@ cp -Rf "$SRC_ENG_DIR/tools/"*.mk "$TARGET_DIR/amu/tools/"
 cp -Rf "$SRC_ENG_DIR/hooks/"* "$TARGET_DIR/amu/hooks/"
 cp -Rf "$SRC_ENG_DIR/scripts/"* "$TARGET_DIR/amu/scripts/" 2>/dev/null || true
 cp -Rf "$SRC_ENG_DIR/misc/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
-[[ -d "$TEMP_WORK_DIR/docs" ]] && cp -Rf "$TEMP_WORK_DIR/docs/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
+if [[ -d "$TEMP_WORK_DIR/docs" ]]; then
+    for _df in "$TEMP_WORK_DIR/docs/"*; do
+        [[ -f "$_df" ]] && cp -f "$_df" "$TARGET_DIR/amu/misc/" 2>/dev/null || true
+    done
+    [[ -d "$TEMP_WORK_DIR/docs/$CURRENT_LANG" ]] && cp -f "$TEMP_WORK_DIR/docs/$CURRENT_LANG/"* "$TARGET_DIR/amu/misc/" 2>/dev/null || true
+fi
 cp -f "$SRC_ENG_DIR/VERSION" "$TARGET_DIR/amu/VERSION"
 [[ -d "$SRC_LANG_DIR/ide" ]] && { mkdir -p "$TARGET_DIR/amu/ide"; cp -Rf "$SRC_LANG_DIR/ide/"* "$TARGET_DIR/amu/ide/"; }
 
 for eng in amu-install.sh amu-update.sh amu-reinstall.sh amu-clone.sh \
            amu-status.sh amu-check-update.py amu-config-update.py \
-           amu-workhelp.sh amu-engine-test.py amu-info.py amu-doctor.sh; do
+           amu-workhelp.sh amu-engine-test.py amu-info.py amu-doctor.sh amu-ide.py amu-attach.py amu-setup.py amu-spark-summary.py amu-vendor.py amu-vendor-catalog.py amu-vendor-preflight.py amu-vendor-git.py amu-vendor-lock.py amu-vendor-backup.py; do
     B_SCRIPTS="$TEMP_WORK_DIR/amu-builder"
     [[ -d "$B_SCRIPTS" ]] || B_SCRIPTS="$TEMP_WORK_DIR/scripts"
     if [[ ! -f "$SRC_ENG_DIR/scripts/$eng" && -f "$B_SCRIPTS/$eng" ]]; then
@@ -197,7 +202,7 @@ if [[ -x "$GLOB_BIN" && -d "$TEMP_WORK_DIR/amu-builder" ]]; then
     chmod +x "$GLOB_BIN" "$HOME/.amu/amu-builder/"*.sh "$HOME/.amu/amu-builder/"*.py 2>/dev/null || true
     printf "    • Global CLI 'amu' & ~/.amu/ -> v%s\n" "$NEW_VER"
 elif [[ -t 0 && -t 1 && "${AMU_SKIP_GLOBAL_PROMPT:-0}" != "1" && -d "$TEMP_WORK_DIR/amu-builder" ]]; then
-    printf "\033[1;35mZainstalować globalne polecenie 'amu' w ~/.local/bin? \033[1;32m[t/N]: \033[0m"
+    printf "\033[1;35mInstall global 'amu' command in ~/.local/bin? \033[1;32m[y/N]: \033[0m"
     read -r ig || ig=""
     if [[ "$ig" == "t" || "$ig" == "T" || "$ig" == "y" || "$ig" == "Y" ]]; then
         (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory amu-global-install) || true

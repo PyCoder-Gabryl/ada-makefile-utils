@@ -101,10 +101,10 @@ def configure_project(proj_dir: Path) -> int:
     elif choice == "6":
         cfg["check_system_updates"] = not bool(cfg.get("check_system_updates", False))
     elif choice == "0":
-        print("Bez zmian / No changes.")
+        print("No changes.")
         return 0
     else:
-        print(f"\033[33mNieznana opcja '{choice}' — bez zmian.\033[0m")
+        print(f"\033[33mUnknown option '{choice}' — no changes.\033[0m")
         return 0
 
     acu.write_config(cfg_path, cfg)
@@ -125,7 +125,7 @@ def configure_user_profile() -> int:
                 cur[k.strip()] = v.strip().strip('"')
 
     print("\n\033[1;36m======================================================================\033[0m")
-    print("\033[1;36m  GLOBALNY PROFIL UŻYTKOWNIKA AMU (~/.amu/user-config.toml)\033[0m")
+    print("\033[1;36m  GLOBAL AMU USER PROFILE (~/.amu/user-config.toml)\033[0m")
     print("\033[1;36m======================================================================\033[0m")
     a = input(f"\033[1;36m  1. Default Author [{cur['author']}]: \033[0m").strip() or cur["author"]
     e = input(f"\033[1;36m  2. Default E-mail [{cur['email']}]: \033[0m").strip() or cur["email"]
