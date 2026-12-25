@@ -228,7 +228,7 @@ AMU_VERSION=%s
         ST="$(printf '%s' "$RES" | cut -d'|' -f1)"
         REM_V="$(printf '%s' "$RES" | cut -d'|' -f3)"
         if [[ "$ST" == "CURRENT" ]]; then
-            printf "\033[32m    [OK] Wersja aktualna (v%s = GitHub v%s) — używam lokalnego ~/.amu.\033[0m\n" "$CACHE_VER" "$REM_V"
+            printf "\033[32m    [OK] Wersja aktualna (v%s = GitHub v%s)\033[0m\n" "$CACHE_VER" "$REM_V"
         elif [[ "$ST" == "UPDATE" ]]; then
             printf "\033[33m    [!] Dostępna aktualizacja AMU: v%s -> v%s\033[0m\n\n" "$CACHE_VER" "$REM_V"
             printf "\033[1;36mCzy zaktualizować lokalne ~/.amu przed utworzeniem projektu? [T/n]: \033[0m"
@@ -382,7 +382,7 @@ while true; do
             printf "    \033[33m(Uruchomiono wewnątrz repozytorium AMU — domyślny katalog ustawiony obok.)\033[0m\n"
         fi
         printf "\033[90m----------------------------------------------------------------------\033[0m\n"
-        printf "  \033[32m[1]\033[0m Utwórz projekt tutaj                             \033[90m[domyślny]\033[0m\n"
+        printf "  \033[32m[1]\033[0m Utwórz katalog projektu i zainstaluj AMU Engine ver. %s  \033[90m[domyślny]\033[0m\n" "$AMU_CUR_VER"
         printf "  \033[32m[2]\033[0m Zmień katalog projektu (%s)\n" "$PROJ_DIR_NAME"
         printf "  \033[32m[3]\033[0m Zmień katalog repozytorium projektów (%s)\n" "$BASE_REPO_DIR"
         printf "  \033[32m[4]\033[0m Zmień oba katalogi\n"
@@ -438,13 +438,18 @@ while true; do
     fi
 
     INSIDE_AMU_REPO=0
+    AMU_REPO_HIT=""
     _chk="$DEST_ABS"
     while [[ "$_chk" != "/" && "$_chk" != "." ]]; do
-        if [[ -f "$_chk/.amu-repo" ]]; then INSIDE_AMU_REPO=1; break; fi
+        if [[ -f "$_chk/.amu-repo" ]]; then INSIDE_AMU_REPO=1; AMU_REPO_HIT="$_chk/.amu-repo"; break; fi
         _chk="$(dirname "$_chk")"
     done
     if [[ "$INSIDE_AMU_REPO" -eq 1 || "$DEST_ABS" == "/" || "$DEST_ABS" == "$HOME" || "$DEST_ABS" == "$HOME/Documents" || "$DEST_ABS" == "$HOME/Desktop" || "$DEST_ABS" == "$BASE_REPO_DIR" || "$DEST_ABS" == "$AMU_ROOT" || "$DEST_ABS" == "$AMU_ROOT"/* ]]; then
-        printf "\n\033[31mBŁĄD KRYTYCZNY: Ścieżka '%s' jest chroniona lub leży wewnątrz repozytorium AMU Builder (.amu-repo)!\033[0m\n" "$DEST_ABS" >&2
+        if [[ -n "$AMU_REPO_HIT" ]]; then
+            printf "\n\033[31mBŁĄD KRYTYCZNY: Ścieżka '%s' leży wewnątrz repozytorium AMU Builder (wykryto: %s)!\033[0m\n" "$DEST_ABS" "$AMU_REPO_HIT" >&2
+        else
+            printf "\n\033[31mBŁĄD KRYTYCZNY: Ścieżka '%s' jest chroniona!\033[0m\n" "$DEST_ABS" >&2
+        fi
         continue
     fi
 
