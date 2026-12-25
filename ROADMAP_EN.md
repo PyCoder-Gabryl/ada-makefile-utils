@@ -21,6 +21,11 @@
 * **Track G (`vendor/` v2 & live GUI tests):** optional `git submodule` mode (`--mode submodule`) plus live `tests-amu/` compile tests for **GUI** libraries (`ada_gui`, `gnoga`, `sdlada`).
 * **Track J (Embedded / Bare-Metal — long-term):** lightweight profile for ARM Cortex-M / RP2040 / ESP32-C3 (`light` / `light-tasking`, no `Ada.Text_IO`, pure `spark` core).
 
+* **Track L (Finish `v3.8.0` Audit — Script Sync & Prompt Validation):**
+  * sync `amu-install.sh` / `amu-clone.sh` between `amu-builder/` and `amu-engine/{pl,en}/engine/scripts/` (drop stale copies carrying `ssl.CERT_NONE`),
+  * strict prompt validation loops, consistent spacing/colors, `[7]` (`check_vendor_updates`) toggle in `amu-config-update.py`, localized prompts in `update-project-meta.py`, and remove stale `3.0.0` fallbacks,
+  * expand `tests-amu/` for `amu-clone.sh`, negative prompt validation, and `make test-live` (`en`), then release `v3.8.0`.
+
 ---
 
 ## ⚖️ Feature Qualification Rules

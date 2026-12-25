@@ -21,6 +21,11 @@
 * **Ścieżka G (`vendor/` v2 & testy live GUI):** opcjonalny tryb `git submodule` (`--mode submodule`) oraz testy kompilacji live w `tests-amu/` dla bibliotek **GUI** (`ada_gui`, `gnoga`, `sdlada`).
 * **Ścieżka J (Embedded / Bare-Metal — długofalowa):** lekki profil dla mikrokontrolerów ARM Cortex-M / RP2040 / ESP32-C3 (`light` / `light-tasking`, bez `Ada.Text_IO`, czysty rdzeń `spark`).
 
+* **Ścieżka L (Dokończenie audytu `v3.8.0` — synchronizacja i walidacja):**
+  * synchronizacja `amu-install.sh` / `amu-clone.sh` między `amu-builder/` a `amu-engine/{pl,en}/engine/scripts/` (usunięcie starych kopii z `ssl.CERT_NONE`),
+  * ścisłe pętle walidacji promptów, spójne odstępy/kolory, opcja `[7]` (`check_vendor_updates`) w `amu-config-update.py`, polskie prompty w `update-project-meta.py` oraz usunięcie fallbacków `3.0.0`,
+  * testy w `tests-amu/` dla `amu-clone.sh`, negatywnej walidacji promptów i `make test-live` (`en`), następnie wydanie `v3.8.0`.
+
 ---
 
 ## ⚖️ Zasady kwalifikacji nowych funkcji
