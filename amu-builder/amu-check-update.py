@@ -8,7 +8,7 @@
 #  -----------------------------------------------------------------------------
 #  DESCRIPTION:      Nieblokujący sprawdzacz aktualizacji AMU z obsługą TOML i CHANGELOG.
 #  -----------------------------------------------------------------------------
-#  PATH:             scripts/amu-check-update.py
+#  PATH:             amu-engine/pl/engine/scripts/amu-check-update.py
 #  CREATED:          2026-12-14
 #  =============================================================================
 
@@ -53,10 +53,12 @@ def read_meta_lang(amu_dir: Path) -> str:
 
 def read_config(cfg_path: Path, amu_dir: Path) -> dict:
     ver_file = amu_dir / "VERSION"
-    fallback_ver = ver_file.read_text(encoding="utf-8").strip() if ver_file.is_file() else "2.4.0"
+    fallback_ver = ver_file.read_text(encoding="utf-8").strip() if ver_file.is_file() else "3.0.0"
     cfg = {
         "version": fallback_ver,
         "auto_check": True,
+        "check_system_updates": False,
+        "check_vendor_updates": True,
         "check_interval_days": 7,
         "last_check_date": "",
         "clock_warned_date": "",
@@ -94,8 +96,10 @@ def write_config(cfg_path: Path, cfg: dict) -> None:
         "# =============================================================================",
         "# Konfiguracja automatycznych aktualizacji frameworka AMU",
         "# =============================================================================",
-        f'version = "{cfg.get("version", "2.4.0")}"',
+        f'version = "{cfg.get("version", "3.0.0")}"',
         f"auto_check = {auto_str}",
+        f'check_system_updates = {"true" if cfg.get("check_system_updates", False) else "false"}',
+        f'check_vendor_updates = {"true" if cfg.get("check_vendor_updates", True) else "false"}',
         f'check_interval_days = {int(cfg.get("check_interval_days", 7))}',
         f'last_check_date = "{cfg.get("last_check_date", "")}"',
         f'clock_warned_date = "{cfg.get("clock_warned_date", "")}"',
@@ -109,9 +113,7 @@ def fetch_text(url: str, timeout: float = 2.5) -> str | None:
     try:
         import ssl
         ctx = ssl.create_default_context()
-        ctx.check_hostname = False
-        ctx.verify_mode = ssl.CERT_NONE
-        req = urllib.request.Request(url, headers={"User-Agent": "AMU-Updater/2.2"})
+        req = urllib.request.Request(url, headers={"User-Agent": "AMU-Updater/3.2"})
         with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
             if resp.status == 200:
                 return resp.read().decode("utf-8", errors="replace")
@@ -152,6 +154,38 @@ def ask_yes_no(prompt: str, default_no: bool = True) -> bool:
             return False
         print("\033[33m  [t/tak/y/yes | n/nie/no]\033[0m")
 
+
+
+
+def check_system_updates_opt(cfg: dict, lang: str) -> None:
+    if not cfg.get("check_system_updates", False):
+        return
+    import platform
+    if platform.system() == "Darwin" and subprocess.run(["which", "brew"], capture_output=True).returncode == 0:
+        r = subprocess.run(["brew", "outdated", "--quiet"], capture_output=True, text=True, timeout=10)
+        pkgs = [x for x in r.stdout.splitlines() if x.strip()]
+        if pkgs:
+            msg = f"[AMU] Homebrew ma {len(pkgs)} pakiet(ów) do aktualizacji ({', '.join(pkgs[:5])}). Zaktualizować teraz? [t/N]: " if lang == "pl" else f"[AMU] Homebrew has {len(pkgs)} outdated package(s). Upgrade now? [y/N]: "
+            if ask_yes_no("\033[33m" + msg + "\033[0m", default_no=True):
+                subprocess.run(["brew", "upgrade"], check=False)
+
+
+def check_vendor_updates_opt(amu_dir: Path, cfg: dict, lang: str) -> None:
+    if not cfg.get("check_vendor_updates", True):
+        return
+    proj_dir = amu_dir.parent
+    lock_file = proj_dir / "vendor" / "vendor-lock.toml"
+    vendor_py = amu_dir / "scripts" / "amu-vendor.py"
+    if not lock_file.is_file() or not vendor_py.is_file():
+        return
+    try:
+        subprocess.run(
+            ["python3", "-B", str(vendor_py), "--project-dir", str(proj_dir), "check", "--passive"],
+            timeout=12,
+            check=False,
+        )
+    except Exception:
+        pass
 
 def run_passive(amu_dir: Path, cfg_path: Path, cfg: dict, lang: str) -> int:
     if not sys.stdin.isatty() or not sys.stdout.isatty():
@@ -197,10 +231,12 @@ def run_passive(amu_dir: Path, cfg_path: Path, cfg: dict, lang: str) -> int:
         return 0
 
     remote_ver = remote_raw.strip().splitlines()[0].strip()
-    local_ver = str(cfg.get("version", "2.4.0")).strip()
+    local_ver = str(cfg.get("version", "3.0.0")).strip()
     loc_t = parse_semver(local_ver)
     rem_t = parse_semver(remote_ver)
 
+    check_system_updates_opt(cfg, lang)
+    check_vendor_updates_opt(amu_dir, cfg, lang)
     if rem_t <= loc_t:
         return 0
 
@@ -251,7 +287,7 @@ def run_status(amu_dir: Path, cfg_path: Path, cfg: dict, lang: str) -> int:
 
     days = cfg.get("check_interval_days", 7)
     last_chk = cfg.get("last_check_date", "") or "-"
-    local_ver = str(cfg.get("version", "2.4.0")).strip()
+    local_ver = str(cfg.get("version", "3.0.0")).strip()
     raw_base = str(cfg.get("raw_base_url", DEFAULT_RAW_BASE)).rstrip("/")
 
     if lang == "pl":
@@ -311,7 +347,7 @@ def run_status(amu_dir: Path, cfg_path: Path, cfg: dict, lang: str) -> int:
 
 
 def run_compare(cfg: dict) -> int:
-    local_ver = str(cfg.get("version", "2.4.0")).strip()
+    local_ver = str(cfg.get("version", "3.0.0")).strip()
     raw_base = str(cfg.get("raw_base_url", DEFAULT_RAW_BASE)).rstrip("/")
     remote_raw = fetch_text(f"{raw_base}/VERSION", timeout=2.0)
     if not remote_raw:

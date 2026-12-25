@@ -106,8 +106,6 @@ def parse(v):
 remote_v = ""
 try:
     ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
     req = urllib.request.Request(url, headers={"User-Agent": "AMU-Cloner/2.2"})
     with urllib.request.urlopen(req, timeout=3.0, context=ctx) as r:
         remote_v = r.read().decode("utf-8", errors="replace").strip().splitlines()[0].strip()
@@ -152,8 +150,6 @@ url = sys.argv[1]
 txt = ''
 try:
     ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
     with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'AMU-Cloner/2.2'}), timeout=2.0, context=ctx) as r:
         txt = r.read().decode('utf-8', errors='replace').strip()
 except Exception:

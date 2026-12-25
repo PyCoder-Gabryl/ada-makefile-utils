@@ -193,7 +193,7 @@ def count_files(root: Path, exts: tuple[str, ...] | None = None) -> int:
         return 0
     total = 0
     for p in root.rglob("*"):
-        if not p.is_file() or "__pycache__" in p.parts or p.name == ".DS_Store":
+        if not p.is_file() or "__pycache__" in p.parts or "vendor" in p.parts or p.name == ".DS_Store":
             continue
         if p.name == ".gitkeep":
             continue

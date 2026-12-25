@@ -150,13 +150,13 @@ elif [[ -d "$TARGET_DIR/amu" ]]; then
     chk_tool opt fzf "menu TUI"
 
     printf "\n${C_BLUE}[2/3] Moduły amu/tools/ i skrypty amu/scripts/:${C_RESET}\n"
-    for m in 00-core 01-init 02-build 03-test 04-utils 05-git 06-dump 07-help 08-amu; do
+    for m in 00-core 01-init 02-build 03-test 04-utils 05-git 06-dump 07-help 08-amu 09-example 10-vendor; do
         if [[ ! -f "$TARGET_DIR/amu/tools/${m}.mk" ]]; then
             printf "  ${C_RED}[BRAK]${C_RESET} amu/tools/%s.mk\n" "$m"
             MISS=$((MISS + 1))
         fi
     done
-    printf "  ${C_GREEN}[OK]  ${C_RESET} Komplet modułów 00..08 zweryfikowany\n"
+    printf "  ${C_GREEN}[OK]  ${C_RESET} Komplet modułów 00..10 zweryfikowany\n"
 
     printf "\n${C_BLUE}[3/3] Metadane, konfiguracja i hooki:${C_RESET}\n"
     for mf in "$TARGET_DIR/amu/.amu-meta" "$TARGET_DIR/amu/config-amu/amu-config.toml"; do
