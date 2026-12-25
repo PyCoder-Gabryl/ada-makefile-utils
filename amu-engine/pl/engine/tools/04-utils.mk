@@ -221,28 +221,28 @@ gpr-info:
 	@printf "$(C_BLUE)==> Lista jednostek projektu $(ACTIVE_NAME) (gprls)...$(C_RESET)\n"
 	@(cd "$(WORK_DIR)" && alr exec gprls -- -P $(ACTIVE_GPR))
 
-## alr-check: Waliduje manifest Alire przed publikacja (alr publish --dry-run)
+## alr-check: Waliduje manifest Alire przed publikacją (alr publish --dry-run)
 alr-check:
 	$(call print_banner,make alr-check)
 	$(call check_gpr)
 	@if ! command -v alr >/dev/null 2>&1; then \
-		printf "$(C_YELLOW)Brak narzedzia alr — pomijam alr-check.$(C_RESET)\n"; exit 0; \
+		printf "$(C_YELLOW)Brak narzędzia alr — pomijam alr-check.$(C_RESET)\n"; exit 0; \
 	fi
 	@if [ ! -f "$(WORK_DIR)/alire.toml" ]; then \
-		printf "$(C_RED)Blad: Brak pliku alire.toml.$(C_RESET)\n"; exit 1; \
+		printf "$(C_RED)Błąd: Brak pliku alire.toml.$(C_RESET)\n"; exit 1; \
 	fi
 	@printf "$(C_BLUE)==> Walidacja manifestu Alire ($(WORK_DIR)/alire.toml)...$(C_RESET)\n"
 	@(cd "$(WORK_DIR)" && alr -n publish --skip-submit) && \
 		printf "$(C_GREEN)==> Manifest Alire jest poprawny (alr-check OK).$(C_RESET)\n" || \
-		printf "$(C_YELLOW)==> Uwaga: alr publish --skip-submit zglosil uwagi (sprawdz powyzej).$(C_RESET)\n"
+		printf "$(C_YELLOW)==> Uwaga: alr publish --skip-submit zgłosił uwagi (sprawdź powyżej).$(C_RESET)\n"
 
-## doc: Generuje dokumentacje API ze specyfikacji .ads (gnatdoc, fail-safe)
+## doc: Generuje dokumentację API ze specyfikacji .ads (gnatdoc, fail-safe)
 doc:
 	$(call print_banner,make doc)
 	$(call check_gpr)
 	@_gd="$$(command -v gnatdoc 2>/dev/null || (cd "$(WORK_DIR)" && alr exec -- which gnatdoc 2>/dev/null) || find "$$HOME/.local/share/alire" -name gnatdoc -type f 2>/dev/null | head -n 1 || true)"; \
 	if [ -z "$$_gd" ]; then \
-		printf "$(C_YELLOW)Brak narzedzia gnatdoc (opcjonalne). Zainstaluj: alr with gnatdoc_bin$(C_RESET)\n"; exit 0; \
+		printf "$(C_YELLOW)Brak narzędzia gnatdoc (opcjonalne). Zainstaluj: alr with gnatdoc_bin$(C_RESET)\n"; exit 0; \
 	fi; \
 	mkdir -p "$(ACTIVE_REP)/doc"; \
 	printf "$(C_BLUE)==> Generowanie dokumentacji API (gnatdoc) do %s/doc...$(C_RESET)\n" "$(ACTIVE_REP)"; \

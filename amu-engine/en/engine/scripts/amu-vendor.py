@@ -41,20 +41,36 @@ vgit = _load("amu_vendor_git", "amu-vendor-git.py")
 vlck = _load("amu_vendor_lock", "amu-vendor-lock.py")
 
 
+def _use_color() -> bool:
+    import os
+    return sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+
+
+def _c(code: str, text: str) -> str:
+    return f"\033[{code}m{text}\033[0m" if _use_color() else text
+
+
 def _ask_yes(prompt: str, default_yes: bool = False) -> bool:
-    try:
-        ans = input(prompt).strip().lower()
-    except EOFError:
-        return False
-    if not ans:
+    if not sys.stdin.isatty():
         return default_yes
-    return ans in ("t", "tak", "y", "yes")
+    while True:
+        try:
+            ans = input(_c("36;1", prompt)).strip().lower()
+        except EOFError:
+            return False
+        if not ans:
+            return default_yes
+        if ans in ("t", "tak", "y", "yes"):
+            return True
+        if ans in ("n", "nie", "no"):
+            return False
+        print(_c("33", "  Enter y/yes/t/tak or n/no/nie."))
 
 
 def _print_summary(entry: dict, total_files: int, ada_files: int, alire_ok: bool, gpr_name: str, gpr_ok: bool) -> None:
-    print("\n======================================================================")
-    print(f"  LIBRARY INTEGRATION SUMMARY: {entry['name']} ({entry['crate_name']})")
-    print("======================================================================")
+    print("\n" + _c("36;1", "======================================================================"))
+    print(_c("36;1", f"  LIBRARY INTEGRATION SUMMARY: {entry['name']} ({entry['crate_name']})"))
+    print(_c("36;1", "======================================================================"))
     if entry["mode"] == "vendor":
         print(f"  {'Location':<17}: vendor/{entry['crate_name']}/ (inner .git removed, safe to push to GitHub)")
         print(f"  {'Size':<17}: {vbkp.human_size(int(entry['size_bytes']))} ({total_files} files, {ada_files} .ads/.adb)")
@@ -63,11 +79,11 @@ def _print_summary(entry: dict, total_files: int, ada_files: int, alire_ok: bool
     ver_lbl = entry["version"] or entry["tag"] or entry["commit"] or "-"
     print(f"  {'Version/commit':<17}: {ver_lbl} | License: {entry['license'] or '-'}")
     print(f"  {'Platforms':<17}: {entry['platforms'] or '-'}")
-    print(f"  alire.toml       : {'[WIRED]' if alire_ok else '[unchanged]'}")
-    print(f"  {gpr_name or '*.gpr':<16} : {'[WIRED]' if gpr_ok else '[unchanged]'}")
-    print("  vendor-lock.toml : [UPDATED]")
+    print(f"  alire.toml       : {_c('32;1', '[WIRED]') if alire_ok else '[unchanged]'}")
+    print(f"  {gpr_name or '*.gpr':<16} : {_c('32;1', '[WIRED]') if gpr_ok else '[unchanged]'}")
+    print("  vendor-lock.toml : " + _c("32;1", "[UPDATED]"))
     print(f"  {'Next step':<17}: make check && make build")
-    print("======================================================================\n")
+    print(_c("36;1", "======================================================================") + "\n")
 
 
 def cmd_list(project_dir: Path) -> int:

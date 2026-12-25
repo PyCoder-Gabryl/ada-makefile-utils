@@ -6,13 +6,13 @@
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Glowny menedzer bibliotek zewnetrznych vendor/ (add/list/check/update/rollback).
+#  DESCRIPTION:      Główny menedżer bibliotek zewnętrznych vendor/ (add/list/check/update/rollback).
 #  -----------------------------------------------------------------------------
 #  PATH:             amu-engine/pl/engine/scripts/amu-vendor.py
 #  CREATED:          2026-12-23
 #  =============================================================================
 
-"""Glowne CLI AMU do zarzadzania bibliotekami lokalnymi vendor/ i zaleznosciami."""
+"""Główne CLI AMU do zarządzania bibliotekami lokalnymi vendor/ i zależnościami."""
 
 from __future__ import annotations
 
@@ -68,22 +68,22 @@ def _ask_yes(prompt: str, default_yes: bool = False) -> bool:
 
 
 def _print_summary(entry: dict, total_files: int, ada_files: int, alire_ok: bool, gpr_name: str, gpr_ok: bool) -> None:
-    print("\n======================================================================")
-    print(f"  PODSUMOWANIE PODPIECIA BIBLIOTEKI: {entry['name']} ({entry['crate_name']})")
-    print("======================================================================")
+    print("\n" + _c("36;1", "======================================================================"))
+    print(_c("36;1", f"  PODSUMOWANIE PODPIĘCIA BIBLIOTEKI: {entry['name']} ({entry['crate_name']})"))
+    print(_c("36;1", "======================================================================"))
     if entry["mode"] == "vendor":
-        print(f"  {'Lokalizacja':<17}: vendor/{entry['crate_name']}/ (usunieto .git, gotowe do pusha na GitHub)")
-        print(f"  {'Rozmiar':<17}: {vbkp.human_size(int(entry['size_bytes']))} ({total_files} plikow, {ada_files} .ads/.adb)")
+        print(f"  {'Lokalizacja':<17}: vendor/{entry['crate_name']}/ (usunięto .git, gotowe do pusha na GitHub)")
+        print(f"  {'Rozmiar':<17}: {vbkp.human_size(int(entry['size_bytes']))} ({total_files} plików, {ada_files} .ads/.adb)")
     else:
         print(f"  {'Lokalizacja':<17}: indeks Alire (bez kopiowania do vendor/)")
     ver_lbl = entry["version"] or entry["tag"] or entry["commit"] or "-"
     print(f"  {'Wersja/commit':<17}: {ver_lbl} | Licencja: {entry['license'] or '-'}")
     print(f"  {'Platformy':<17}: {entry['platforms'] or '-'}")
-    print(f"  alire.toml       : {'[PODPIETO]' if alire_ok else '[bez zmian]'}")
-    print(f"  {gpr_name or '*.gpr':<16} : {'[PODPIETO]' if gpr_ok else '[bez zmian]'}")
-    print("  vendor-lock.toml : [ZAKTUALIZOWANO]")
-    print(f"  {'Nastepny krok':<17}: make check && make build")
-    print("======================================================================\n")
+    print(f"  alire.toml       : {_c('32;1', '[PODPIĘTO]') if alire_ok else '[bez zmian]'}")
+    print(f"  {gpr_name or '*.gpr':<16} : {_c('32;1', '[PODPIĘTO]') if gpr_ok else '[bez zmian]'}")
+    print("  vendor-lock.toml : " + _c("32;1", "[ZAKTUALIZOWANO]"))
+    print(f"  {'Następny krok':<17}: make check && make build")
+    print(_c("36;1", "======================================================================") + "\n")
 
 
 def cmd_list(project_dir: Path) -> int:
@@ -92,7 +92,7 @@ def cmd_list(project_dir: Path) -> int:
         print("Brak zarejestrowanych bibliotek w vendor/.")
         return 0
     print("======================================================================")
-    print("  BIBLIOTEKI ZEWNETRZNE PROJEKTU (vendor/ + Alire)")
+    print("  BIBLIOTEKI ZEWNĘTRZNE PROJEKTU (vendor/ + Alire)")
     print("======================================================================")
     for item in scan["locked"]:
         e = item["entry"]
@@ -109,7 +109,7 @@ def cmd_list(project_dir: Path) -> int:
     if scan["untracked_dirs"]:
         print(f"  ! Niezarejestrowane katalogi w vendor/ (uruchom make vendor-scan): {', '.join(scan['untracked_dirs'])}")
     if scan["alire_extra"]:
-        print(f"  i Dodatkowe zaleznosci z indeksu Alire: {', '.join(scan['alire_extra'])}")
+        print(f"  i Dodatkowe zależności z indeksu Alire: {', '.join(scan['alire_extra'])}")
     all_bkps = vbkp.list_backups(project_dir)
     total_bkp = sum(int(b["size_bytes"]) for b in all_bkps)
     print(f"  Kopie zapasowe  : {len(all_bkps)} ({vbkp.human_size(total_bkp)})")
@@ -122,7 +122,7 @@ def cmd_scan(project_dir: Path, auto_yes: bool) -> int:
     cmd_list(project_dir)
     for dirname in scan["untracked_dirs"]:
         ldir = project_dir / vlck.VENDOR_DIR_NAME / dirname
-        if auto_yes or _ask_yes(f"Zarejestrowac katalog w vendor-lock.toml '{dirname}'? [t/N]: "):
+        if auto_yes or _ask_yes(f"Zarejestrować katalog w vendor-lock.toml '{dirname}'? [t/N]: "):
             meta = vgit.detect_repo_meta(ldir, dirname)
             today = datetime.date.today().isoformat()
             entry = {
@@ -150,15 +150,15 @@ def cmd_scan(project_dir: Path, auto_yes: bool) -> int:
 
 def _choose_interactive_lib() -> tuple[dict | None, str]:
     items = list(vcat.CATALOG.values())
-    print("\nWybierz biblioteke z katalogu AMU lub podaj adres GitHub:")
+    print("\nWybierz bibliotekę z katalogu AMU lub podaj adres GitHub:")
     for idx, item in enumerate(items, 1):
         tags = vcat.format_tags(item["platforms"])
         mode_lbl = "alire" if item["default_mode"] == "alire" else "vendor"
         print(f"  [{idx}] {item['display_name']:<14} {tags} ({mode_lbl}) — {item['desc']}")
-    print("  [u] Wlasny adres GitHub")
+    print("  [u] Własny adres GitHub")
     print("  [0] Anuluj")
     try:
-        raw = input("Wybor: ").strip()
+        raw = input("Wybór: ").strip()
     except EOFError:
         return None, ""
     if raw in ("", "0", "q", "Q"):
@@ -179,7 +179,7 @@ def cmd_add(project_dir: Path, args: argparse.Namespace) -> int:
     custom_url = args.url.strip() if args.url else ""
     if not cat_entry and not custom_url:
         if args.yes:
-            print("BLAD: Wymagany --lib lub --url w trybie --yes.")
+            print("BŁĄD: Wymagany --lib lub --url w trybie --yes.")
             return 1
         cat_entry, custom_url = _choose_interactive_lib()
         if not cat_entry and not custom_url:
@@ -205,8 +205,8 @@ def cmd_add(project_dir: Path, args: argparse.Namespace) -> int:
         display_name = fallback_crate
 
     if cat_entry and cat_entry.get("size_warning") and mode == "vendor" and not args.yes:
-        print(f"UWAGA: Biblioteka jest duza w trybie vendor/: {display_name} ({cat_entry['note']})")
-        if not _ask_yes("Kontynuowac mimo to? [t/N]: "):
+        print(f"UWAGA: Biblioteka jest duża w trybie vendor/: {display_name} ({cat_entry['note']})")
+        if not _ask_yes("Kontynuować mimo to? [t/N]: "):
             print("Anulowano.")
             return 0
 
@@ -218,7 +218,7 @@ def cmd_add(project_dir: Path, args: argparse.Namespace) -> int:
     for e in errors:
         print(f"  [X] {e}")
     if (errors or warnings) and not args.yes and not args.offline_src:
-        if not _ask_yes("Kontynuowac mimo to? [t/N]: ", default_yes=not bool(errors)):
+        if not _ask_yes("Kontynuować mimo to? [t/N]: ", default_yes=not bool(errors)):
             print("Anulowano.")
             return 1 if errors else 0
 
@@ -315,7 +315,7 @@ def cmd_check(project_dir: Path, lib: str, passive: bool) -> int:
             updates += 1
             nxt = res["latest_tag"] or res["latest_commit"]
             if passive:
-                print(f"[AMU vendor] {e['crate_name']}: dostepna aktualizacja ({nxt}) -> make vendor-update LIB={e['crate_name']}")
+                print(f"[AMU vendor] {e['crate_name']}: dostępna aktualizacja ({nxt}) -> make vendor-update LIB={e['crate_name']}")
             else:
                 print(f"  [UPDATE] {e['crate_name']}: {e.get('version') or e.get('commit') or '-'} -> {nxt} ({res['releases_url']})")
         elif not passive:
@@ -341,7 +341,7 @@ def _pick_locked(project_dir: Path, lib: str) -> dict | None:
     for i, e in enumerate(entries, 1):
         print(f"  [{i}] {e['crate_name']} ({e.get('mode','vendor')})")
     try:
-        raw = input("Wybor: ").strip()
+        raw = input("Wybór: ").strip()
     except EOFError:
         return None
     if raw.isdigit() and 1 <= int(raw) <= len(entries):
@@ -373,7 +373,7 @@ def cmd_update(project_dir: Path, lib: str, offline_src: str, auto_yes: bool) ->
             print("  --- Release Notes ---")
             for _nl in _notes.splitlines():
                 print(f"    {_nl}")
-    if not auto_yes and not _ask_yes(f"Zaktualizowac (kopia trafi do dump-txt/backup/vendor/) '{name}'? [t/N]: "):
+    if not auto_yes and not _ask_yes(f"Zaktualizować (kopia trafi do dump-txt/backup/vendor/) '{name}'? [t/N]: "):
         shutil.rmtree(stage, ignore_errors=True)
         print("Anulowano.")
         return 0
@@ -390,7 +390,7 @@ def cmd_update(project_dir: Path, lib: str, offline_src: str, auto_yes: bool) ->
     entry["size_bytes"] = vbkp.dir_size_bytes(target)
     entry["tree_sha256"] = vbkp.tree_sha256(target)
     vlck.upsert_lock_entry(project_dir, entry)
-    print(f"[OK] Zaktualizowano '{name}'. Sprawdz: make check && make build (w razie problemow: make vendor-rollback).")
+    print(f"[OK] Zaktualizowano '{name}'. Sprawdź: make check && make build (w razie problemów: make vendor-rollback).")
     return 0
 
 
@@ -403,7 +403,7 @@ def cmd_rollback(project_dir: Path, lib: str, auto_yes: bool) -> int:
     if chosen is None:
         print(f"Brak kopii zapasowej dla '{name}'")
         return 1
-    if not auto_yes and not _ask_yes(f"Przywrocic poprzednia wersje '{name}' <- {chosen['stamp']}? [t/N]: "):
+    if not auto_yes and not _ask_yes(f"Przywrócić poprzednią wersję '{name}' <- {chosen['stamp']}? [t/N]: "):
         print("Anulowano.")
         return 0
     target = project_dir / vlck.VENDOR_DIR_NAME / name
@@ -414,7 +414,7 @@ def cmd_rollback(project_dir: Path, lib: str, auto_yes: bool) -> int:
     entry["size_bytes"] = vbkp.dir_size_bytes(target)
     entry["tree_sha256"] = vbkp.tree_sha256(target)
     vlck.upsert_lock_entry(project_dir, entry)
-    print(f"[OK] Przywrocono z kopii: {restored.name}" + (f" (broken: {broken.name})" if broken else ""))
+    print(f"[OK] Przywrócono z kopii: {restored.name}" + (f" (broken: {broken.name})" if broken else ""))
     return 0
 
 
@@ -423,7 +423,7 @@ def cmd_remove(project_dir: Path, lib: str, auto_yes: bool) -> int:
     if entry is None:
         return 1
     name = entry["crate_name"]
-    if not auto_yes and not _ask_yes(f"Usunac i odpiac biblioteke (backup trafi do dump-txt/backup/vendor/) '{name}'? [t/N]: "):
+    if not auto_yes and not _ask_yes(f"Usunąć i odpiąć bibliotekę (backup trafi do dump-txt/backup/vendor/) '{name}'? [t/N]: "):
         print("Anulowano.")
         return 0
     bkp_path: Path | None = None
@@ -439,7 +439,7 @@ def cmd_remove(project_dir: Path, lib: str, auto_yes: bool) -> int:
         vlck.unpatch_gpr_with(tests_gpr, str(entry.get("gpr_name", "")))
     vlck.remove_lock_entry(project_dir, name)
     bkp_lbl = f" (backup: {bkp_path.relative_to(project_dir)})" if bkp_path else ""
-    print(f"[OK] Odpieto biblioteke '{name}'{bkp_lbl} | alire={alire_ok} | gpr={gpr_ok}")
+    print(f"[OK] Odpięto bibliotekę '{name}'{bkp_lbl} | alire={alire_ok} | gpr={gpr_ok}")
     return 0
 
 
@@ -462,7 +462,7 @@ def cmd_doctor(project_dir: Path) -> int:
         bad += len(scan["untracked_dirs"])
         print(f"  [!] Niezarejestrowane katalogi w vendor/ (uruchom make vendor-scan): {', '.join(scan['untracked_dirs'])}")
     if bad == 0:
-        print(f"  [OK]   vendor/       ({len(scan['locked'])} lib)  integralnosci i podpiecia zgodne")
+        print(f"  [OK]   vendor/       ({len(scan['locked'])} lib)  integralność i podpięcia zgodne")
     return 0
 
 
@@ -485,11 +485,11 @@ def cmd_backup_clean(project_dir: Path, lib: str, keep: int, remove_all: bool, a
     if not items:
         print("Brak zapisanych kopii zapasowych w dump-txt/backup/vendor/.")
         return 0
-    if not auto_yes and not _ask_yes("Usunac wybrane kopie zapasowe z dump-txt/backup/vendor/? [t/N]: "):
+    if not auto_yes and not _ask_yes("Usunąć wybrane kopie zapasowe z dump-txt/backup/vendor/? [t/N]: "):
         print("Anulowano.")
         return 0
     removed, freed = vbkp.clean_backups(project_dir, lib, keep=keep, remove_all=remove_all)
-    print(f"[OK] Usunieto kopii: {removed} ({vbkp.human_size(freed)})")
+    print(f"[OK] Usunięto kopii: {removed} ({vbkp.human_size(freed)})")
     return 0
 
 

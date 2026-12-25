@@ -34,7 +34,7 @@ while [[ $# -gt 0 ]]; do
         --config) AMU_INSTALL_CONFIG="${2:-}"; shift 2 ;;
         --config=*) AMU_INSTALL_CONFIG="${1#*=}"; shift ;;
         -h|--help)
-            printf "Uzycie / Usage: %s [TARGET_DIR] [--quiet] [--config preset.toml]\n" "$0"
+            printf "Użycie / Usage: %s [TARGET_DIR] [--quiet] [--config preset.toml]\n" "$0"
             exit 0
             ;;
         --) shift; [[ $# -gt 0 && -z "$RAW_TARGET" ]] && RAW_TARGET="$1"; shift || true ;;
@@ -45,7 +45,7 @@ done
 
 if [[ -n "$AMU_INSTALL_CONFIG" ]]; then
     if [[ ! -f "$AMU_INSTALL_CONFIG" ]]; then
-        printf "BLAD: Brak pliku konfiguracji TOML: %s\n" "$AMU_INSTALL_CONFIG" >&2
+        printf "BŁĄD: Brak pliku konfiguracji TOML: %s\n" "$AMU_INSTALL_CONFIG" >&2
         exit 1
     fi
     eval "$(python3 - "$AMU_INSTALL_CONFIG" <<'PYTOML'
@@ -169,9 +169,9 @@ fi
 
 if [[ -z "${AMU_QUIET:-}" && -z "${LANG_CHOICE:-}" && "${AMU_NONINTERACTIVE:-0}" != "1" && -t 0 && -t 1 ]]; then
     printf "\033[1;36mTryb instalacji / Install mode:\033[0m\n"
-    printf "  \033[32m[1]\033[0m Pelny (interaktywny + testy)   \033[90m[domyslny / default]\033[0m\n"
+    printf "  \033[32m[1]\033[0m Pełny (interaktywny + testy)   \033[90m[domyślny / default]\033[0m\n"
     printf "  \033[32m[2]\033[0m Cichy (pytania na starcie -> raporty w dump-txt/reports/)\n"
-    printf "\033[1;36mWybor / Choice [1]: \033[0m"
+    printf "\033[1;36mWybór / Choice [1]: \033[0m"
     read -r _mode_ans || _mode_ans=""
     case "$_mode_ans" in 2|q|quiet|cichy) AMU_QUIET=1 ;; *) AMU_QUIET=0 ;; esac
     printf "\n"
@@ -251,7 +251,7 @@ if [[ "$AMU_QUIET" == "1" ]]; then
         if [[ -n "$AMU_CREATE_PROJECT" ]]; then
             [[ "$AMU_CREATE_PROJECT" == "1" ]] && QUIET_MAKE_PROJ="t" || QUIET_MAKE_PROJ="n"
         elif [[ -t 0 && -t 1 && "${AMU_NONINTERACTIVE:-0}" != "1" ]]; then
-            printf "\033[1;35mUtworzyc nowy szkielet projektu Ada w %s? [T/n]: \033[0m" "$TARGET_DIR"
+            printf "\033[1;35mUtworzyć nowy szkielet projektu Ada w %s? [T/n]: \033[0m" "$TARGET_DIR"
             read -r _qp || _qp=""
             case "$_qp" in n|N|nie|no) QUIET_MAKE_PROJ="n" ;; *) QUIET_MAKE_PROJ="t" ;; esac
             if [[ "$QUIET_MAKE_PROJ" == "t" && -z "${PROFILE:-}" ]]; then
@@ -264,7 +264,7 @@ if [[ "$AMU_QUIET" == "1" ]]; then
                     printf "  Silnik TUI [flyology_tui/ncursesada/ansiada/none] [flyology_tui]: "; read -r _qe || _qe=""
                     export TUI_ENGINE="${_qe:-flyology_tui}"
                     if [[ "$TUI_ENGINE" != "none" ]]; then
-                        printf "  Dodac Termicap? [t/N]: "; read -r _qt || _qt=""
+                        printf "  Dodać Termicap? [t/N]: "; read -r _qt || _qt=""
                         case "$_qt" in t|T|tak|y|Y|yes) export TERMICAP="1" ;; *) export TERMICAP="0" ;; esac
                     fi
                 elif [[ "$PROFILE" == "gui" ]]; then
@@ -628,7 +628,7 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
                 printf "Commands: \033[36mmake help\033[0m | Diagnostics: \033[36mmake doctor\033[0m\n\n"
             fi
             if [[ "$AMU_QUIET" == "1" ]]; then
-                quiet_say "\033[1;34m[2/3]\033[0m Projekt Ada: pominiety (utworz pozniej: make setup-project)"
+                quiet_say "\033[1;34m[2/3]\033[0m Projekt Ada: pominięty (utwórz później: make setup-project)"
                 quiet_say "\033[1;32m[OK]\033[0m Log instalacji: $TARGET_DIR/dump-txt/reports/install.log"
             fi
             exit 0
@@ -667,7 +667,7 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     fi
     if [[ "$AMU_QUIET" == "1" ]]; then
         [[ "${AMU_RUN_VERIFY:-0}" == "1" ]] && run_verify="t" || run_verify="n"
-        quiet_say "\033[1;34m[3/3]\033[0m Testy post-inicjacyjne: pominiete (tryb cichy)"
+        quiet_say "\033[1;34m[3/3]\033[0m Testy post-inicjacyjne: pominięte (tryb cichy)"
     else
         read -r run_verify || run_verify=""
     fi
@@ -700,7 +700,7 @@ INSTREP
     printf "\n\033[1;32m╔══════════════════════════════════════════════════════════════════════╗\n"
     if [[ "$SELECTED_LANG" == "pl" ]]; then
         if [[ "${VERIFY_RC:-0}" -ne 0 ]]; then
-            printf "║  UWAGA: Projekt utworzony, ale weryfikacja zglosila blad (zobacz log)║\n"
+            printf "║  UWAGA: Projekt utworzony, ale weryfikacja zgłosiła błąd (zobacz log)║\n"
         else
             printf "║  SUKCES: Projekt Ada został pomyślnie utworzony i zainicjalizowany!  ║\n"
         fi
@@ -763,7 +763,7 @@ PYHW
     if [[ "$AMU_QUIET" == "1" ]]; then
         {
             printf "\n\033[1;32m======================================================================\033[0m\n"
-            printf "\033[1;32m  INSTALACJA ZAKONCZONA (tryb cichy)\033[0m\n"
+            printf "\033[1;32m  INSTALACJA ZAKOŃCZONA (tryb cichy)\033[0m\n"
             printf "\033[1;32m======================================================================\033[0m\n"
             printf "  Projekt : %s (%s)\n" "$TARGET_DIR" "${PROFILE:-cli}"
             printf "  Raporty : %s/dump-txt/reports/install.log\n" "$TARGET_DIR"
