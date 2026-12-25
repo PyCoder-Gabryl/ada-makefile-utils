@@ -29,6 +29,23 @@ RAW_BASE_URL="https://raw.githubusercontent.com/PyCoder-Gabryl/ada-makefile-util
 UPSTREAM_GIT="https://github.com/PyCoder-Gabryl/ada-makefile-utils.git"
 CACHE_DIR="$HOME/.amu"
 
+ask_yn() {
+    local prompt="$1" def="$2" ans=""
+    while true; do
+        printf "%b" "$prompt"
+        if ! read -r ans; then
+            [[ "$def" == "y" ]] && return 0 || return 1
+        fi
+        case "$ans" in
+            "") [[ "$def" == "y" ]] && return 0 || return 1 ;;
+            t|T|tak|Tak|y|Y|yes|Yes) return 0 ;;
+            n|N|nie|Nie|no|No) return 1 ;;
+            *) printf "\033[33m    Wpisz t/tak/y/yes lub n/nie/no.\033[0m\n" ;;
+        esac
+    done
+}
+
+
 clone_with_progress() {
     local url="$1" dest="$2"
     if [[ -t 1 ]] && command -v python3 >/dev/null 2>&1; then
@@ -147,33 +164,26 @@ if txt:
     print('\n\033[36m' + txt + '\033[0m\n')
 PY
             if [[ -d "$AMU_ROOT/.git" ]] && [[ -z "$(git -C "$AMU_ROOT" status --porcelain 2>/dev/null)" ]]; then
-                printf "\033[1;36mCzy zaktualizować lokalne repozytorium (git pull --rebase) przed klonowaniem? [T/n]: \033[0m"
-                read -r upd_repo || upd_repo=""
-                case "$upd_repo" in
-                    n|N|nie|no) printf "    Pominięto aktualizację — klonowanie wersji v%s.\n" "$LOCAL_VER" ;;
-                    *)
+                if ! ask_yn "\033[1;36mCzy zaktualizować lokalne repozytorium (git pull --rebase) przed klonowaniem? [T/n]: \033[0m" y; then
+                    printf "    Pominięto aktualizację — klonowanie wersji v%s.\n" "$LOCAL_VER"
+                else
                         if git -C "$AMU_ROOT" pull --rebase origin main; then
                             printf "\033[32m    [OK] Repozytorium zaktualizowane do v%s.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "$REM_V")"
                         else
                             printf "\033[33m    [UWAGA] Aktualizacja nie powiodła się — klonowanie z lokalnej wersji v%s.\033[0m\n" "$LOCAL_VER"
                         fi
-                        ;;
-                esac
+                fi
             else
                 printf "\033[33m    Uwaga: repozytorium ma niezatwierdzone zmiany — automatyczny pull pominięty.\033[0m\n"
-                printf "\033[1;36mCzy klonować mimo to z lokalnej wersji (v%s)? [T/n]: \033[0m" "$LOCAL_VER"
-                read -r cont_dirty || cont_dirty=""
-                case "$cont_dirty" in
-                    n|N|nie|no) printf "Przerwano.\n"; exit 0 ;;
-                esac
+                if ! ask_yn "\033[1;36mCzy klonować mimo to z lokalnej wersji (v$LOCAL_VER)? [T/n]: \033[0m" y; then
+                    printf "Przerwano.\n"; exit 0
+                fi
             fi
         else
             printf "\033[33m    [UWAGA] Brak połączenia z GitHubem lub timeout — nie można sprawdzić nowszej wersji.\033[0m\n"
-            printf "\033[1;36mCzy klonować z obecnej lokalnej wersji (v%s)? [T/n]: \033[0m" "$LOCAL_VER"
-            read -r cont_off || cont_off=""
-            case "$cont_off" in
-                n|N|nie|no) printf "Przerwano.\n"; exit 0 ;;
-            esac
+            if ! ask_yn "\033[1;36mCzy klonować z obecnej lokalnej wersji (v$LOCAL_VER)? [T/n]: \033[0m" y; then
+                printf "Przerwano.\n"; exit 0
+            fi
         fi
     fi
 else
@@ -231,13 +241,9 @@ AMU_VERSION=%s
             printf "\033[32m    [OK] Wersja aktualna (v%s = GitHub v%s)\033[0m\n" "$CACHE_VER" "$REM_V"
         elif [[ "$ST" == "UPDATE" ]]; then
             printf "\033[33m    [!] Dostępna aktualizacja AMU: v%s -> v%s\033[0m\n\n" "$CACHE_VER" "$REM_V"
-            printf "\033[1;36mCzy zaktualizować lokalne ~/.amu przed utworzeniem projektu? [T/n]: \033[0m"
-            read -r _upd_cache || _upd_cache=""
-            case "$_upd_cache" in
-                n|N|nie|no)
-                    printf "    Pominięto — kontynuuję z lokalnego ~/.amu (v%s).\n" "$CACHE_VER"
-                    ;;
-                *)
+            if ! ask_yn "\033[1;36mCzy zaktualizować lokalne ~/.amu przed utworzeniem projektu? [T/n]: \033[0m" y; then
+                printf "    Pominięto — kontynuuję z lokalnego ~/.amu (v%s).\n" "$CACHE_VER"
+            else
                     printf "    \033[36m==> Aktualizacja ~/.amu (v%s -> v%s)...\033[0m\n" "$CACHE_VER" "$REM_V"
                     if sync_cache_from_github; then
                         CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "$REM_V")"
@@ -245,8 +251,7 @@ AMU_VERSION=%s
                     else
                         printf "    \033[33m[!] Nie udało się zaktualizować — kontynuuję z lokalnego ~/.amu (v%s).\033[0m\n" "$CACHE_VER"
                     fi
-                    ;;
-            esac
+            fi
         else
             printf "\033[33m    [!] Brak połączenia z GitHubem (offline) — kontynuuję z lokalnego ~/.amu (v%s).\033[0m\n" "$CACHE_VER"
         fi
@@ -459,27 +464,16 @@ while true; do
     REMOVED_PREVIEW=""
     if [[ -d "$DEST_ABS" ]] && [[ -n "$(ls -A "$DEST_ABS" 2>/dev/null)" ]]; then
         printf "\n\033[33m⚠️  UWAGA: Katalog nie jest pusty:\033[0m %s\n" "$DEST_ABS"
-        printf "\033[1;36mCzy wyświetlić jego zawartość? [t/N]: \033[0m"
-        read -r show_ans || show_ans=""
-        case "$show_ans" in
-            t|T|tak|Tak|y|Y|yes)
-                printf "\033[1;36mCzy rozwinąć zawartość podkatalogów? [t/N]: \033[0m"
-                read -r expand_ans || expand_ans=""
-                printf "\n\033[90m--- Zawartość: %s ---\033[0m\n" "$DEST_ABS"
-                if command -v tree >/dev/null 2>&1; then
-                    case "$expand_ans" in
-                        t|T|tak|Tak|y|Y|yes) tree -a --dirsfirst "$DEST_ABS" || true ;;
-                        *)                   tree -a -L 1 --dirsfirst "$DEST_ABS" || true ;;
-                    esac
-                else
-                    case "$expand_ans" in
-                        t|T|tak|Tak|y|Y|yes) find "$DEST_ABS" -mindepth 1 | sort || true ;;
-                        *)                   find "$DEST_ABS" -mindepth 1 -maxdepth 1 | sort || true ;;
-                    esac
-                fi
-                printf "\033[90m%s\033[0m\n\n" "--------------------------------------------------------"
-                ;;
-        esac
+        if ask_yn "\033[1;36mCzy wyświetlić jego zawartość? [t/N]: \033[0m" n; then
+            expand_flag=0; ask_yn "\033[1;36mCzy rozwinąć zawartość podkatalogów? [t/N]: \033[0m" n && expand_flag=1
+            printf "\n\033[90m--- Zawartość: %s ---\033[0m\n" "$DEST_ABS"
+            if command -v tree >/dev/null 2>&1; then
+                [[ "$expand_flag" -eq 1 ]] && tree -a --dirsfirst "$DEST_ABS" || tree -a -L 1 --dirsfirst "$DEST_ABS" || true
+            else
+                [[ "$expand_flag" -eq 1 ]] && find "$DEST_ABS" -mindepth 1 | sort || find "$DEST_ABS" -mindepth 1 -maxdepth 1 | sort || true
+            fi
+            printf "\033[90m%s\033[0m\n\n" "--------------------------------------------------------"
+        fi
 
         while true; do
             printf "\033[1;36mWybierz działanie:\033[0m\n"
@@ -626,15 +620,11 @@ CLONEREP
 printf "\033[1;32m  SUKCES: Framework AMU został poprawnie sklonowany!\033[0m\n"
 printf "\033[1;32m======================================================================\033[0m\n\n"
 
-printf "\033[1;35mCzy chcesz teraz uruchomić instalator \033[90m(make amu-install)\033[1;35m w nowym katalogu? \033[1;32m[T/n]: \033[0m"
-read -r run_inst || run_inst=""
-case "$run_inst" in
-    n|N|nie|no)
+if ! ask_yn "\033[1;35mCzy chcesz teraz uruchomić instalator \033[90m(make amu-install)\033[1;35m w nowym katalogu? \033[1;32m[T/n]: \033[0m" y; then
         printf "\n\033[1;33mNastępny krok (skopiuj i uruchom w terminalu):\033[0m\n"
         if [[ "$DEST_ABS" == *" "* ]]; then CD_Q="cd \"$DEST_ABS\""; else CD_Q="cd $DEST_ABS"; fi
         printf "  \033[1;32m%s && make amu-install\033[0m\n\n" "$CD_Q"
-        ;;
-    *)
+else
         printf "\n\033[36m==> Uruchamianie instalatora w katalogu docelowym...\033[0m\n\n"
         (cd "$DEST_ABS" && make --no-print-directory amu-install)
         printf "\n\033[90m----------------------------------------------------------------------\033[0m\n"
@@ -642,5 +632,4 @@ case "$run_inst" in
         printf "\033[1;36mAby przejść do nowego projektu, wklej polecenie w terminalu:\033[0m\n"
         if [[ "$DEST_ABS" == *" "* ]]; then CD_Q="cd \"$DEST_ABS\""; else CD_Q="cd $DEST_ABS"; fi
         printf "  \033[1;32m%s\033[0m\n\n" "$CD_Q"
-        ;;
-esac
+fi

@@ -197,11 +197,15 @@ if [[ -x "$GLOB_BIN" && -d "$TEMP_WORK_DIR/amu-builder" ]]; then
     chmod +x "$GLOB_BIN" "$HOME/.amu/amu-builder/"*.sh "$HOME/.amu/amu-builder/"*.py 2>/dev/null || true
     printf "    • Global CLI 'amu' & ~/.amu/ -> v%s\n" "$NEW_VER"
 elif [[ -t 0 && -t 1 && "${AMU_SKIP_GLOBAL_PROMPT:-0}" != "1" && -d "$TEMP_WORK_DIR/amu-builder" ]]; then
-    printf "\033[1;35mZainstalować globalne polecenie 'amu' w ~/.local/bin? \033[1;32m[t/N]: \033[0m"
-    read -r ig || ig=""
-    if [[ "$ig" == "t" || "$ig" == "T" || "$ig" == "y" || "$ig" == "Y" ]]; then
-        (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory amu-global-install) || true
-    fi
+    while true; do
+        printf "\033[1;35mZainstalować globalne polecenie 'amu' w ~/.local/bin? \033[1;32m[t/N]: \033[0m"
+        read -r ig || { ig="n"; break; }
+        case "$ig" in
+            t|T|tak|Tak|y|Y|yes) (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory amu-global-install) || true; break ;;
+            ""|n|N|nie|Nie|no|No) break ;;
+            *) printf "\033[33m    Wpisz t/tak/y/yes lub n/nie/no.\033[0m\n" ;;
+        esac
+    done
 fi
 
 printf "\033[32m==> Sukces: Narzędzia AMU zostały pomyślnie zaktualizowane do wersji %s.\033[0m\n" "$NEW_VER"

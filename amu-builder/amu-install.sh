@@ -110,6 +110,23 @@ mkdir -p "$RAW_TARGET"
 TARGET_DIR="$(cd "$RAW_TARGET" && pwd -P)"
 
 CACHE_DIR="$HOME/.amu"
+
+ask_yn() {
+    local prompt="$1" def="$2" ans=""
+    while true; do
+        printf "%b" "$prompt"
+        if ! read -r ans; then
+            [[ "$def" == "y" ]] && return 0 || return 1
+        fi
+        case "$ans" in
+            "") [[ "$def" == "y" ]] && return 0 || return 1 ;;
+            t|T|tak|Tak|y|Y|yes|Yes) return 0 ;;
+            n|N|nie|Nie|no|No) return 1 ;;
+            *) printf "\033[33m  Wpisz t/tak/y/yes lub n/nie/no / Enter y or n.\033[0m\n" ;;
+        esac
+    done
+}
+
 VERSION_VAL="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.1.0")"
 
 AMU_STAGE="init"
@@ -168,12 +185,18 @@ else
 fi
 
 if [[ -z "${AMU_QUIET:-}" && -z "${LANG_CHOICE:-}" && "${AMU_NONINTERACTIVE:-0}" != "1" && -t 0 && -t 1 ]]; then
-    printf "\033[1;36mTryb instalacji / Install mode:\033[0m\n"
-    printf "  \033[32m[1]\033[0m Pełny (interaktywny + testy)   \033[90m[domyślny / default]\033[0m\n"
-    printf "  \033[32m[2]\033[0m Cichy (pytania na starcie -> raporty w dump-txt/reports/)\n"
-    printf "\033[1;36mWybór / Choice [1]: \033[0m"
-    read -r _mode_ans || _mode_ans=""
-    case "$_mode_ans" in 2|q|quiet|cichy) AMU_QUIET=1 ;; *) AMU_QUIET=0 ;; esac
+    while true; do
+        printf "\033[1;36mTryb instalacji / Install mode:\033[0m\n"
+        printf "  \033[32m[1]\033[0m Pełny (interaktywny + testy)   \033[90m[domyślny / default]\033[0m\n"
+        printf "  \033[32m[2]\033[0m Cichy (pytania na starcie -> raporty w dump-txt/reports/)\n"
+        printf "\033[1;36mWybór / Choice [1]: \033[0m"
+        read -r _mode_ans || { _mode_ans="1"; break; }
+        case "$_mode_ans" in
+            ""|1|full|pelny|pełny) AMU_QUIET=0; break ;;
+            2|q|quiet|cichy) AMU_QUIET=1; break ;;
+            *) printf "\033[33mNieprawidłowy wybór '%s'. Wybierz 1 lub 2.\033[0m\n\n" "$_mode_ans" ;;
+        esac
+    done
     printf "\n"
 fi
 AMU_QUIET="${AMU_QUIET:-0}"
@@ -251,25 +274,28 @@ if [[ "$AMU_QUIET" == "1" ]]; then
         if [[ -n "$AMU_CREATE_PROJECT" ]]; then
             [[ "$AMU_CREATE_PROJECT" == "1" ]] && QUIET_MAKE_PROJ="t" || QUIET_MAKE_PROJ="n"
         elif [[ -t 0 && -t 1 && "${AMU_NONINTERACTIVE:-0}" != "1" ]]; then
-            printf "\033[1;35mUtworzyć nowy szkielet projektu Ada w %s? [T/n]: \033[0m" "$TARGET_DIR"
-            read -r _qp || _qp=""
-            case "$_qp" in n|N|nie|no) QUIET_MAKE_PROJ="n" ;; *) QUIET_MAKE_PROJ="t" ;; esac
+            if ask_yn "\033[1;35mUtworzyć nowy szkielet projektu Ada w $TARGET_DIR? [T/n]: \033[0m" y; then QUIET_MAKE_PROJ="t"; else QUIET_MAKE_PROJ="n"; fi
             if [[ "$QUIET_MAKE_PROJ" == "t" && -z "${PROFILE:-}" ]]; then
                 _def_n="$(basename "$TARGET_DIR" | tr "A-Z" "a-z" | sed "s/[^a-z0-9_]/_/g")"
                 printf "  Nazwa projektu [%s]: " "$_def_n"; read -r _qn || _qn=""
                 export NAME="${_qn:-$_def_n}"
-                printf "  Profil [1=cli, 2=tui, 3=gui, 4=spark, 5=library] [1]: "; read -r _qprof || _qprof=""
-                case "$_qprof" in 2|tui) export PROFILE="tui";; 3|gui) export PROFILE="gui";; 4|spark) export PROFILE="spark";; 5|lib|library) export PROFILE="library";; *) export PROFILE="cli";; esac
+                while true; do
+                    printf "  Profil [1=cli, 2=tui, 3=gui, 4=spark, 5=library] [1]: "; read -r _qprof || { _qprof="1"; break; }
+                    case "$_qprof" in ""|1|cli) export PROFILE="cli"; break;; 2|tui) export PROFILE="tui"; break;; 3|gui) export PROFILE="gui"; break;; 4|spark) export PROFILE="spark"; break;; 5|lib|library) export PROFILE="library"; break;; *) printf "\033[33m  Wybierz 1-5.\033[0m\n";; esac
+                done
                 if [[ "$PROFILE" == "tui" ]]; then
-                    printf "  Silnik TUI [flyology_tui/ncursesada/ansiada/none] [flyology_tui]: "; read -r _qe || _qe=""
-                    export TUI_ENGINE="${_qe:-flyology_tui}"
+                    while true; do
+                        printf "  Silnik TUI [flyology_tui/ncursesada/ansiada/none] [flyology_tui]: "; read -r _qe || { _qe="flyology_tui"; break; }
+                        case "${_qe:-flyology_tui}" in flyology_tui|ncursesada|ansiada|none) export TUI_ENGINE="${_qe:-flyology_tui}"; break;; *) printf "\033[33m  Nieznany silnik TUI.\033[0m\n";; esac
+                    done
                     if [[ "$TUI_ENGINE" != "none" ]]; then
-                        printf "  Dodać Termicap? [t/N]: "; read -r _qt || _qt=""
-                        case "$_qt" in t|T|tak|y|Y|yes) export TERMICAP="1" ;; *) export TERMICAP="0" ;; esac
+                        if ask_yn "  Dodać Termicap? [t/N]: " n; then export TERMICAP="1"; else export TERMICAP="0"; fi
                     fi
                 elif [[ "$PROFILE" == "gui" ]]; then
-                    printf "  Silnik GUI [ada_gui/gnoga/sdlada/asfml/aicwl/none] [ada_gui]: "; read -r _qg || _qg=""
-                    export GUI_ENGINE="${_qg:-ada_gui}"
+                    while true; do
+                        printf "  Silnik GUI [ada_gui/gnoga/sdlada/asfml/aicwl/gwindows/none] [ada_gui]: "; read -r _qg || { _qg="ada_gui"; break; }
+                        case "${_qg:-ada_gui}" in ada_gui|gnoga|sdlada|asfml|aicwl|gwindows|none) export GUI_ENGINE="${_qg:-ada_gui}"; break;; *) printf "\033[33m  Nieznany silnik GUI.\033[0m\n";; esac
+                    done
                 fi
                 export AUTO="1"
             fi
@@ -320,7 +346,6 @@ if [[ "$SELECTED_LANG" == "pl" ]]; then
         printf "  \033[90mZakres kroków    :\033[0m cache ~/.amu -> moduły amu/ -> SHA-256 -> Makefile -> weryfikacja\n"
     fi
     printf "\033[90m----------------------------------------------------------------------\033[0m\n"
-    [[ "$IS_IN_PLACE" -eq 0 ]] && printf "\033[1;35mCzy zatwierdzasz plan instalacji w istniejącym projekcie? \033[1;32m[T/n]: \033[0m"
 else
     printf "\033[1;36m  AMU FRAMEWORK INSTALLATION (v%s)\033[0m\n" "$VERSION_VAL"
     printf "\033[1;36m======================================================================\033[0m\n"
@@ -333,17 +358,15 @@ else
         printf "  \033[90mPlanned steps    :\033[0m ~/.amu cache -> amu/ modules -> SHA-256 -> Makefile -> summary\n"
     fi
     printf "\033[90m----------------------------------------------------------------------\033[0m\n"
-    [[ "$IS_IN_PLACE" -eq 0 ]] && printf "\033[1;35mConfirm installation plan for existing project? \033[1;32m[Y/n]: \033[0m"
 fi
 
 if [[ "$IS_IN_PLACE" -eq 0 && "$AMU_QUIET" != "1" ]]; then
-    read -r confirm_plan || confirm_plan=""
-    case "$confirm_plan" in
-        n|N|nie|no)
-            printf "\n\033[33mInstalacja przerwana / Installation aborted.\033[0m\n"
-            exit 0
-            ;;
-    esac
+    _cp_q="\033[1;35mConfirm installation plan for existing project? \033[1;32m[Y/n]: \033[0m"
+    [[ "$SELECTED_LANG" == "pl" ]] && _cp_q="\033[1;35mCzy zatwierdzasz plan instalacji w istniejącym projekcie? \033[1;32m[T/n]: \033[0m"
+    if ! ask_yn "$_cp_q" y; then
+        printf "\n\033[33mInstalacja przerwana / Installation aborted.\033[0m\n"
+        exit 0
+    fi
 fi
 
 #  -----------------------------------------------------------------------------
@@ -588,28 +611,26 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     #  -------------------------------------------------------------------------
     printf "\n\033[1;36m======================================================================\033[0m\n"
     if [[ -t 0 && -t 1 && "${AMU_SKIP_GLOBAL_PROMPT:-0}" != "1" && ! -x "$HOME/.local/bin/amu" ]]; then
-        printf "\n\033[1;35mBrak globalnego polecenia 'amu' w ~/.local/bin — zainstalować teraz? \033[1;32m[t/N]: \033[0m"
-        read -r inst_glob || inst_glob=""
-        case "$inst_glob" in
-            t|T|tak|y|Y|yes) (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory amu-global-install) || true ;;
-        esac
+        if ask_yn "\n\033[1;35mBrak globalnego polecenia 'amu' w ~/.local/bin — zainstalować teraz? \033[1;32m[t/N]: \033[0m" n; then
+            (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory amu-global-install) || true
+        fi
     fi
 
     if [[ "$SELECTED_LANG" == "pl" ]]; then
         printf "\033[1;36m  OPCJONALNE UTWORZENIE SZKIELETU PROJEKTU ADA (alr init)\033[0m\n"
         printf "\033[1;36m======================================================================\033[0m\n"
-        printf "\033[1;35mCzy chcesz utworzyć szkielet nowego projektu Ada w tym katalogu? \033[1;32m[T/n]: \033[0m"
+        _mp_q="\033[1;35mCzy chcesz utworzyć szkielet nowego projektu Ada w tym katalogu? \033[1;32m[T/n]: \033[0m"
     else
         printf "\033[1;36m  OPTIONAL ADA PROJECT SCAFFOLDING (alr init)\033[0m\n"
         printf "\033[1;36m======================================================================\033[0m\n"
-        printf "\033[1;35mDo you want to scaffold a brand new Ada project in this directory? \033[1;32m[Y/n]: \033[0m"
+        _mp_q="\033[1;35mDo you want to scaffold a brand new Ada project in this directory? \033[1;32m[Y/n]: \033[0m"
     fi
 
     if [[ "$AMU_QUIET" == "1" ]]; then
         make_proj="${QUIET_MAKE_PROJ:-t}"
         quiet_say "      -> AMU Engine \033[32m[OK]\033[0m"
     else
-        read -r make_proj || make_proj=""
+        if ask_yn "$_mp_q" y; then make_proj="t"; else make_proj="n"; fi
     fi
     case "$make_proj" in
         n|N|nie|no)
@@ -661,15 +682,15 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     if [[ "$SELECTED_LANG" == "pl" ]]; then
         printf "\033[1;36m  AUTOMATYCZNA WERYFIKACJA STARTOWA PROJEKTU\033[0m\n"
         printf "\033[90m----------------------------------------------------------------------\033[0m\n"
-        printf "\033[1;35mCzy chcesz przeprowadzić automatyczną weryfikację startową \033[90m(check + build + test-aunit + prove-l1)\033[1;35m? \033[1;32m[T/n]: \033[0m"
+        _rv_q="\033[1;35mCzy chcesz przeprowadzić automatyczną weryfikację startową \033[90m(check + build + test-aunit + prove-l1)\033[1;35m? \033[1;32m[T/n]: \033[0m"
     else
-        printf "\033[1;35mDo you want to run initial verification \033[90m(check + build + test-aunit + prove-l1)\033[1;35m? \033[1;32m[Y/n]: \033[0m"
+        _rv_q="\033[1;35mDo you want to run initial verification \033[90m(check + build + test-aunit + prove-l1)\033[1;35m? \033[1;32m[Y/n]: \033[0m"
     fi
     if [[ "$AMU_QUIET" == "1" ]]; then
         [[ "${AMU_RUN_VERIFY:-0}" == "1" ]] && run_verify="t" || run_verify="n"
         quiet_say "\033[1;34m[3/3]\033[0m Testy post-inicjacyjne: pominięte (tryb cichy)"
     else
-        read -r run_verify || run_verify=""
+        if ask_yn "$_rv_q" y; then run_verify="t"; else run_verify="n"; fi
     fi
     case "$run_verify" in
         n|N|nie|no)

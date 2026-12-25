@@ -81,7 +81,15 @@ def configure_project(proj_dir: Path) -> int:
         print("  \033[90m[0]\033[0m Back (no changes)")
         prompt = "\033[1;36mYour choice [0]: \033[0m"
 
-    choice = input(prompt).strip() or "0"
+    while True:
+        try:
+            choice = input(prompt).strip() or "0"
+        except EOFError:
+            return 0
+        if choice in ("0", "1", "2", "3", "4", "5"):
+            break
+        msg = f"Nieprawidłowy wybór '{choice}' — spróbuj ponownie." if lang == "pl" else f"Invalid choice '{choice}' — please try again."
+        print(f"\033[33m{msg}\033[0m")
     if choice == "1":
         cfg["auto_check"] = True
         cfg["check_interval_days"] = 7

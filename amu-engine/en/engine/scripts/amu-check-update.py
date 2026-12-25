@@ -141,13 +141,18 @@ def show_changelog(raw_base: str, remote_ver: str, lang: str) -> None:
 
 
 def ask_yes_no(prompt: str, default_no: bool = True) -> bool:
-    try:
-        ans = input(prompt).strip().lower()
-    except EOFError:
-        return False
-    if not ans:
-        return not default_no
-    return ans in ("t", "tak", "y", "yes")
+    while True:
+        try:
+            ans = input(prompt).strip().lower()
+        except EOFError:
+            return not default_no
+        if not ans:
+            return not default_no
+        if ans in ("t", "tak", "y", "yes"):
+            return True
+        if ans in ("n", "nie", "no"):
+            return False
+        print("\033[33m  [t/tak/y/yes | n/nie/no]\033[0m")
 
 
 

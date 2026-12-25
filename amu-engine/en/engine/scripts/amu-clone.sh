@@ -29,6 +29,23 @@ RAW_BASE_URL="https://raw.githubusercontent.com/PyCoder-Gabryl/ada-makefile-util
 UPSTREAM_GIT="https://github.com/PyCoder-Gabryl/ada-makefile-utils.git"
 CACHE_DIR="$HOME/.amu"
 
+ask_yn() {
+    local prompt="$1" def="$2" ans=""
+    while true; do
+        printf "%b" "$prompt"
+        if ! read -r ans; then
+            [[ "$def" == "y" ]] && return 0 || return 1
+        fi
+        case "$ans" in
+            "") [[ "$def" == "y" ]] && return 0 || return 1 ;;
+            t|T|tak|Tak|y|Y|yes|Yes) return 0 ;;
+            n|N|nie|Nie|no|No) return 1 ;;
+            *) printf "\033[33m    Enter y/yes/t/tak or n/no/nie.\033[0m\n" ;;
+        esac
+    done
+}
+
+
 clone_with_progress() {
     local url="$1" dest="$2"
     if [[ -t 1 ]] && command -v python3 >/dev/null 2>&1; then
@@ -147,33 +164,26 @@ if txt:
     print('\n\033[36m' + txt + '\033[0m\n')
 PY
             if [[ -d "$AMU_ROOT/.git" ]] && [[ -z "$(git -C "$AMU_ROOT" status --porcelain 2>/dev/null)" ]]; then
-                printf "\033[1;36mUpdate local repository (git pull --rebase) before cloning? [Y/n]: \033[0m"
-                read -r upd_repo || upd_repo=""
-                case "$upd_repo" in
-                    n|N|nie|no) printf "    Update skipped — cloning local v%s.\n" "$LOCAL_VER" ;;
-                    *)
+                if ! ask_yn "\033[1;36mUpdate local repository (git pull --rebase) before cloning? [Y/n]: \033[0m" y; then
+                    printf "    Update skipped — cloning local v%s.\n" "$LOCAL_VER"
+                else
                         if git -C "$AMU_ROOT" pull --rebase origin main; then
                             printf "\033[32m    [OK] Repository updated to v%s.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "$REM_V")"
                         else
                             printf "\033[33m    [WARN] Pull failed — cloning local v%s.\033[0m\n" "$LOCAL_VER"
                         fi
-                        ;;
-                esac
+                fi
             else
                 printf "\033[33m    Note: repository has uncommitted changes — auto-pull skipped.\033[0m\n"
-                printf "\033[1;36mClone from local version (v%s) anyway? [Y/n]: \033[0m" "$LOCAL_VER"
-                read -r cont_dirty || cont_dirty=""
-                case "$cont_dirty" in
-                    n|N|nie|no) printf "Aborted.\n"; exit 0 ;;
-                esac
+                if ! ask_yn "\033[1;36mClone from local version (v$LOCAL_VER) anyway? [Y/n]: \033[0m" y; then
+                    printf "Aborted.\n"; exit 0
+                fi
             fi
         else
             printf "\033[33m    [WARN] Offline or GitHub timeout — cannot check remote version.\033[0m\n"
-            printf "\033[1;36mClone from current local version (v%s)? [Y/n]: \033[0m" "$LOCAL_VER"
-            read -r cont_off || cont_off=""
-            case "$cont_off" in
-                n|N|nie|no) printf "Aborted.\n"; exit 0 ;;
-            esac
+            if ! ask_yn "\033[1;36mClone from current local version (v$LOCAL_VER)? [Y/n]: \033[0m" y; then
+                printf "Aborted.\n"; exit 0
+            fi
         fi
     fi
 else
@@ -191,11 +201,9 @@ else
     elif [[ -d "$CACHE_DIR/amu-engine/pl/ada-init" && -d "$CACHE_DIR/amu-engine/en/ada-init" ]]; then
         printf "\033[33m    [WARN] Failed to fetch from GitHub (offline).\033[0m\n"
         CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "cache")"
-        printf "\033[1;36mClone from local ~/.amu cache (v%s)? [Y/n]: \033[0m" "$CACHE_VER"
-        read -r use_cache || use_cache=""
-        case "$use_cache" in
-            n|N|nie|no) printf "Aborted.\n"; exit 0 ;;
-        esac
+        if ! ask_yn "\033[1;36mClone from local ~/.amu cache (v$CACHE_VER)? [Y/n]: \033[0m" y; then
+            printf "Aborted.\n"; exit 0
+        fi
         cp -Rf "$CACHE_DIR/amu-engine/pl" "$TEMP_CLONE_SRC/"
         cp -Rf "$CACHE_DIR/amu-engine/en" "$TEMP_CLONE_SRC/"
         cp -f "$CACHE_DIR/VERSION" "$TEMP_CLONE_SRC/VERSION" 2>/dev/null || echo "$CACHE_VER" > "$TEMP_CLONE_SRC/VERSION"
@@ -337,27 +345,16 @@ while true; do
     REMOVED_PREVIEW=""
     if [[ -d "$DEST_ABS" ]] && [[ -n "$(ls -A "$DEST_ABS" 2>/dev/null)" ]]; then
         printf "\n\033[33m⚠️  WARNING: Directory is not empty:\033[0m %s\n" "$DEST_ABS"
-        printf "\033[1;36mDisplay directory contents? [y/N]: \033[0m"
-        read -r show_ans || show_ans=""
-        case "$show_ans" in
-            t|T|tak|Tak|y|Y|yes)
-                printf "\033[1;36mExpand subdirectories? [y/N]: \033[0m"
-                read -r expand_ans || expand_ans=""
-                printf "\n\033[90m--- Contents: %s ---\033[0m\n" "$DEST_ABS"
-                if command -v tree >/dev/null 2>&1; then
-                    case "$expand_ans" in
-                        t|T|tak|Tak|y|Y|yes) tree -a --dirsfirst "$DEST_ABS" || true ;;
-                        *)                   tree -a -L 1 --dirsfirst "$DEST_ABS" || true ;;
-                    esac
-                else
-                    case "$expand_ans" in
-                        t|T|tak|Tak|y|Y|yes) find "$DEST_ABS" -mindepth 1 | sort || true ;;
-                        *)                   find "$DEST_ABS" -mindepth 1 -maxdepth 1 | sort || true ;;
-                    esac
-                fi
-                printf "\033[90m%s\033[0m\n\n" "--------------------------------------------------------"
-                ;;
-        esac
+        if ask_yn "\033[1;36mDisplay directory contents? [y/N]: \033[0m" n; then
+            expand_flag=0; ask_yn "\033[1;36mExpand subdirectories? [y/N]: \033[0m" n && expand_flag=1
+            printf "\n\033[90m--- Contents: %s ---\033[0m\n" "$DEST_ABS"
+            if command -v tree >/dev/null 2>&1; then
+                [[ "$expand_flag" -eq 1 ]] && tree -a --dirsfirst "$DEST_ABS" || tree -a -L 1 --dirsfirst "$DEST_ABS" || true
+            else
+                [[ "$expand_flag" -eq 1 ]] && find "$DEST_ABS" -mindepth 1 | sort || find "$DEST_ABS" -mindepth 1 -maxdepth 1 | sort || true
+            fi
+            printf "\033[90m%s\033[0m\n\n" "--------------------------------------------------------"
+        fi
 
         while true; do
             printf "\033[1;36mChoose an action:\033[0m\n"
@@ -505,15 +502,11 @@ CLONEREP
 printf "\033[1;32m  SUCCESS: AMU Framework cloned successfully!\033[0m\n"
 printf "\033[1;32m======================================================================\033[0m\n\n"
 
-printf "\033[1;35mRun installer \033[90m(make amu-install)\033[1;35m in the new directory now? \033[1;32m[Y/n]: \033[0m"
-read -r run_inst || run_inst=""
-case "$run_inst" in
-    n|N|nie|no)
+if ! ask_yn "\033[1;35mRun installer \033[90m(make amu-install)\033[1;35m in the new directory now? \033[1;32m[Y/n]: \033[0m" y; then
         printf "\n\033[1;33mNext step (copy and run in terminal):\033[0m\n"
         if [[ "$DEST_ABS" == *" "* ]]; then CD_Q="cd \"$DEST_ABS\""; else CD_Q="cd $DEST_ABS"; fi
         printf "  \033[1;32m%s && make amu-install\033[0m\n\n" "$CD_Q"
-        ;;
-    *)
+else
         printf "\n\033[36m==> Launching installer in target directory...\033[0m\n\n"
         (cd "$DEST_ABS" && make --no-print-directory amu-install)
         printf "\n\033[90m----------------------------------------------------------------------\033[0m\n"
@@ -521,5 +514,4 @@ case "$run_inst" in
         printf "\033[1;36mTo enter the new project, paste this command in your terminal:\033[0m\n"
         if [[ "$DEST_ABS" == *" "* ]]; then CD_Q="cd \"$DEST_ABS\""; else CD_Q="cd $DEST_ABS"; fi
         printf "  \033[1;32m%s\033[0m\n\n" "$CD_Q"
-        ;;
-esac
+fi

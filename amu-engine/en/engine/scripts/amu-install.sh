@@ -27,6 +27,23 @@ mkdir -p "$RAW_TARGET"
 TARGET_DIR="$(cd "$RAW_TARGET" && pwd -P)"
 
 CACHE_DIR="$HOME/.amu"
+
+ask_yn() {
+    local prompt="$1" def="$2" ans=""
+    while true; do
+        printf "%b" "$prompt"
+        if ! read -r ans; then
+            [[ "$def" == "y" ]] && return 0 || return 1
+        fi
+        case "$ans" in
+            "") [[ "$def" == "y" ]] && return 0 || return 1 ;;
+            t|T|tak|Tak|y|Y|yes|Yes) return 0 ;;
+            n|N|nie|Nie|no|No) return 1 ;;
+            *) printf "\033[33m  Wpisz t/tak/y/yes lub n/nie/no / Enter y or n.\033[0m\n" ;;
+        esac
+    done
+}
+
 VERSION_VAL="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.0.0")"
 
 AMU_STAGE="init"
@@ -171,7 +188,6 @@ if [[ "$SELECTED_LANG" == "pl" ]]; then
         printf "  \033[90mZakres kroków    :\033[0m cache ~/.amu -> moduły amu/ -> SHA-256 -> Makefile -> weryfikacja\n"
     fi
     printf "\033[90m----------------------------------------------------------------------\033[0m\n"
-    [[ "$IS_IN_PLACE" -eq 0 ]] && printf "\033[1;35mCzy zatwierdzasz plan instalacji w istniejącym projekcie? \033[1;32m[T/n]: \033[0m"
 else
     printf "\033[1;36m  AMU FRAMEWORK INSTALLATION (v%s)\033[0m\n" "$VERSION_VAL"
     printf "\033[1;36m======================================================================\033[0m\n"
@@ -184,17 +200,15 @@ else
         printf "  \033[90mPlanned steps    :\033[0m ~/.amu cache -> amu/ modules -> SHA-256 -> Makefile -> summary\n"
     fi
     printf "\033[90m----------------------------------------------------------------------\033[0m\n"
-    [[ "$IS_IN_PLACE" -eq 0 ]] && printf "\033[1;35mConfirm installation plan for existing project? \033[1;32m[Y/n]: \033[0m"
 fi
 
 if [[ "$IS_IN_PLACE" -eq 0 ]]; then
-    read -r confirm_plan || confirm_plan=""
-    case "$confirm_plan" in
-        n|N|nie|no)
-            printf "\n\033[33mInstalacja przerwana / Installation aborted.\033[0m\n"
-            exit 0
-            ;;
-    esac
+    _cp_q="\033[1;35mConfirm installation plan for existing project? \033[1;32m[Y/n]: \033[0m"
+    [[ "$SELECTED_LANG" == "pl" ]] && _cp_q="\033[1;35mCzy zatwierdzasz plan instalacji w istniejącym projekcie? \033[1;32m[T/n]: \033[0m"
+    if ! ask_yn "$_cp_q" y; then
+        printf "\n\033[33mInstalacja przerwana / Installation aborted.\033[0m\n"
+        exit 0
+    fi
 fi
 
 #  -----------------------------------------------------------------------------
@@ -433,24 +447,22 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     #  -------------------------------------------------------------------------
     printf "\n\033[1;36m======================================================================\033[0m\n"
     if [[ -t 0 && -t 1 && "${AMU_SKIP_GLOBAL_PROMPT:-0}" != "1" && ! -x "$HOME/.local/bin/amu" ]]; then
-        printf "\n\033[1;35mBrak globalnego polecenia 'amu' w ~/.local/bin — zainstalować teraz? \033[1;32m[t/N]: \033[0m"
-        read -r inst_glob || inst_glob=""
-        case "$inst_glob" in
-            t|T|tak|y|Y|yes) (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory amu-global-install) || true ;;
-        esac
+        if ask_yn "\n\033[1;35mBrak globalnego polecenia 'amu' w ~/.local/bin — zainstalować teraz? \033[1;32m[t/N]: \033[0m" n; then
+            (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory amu-global-install) || true
+        fi
     fi
 
     if [[ "$SELECTED_LANG" == "pl" ]]; then
         printf "\033[1;36m  OPCJONALNE UTWORZENIE SZKIELETU PROJEKTU ADA (alr init)\033[0m\n"
         printf "\033[1;36m======================================================================\033[0m\n"
-        printf "\033[1;35mCzy chcesz utworzyć szkielet nowego projektu Ada w tym katalogu? \033[1;32m[T/n]: \033[0m"
+        _mp_q="\033[1;35mCzy chcesz utworzyć szkielet nowego projektu Ada w tym katalogu? \033[1;32m[T/n]: \033[0m"
     else
         printf "\033[1;36m  OPTIONAL ADA PROJECT SCAFFOLDING (alr init)\033[0m\n"
         printf "\033[1;36m======================================================================\033[0m\n"
-        printf "\033[1;35mDo you want to scaffold a brand new Ada project in this directory? \033[1;32m[Y/n]: \033[0m"
+        _mp_q="\033[1;35mDo you want to scaffold a brand new Ada project in this directory? \033[1;32m[Y/n]: \033[0m"
     fi
 
-    read -r make_proj || make_proj=""
+    if ask_yn "$_mp_q" y; then make_proj="t"; else make_proj="n"; fi
     case "$make_proj" in
         n|N|nie|no)
             rm -rf "$TARGET_DIR/amu-engine" "$TARGET_DIR/amu-builder" "$TARGET_DIR/docs" "$TARGET_DIR/pl" "$TARGET_DIR/en" "$TARGET_DIR/scripts" 2>/dev/null || true
@@ -496,11 +508,11 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
     if [[ "$SELECTED_LANG" == "pl" ]]; then
         printf "\033[1;36m  AUTOMATYCZNA WERYFIKACJA STARTOWA PROJEKTU\033[0m\n"
         printf "\033[90m----------------------------------------------------------------------\033[0m\n"
-        printf "\033[1;35mCzy chcesz przeprowadzić automatyczną weryfikację startową \033[90m(check + build + test-aunit + prove-l1)\033[1;35m? \033[1;32m[T/n]: \033[0m"
+        _rv_q="\033[1;35mCzy chcesz przeprowadzić automatyczną weryfikację startową \033[90m(check + build + test-aunit + prove-l1)\033[1;35m? \033[1;32m[T/n]: \033[0m"
     else
-        printf "\033[1;35mDo you want to run initial verification \033[90m(check + build + test-aunit + prove-l1)\033[1;35m? \033[1;32m[Y/n]: \033[0m"
+        _rv_q="\033[1;35mDo you want to run initial verification \033[90m(check + build + test-aunit + prove-l1)\033[1;35m? \033[1;32m[Y/n]: \033[0m"
     fi
-    read -r run_verify || run_verify=""
+    if ask_yn "$_rv_q" y; then run_verify="t"; else run_verify="n"; fi
     case "$run_verify" in
         n|N|nie|no)
             if [[ "$SELECTED_LANG" == "pl" ]]; then

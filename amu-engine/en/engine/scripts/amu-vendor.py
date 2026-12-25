@@ -157,21 +157,27 @@ def _choose_interactive_lib() -> tuple[dict | None, str]:
         print(f"  [{idx}] {item['display_name']:<14} {tags} ({mode_lbl}) — {item['desc']}")
     print("  [u] Custom GitHub URL")
     print("  [0] Cancel")
-    try:
-        raw = input("Choice: ").strip()
-    except EOFError:
-        return None, ""
-    if raw in ("", "0", "q", "Q"):
-        return None, ""
-    if raw.lower() == "u":
-        url = input("GitHub URL (e.g. https://github.com/owner/repo): ").strip()
-        return None, url
-    if raw.isdigit():
-        num = int(raw)
-        if 1 <= num <= len(items):
-            return dict(items[num - 1]), ""
-    found = vcat.get_entry(raw)
-    return found, ""
+    while True:
+        try:
+            raw = input("Choice: ").strip()
+        except EOFError:
+            return None, ""
+        if raw in ("0", "q", "Q"):
+            return None, ""
+        if raw.lower() == "u":
+            try:
+                url = input("GitHub URL (e.g. https://github.com/owner/repo): ").strip()
+            except EOFError:
+                return None, ""
+            if url:
+                return None, url
+            print(_c("33", "  Enter a URL — please try again.")) ; continue
+        if raw.isdigit() and 1 <= int(raw) <= len(items):
+            return dict(items[int(raw) - 1]), ""
+        found = vcat.get_entry(raw) if raw else None
+        if found is not None:
+            return found, ""
+        print(_c("33", f"  Invalid choice '{raw}' — please try again."))
 
 
 def cmd_add(project_dir: Path, args: argparse.Namespace) -> int:
@@ -340,13 +346,20 @@ def _pick_locked(project_dir: Path, lib: str) -> dict | None:
         return entries[0]
     for i, e in enumerate(entries, 1):
         print(f"  [{i}] {e['crate_name']} ({e.get('mode','vendor')})")
-    try:
-        raw = input("Choice: ").strip()
-    except EOFError:
-        return None
-    if raw.isdigit() and 1 <= int(raw) <= len(entries):
-        return entries[int(raw) - 1]
-    return None
+    print("  [0] Cancel")
+    while True:
+        try:
+            raw = input("Choice: ").strip()
+        except EOFError:
+            return None
+        if raw in ("0", "q", "Q"):
+            return None
+        if raw.isdigit() and 1 <= int(raw) <= len(entries):
+            return entries[int(raw) - 1]
+        for e in entries:
+            if raw and (e.get("crate_name") == raw or e.get("name") == raw):
+                return e
+        print(_c("33", f"  Invalid choice '{raw}' — please try again."))
 
 
 def cmd_update(project_dir: Path, lib: str, offline_src: str, auto_yes: bool) -> int:

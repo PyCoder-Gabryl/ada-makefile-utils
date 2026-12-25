@@ -44,6 +44,20 @@ def ask(prompt: str, default: str, non_int: bool) -> str:
         return default
 
 
+def ask_choice(prompt: str, valid: tuple[str, ...], default: str, non_int: bool, lang: str) -> str:
+    if non_int:
+        return default
+    while True:
+        try:
+            ans = input(c("36;1", prompt)).strip() or default
+        except EOFError:
+            return default
+        if ans in valid:
+            return ans
+        msg = f"Nieprawidłowy wybór '{ans}'." if lang == "pl" else f"Invalid choice '{ans}'."
+        print("    " + c("33", msg))
+
+
 def find_legacy_dirs(proj: Path) -> list[Path]:
     found: list[Path] = []
     for item in sorted(proj.iterdir()):
@@ -96,7 +110,7 @@ def handle_legacy_dirs(
             print("    [1] Przenieś do backupu i wyczyść katalog projektu" if lang == "pl" else "    [1] Move to backup and clean project root")
             print("    [2] Tylko skopiuj do backupu (zostaw oryginał)" if lang == "pl" else "    [2] Copy to backup only (keep original)")
             print("    [3] Pomiń" if lang == "pl" else "    [3] Skip")
-            ch = ask("    Wybór [1]: " if lang == "pl" else "    Choice [1]: ", "1", non_int)
+            ch = ask_choice("    Wybór [1]: " if lang == "pl" else "    Choice [1]: ", ("1", "2", "3"), "1", non_int, lang)
         if ch == "1":
             rel = backup_item(d, proj, stamp, True, backups)
             print(f"      • {d.name}/ -> {rel} {c('32', '[przeniesiono]' if lang == 'pl' else '[moved]')}")
@@ -140,7 +154,7 @@ def handle_makefile(
     else:
         print("    [1] Zastąp cienkim Makefile AMU (stary do backupu; własne reguły przenieś do project.mk)" if lang == "pl" else "    [1] Replace with thin AMU Makefile (backup old; custom rules go in project.mk)")
         print("    [2] Zachowaj stary Makefile" if lang == "pl" else "    [2] Keep existing Makefile")
-        ch = ask("    Wybór [1]: " if lang == "pl" else "    Choice [1]: ", "1", non_int)
+        ch = ask_choice("    Wybór [1]: " if lang == "pl" else "    Choice [1]: ", ("1", "2"), "1", non_int, lang)
     if ch == "1":
         rel = backup_item(mk_dst, proj, stamp, False, backups)
         mk_dst.write_text(new_txt, encoding="utf-8")
@@ -195,7 +209,7 @@ def handle_gitignore(
         print("    [2] Stary .gitignore + dopisz brakujące reguły AMU na końcu" if lang == "pl" else "    [2] Keep existing .gitignore + append missing AMU rules")
         print("    [3] Zastąp całkowicie nowym .gitignore AMU" if lang == "pl" else "    [3] Replace completely with AMU .gitignore")
         print("    [4] Pomiń" if lang == "pl" else "    [4] Skip")
-        ch = ask("    Wybór [1]: " if lang == "pl" else "    Choice [1]: ", "1", non_int)
+        ch = ask_choice("    Wybór [1]: " if lang == "pl" else "    Choice [1]: ", ("1", "2", "3", "4"), "1", non_int, lang)
     if ch == "4":
         manual.append("Porównaj ręcznie .gitignore z amu/ide/universal/.gitignore.tpl" if lang == "pl" else "Manually compare .gitignore with amu/ide/universal/.gitignore.tpl")
         return

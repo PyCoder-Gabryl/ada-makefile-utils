@@ -49,6 +49,22 @@ def c(code: str, text: str) -> str:
     return f"\033[{code}m{text}\033[0m" if use_color() else text
 
 
+def ask_yes_no(prompt: str, lang: str, default_yes: bool = False) -> bool:
+    while True:
+        try:
+            ans = input(c("36;1", prompt)).strip().lower()
+        except EOFError:
+            return default_yes
+        if not ans:
+            return default_yes
+        if ans in ("t", "tak", "y", "yes"):
+            return True
+        if ans in ("n", "nie", "no"):
+            return False
+        msg = "Wpisz t/tak/y/yes lub n/nie/no." if lang == "pl" else "Enter y/yes/t/tak or n/no/nie."
+        print("    " + c("33", msg))
+
+
 # Zed zapisuje settings.json w JSONC (komentarze i końcowe przecinki)
 def strip_jsonc(raw: str) -> str:
     out: list[str] = []
@@ -210,11 +226,7 @@ def backup_and_write(
         q = (f"  Nadpisać {rel_label} (kopia trafi do dump-txt/backup/)? [t/N]: "
              if lang == "pl" else
              f"  Overwrite {rel_label} (backup saved in dump-txt/backup/)? [y/N]: ")
-        try:
-            ans = input(c("36;1", q)).strip().lower()
-        except EOFError:
-            ans = "n"
-        do_overwrite = ans in ("t", "tak", "y", "yes")
+        do_overwrite = ask_yes_no(q, lang, default_yes=False)
     else:
         do_overwrite = False
 
@@ -317,10 +329,7 @@ def check_vscode_plugins(
         if not non_interactive and not auto_yes:
             q = (f"        Zainstalować AdaCore.ada w {title}? [t/N]: "
                  if lang == "pl" else f"        Install AdaCore.ada in {title}? [y/N]: ")
-            try:
-                do_inst = input(c("36;1", q)).strip().lower() in ("t", "tak", "y", "yes")
-            except EOFError:
-                do_inst = False
+            do_inst = ask_yes_no(q, lang, default_yes=False)
         if do_inst:
             try:
                 r = subprocess.run([cli, "--install-extension", "AdaCore.ada"], timeout=45)
@@ -375,10 +384,7 @@ def check_zed_plugin(
         q = ('        Dopisać "auto_install_extensions": {"ada": true} do ~/.config/zed/settings.json? [t/N]: '
              if lang == "pl" else
              '        Add "auto_install_extensions": {"ada": true} to ~/.config/zed/settings.json? [y/N]: ')
-        try:
-            do_zed = input(c("36;1", q)).strip().lower() in ("t", "tak", "y", "yes")
-        except EOFError:
-            do_zed = False
+        do_zed = ask_yes_no(q, lang, default_yes=False)
     if do_zed:
         if not isinstance(auto_map, dict):
             auto_map = {}
@@ -683,38 +689,37 @@ def prompt_ides(lang: str, prefill: list[str], mode: str = "install") -> list[st
         print(f"  {c('31', '[q]')} {q_lbl}")
         q = f"Your choice [{def_str}]: "
 
-    raw = input(c("35;1", q.split("[")[0]) + c("32;1", "[" + q.split("[")[1])).strip().lower() or def_str
-    if raw in ("q", "quit", "exit", "abort", "przerwij"):
-        msg = ("Instalacja przerwana przez użytkownika." if mode == "install" else "Anulowano bez zmian.") if lang == "pl" else ("Installation aborted by user." if mode == "install" else "Canceled with no changes.")
-        print("\n" + c("33", msg))
-        raise SystemExit(130)
-    if raw in ("0", "none"):
-        return []
-    if raw in ("a", "all"):
-        return list(VALID_PROFILES)
-    chosen: list[str] = []
-    for tok in re.split(r"[,\s]+", raw):
-        if tok in ("1", "jetbrains"):
-            chosen.append("jetbrains")
-        elif tok in ("2", "vscode"):
-            chosen.append("vscode")
-        elif tok in ("3", "zed"):
-            chosen.append("zed")
-        elif tok in ("4", "gnat-studio", "gnatstudio"):
-            chosen.append("gnat-studio")
-        elif tok in ("5", "helix", "hx"):
-            chosen.append("helix")
-        elif tok in ("6", "kate"):
-            chosen.append("kate")
-        elif tok in ("7", "sublime", "sublime-text", "subl"):
-            chosen.append("sublime")
-        elif tok in ("8", "neovim", "nvim", "vim"):
-            chosen.append("neovim")
-        elif tok in ("9", "emacs"):
-            chosen.append("emacs")
-        elif tok in ("10", "pulsar"):
-            chosen.append("pulsar")
-    return list(dict.fromkeys(chosen))
+    while True:
+        try:
+            raw = input(c("35;1", q.split("[")[0]) + c("32;1", "[" + q.split("[")[1])).strip().lower() or def_str
+        except EOFError:
+            raw = def_str
+        if raw in ("q", "quit", "exit", "abort", "przerwij"):
+            msg = ("Instalacja przerwana przez użytkownika." if mode == "install" else "Anulowano bez zmian.") if lang == "pl" else ("Installation aborted by user." if mode == "install" else "Canceled with no changes.")
+            print("\n" + c("33", msg))
+            raise SystemExit(130)
+        if raw in ("0", "none"):
+            return []
+        if raw in ("a", "all"):
+            return list(VALID_PROFILES)
+        chosen: list[str] = []
+        bad: list[str] = []
+        tok_map = {"1": "jetbrains", "jetbrains": "jetbrains", "2": "vscode", "vscode": "vscode",
+                   "3": "zed", "zed": "zed", "4": "gnat-studio", "gnat-studio": "gnat-studio",
+                   "gnatstudio": "gnat-studio", "5": "helix", "helix": "helix", "hx": "helix",
+                   "6": "kate", "kate": "kate", "7": "sublime", "sublime": "sublime",
+                   "sublime-text": "sublime", "subl": "sublime", "8": "neovim", "neovim": "neovim",
+                   "nvim": "neovim", "vim": "neovim", "9": "emacs", "emacs": "emacs",
+                   "10": "pulsar", "pulsar": "pulsar"}
+        for tok in [t for t in re.split(r"[,\s]+", raw) if t]:
+            if tok in tok_map:
+                chosen.append(tok_map[tok])
+            else:
+                bad.append(tok)
+        if chosen and not bad:
+            return list(dict.fromkeys(chosen))
+        err_m = f"Nieprawidłowy wybór: {', '.join(bad) or raw}" if lang == "pl" else f"Invalid choice: {', '.join(bad) or raw}"
+        print("  " + c("33", err_m))
 
 
 def write_post_install(
