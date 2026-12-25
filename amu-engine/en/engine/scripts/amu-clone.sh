@@ -134,7 +134,7 @@ if [[ -f "$CANDIDATE_ROOT/.amu-repo" && -d "$CANDIDATE_ROOT/amu-engine/pl" && -d
     WORKSPACE="${AMU_WORKSPACE:-$PARENT_DIR}"
     LOCAL_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.0.3")"
 
-    if command -v python3 >/dev/null 2>&1; then
+    if [[ "${AMU_NONINTERACTIVE:-0}" != "1" ]] && command -v python3 >/dev/null 2>&1; then
         printf "\033[90m==> Checking local AMU repository (v%s) na GitHubie...\033[0m\n" "$LOCAL_VER"
         RES="$(check_remote_version "$LOCAL_VER" || echo "OFFLINE|$LOCAL_VER|")"
         ST="$(printf '%s' "$RES" | cut -d'|' -f1)"
@@ -616,7 +616,7 @@ CLONEREP
 printf "\033[1;32m  SUCCESS: AMU Framework cloned successfully!\033[0m\n"
 printf "\033[1;32m======================================================================\033[0m\n\n"
 
-if ! ask_yn "\033[1;35mRun installer \033[90m(make amu-install)\033[1;35m w nowym katalogu? \033[1;32m[T/n]: \033[0m" y; then
+if [[ "${AMU_NONINTERACTIVE:-0}" == "1" ]] || ! ask_yn "\033[1;35mRun installer \033[90m(make amu-install)\033[1;35m w nowym katalogu? \033[1;32m[T/n]: \033[0m" y; then
         printf "\n\033[1;33mNext step (copy and run in terminal):\033[0m\n"
         if [[ "$DEST_ABS" == *" "* ]]; then CD_Q="cd \"$DEST_ABS\""; else CD_Q="cd $DEST_ABS"; fi
         printf "  \033[1;32m%s && make amu-install\033[0m\n\n" "$CD_Q"

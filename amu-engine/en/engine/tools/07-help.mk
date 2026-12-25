@@ -149,7 +149,6 @@ help-init:
 	@printf "  $(C_CYAN)make gh-repo$(C_RESET) [REPO_NAME=x] [REPO_VISIBILITY=private|public]\n"
 	@printf "    $(C_GRAY)Creates remote repository on GitHub via 'gh' CLI (SSH) and pushes "; \
 	printf "code.$(C_RESET)\n\n"
-	@printf "
 	@printf "  $(C_CYAN)make ide-setup$(C_RESET) [IDE=jetbrains,vscode,zed] [AUTO=1]\n"
 	@printf "    $(C_GRAY)Generates/merges IDE configs (.idea/, .vscode/, .zed/, package Ide), checks plugins,\n"
 	@printf "    $(C_GRAY)creates diff + backup in dump-txt/backup/, and writes post-install.txt.$(C_RESET)\n\n"
