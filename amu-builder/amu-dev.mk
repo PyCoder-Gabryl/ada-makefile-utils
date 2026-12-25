@@ -11,7 +11,7 @@
 #  CREATED:          2026-12-18
 #  =============================================================================
 
-AMU_DEV_VER := $(shell cat VERSION 2>/dev/null || echo "3.0.0")
+AMU_DEV_VER := $(shell cat VERSION 2>/dev/null || echo "3.7.0")
 DUMP_DIR    := dump-txt
 
 .DEFAULT_GOAL := help-amu-dev

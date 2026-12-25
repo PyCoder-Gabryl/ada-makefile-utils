@@ -41,7 +41,7 @@ def configure_project(proj_dir: Path) -> int:
     auto = cfg.get("auto_check", True)
     days = cfg.get("check_interval_days", 7)
     last_chk = cfg.get("last_check_date", "") or "-"
-    ver = cfg.get("version", "3.0.0")
+    ver = cfg.get("version", "3.7.0")
 
     print("\n\033[1;36m======================================================================\033[0m")
     if lang == "pl":

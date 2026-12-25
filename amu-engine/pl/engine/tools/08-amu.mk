@@ -133,7 +133,7 @@ amu-global-install:
 		printf "$(C_RED)Błąd: Brak sieci i brak cache ~/.amu/amu-builder/amu.sh.$(C_RESET)\n"; exit 1; \
 	fi; \
 	chmod +x "$$BIN_DIR/amu" "$$CACHE/amu-builder/"*.sh "$$CACHE/amu-builder/"*.py 2>/dev/null || true; \
-	printf "$(C_GREEN)==> Zainstalowano globalne CLI: %s/amu (v%s)$(C_RESET)\n" "$$BIN_DIR" "$$(cat "$$CACHE/VERSION" 2>/dev/null || echo "3.8.0")"
+	printf "$(C_GREEN)==> Zainstalowano globalne CLI: %s/amu (v%s)$(C_RESET)\n" "$$BIN_DIR" "$$(cat "$$CACHE/VERSION" 2>/dev/null || echo "3.7.0")"
 
 ## amu-global-uninstall: Usuwa globalne CLI 'amu' i cache ~/.amu/ z komputera
 amu-global-uninstall:

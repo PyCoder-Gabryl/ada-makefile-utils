@@ -125,12 +125,16 @@ def main() -> int:
     else:
         hdr = "AKTUALIZACJA METADANYCH I NAGŁÓWKÓW PROJEKTU ADA" if lang == "pl" else "UPDATE ADA PROJECT METADATA & HEADERS"
         note = "Pomija: amu/ (AMU Engine) oraz konfiguracje edytorów." if lang == "pl" else "Skips: amu/ (AMU Engine) and editor configs."
-        print(f"\n=== {hdr} ===")
+        print(f"\n=== {hdr} ===\n  {note}")
+        if lang == "pl":
+            p_auth, p_mail, p_gh, p_lic = "  1. Autor", "  2. E-mail", "  3. GitHub", "  4. Licencja SPDX"
+        else:
+            p_auth, p_mail, p_gh, p_lic = "  1. Author", "  2. E-mail", "  3. GitHub", "  4. License SPDX"
         meta = {
-            "author": input(f"  1. Author [{cur['author']}]: ").strip() or cur["author"],
-            "email": input(f"  2. E-mail [{cur['email']}]: ").strip() or cur["email"],
-            "github_user": input(f"  3. GitHub [{cur['github_user']}]: ").strip() or cur["github_user"],
-            "license": input(f"  4. License SPDX [{cur['license']}]: ").strip() or cur["license"],
+            "author": input(f"{p_auth} [{cur['author']}]: ").strip() or cur["author"],
+            "email": input(f"{p_mail} [{cur['email']}]: ").strip() or cur["email"],
+            "github_user": input(f"{p_gh} [{cur['github_user']}]: ").strip() or cur["github_user"],
+            "license": input(f"{p_lic} [{cur['license']}]: ").strip() or cur["license"],
         }
 
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")

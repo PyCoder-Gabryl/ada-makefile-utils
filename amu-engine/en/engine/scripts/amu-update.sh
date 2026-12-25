@@ -136,6 +136,8 @@ if [[ ! -f "$CFG_FILE" ]]; then
 # =============================================================================
 version = "$NEW_VER"
 auto_check = true
+check_system_updates = false
+check_vendor_updates = true
 check_interval_days = 7
 last_check_date = "$(date +%Y-%m-%d)"
 clock_warned_date = ""
