@@ -151,7 +151,7 @@ else
     ERRORS=$((ERRORS + 1))
 fi
 
-printf "  [5/5] Kontrola zgodnosci liczby celow Make z dokumentacja...\n"
+printf "  [5/5] Kontrola zgodności liczby celów Make z dokumentacją...\n"
 DOC_ERR=0
 if ! python3 -B - "$AMU_ROOT" "$PL_TOOLS" <<'PYDOC'
 import re, sys
@@ -178,7 +178,7 @@ for fp, needle, lbl in checks:
         print(f"        [BŁĄD DOC] {lbl} nie zawiera aktualnej liczby '{needle}'")
         errs += 1
 if errs == 0:
-    print(f"        [OK] Dokumentacja zgodna z liczba celow Make ({total}).")
+    print(f"        [OK] Dokumentacja zgodna z liczbą celów Make ({total}).")
 raise SystemExit(1 if errs else 0)
 PYDOC
 then

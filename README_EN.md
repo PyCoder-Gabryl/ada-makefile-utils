@@ -58,7 +58,7 @@ make amu-global-install
 
 # Then from anywhere on disk:
 amu config                  # default author, email, GitHub in ~/.amu/user-config.toml
-amu new ../my-project       # fetches AMU, runs installer and 4-profile wizard
+amu new ../my-project       # fetches AMU, runs installer and 5-profile wizard
 ```
 
 ### Path B — Clone from the AMU Repo

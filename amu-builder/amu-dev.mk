@@ -31,7 +31,7 @@ help-amu-dev help:
 	@printf "  \033[33mmake test-pl / test-en\033[0m      - Autotesty instalatora i Engine w /tmp\n"
 	@printf "  \033[33mmake check-parity\033[0m           - Kontrola parzystości amu-engine/pl <-> en\n"
 	@printf "  \033[33mmake test-suite [SUITE=x]\033[0m  - System tests-amu/ (builder|installer|init|engine|all)\n"
-	@printf "  \033[33mmake test-live\033[0m              - Pelne testy live TUI z sieci (alr build)\n"
+	@printf "  \033[33mmake test-live\033[0m              - Pełne testy live TUI z sieci (alr build)\n"
 	@printf "  \033[36mmake dump\033[0m                   - Menu zrzutów Buildera (dump-txt/snapshots/)\n"
 	@printf "  \033[36mmake dump-builder (dump-all)\033[0m- Pełny zrzut repozytorium (Opcje: COMPACT=1 CLIP=1)\n"
 	@printf "  \033[36mmake dump-diff [CLIP=1]\033[0m     - Zrzut bieżących zmian git diff\n"

@@ -12,7 +12,7 @@ skip_ide_prompt = true
 skip_global_prompt = true
 skip_gh_prompt = true
 create_project = true
-run_verify = false               # w trybie cichym domyslnie pomijane
+run_verify = false               # w trybie cichym domyślnie pomijane
 
 [ada_project]
 name = "moj_projekt"

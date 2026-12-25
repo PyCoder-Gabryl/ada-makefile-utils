@@ -111,7 +111,7 @@ if [[ -f "$TARGET_DIR/.amu-repo" ]]; then
     V_REPO="$(grep '^AMU_VERSION=' "$TARGET_DIR/.amu-repo" 2>/dev/null | cut -d= -f2 || echo "-")"
     printf "  Wersje (root/repo/pl/en): %s / %s / %s / %s\n" "$V_ROOT" "$V_REPO" "$V_PL" "$V_EN"
     if [[ "$V_ROOT" != "$V_PL" || "$V_ROOT" != "$V_EN" || "$V_ROOT" != "$V_REPO" ]]; then
-        printf "  ${C_YELLOW}[UWAG]${C_RESET} Rozbieżność numerów wersji (wyrównamy w Paczce 2)!\n"
+        printf "  ${C_YELLOW}[UWAG]${C_RESET} Rozbieżność numerów wersji!\n"
         WARN=$((WARN + 1))
     else
         printf "  ${C_GREEN}[OK]  ${C_RESET} Wersje spójne (v%s)\n" "$V_ROOT"

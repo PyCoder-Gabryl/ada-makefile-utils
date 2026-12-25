@@ -36,11 +36,11 @@ Ten sam cienki `Makefile` automatycznie wykrywa, czy jesteś w repozytorium **AM
 
 ```mermaid
 flowchart LR
-    B["AMU Builder<br/>(repozytorium zrodlowe .amu-repo)"] --> I["Instalator / CLI amu<br/>(amu-install.sh, amu-clone.sh, amu-attach.py)"]
+    B["AMU Builder<br/>(repozytorium źródłowe .amu-repo)"] --> I["Instalator / CLI amu<br/>(amu-install.sh, amu-clone.sh, amu-attach.py)"]
     I --> E["Projekt Ada + AMU Engine<br/>(Makefile + amu/tools/00..10.mk)"]
     I --> M["Dokumentacja offline<br/>(docs/pl/* -> amu/misc/)"]
     E --> S["Kreator amu-setup.py<br/>(CLI / TUI / GUI / SPARK / Library)"]
-    S --> V["Zarzadca vendor/<br/>(amu-vendor*.py + vendor-lock.toml)"]
+    S --> V["Zarządca vendor/<br/>(amu-vendor*.py + vendor-lock.toml)"]
 ```
 
 * **AMU Builder** (`amu-builder/` + `amu-engine/`): rozwijasz, testujesz (`make test-pl`, `make test-en`, `make check-parity`) i instalujesz framework.
@@ -58,7 +58,7 @@ make amu-global-install
 
 # Potem z dowolnego miejsca na dysku:
 amu config                  # domyślny autor, e-mail, GitHub w ~/.amu/user-config.toml
-amu new ../moj-projekt      # pobiera AMU, odpala instalator i kreator 4 profili
+amu new ../moj-projekt      # pobiera AMU, odpala instalator i kreator 5 profili
 ```
 
 ### Ścieżka B — Klonowanie z repozytorium AMU
@@ -90,14 +90,14 @@ make run          # uruchomienie aplikacji (w TUI uruchamiaj w terminalu)
 
 ```mermaid
 flowchart TD
-    A["make amu-install / amu new"] --> B["1. Jezyk (pl / en) + profil IDE (amu-ide.py)"]
+    A["make amu-install / amu new"] --> B["1. Język (pl / en) + profil IDE (amu-ide.py)"]
     B --> C["2. Kopia amu/ + docs/pl lub docs/en do amu/misc/ + SHA-256"]
     C --> D["3. Makefile + opcjonalny setup-project (amu-setup.py)"]
     D --> P1["[1] Program CLI<br/>opcja: AnsiAda / Termicap"]
     D --> P2["[2] Program TUI<br/>Flyology TUI / Ncursesada / AnsiAda / ANSI"]
     D --> P3["[3] Czysta domena SPARK<br/>src/main.adb + src/core/ (zero I/O, bez ada_toml)"]
     D --> P4["[4] Biblioteka Ada<br/>library project + example/"]
-    P2 --> V["Dwukrok bibliotek: dodac Termicap?<br/>vendor/ lub indeks Alire lub wlasny URL GitHub"]
+    P2 --> V["Dwukrok bibliotek: dodać Termicap?<br/>vendor/ lub indeks Alire lub własny URL GitHub"]
 ```
 
 * **Profil `CLI`:** lekka aplikacja konsolowa, domyślnie zero dodatkowych bibliotek; opcjonalnie `ansiada`, `termicap` lub własny URL GitHub.

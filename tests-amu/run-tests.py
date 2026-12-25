@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Glowny runner systemu testow tests-amu/ dla AMU Builder i Engine."""
+"""Główny runner systemu testów tests-amu/ dla AMU Builder i Engine."""
 
 from __future__ import annotations
 

@@ -120,7 +120,7 @@ help-vendor:
 	@printf "  $(C_GREEN)make vendor-add$(C_RESET)           - Dodaje bibliotekę z katalogu AMU lub URL GitHub (LIB=x | URL=x | MODE=vendor|alire)\n"
 	@printf "  $(C_GREEN)make vendor-check$(C_RESET)         - Sprawdza w sieci, czy biblioteki vendor/ mają nowsze wersje (fail-safe)\n"
 	@printf "  $(C_GREEN)make vendor-update$(C_RESET)        - Aktualizuje bibliotekę z diffem i kopią w dump-txt/backup/vendor/ (LIB=x)\n"
-	@printf "  $(C_GREEN)make vendor-remove$(C_RESET)        - Odepnij i usuń bibliotekę z vendor/ (LIB=x | AUTO=1)\n"
+	@printf "  $(C_GREEN)make vendor-remove$(C_RESET)        - Odpina i usuwa bibliotekę z vendor/ (LIB=x | AUTO=1)\n"
 	@printf "  $(C_GREEN)make vendor-rollback$(C_RESET)      - Przywraca poprzednią wersję biblioteki z kopii zapasowej (LIB=x)\n"
 	@printf "  $(C_CYAN)make vendor-backup-list$(C_RESET)   - Lista zapisanych kopii zapasowych bibliotek vendor/ i ich rozmiar\n"
 	@printf "  $(C_CYAN)make vendor-backup-clean$(C_RESET)  - Usuwa stare kopie zapasowe vendor/ (LIB=x | KEEP=1 | ALL=1 | CONFIRM=1)\n\n"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Testy celow AMU Engine (doctor, amu-status, amu-self-test, pelny cykl vendor/)."""
+"""Testy celów AMU Engine (doctor, amu-status, amu-self-test, pełny cykl vendor/)."""
 
 from __future__ import annotations
 

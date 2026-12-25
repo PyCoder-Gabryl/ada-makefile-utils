@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pomocnicze srodowiska tymczasowe w /tmp dla tests-amu/."""
+"""Pomocnicze środowiska tymczasowe w /tmp dla tests-amu/."""
 
 from __future__ import annotations
 
