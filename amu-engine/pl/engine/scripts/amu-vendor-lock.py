@@ -6,13 +6,13 @@
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Obsluga vendor-lock.toml, pinow alire.toml, with w *.gpr i skanera bibliotek.
+#  DESCRIPTION:      Obsługa vendor-lock.toml, pinow alire.toml, with w *.gpr i skanera bibliotek.
 #  -----------------------------------------------------------------------------
 #  PATH:             amu-engine/pl/engine/scripts/amu-vendor-lock.py
 #  CREATED:          2026-12-23
 #  =============================================================================
 
-"""Zarzadzanie vendor-lock.toml, podpieciami alire.toml / *.gpr i skanerem vendor/."""
+"""Zarządzanie vendor-lock.toml, podpięciami alire.toml / *.gpr i skanerem vendor/."""
 
 from __future__ import annotations
 
@@ -87,7 +87,7 @@ def write_lock(project_dir: Path, entries: list[dict]) -> Path:
     lp.parent.mkdir(parents=True, exist_ok=True)
     lines = [
         "# =============================================================================",
-        "# Rejestr bibliotek lokalnych AMU (zarzadzany przez make vendor-*)",
+        "# Rejestr bibliotek lokalnych AMU (zarządzany przez make vendor-*)",
         "# =============================================================================",
         "",
     ]
@@ -122,13 +122,13 @@ def ensure_vendor_readme(project_dir: Path) -> Path:
     rp = vdir / "README.md"
     if not rp.is_file():
         rp.write_text(
-            "# Biblioteki zewnetrzne projektu (vendor/)\n\n"
-            "Katalog przechowuje lokalne kopie bibliotek podpietych przez Alire [[pins]]. Jest sledzony w Git (bez wewnetrznych katalogow .git).\n\n"
+            "# Biblioteki zewnętrzne projektu (vendor/)\n\n"
+            "Katalog przechowuje lokalne kopie bibliotek podpiętych przez Alire [[pins]]. Jest śledzony w Git (bez wewnętrznych katalogów .git).\n\n"
             "- `make vendor-list` — lista bibliotek, rozmiar i status\n"
             "- `make vendor-add` — dodanie biblioteki z katalogu lub URL GitHub\n"
             "- `make vendor-check` — sprawdzenie aktualizacji w sieci\n"
             "- `make vendor-update` — aktualizacja z kopia zapasowa w dump-txt/backup/vendor/\n"
-            "- `make vendor-rollback` — przywrocenie poprzedniej wersji\n"
+            "- `make vendor-rollback` — przywrócenie poprzedniej wersji\n"
             "- `make vendor-backup-clean` — czyszczenie starych kopii zapasowych\n",
             encoding="utf-8",
         )

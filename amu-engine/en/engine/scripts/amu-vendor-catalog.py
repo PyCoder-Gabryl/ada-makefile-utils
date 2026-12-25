@@ -208,7 +208,7 @@ CATALOG: dict[str, dict] = {
         "addon_default_yes": False,
         "size_warning": False,
         "desc": "Terminal capability detection (TTY, colors, size, Unicode, SIGWINCH)",
-        "note": "Depends on sparklib (requires GNAT >= 16); no rendering layer.",
+        "note": "Includes built-in pure Terminfo binary parser; depends on sparklib (GNAT >= 16).",
     },
 }
 

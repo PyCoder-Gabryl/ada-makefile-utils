@@ -6,7 +6,7 @@
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Pobieranie bibliotek z GitHuba z paskiem postepu i sprawdzanie aktualizacji.
+#  DESCRIPTION:      Pobieranie bibliotek z GitHuba z paskiem postępu i sprawdzanie aktualizacji.
 #  -----------------------------------------------------------------------------
 #  PATH:             amu-engine/pl/engine/scripts/amu-vendor-git.py
 #  CREATED:          2026-12-23
@@ -81,7 +81,7 @@ def _read_git_head(repo_dir: Path) -> str:
 def _fetch_tarball(repo_url: str, dest_dir: Path, ref: str) -> tuple[str, str, str]:
     gh = github_owner_repo(repo_url)
     if gh is None:
-        raise RuntimeError("Fallback curl obsluguje tylko adresy https://github.com/<owner>/<repo>.")
+        raise RuntimeError("Fallback curl obsługuje tylko adresy https://github.com/<owner>/<repo>.")
     owner, repo = gh
     branch = ref or "main"
     tar_url = f"https://github.com/{owner}/{repo}/archive/refs/heads/{branch}.tar.gz"
@@ -89,14 +89,14 @@ def _fetch_tarball(repo_url: str, dest_dir: Path, ref: str) -> tuple[str, str, s
         archive = Path(tmp) / "src.tar.gz"
         r = subprocess.run(["curl", "-#", "-fL", "-o", str(archive), tar_url], check=False)
         if r.returncode != 0:
-            raise RuntimeError(f"Nie udalo sie pobrac archiwum: {tar_url}")
+            raise RuntimeError(f"Nie udało się pobrać archiwum: {tar_url}")
         ext_dir = Path(tmp) / "ext"
         ext_dir.mkdir()
         with tarfile.open(archive, "r:gz") as tf:
             tf.extractall(ext_dir)
         roots = [p for p in ext_dir.iterdir() if p.is_dir()]
         if not roots:
-            raise RuntimeError("Pobrane archiwum nie zawiera katalogu zrodlowego.")
+            raise RuntimeError("Pobrane archiwum nie zawiera katalogu źródłowego.")
         dest_dir.parent.mkdir(parents=True, exist_ok=True)
         if dest_dir.exists():
             shutil.rmtree(dest_dir)
@@ -118,7 +118,7 @@ def fetch_repo(
     if local_override is not None:
         src = local_override.resolve()
         if not src.is_dir():
-            raise FileNotFoundError(f"Brak lokalnego katalogu zrodlowego: {src}")
+            raise FileNotFoundError(f"Brak lokalnego katalogu źródłowego: {src}")
         commit = _read_git_head(src)
         shutil.copytree(src, dest_dir, symlinks=True)
         _strip_git_dir(dest_dir)
@@ -155,7 +155,7 @@ def fetch_repo(
     if shutil.which("curl"):
         return _fetch_tarball(norm_url, dest_dir, branch)
 
-    raise RuntimeError("Brak narzedzi git i curl do pobrania biblioteki.")
+    raise RuntimeError("Brak narzędzi git i curl do pobrania biblioteki.")
 
 
 def _extract_toml_str(text: str, key: str) -> str:

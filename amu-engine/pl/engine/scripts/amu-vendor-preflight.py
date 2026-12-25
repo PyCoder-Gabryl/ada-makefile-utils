@@ -6,13 +6,13 @@
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Wykrywanie narzedzi systemowych i wersji GNAT/Alire przed pobraniem biblioteki.
+#  DESCRIPTION:      Wykrywanie narzędzi systemowych i wersji GNAT/Alire przed pobraniem biblioteki.
 #  -----------------------------------------------------------------------------
 #  PATH:             amu-engine/pl/engine/scripts/amu-vendor-preflight.py
 #  CREATED:          2026-12-23
 #  =============================================================================
 
-"""Kontrola wstepna narzedzi systemowych i toolchaina Ada dla bibliotek vendor/."""
+"""Kontrola wstępna narzędzi systemowych i toolchaina Ada dla bibliotek vendor/."""
 
 from __future__ import annotations
 
@@ -143,7 +143,7 @@ def check_requirements(
 
     if platforms and os_name not in platforms:
         warnings.append(
-            f"Biblioteka nie deklaruje pelnego wsparcia dla OS: {os_name} ({', '.join(platforms)})"
+            f"Biblioteka nie deklaruje pełnego wsparcia dla OS: {os_name} ({', '.join(platforms)})"
         )
 
     for req in requires:
@@ -163,7 +163,7 @@ def check_requirements(
         present = bool(env.get(tool, ""))
         if not present:
             hint = _install_hint(tool, os_name)
-            msg = f"Brak narzedzia '{tool}' ({hint})"
+            msg = f"Brak narzędzia '{tool}' ({hint})"
             if tool in ("git", "alr"):
                 errors.append(msg)
             else:
@@ -172,10 +172,10 @@ def check_requirements(
         if min_ver:
             have_ver = env.get(f"{tool}_ver")
             if have_ver is None:
-                warnings.append(f"Nie udalo sie odczytac wersji '{tool}' (>= {min_ver})")
+                warnings.append(f"Nie udało się odczytać wersji '{tool}' (>= {min_ver})")
             elif not ver_ge(have_ver, min_ver):
                 warnings.append(
-                    f"Wykryta wersja jest nizsza niz zalecana dla '{tool}': {ver_str(have_ver)} < {min_ver}"
+                    f"Wykryta wersja jest niższa niż zalecana dla '{tool}': {ver_str(have_ver)} < {min_ver}"
                 )
     return errors, warnings
 

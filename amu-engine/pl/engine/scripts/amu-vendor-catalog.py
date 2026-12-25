@@ -6,7 +6,7 @@
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Rejestr proponowanych bibliotek zewnetrznych dla vendor/ i Alire.
+#  DESCRIPTION:      Rejestr proponowanych bibliotek zewnętrznych dla vendor/ i Alire.
 #  -----------------------------------------------------------------------------
 #  PATH:             amu-engine/pl/engine/scripts/amu-vendor-catalog.py
 #  CREATED:          2026-12-23
@@ -56,7 +56,7 @@ CATALOG: dict[str, dict] = {
         "addon_default_yes": False,
         "size_warning": True,
         "desc": "Klasyczny binding Ada do biblioteki ncurses/terminfo",
-        "note": "Duzy mirror C (Blady-Com/ncurses) — domyslnie indeks Alire, vendor opcjonalnie.",
+        "note": "Duży mirror C (Blady-Com/ncurses) — domyślnie indeks Alire, vendor opcjonalnie.",
     },
     "ansiada": {
         "display_name": "ANSI-Ada",
@@ -75,7 +75,7 @@ CATALOG: dict[str, dict] = {
         "addon_default_yes": True,
         "size_warning": False,
         "desc": "Lekki pakiet czystych sekwencji ANSI (kolory, kursor, ekran)",
-        "note": "Brak detekcji TTY; swietnie laczy sie z Termicap.",
+        "note": "Brak detekcji TTY; świetnie łączy się z Termicap.",
     },
     "ada_gui": {
         "display_name": "Ada_GUI",
@@ -93,8 +93,8 @@ CATALOG: dict[str, dict] = {
         "addon_suggest": [],
         "addon_default_yes": False,
         "size_warning": False,
-        "desc": "Wysokopoziomowe GUI w czystej Adzie (oparte na wewnetrznej Gnodze)",
-        "note": "Brak zaleznosci systemowych C; otwiera okno w przegladarce.",
+        "desc": "Wysokopoziomowe GUI w czystej Adzie (oparte na wewnętrznej Gnodze)",
+        "note": "Brak zależności systemowych C; otwiera okno w przeglądarce.",
     },
     "gnoga": {
         "display_name": "Gnoga",
@@ -113,7 +113,7 @@ CATALOG: dict[str, dict] = {
         "addon_default_yes": False,
         "size_warning": True,
         "desc": "The GNU Omnificent GUI for Ada (aplikacje okienkowe i webowe)",
-        "note": "Uzywa lib_gnoga.gpr; domyslnie indeks Alire (duze repozytorium).",
+        "note": "Używa lib_gnoga.gpr; domyślnie indeks Alire (duże repozytorium).",
     },
     "sdlada": {
         "display_name": "SDLAda",
@@ -169,8 +169,8 @@ CATALOG: dict[str, dict] = {
         "addon_suggest": [],
         "addon_default_yes": False,
         "size_warning": True,
-        "desc": "Industrial Control Widgets Library (wykresy, wskazniki, GtkAda)",
-        "note": "Wymaga GtkAda / gtk+-3.0; domyslnie indeks Alire.",
+        "desc": "Industrial Control Widgets Library (wykresy, wskaźniki, GtkAda)",
+        "note": "Wymaga GtkAda / gtk+-3.0; domyślnie indeks Alire.",
     },
     "gwindows": {
         "display_name": "GWindows",
@@ -189,7 +189,7 @@ CATALOG: dict[str, dict] = {
         "addon_default_yes": False,
         "size_warning": False,
         "desc": "Natywne GUI Win32 dla Windows",
-        "note": "Wylacznie dla systemu Windows (indeks Alire).",
+        "note": "Wyłącznie dla systemu Windows (indeks Alire).",
     },
     "termicap": {
         "display_name": "Termicap",
@@ -207,8 +207,8 @@ CATALOG: dict[str, dict] = {
         "addon_suggest": [],
         "addon_default_yes": False,
         "size_warning": False,
-        "desc": "Detekcja mozliwosci terminala (TTY, kolory, rozmiar, Unicode, SIGWINCH)",
-        "note": "Zalezy od sparklib (wymaga GNAT >= 16); nie zawiera warstwy renderowania.",
+        "desc": "Detekcja możliwości terminala (TTY, kolory, rozmiar, Unicode, SIGWINCH)",
+        "note": "Zawiera wbudowany parser binarny Terminfo; zależy od sparklib (GNAT >= 16).",
     },
 }
 

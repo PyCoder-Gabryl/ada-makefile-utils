@@ -6,7 +6,7 @@
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Zarzadzanie kopiami zapasowymi, rollbackiem i czyszczeniem dump-txt/backup/vendor/.
+#  DESCRIPTION:      Zarządzanie kopiami zapasowymi, rollbackiem i czyszczeniem dump-txt/backup/vendor/.
 #  -----------------------------------------------------------------------------
 #  PATH:             amu-engine/pl/engine/scripts/amu-vendor-backup.py
 #  CREATED:          2026-12-23

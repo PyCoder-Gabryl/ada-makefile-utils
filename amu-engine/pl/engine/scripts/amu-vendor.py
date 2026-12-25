@@ -41,14 +41,30 @@ vgit = _load("amu_vendor_git", "amu-vendor-git.py")
 vlck = _load("amu_vendor_lock", "amu-vendor-lock.py")
 
 
+def _use_color() -> bool:
+    import os
+    return sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+
+
+def _c(code: str, text: str) -> str:
+    return f"\033[{code}m{text}\033[0m" if _use_color() else text
+
+
 def _ask_yes(prompt: str, default_yes: bool = False) -> bool:
-    try:
-        ans = input(prompt).strip().lower()
-    except EOFError:
-        return False
-    if not ans:
+    if not sys.stdin.isatty():
         return default_yes
-    return ans in ("t", "tak", "y", "yes")
+    while True:
+        try:
+            ans = input(_c("36;1", prompt)).strip().lower()
+        except EOFError:
+            return False
+        if not ans:
+            return default_yes
+        if ans in ("t", "tak", "y", "yes"):
+            return True
+        if ans in ("n", "nie", "no"):
+            return False
+        print(_c("33", "  Wpisz t/tak/y/yes lub n/nie/no."))
 
 
 def _print_summary(entry: dict, total_files: int, ada_files: int, alire_ok: bool, gpr_name: str, gpr_ok: bool) -> None:
