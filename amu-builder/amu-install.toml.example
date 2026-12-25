@@ -1,5 +1,5 @@
 # =============================================================================
-# AMU Builder — Przykladowy preset do cichej / powtarzalnej instalacji
+# AMU Builder — Przykładowy preset do cichej / powtarzalnej instalacji
 # Uzycie: bash amu-builder/amu-install.sh --quiet --config amu-install.toml.example
 # =============================================================================
 
