@@ -6,13 +6,13 @@
 #  GITHUB:           https://github.com/PyCoder-Gabryl
 #  LICENSE:          Apache License 2.0
 #  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Generator tabeli podsumowania wynikow gnatprove (Proved/Flow/Unproved/Timeout).
+#  DESCRIPTION:      Generator tabeli podsumowania wyników gnatprove (Proved/Flow/Unproved/Timeout).
 #  -----------------------------------------------------------------------------
 #  PATH:             amu-engine/pl/engine/scripts/amu-spark-summary.py
 #  CREATED:          2026-12-24
 #  =============================================================================
 
-"""Parser i tabela podsumowania dla wynikow gnatprove (SPARK L1..L3)."""
+"""Parser i tabela podsumowania dla wyników gnatprove (SPARK L1..L3)."""
 
 from __future__ import annotations
 

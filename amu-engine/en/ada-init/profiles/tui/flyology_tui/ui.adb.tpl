@@ -32,6 +32,7 @@ package body @PROJECT@_UI is
 
    type Message is (Unused_Message);
    type Command is (No_Command);
+   pragma Unreferenced (No_Command);
 
    type Model is limited record
       Count   : Integer := 0;

@@ -27,11 +27,19 @@ import sys
 from pathlib import Path
 
 
+def _use_color() -> bool:
+    return sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+
+
+def _c(code: str, text: str) -> str:
+    return f"\033[{code}m{text}\033[0m" if _use_color() else text
+
+
 def _safe_input(prompt: str, default: str = "") -> str:
     if not sys.stdin.isatty():
         return default
     try:
-        raw = input(prompt).strip()
+        raw = input(_c("36;1", prompt)).strip()
         return raw if raw else default
     except EOFError:
         return default
@@ -46,7 +54,7 @@ def _ask_yes(prompt: str, default_yes: bool = False) -> bool:
             return True
         if ans in ("n", "nie", "no"):
             return False
-        print("  Enter y/yes/t/tak or n/no/nie.")
+        print(_c("33", "  Enter y/yes/t/tak or n/no/nie."))
 
 
 def _slug_crate(name: str) -> str:
@@ -234,7 +242,7 @@ def _choose_profile(args: argparse.Namespace, custom_map: dict[str, dict]) -> st
                 return f"custom:{custom_keys[cidx]}"
         if ch in custom_map:
             return f"custom:{ch}"
-        print("  Invalid choice — please try again.")
+        print(_c("33", "  Invalid choice — please try again."))
 
 
 def _choose_libs(profile: str, args: argparse.Namespace) -> tuple[str, list[str], str]:
@@ -249,24 +257,30 @@ def _choose_libs(profile: str, args: argparse.Namespace) -> tuple[str, list[str]
 
     if profile == "gui":
         geng = args.gui_engine.strip().lower()
-        if not geng and sys.stdin.isatty() and not args.yes:
-            print("\nSelect GUI engine (defaults to Alire index):")
-            print("  [1] Ada_GUI   [macOS | Linux | Windows] (alire)")
-            print("  [2] Gnoga     [macOS | Linux | Windows] (alire)")
-            print("  [3] SDLAda    [macOS | Linux | Windows] (alire, pkg:sdl2)")
-            print("  [4] ASFML     [macOS | Linux | Windows] (alire, pkg:sfml-graphics)")
-            print("  [5] AICWL     [macOS | Linux | Windows] (alire, pkg:gtk+-3.0)")
-            print("  [6] GWindows  [Windows]                 (alire)")
-            print("  [0] No external libraries")
-            print("  [u] Custom GitHub URL")
-            ch = _safe_input("Choice [1]: ", "1").lower()
+        gmap = {"1": "ada_gui", "2": "gnoga", "3": "sdlada", "4": "asfml", "5": "aicwl", "6": "gwindows"}
+        while not geng and sys.stdin.isatty() and not args.yes:
+            print("\n" + _c("36;1", "Select GUI engine (defaults to Alire index):"))
+            print("  " + _c("32;1", "[1]") + " Ada_GUI   [macOS | Linux | Windows] (alire)")
+            print("  " + _c("32;1", "[2]") + " Gnoga     [macOS | Linux | Windows] (alire)")
+            print("  " + _c("32;1", "[3]") + " SDLAda    [macOS | Linux | Windows] (alire, pkg:sdl2)")
+            print("  " + _c("32;1", "[4]") + " ASFML     [macOS | Linux | Windows] (alire, pkg:sfml-graphics)")
+            print("  " + _c("32;1", "[5]") + " AICWL     [macOS | Linux | Windows] (alire, pkg:gtk+-3.0)")
+            print("  " + _c("32;1", "[6]") + " GWindows  [Windows]                 (alire)")
+            print("  " + _c("32;1", "[7]") + " Custom GitHub URL")
+            print("")
+            print("  " + _c("90", "[0]") + " No external libraries")
+            ch = _safe_input("\nChoice [1]: ", "1").lower()
             if ch in ("0", "none"):
                 return "none", [], ""
-            if ch == "u":
-                u = _safe_input("GitHub URL: ", "")
-                return ("custom", [], u) if u else ("none", [], "")
-            gmap = {"1": "ada_gui", "2": "gnoga", "3": "sdlada", "4": "asfml", "5": "aicwl", "6": "gwindows"}
-            geng = gmap.get(ch, "ada_gui")
+            if ch in ("7", "u"):
+                u = _safe_input("\nEnter GitHub repository URL: ", "")
+                if u:
+                    return "custom", [], u
+                continue
+            if ch not in gmap:
+                print(_c("33", "  Invalid choice — please try again."))
+                continue
+            geng = gmap[ch]
         if geng in ("", "0", "none"):
             return "none", [], ""
         if geng in ("ada_gui", "gnoga", "sdlada", "asfml", "aicwl", "gwindows"):
@@ -274,24 +288,29 @@ def _choose_libs(profile: str, args: argparse.Namespace) -> tuple[str, list[str]
         return "none", [], ""
 
     if profile == "cli":
-        if not eng and sys.stdin.isatty() and not args.yes:
-            print("\nOptional library for CLI:")
-            print("  [0] No external libraries")
-            print("  [1] ANSI-Ada  [macOS | Linux | Windows]")
-            print("  [2] Termicap  [macOS | Linux | Windows] (GNAT >= 16)")
-            print("  [3] ANSI-Ada + Termicap")
-            print("  [u] Custom GitHub URL")
-            ch = _safe_input("Choice [0]: ", "0").lower()
+        while not eng and sys.stdin.isatty() and not args.yes:
+            print("\n" + _c("36;1", "Optional library for CLI:"))
+            print("  " + _c("32;1", "[1]") + " ANSI-Ada  [macOS | Linux | Windows]")
+            print("  " + _c("32;1", "[2]") + "Termicap  [macOS | Linux | Windows] (built-in Terminfo parser + TTY/colors, GNAT >= 16)")
+            print("  " + _c("32;1", "[3]") + " ANSI-Ada + Termicap")
+            print("  " + _c("32;1", "[4]") + " Custom GitHub URL")
+            print("")
+            print("  " + _c("90", "[0]") + " No external libraries")
+            ch = _safe_input("\nChoice [0]: ", "0").lower()
+            if ch in ("0", "none"):
+                return "none", [], ""
             if ch == "1":
                 return "ansiada", ["ansiada"], ""
             if ch == "2":
                 return "termicap", ["termicap"], ""
             if ch == "3":
                 return "ansi_termicap", ["ansiada", "termicap"], ""
-            if ch == "u":
-                u = _safe_input("GitHub URL: ", "")
-                return ("custom", [], u) if u else ("none", [], "")
-            return "none", [], ""
+            if ch in ("4", "u"):
+                u = _safe_input("\nEnter GitHub repository URL: ", "")
+                if u:
+                    return "custom", [], u
+                continue
+            print(_c("33", "  Invalid choice — please try again."))
         if eng == "ansiada" and use_tcap_raw in ("1", "yes", "true", "y", "t"):
             return "ansi_termicap", ["ansiada", "termicap"], ""
         if eng == "ansiada":
@@ -325,7 +344,7 @@ def _choose_libs(profile: str, args: argparse.Namespace) -> tuple[str, list[str]
             continue
         pick_map = {"1": "flyology_tui", "2": "ncursesada", "3": "ansiada"}
         if ch not in pick_map:
-            print("  Invalid choice — please try again.")
+            print(_c("33", "  Invalid choice — please try again."))
             continue
         cand = pick_map[ch]
         cname, curl, cdesc = cards[cand]
@@ -450,16 +469,23 @@ def main() -> int:
 
     main_file = "main.adb"
     if profile != "library" and sys.stdin.isatty() and not args.yes:
-        print("\nSelect main entry file in src/:")
-        print("  [1] main.adb")
-        print(f"  [2] {slug}.adb")
-        print("  [3] Custom file name")
-        mc = _safe_input("Choice [1]: ", "1")
-        if mc == "2":
-            main_file = f"{slug}.adb"
-        elif mc == "3":
-            custom_m = Path(_safe_input("File name (.adb): ", "main.adb")).name
-            main_file = custom_m if custom_m.endswith(".adb") else f"{custom_m}.adb"
+        while True:
+            print("\n" + _c("36;1", "Select main entry file in src/:"))
+            print("  " + _c("32;1", "[1]") + " main.adb")
+            print("  " + _c("32;1", "[2]") + f" {slug}.adb")
+            print("  " + _c("32;1", "[3]") + " Custom file name")
+            mc = _safe_input("\nChoice [1]: ", "1")
+            if mc == "1":
+                main_file = "main.adb"
+                break
+            if mc == "2":
+                main_file = f"{slug}.adb"
+                break
+            if mc == "3":
+                custom_m = Path(_safe_input("\nFile name (.adb): ", "main.adb")).name
+                main_file = custom_m if custom_m.endswith(".adb") else f"{custom_m}.adb"
+                break
+            print(_c("33", "  Invalid choice — please try again."))
     main_base = _slug_crate(main_file.removesuffix(".adb").replace("-", "_"))
     main_proc = _pascal_id(main_base)
 
@@ -639,8 +665,8 @@ def main() -> int:
                     cmd.append("--yes")
                 subprocess.run(cmd, check=False)
 
-    print(f"\n  {chr(45)*56}")
-    print("  Generated project structure:")
+    print("\n" + _c("36;1", f"  {chr(45)*56}"))
+    print(_c("36;1", "  Generated project structure:"))
     print(f"  {slug}/")
     print(f"  ├── Makefile, alire.toml, {slug}.gpr, VERSION, README.md")
     print(f"  ├── amu/        (tools/, hooks/, scripts/, ide/, misc/)")
@@ -649,8 +675,8 @@ def main() -> int:
     print(f"  └── tests/      (tests.gpr, test_runner.adb, test_sample.ads/adb)")
     if (proj / "vendor").is_dir():
         print(f"  └── vendor/     (vendor-lock.toml, README.md)")
-    print(f"  {chr(45)*56}")
-    print(f"\n==> Ada project structure has been prepared ({slug} | {gpr_id} | {profile} | {variant})")
+    print(_c("36;1", f"  {chr(45)*56}"))
+    print("\n" + _c("32;1", f"==> Ada project structure has been prepared ({slug} | {gpr_id} | {profile} | {variant})"))
     if profile == "library":
         subprocess.run(["make", "--no-print-directory", "AMU_BANNER_SHOWN=1", "init-example"], cwd=proj, check=False)
     return 0

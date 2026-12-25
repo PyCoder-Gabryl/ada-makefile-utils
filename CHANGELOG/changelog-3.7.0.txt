@@ -1,0 +1,23 @@
+======================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.7.0 (2026-12-25)
+======================================================================
+
+[PL] NOWOSCI I POLISH:
+- Globalny szlif UX w amu-setup.py i amu-vendor.py (PL i EN): spojne
+  kolorowanie ANSI (respektuje NO_COLOR/TTY), kolorowe ramki podsumowan,
+  puste linie przy pytaniach.
+- Scisla walidacja wszystkich pozostalych menu (CLI, GUI, main_file) oraz
+  pytan t/T/tak/y/Y/yes/n/N/nie/no.
+- Przywrocone poprawne polskie znaki diakrytyczne w amu-setup.py,
+  amu-vendor*.py, amu-spark-summary.py, amu-install.sh, 10-vendor.mk,
+  04-utils.mk.
+- Doprecyzowano opis termicap (wbudowany czysty parser binarny Terminfo).
+- Naprawiono ostrzezenie -gnatwu dla No_Command w szablonie Flyology TUI.
+
+[EN] HIGHLIGHTS:
+- Global UX polish in amu-setup.py & amu-vendor.py (PL & EN): consistent
+  ANSI coloring (NO_COLOR/TTY safe), colored summary boxes, clean spacing.
+- Strict validation across CLI, GUI, and main_file pickers plus y/n prompts.
+- Restored Polish diacritics across PL scripts, installer, and Make modules.
+- Clarified termicap description (built-in pure Terminfo binary parser).
+- Silenced -gnatwu warning for No_Command in Flyology TUI template.
