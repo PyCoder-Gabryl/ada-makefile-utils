@@ -573,7 +573,7 @@ def apply_profiles(
                 project_dir, backup_stamp, lang, non_interactive, manual_steps, backups_made, created_files,
             )
             manual_steps.append(
-                "Sublime Text: zainstaluj pakiet 'LSP' przez Package Control dla obslugi ada_language_server"
+                "Sublime Text: zainstaluj pakiet 'LSP' przez Package Control dla obsługi ada_language_server"
                 if lang == "pl" else
                 "Sublime Text: install 'LSP' via Package Control to enable ada_language_server"
             )
@@ -587,7 +587,7 @@ def apply_profiles(
                 project_dir, backup_stamp, lang, non_interactive, manual_steps, backups_made, created_files,
             )
             manual_steps.append(
-                "Neovim/Vim: wlacz 'exrc' dla .nvim.lua (lub uzyj vim-lsp z ada_language_server)"
+                "Neovim/Vim: włącz 'exrc' dla .nvim.lua (lub użyj vim-lsp z ada_language_server)"
                 if lang == "pl" else
                 "Neovim/Vim: enable 'exrc' for .nvim.lua (or configure vim-lsp with ada_language_server)"
             )
@@ -615,7 +615,7 @@ def apply_profiles(
                 project_dir, backup_stamp, lang, non_interactive, manual_steps, backups_made, created_files,
             )
             manual_steps.append(
-                "Pulsar: zainstaluj pakiet editorconfig oraz wtyczke LSP/ide-ada (wzor: .pulsar/ada-lsp.json)"
+                "Pulsar: zainstaluj pakiet editorconfig oraz wtyczkę LSP/ide-ada (wzór: .pulsar/ada-lsp.json)"
                 if lang == "pl" else
                 "Pulsar: install editorconfig and an LSP/ide-ada package (see .pulsar/ada-lsp.json)"
             )
@@ -648,7 +648,7 @@ def prompt_ides(lang: str, prefill: list[str], mode: str = "install") -> list[st
         print(f"  {c('32;1', '[3]')} Zed")
         print(f"  {c('32;1', '[4]')} GNAT Studio " + c("90", "(sekcja package Ide w *.gpr)"))
         print(f"  {c('32;1', '[5]')} Helix " + c("90", "(.helix/languages.toml + ada_language_server)"))
-        print(f"  {c('32;1', '[6]')} Kate " + c("90", "(.kateproject + wskazowka LSP)"))
+        print(f"  {c('32;1', '[6]')} Kate " + c("90", "(.kateproject + wskazówka LSP)"))
         print(f"  {c('32;1', '[7]')} Sublime Text " + c("90", "(*.sublime-project + LSP)"))
         print(f"  {c('32;1', '[8]')} Vim / Neovim " + c("90", "(.nvim.lua + opcjonalne ada_ls)"))
         print(f"  {c('32;1', '[9]')} Emacs " + c("90", "(.dir-locals.el + eglot)"))

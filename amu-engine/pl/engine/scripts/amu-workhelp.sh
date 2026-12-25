@@ -48,10 +48,10 @@ printf "    • Zapisuje cache w ~/.amu/, kopiuje moduły do amu/, tworzy .amu-m
 printf "      amu/config-amu/amu-config.toml (auto-check co 7 dni) oraz sumy SHA-256.\n"
 printf "    • Usuwa pliki źródłowe samego repozytorium AMU (CHANGELOG/, .amu-repo).\n"
 printf "    • \033[1;37mCo staje się z AMU po inicjacji projektu Ada (krok [5/5]):\033[0m\n"
-printf "      Po wygenerowaniu Twojego projektu (Program CLI lub Biblioteka: src/,\n"
+printf "      Po wygenerowaniu Twojego projektu (CLI, TUI, GUI, SPARK lub Biblioteka: src/,\n"
 printf "      data/configs/*.adc, tests/, ci.yml, Git + hooki) \033[36mAMU przestaje być\033[0m\n"
 printf "      \033[36minstalatorem, a staje się wbudowanym silnikiem automatyzacji\033[0m w amu/.\n"
-printf "      Udostępnia 86 poleceń 'make': budowanie, AUnit, SPARK L1-L3, GNATcov,\n"
+printf "      Udostępnia 109 poleceń 'make': budowanie, AUnit, SPARK L1-L3, GNATcov,\n"
 printf "      zrzuty dla AI, workflow Git, wydania 'make release' i auto-aktualizacje.\n\n"
 
 printf "\033[1;36m  ▸ TRYB UPDATE (Bezpieczna aktualizacja w projekcie):\033[0m\n"

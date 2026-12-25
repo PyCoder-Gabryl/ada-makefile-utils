@@ -1,5 +1,5 @@
 ;;; Directory Local Variables for @PROJECT@ (AMU)
-;;; Uruchom M-x eglot z ada_language_server dla pelnego LSP
+;;; Uruchom M-x eglot z ada_language_server dla pełnego LSP
 
 ((nil . ((indent-tabs-mode . nil)
          (fill-column . 120)

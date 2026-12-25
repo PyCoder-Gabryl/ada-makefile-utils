@@ -27,7 +27,7 @@ from pathlib import Path
 SKIP_SCAN = {
     ".git", ".idea", ".vscode", ".zed", "amu", "amu-engine", "amu-builder",
     "example", "tests", "obj", "bin", "lib", "alire", "config", "gnatcov_rts",
-    "dump", "dump-txt", "logs", "tmp", "dist", "data", "doc", "__pycache__",
+    "dump", "dump-txt", "logs", "tmp", "dist", "data", "doc", "vendor", "__pycache__",
 }
 
 

@@ -4,5 +4,5 @@
   "language_server": "ada_language_server",
   "tab_length": 3,
   "preferred_line_length": 120,
-  "notes": "Wskazowka AMU dla Pulsar: uzywaj z .editorconfig oraz wtyczka LSP/ide-ada."
+  "notes": "Wskazówka AMU dla Pulsar: używaj z .editorconfig oraz wtyczką LSP/ide-ada."
 }
