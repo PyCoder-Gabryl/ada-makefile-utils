@@ -5,7 +5,7 @@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          @LICENSE@
 --  ----------------------------------------------------------------------------
---  DESCRIPTION:      Szkielet GUI bez zewnetrznych bibliotek.
+--  DESCRIPTION:      Szkielet GUI bez zewnętrznych bibliotek.
 --  ----------------------------------------------------------------------------
 --  PATH:             src/@MAIN_FILE@
 --  CREATED:          @DATE@

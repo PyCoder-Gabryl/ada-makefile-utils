@@ -5,7 +5,7 @@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          @LICENSE@
 --  ----------------------------------------------------------------------------
---  DESCRIPTION:      Interfejs CLI z AnsiAda i detekcja mozliwosci Termicap.
+--  DESCRIPTION:      Interfejs CLI z AnsiAda i detekcją możliwości Termicap.
 --  ----------------------------------------------------------------------------
 --  PATH:             src/ui/@PROJECT_LOWER@_ui.ads
 --  CREATED:          @DATE@

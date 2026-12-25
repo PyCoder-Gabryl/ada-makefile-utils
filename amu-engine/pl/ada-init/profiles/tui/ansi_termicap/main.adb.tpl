@@ -5,7 +5,7 @@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          @LICENSE@
 --  ----------------------------------------------------------------------------
---  DESCRIPTION:      Punkt wejscia TUI (AnsiAda + Termicap).
+--  DESCRIPTION:      Punkt wejścia TUI (AnsiAda + Termicap).
 --  ----------------------------------------------------------------------------
 --  PATH:             src/@MAIN_FILE@
 --  CREATED:          @DATE@

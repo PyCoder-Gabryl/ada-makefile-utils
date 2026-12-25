@@ -5,7 +5,7 @@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          @LICENSE@
 --  ----------------------------------------------------------------------------
---  DESCRIPTION:      Punkt wejscia aplikacji TUI (AnsiAda).
+--  DESCRIPTION:      Punkt wejścia aplikacji TUI (AnsiAda).
 --  ----------------------------------------------------------------------------
 --  PATH:             src/@MAIN_FILE@
 --  CREATED:          @DATE@

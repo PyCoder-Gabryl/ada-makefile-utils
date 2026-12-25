@@ -5,7 +5,7 @@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          @LICENSE@
 --  ----------------------------------------------------------------------------
---  DESCRIPTION:      Punkt wejscia projektu SPARK (zero I/O, weryfikacja AoRTE).
+--  DESCRIPTION:      Punkt wejścia projektu SPARK (zero I/O, weryfikacja AoRTE).
 --  ----------------------------------------------------------------------------
 --  PATH:             src/@MAIN_FILE@
 --  CREATED:          @DATE@

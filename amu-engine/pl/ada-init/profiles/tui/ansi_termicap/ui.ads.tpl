@@ -5,7 +5,7 @@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          @LICENSE@
 --  ----------------------------------------------------------------------------
---  DESCRIPTION:      Interfejs TUI z AnsiAda i detekcja Termicap.
+--  DESCRIPTION:      Interfejs TUI z AnsiAda i detekcją Termicap.
 --  ----------------------------------------------------------------------------
 --  PATH:             src/ui/@PROJECT_LOWER@_ui.ads
 --  CREATED:          @DATE@

@@ -5,7 +5,7 @@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          @LICENSE@
 --  ----------------------------------------------------------------------------
---  DESCRIPTION:      Implementacja wyjscia CLI z uzyciem AnsiAda.
+--  DESCRIPTION:      Implementacja wyjścia CLI z użyciem AnsiAda.
 --  ----------------------------------------------------------------------------
 --  PATH:             src/ui/@PROJECT_LOWER@_ui.adb
 --  CREATED:          @DATE@

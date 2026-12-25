@@ -5,7 +5,7 @@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          @LICENSE@
 --  ----------------------------------------------------------------------------
---  DESCRIPTION:      Punkt wejscia aplikacji TUI (Ncursesada).
+--  DESCRIPTION:      Punkt wejścia aplikacji TUI (Ncursesada).
 --  ----------------------------------------------------------------------------
 --  PATH:             src/@MAIN_FILE@
 --  CREATED:          @DATE@

@@ -5,7 +5,7 @@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          @LICENSE@
 --  ----------------------------------------------------------------------------
---  DESCRIPTION:      Aplikacja GUI oparta na Ada_GUI (wewnetrzna Gnoga, bez C).
+--  DESCRIPTION:      Aplikacja GUI oparta na Ada_GUI (wewnętrzna Gnoga, bez C).
 --  ----------------------------------------------------------------------------
 --  PATH:             src/ui/@PROJECT_LOWER@_ui.adb
 --  CREATED:          @DATE@

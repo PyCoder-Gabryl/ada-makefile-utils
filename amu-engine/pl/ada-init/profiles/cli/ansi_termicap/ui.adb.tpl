@@ -5,7 +5,7 @@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          @LICENSE@
 --  ----------------------------------------------------------------------------
---  DESCRIPTION:      Implementacja kolorowego wyjscia CLI swiadomego TTY.
+--  DESCRIPTION:      Implementacja kolorowego wyjścia CLI świadomego TTY.
 --  ----------------------------------------------------------------------------
 --  PATH:             src/ui/@PROJECT_LOWER@_ui.adb
 --  CREATED:          @DATE@

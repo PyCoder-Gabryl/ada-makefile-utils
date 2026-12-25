@@ -5,7 +5,7 @@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          @LICENSE@
 --  ----------------------------------------------------------------------------
---  DESCRIPTION:      Interfejs CLI z detekcja mozliwosci terminala (Termicap).
+--  DESCRIPTION:      Interfejs CLI z detekcją możliwości terminala (Termicap).
 --  ----------------------------------------------------------------------------
 --  PATH:             src/ui/@PROJECT_LOWER@_ui.ads
 --  CREATED:          @DATE@

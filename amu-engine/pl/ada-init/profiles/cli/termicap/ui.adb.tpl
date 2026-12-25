@@ -5,7 +5,7 @@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          @LICENSE@
 --  ----------------------------------------------------------------------------
---  DESCRIPTION:      Implementacja diagnostyki terminala z uzyciem Termicap.
+--  DESCRIPTION:      Implementacja diagnostyki terminala z użyciem Termicap.
 --  ----------------------------------------------------------------------------
 --  PATH:             src/ui/@PROJECT_LOWER@_ui.adb
 --  CREATED:          @DATE@

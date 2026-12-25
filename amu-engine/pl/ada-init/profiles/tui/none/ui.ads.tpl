@@ -5,7 +5,7 @@
 --  GITHUB:           @GITHUB@
 --  LICENSE:          @LICENSE@
 --  ----------------------------------------------------------------------------
---  DESCRIPTION:      Interfejs TUI w czystej Adzie (sekwencje ANSI, zero zaleznosci).
+--  DESCRIPTION:      Interfejs TUI w czystej Adzie (sekwencje ANSI, zero zależności).
 --  ----------------------------------------------------------------------------
 --  PATH:             src/ui/@PROJECT_LOWER@_ui.ads
 --  CREATED:          @DATE@
