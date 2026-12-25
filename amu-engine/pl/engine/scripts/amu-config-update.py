@@ -60,6 +60,7 @@ def configure_project(proj_dir: Path) -> int:
         print("  \033[33m[4]\033[0m Wyłącz automatyczne sprawdzanie aktualizacji")
         print("  \033[36m[5]\033[0m Wymuś natychmiastowe sprawdzenie przy następnym poleceniu")
         print("  \033[36m[6]\033[0m Przełącz sprawdzanie aktualizacji systemu (brew/Linux): " + ("TAK" if cfg.get("check_system_updates", False) else "NIE"))
+        print("  \033[36m[7]\033[0m Przełącz sprawdzanie aktualizacji vendor/: " + ("TAK" if cfg.get("check_vendor_updates", True) else "NIE"))
         print("  \033[90m--------------------------------------------------\033[0m")
         print("  \033[90m[0]\033[0m Powrót (bez zmian)")
         prompt = "\033[1;36mTwój wybór [0]: \033[0m"
@@ -79,6 +80,7 @@ def configure_project(proj_dir: Path) -> int:
         print("  \033[33m[4]\033[0m Disable automatic update checks")
         print("  \033[36m[5]\033[0m Reset last check date (force check on next command)")
         print("  \033[36m[6]\033[0m Toggle system package update check (brew/Linux): " + ("ON" if cfg.get("check_system_updates", False) else "OFF"))
+        print("  \033[36m[7]\033[0m Toggle vendor/ updates check: " + ("ON" if cfg.get("check_vendor_updates", True) else "OFF"))
         print("  \033[90m--------------------------------------------------\033[0m")
         print("  \033[90m[0]\033[0m Back (no changes)")
         prompt = "\033[1;36mYour choice [0]: \033[0m"
@@ -88,7 +90,7 @@ def configure_project(proj_dir: Path) -> int:
             choice = input(prompt).strip() or "0"
         except EOFError:
             return 0
-        if choice in ("0", "1", "2", "3", "4", "5", "6"):
+        if choice in ("0", "1", "2", "3", "4", "5", "6", "7"):
             break
         msg = f"Nieprawidłowy wybór '{choice}' — spróbuj ponownie." if lang == "pl" else f"Invalid choice '{choice}' — please try again."
         print(f"\033[33m{msg}\033[0m")
@@ -108,6 +110,8 @@ def configure_project(proj_dir: Path) -> int:
         cfg["last_check_date"] = ""
     elif choice == "6":
         cfg["check_system_updates"] = not bool(cfg.get("check_system_updates", False))
+    elif choice == "7":
+        cfg["check_vendor_updates"] = not bool(cfg.get("check_vendor_updates", True))
     elif choice == "0":
         print("Bez zmian / No changes.")
         return 0
