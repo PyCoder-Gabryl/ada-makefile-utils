@@ -439,7 +439,7 @@ while true; do
 
     INSIDE_AMU_REPO=0
     AMU_REPO_HIT=""
-    _chk="$DEST_ABS"
+    _chk="$(dirname "$DEST_ABS")"
     while [[ "$_chk" != "/" && "$_chk" != "." ]]; do
         if [[ -f "$_chk/.amu-repo" ]]; then INSIDE_AMU_REPO=1; AMU_REPO_HIT="$_chk/.amu-repo"; break; fi
         _chk="$(dirname "$_chk")"
@@ -458,29 +458,63 @@ while true; do
     REMOVED_COUNT=0
     REMOVED_PREVIEW=""
     if [[ -d "$DEST_ABS" ]] && [[ -n "$(ls -A "$DEST_ABS" 2>/dev/null)" ]]; then
-        printf "\n\033[33mUWAGA: Katalog nie jest pusty:\033[0m %s\n" "$DEST_ABS"
-        printf "\033[1;36m  [1]\033[0m Wyczyść katalog CAŁKOWICIE i nadpisz\n"
-        printf "\033[1;36m  [2]\033[0m Zmień ścieżkę\n"
-        printf "\033[1;36m  [0]\033[0m Przerwij\n"
-        printf "\033[1;36mWybór [2]: \033[0m"
-        read -r act || act=""
-        act="${act:-2}"
-        case "$act" in
-            1)
-                printf "\033[1;31mAby potwierdzić usunięcie, wpisz KASUJ lub DELETE:\033[0m "
-                read -r confirm || confirm=""
-                if [[ "$confirm" == "KASUJ" || "$confirm" == "DELETE" ]]; then
-                    WAS_CLEANED=1
-                    REMOVED_COUNT="$(find "$DEST_ABS" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')"
-                    REMOVED_PREVIEW="$(find "$DEST_ABS" -mindepth 1 -maxdepth 1 -exec basename {} \; | sort | head -n 4 | tr '\n' ',' | sed 's/,$//; s/,/, /g')"
-                    find "$DEST_ABS" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+        printf "\n\033[33m⚠️  UWAGA: Katalog nie jest pusty:\033[0m %s\n" "$DEST_ABS"
+        printf "\033[1;36mCzy wyświetlić jego zawartość? [t/N]: \033[0m"
+        read -r show_ans || show_ans=""
+        case "$show_ans" in
+            t|T|tak|Tak|y|Y|yes)
+                printf "\033[1;36mCzy rozwinąć zawartość podkatalogów? [t/N]: \033[0m"
+                read -r expand_ans || expand_ans=""
+                printf "\n\033[90m--- Zawartość: %s ---\033[0m\n" "$DEST_ABS"
+                if command -v tree >/dev/null 2>&1; then
+                    case "$expand_ans" in
+                        t|T|tak|Tak|y|Y|yes) tree -a --dirsfirst "$DEST_ABS" || true ;;
+                        *)                   tree -a -L 1 --dirsfirst "$DEST_ABS" || true ;;
+                    esac
                 else
-                    continue
+                    case "$expand_ans" in
+                        t|T|tak|Tak|y|Y|yes) find "$DEST_ABS" -mindepth 1 | sort || true ;;
+                        *)                   find "$DEST_ABS" -mindepth 1 -maxdepth 1 | sort || true ;;
+                    esac
                 fi
+                printf "\033[90m%s\033[0m\n\n" "--------------------------------------------------------"
                 ;;
-            2) NEED_NEW_PATH=1 ;;
-            *) exit 0 ;;
         esac
+
+        while true; do
+            printf "\033[1;36mWybierz działanie:\033[0m\n"
+            printf "  \033[31m[1]\033[0m Wyczyść katalog CAŁKOWICIE i nadpisz (skopiuj tu AMU)\n"
+            printf "  \033[32m[2]\033[0m Zmień nazwę lub ścieżkę katalogu\n"
+            printf "  \033[90m--------------------------------------------------------\033[0m\n"
+            printf "  \033[90m[0]\033[0m Przerwij działanie\n"
+            printf "\033[1;36mWybór [2]: \033[0m"
+            read -r act || act=""
+            act="${act:-2}"
+            case "$act" in
+                1)
+                    printf "\n\033[1;31mAby potwierdzić CAŁKOWITE USUNIĘCIE, wpisz KASUJ lub DELETE:\033[0m "
+                    read -r confirm || confirm=""
+                    if [[ "$confirm" == "KASUJ" || "$confirm" == "DELETE" ]]; then
+                        WAS_CLEANED=1
+                        REMOVED_ITEMS="$(find "$DEST_ABS" -mindepth 1 -maxdepth 1 -exec basename {} \; | sort)"
+                        REMOVED_COUNT="$(printf '%s\n' "$REMOVED_ITEMS" | grep -c . || true)"
+                        if [[ "$REMOVED_COUNT" -gt 4 ]]; then
+                            REMOVED_PREVIEW="$(printf '%s\n' "$REMOVED_ITEMS" | head -n 4 | tr '\n' ',' | sed 's/,$//; s/,/, /g'), ..."
+                        else
+                            REMOVED_PREVIEW="$(printf '%s\n' "$REMOVED_ITEMS" | tr '\n' ',' | sed 's/,$//; s/,/, /g')"
+                        fi
+                        find "$DEST_ABS" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+                        break
+                    else
+                        printf "\033[33mNie wpisano KASUJ — anulowano czyszczenie.\033[0m\n\n"
+                        continue
+                    fi
+                    ;;
+                2) NEED_NEW_PATH=1; break ;;
+                0|q|Q|exit|abort|przerwij) printf "\nPrzerwano działanie.\n"; exit 0 ;;
+                *) printf "\033[33mNieprawidłowy wybór '%s'. Wybierz 1, 2 lub 0.\033[0m\n\n" "$act"; continue ;;
+            esac
+        done
     fi
     [[ "$NEED_NEW_PATH" -eq 1 ]] && continue
     break
