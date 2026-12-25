@@ -42,7 +42,7 @@ budowaniem, przechodzącymi testami AUnit oraz dowodem SPARK co najmniej poziomu
 
 ## Zasady techniczne (obowiązujące w każdym kamieniu)
 
-- 1 plik = 1 odpowiedzialność; nowy moduł przez `make new-module`
+- 1 plik = 1 odpowiedzialność; biblioteki zewnętrzne przez `make vendor-add`
 - `pragma SPARK_Mode (On)` + kontrakty na interfejsach publicznych
 - każdy moduł dziedzinowy ma testy w `tests/`
 - commity wg `CONTRIBUTING.md`; wersje przez `make bump LEVEL=...`

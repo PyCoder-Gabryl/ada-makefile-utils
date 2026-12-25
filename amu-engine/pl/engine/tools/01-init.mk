@@ -23,7 +23,7 @@ MSG_INIT_DONE     := ==> Struktura projektu Ada została pomyślnie przygotowana
 MSG_GIT_INIT_OK   := ==> Repozytorium Git zainicjalizowane z gałęzią main i hookami.
 # MSG END
 
-## setup-project: Inicjalizuje strukturę nowego projektu Ady (CLI/TUI/SPARK/Biblioteka)
+## setup-project: Inicjalizuje strukturę nowego projektu Ady (CLI/TUI/GUI/SPARK/Biblioteka)
 setup-project:
 	$(call print_banner,make setup-project)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/pl/engine/scripts"; \
@@ -93,13 +93,15 @@ git-init:
 		printf "$(C_GRAY)----------------------------------------------------------------------$(C_RESET)\n"; \
 		_ssh_out="$$(ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new -T git@github.com 2>&1 || true)"; \
 		if printf '%s' "$$_ssh_out" | grep -qi "successfully authenticated"; then printf "  $(C_GREEN)Status SSH : [OK] połączenie z GitHubem aktywne$(C_RESET)\n"; else printf "  $(C_YELLOW)Status SSH : [!] brak połączenia — po wybraniu 't' uruchomię asystenta SSH$(C_RESET)\n"; fi; \
-		printf "$(C_CYAN)Czy chcesz utworzyć zdalne repozytorium na GitHubie (gh repo create via "; \
-		printf "SSH)? [t/N]: $(C_RESET)"; \
-		read -r make_gh || make_gh=""; \
-		case "$$make_gh" in \
-			t|T|tak|Tak|y|Y|yes) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 gh-repo ;; \
-			*) printf "      • Pominięto tworzenie repozytorium GitHub (możesz później: make gh-repo) $(C_YELLOW)[pominięto]$(C_RESET)\n" ;; \
-		esac; \
+		while true; do \
+			printf "\n$(C_CYAN)Czy chcesz utworzyć zdalne repozytorium na GitHubie (gh repo create via SSH)? [t/N]: $(C_RESET)"; \
+			read -r make_gh || make_gh=""; \
+			case "$$make_gh" in \
+				t|T|tak|Tak|y|Y|yes) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 gh-repo; break ;; \
+				""|n|N|nie|Nie|no|No) printf "      • Pominięto tworzenie repozytorium GitHub (możesz później: make gh-repo) $(C_YELLOW)[pominięto]$(C_RESET)\n"; break ;; \
+				*) printf "$(C_YELLOW)  Wpisz t/tak/y/yes lub n/nie/no.$(C_RESET)\n" ;; \
+			esac; \
+		done; \
 	fi
 
 ## gh-repo: Tworzy repozytorium na GitHubie przez gh (SSH) i wysyła kod
@@ -142,7 +144,7 @@ git-reset:
 	@printf "0.1.0\n" > VERSION
 	@printf "$(C_GREEN)==> Repozytorium .git usunięte, VERSION cofnięte do 0.1.0.$(C_RESET)\n"
 
-## header-ada: Uruchamia generator nagłówków plików Ada (FILE=sciezka)
+## header-ada: Uruchamia generator nagłówków plików Ada (FILE=ścieżka)
 header-ada:
 	@printf "$(C_BLUE)==> Generator 80-znakowego nagłówka dla pliku .ads/.adb$(C_RESET)\n"
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/pl/engine/scripts"; \
@@ -150,7 +152,7 @@ header-ada:
 	bash "$$SDIR/header-ada.sh" "$(CURDIR)" "$(FILE)"
 
 
-## ide-setup: Konfiguruje profile IDE (JetBrains/VS Code/Zed/GNAT Studio) i wtyczki
+## ide-setup: Konfiguruje profile IDE (10 edytorów) i wtyczki
 ide-setup:
 	$(call print_banner,make ide-setup)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/pl/engine/scripts"; \

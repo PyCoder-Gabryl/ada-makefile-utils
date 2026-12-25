@@ -11,7 +11,7 @@
 #  CREATED:          2026-12-14
 #  =============================================================================
 
-## help: Zgrupowany kokpit główny poleceń projektu z podziałem na 7 sekcji
+## help: Zgrupowany kokpit główny poleceń projektu z podziałem na 8 sekcji
 help:
 	$(call print_banner,make help)
 	@printf "$(C_BLUE)======================================================================$(C_RESET)\n"
@@ -33,6 +33,7 @@ help:
 	@printf "    ├─ clean             - Usuwa obj/, bin/, lib/, tests/obj/, ślady i .npp\n"
 	@printf "    └─ build             - Kompilacja deweloperska (-O0, -g, asercje -gnata)\n"
 	@printf "  make build-release     - Kompilacja produkcyjna (-O2, -gnatn, -gnatwe)\n"
+	@printf "  make build-sanitized   - Kompilacja diagnostyczna (ASan + UBSan, -O1 -g)\n"
 	@printf "  make run / run-bin     - Uruchomienie programu przez Alire / z bin/\n"
 	@printf "  make clean-all         - Gruntowne czyszczenie (clean + logs + reports + dump)\n\n"
 	@printf "$(C_YELLOW)--- [3] TESTY, DOWODY SPARK I POKRYCIE KODU ---$(C_RESET)\n"
@@ -46,12 +47,13 @@ help:
 	@printf "  make coverage          - Analiza pokrycia kodu testami AUnit (GNATcov)\n"
 	@printf "  make cov-view / sum    - Przeglądarka TUI (.xcov) / tabela procentowa pokrycia\n\n"
 	@printf "$(C_YELLOW)--- [4] DIAGNOSTYKA, STYL, METRYKI I WERSJA ---$(C_RESET)\n"
-	@printf "  $(C_GREEN)make check$(C_RESET)             - Bezpieczny przegląd (doctor -> "; \
-	printf "syntax -> format-check)\n"
+	@printf "  $(C_GREEN)make check$(C_RESET)             - Bezpieczny przegląd (syntax -> format-check)\n"
+	@printf "  make doctor            - Diagnostyka narzędzi, Alire, SDK i vendor/\n"
 	@printf "  make format / check    - Formatowanie kodu (gnatpp) / kontrola stylu (-gnaty)\n"
 	@printf "  make metrics (mt)      - Złożoność McCabe'a i kontrakty (gnatmetric)\n"
 	@printf "  make stats / todos     - Statystyki kodu i zasobów / znaczniki TODO/FIXME\n"
 	@printf "  make gpr-info / index  - Jednostki GPR (gprls) / aktualizacja indeksów Alire\n"
+	@printf "  make alr-check / doc   - Walidacja manifestu Alire / dokumentacja gnatdoc\n"
 	@printf "  make package           - Archiwum wydania ZIP w dist/\n"
 	@printf "  make bump / release    - Podbicie wersji / pełne wydanie "; \
 	printf "(LEVEL=patch|minor|major)\n\n"
@@ -81,8 +83,14 @@ help:
 	@printf "  make amu-reinstall     - Reinstalacja lub zmiana języka AMU (pl <-> en)\n"
 	@printf "  make amu-config-update - Częstotliwość sprawdzania aktualizacji (7/14/30 dni lub "; \
 	printf "off)\n"
-	@printf "  make amu-workhelp      - Jak działają tryby copy, install i update (Alias: "; \
-	printf "amu-how)\n\n"
+	@printf "  make amu-workhelp      - Jak działają tryby copy, install i update (Alias: amu-how)\n\n"
+	@printf "$(C_YELLOW)--- [8] BIBLIOTEKI ZEWNĘTRZNE (vendor/) ---$(C_RESET)\n"
+	@printf "  $(C_GREEN)make vendor-add$(C_RESET)        - Dodaj bibliotekę (katalog AMU lub URL GitHub)\n"
+	@printf "  make vendor-list / scan - Status + integralność / adopcja ręcznych katalogów\n"
+	@printf "  make vendor-check      - Sprawdź aktualizacje w sieci (fail-safe)\n"
+	@printf "  make vendor-update     - Release Notes + diff + backup + aktualizacja\n"
+	@printf "  make vendor-rollback / remove - Cofnięcie / odpięcie biblioteki z backupem\n"
+	@printf "  make vendor-backup-list / clean - Przegląd i czyszczenie kopii zapasowych\n\n"
 ifeq ($(IS_LIBRARY),1)
 	@printf "\n$(C_YELLOW)--- [EXAMPLE] PODPROJEKT DEMONSTRACYJNY BIBLIOTEKI ---$(C_RESET)\n"
 	@printf "  make init-example      - Tworzy/odtwarza podprojekt example/\n"
@@ -98,7 +106,7 @@ endif
 	@printf "      $(C_CYAN)make help-init$(C_RESET) | $(C_CYAN)help-build$(C_RESET) | "; \
 	printf "$(C_CYAN)help-test$(C_RESET) | $(C_CYAN)help-utils$(C_RESET) | "; \
 	printf "$(C_CYAN)help-dump$(C_RESET) | $(C_CYAN)help-git$(C_RESET) | "; \
-	printf "$(C_CYAN)help-amu$(C_RESET)\n"
+	printf "$(C_CYAN)help-amu$(C_RESET) | $(C_CYAN)help-vendor$(C_RESET)\n"
 	@printf "  • Przewodnik pracy i testów         : $(C_GREEN)make workflow (wf)$(C_RESET) | "; \
 	printf "$(C_GREEN)make workflow-test (wft)$(C_RESET)\n"
 	@printf "$(C_CYAN)======================================================================$(C_RESET)\n"
@@ -119,7 +127,7 @@ help-all:
 	done
 	@printf "$(C_GRAY)%s$(C_RESET)\n" "----------------------------------------------------------------------"
 	@printf "  $(C_GRAY)Skróty aliasów: build-prod | mt | gs | gl | wf | wft | prove | cov | "; \
-	printf "cov-sum | cov-view | amu-upgrade | dump-make | dump-all | clean-dump$(C_RESET)\n"
+	printf "cov-sum | cov-view | amu-upgrade | dump-make | dump-all | clean-dump | vendor-status | wfl | wflt$(C_RESET)\n"
 	@printf "  $(C_YELLOW)Szczegółowy opis wybranego modułu: make help-init | help-build | "; \
 	printf "help-test | help-utils | help-dump | help-git | help-amu$(C_RESET)\n"
 
@@ -130,7 +138,7 @@ help-init:
 	@printf "  $(C_GREEN)make init-all$(C_RESET)\n"
 	@printf "    $(C_GRAY)Polecenie zbiorcze: uruchamia po kolei setup-project -> "; \
 	printf "git-init.$(C_RESET)\n\n"
-	@printf "  $(C_CYAN)make setup-project$(C_RESET) [TYPE=program|library] [NAME=x] [GPR_NAME=X]\n"
+	@printf "  $(C_CYAN)make setup-project$(C_RESET) [PROFILE=cli|tui|gui|spark|library] [NAME=x] [GPR_NAME=X]\n"
 	@printf "    $(C_GRAY)Tworzy strukturę src/, data/, tests/, doc/, konfiguruje "; \
 	printf "alire.toml,$(C_RESET)\n"
 	@printf "    $(C_GRAY)plik .gpr (program lub biblioteka), 4 pliki pragm .adc oraz uprząż "; \
@@ -143,10 +151,6 @@ help-init:
 	@printf "  $(C_CYAN)make gh-repo$(C_RESET) [REPO_NAME=x] [REPO_VISIBILITY=private|public]\n"
 	@printf "    $(C_GRAY)Tworzy zdalne repozytorium na GitHubie przez CLI 'gh' (SSH) i wypycha "; \
 	printf "kod.$(C_RESET)\n\n"
-	@printf "    $(C_GRAY)Generuje parę plików .ads/.adb w src/DIR/ z pragma SPARK_Mode "; \
-	printf "(On).$(C_RESET)\n\n"
-	@printf "    $(C_GRAY)Generuje szkielet testu AUnit tests/test_nazwa.ad[sb] gotowy pod "; \
-	printf "test_runner.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make ide-setup$(C_RESET) [IDE=jetbrains,vscode,zed] [AUTO=1]\n"
 	@printf "    $(C_GRAY)Tworzy/scala pliki IDE (.idea/, .vscode/, .zed/, package Ide), sprawdza wtyczki,\n"
 	@printf "    $(C_GRAY)robi diff + backup w dump-txt/backup/ i raport post-install.txt.$(C_RESET)\n\n"
@@ -168,8 +172,9 @@ help-build:
 	@printf "    $(C_GRAY)Kompilacja deweloperska: debug (-g), asercje (-gnata), przepełnienia "; \
 	printf "(-gnato), -O0.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make build-release$(C_RESET) (Alias: build-prod)\n"
-	@printf "    $(C_GRAY)Kompilacja produkcyjna: optymalizacja (-O2), inlining (-gnatn), "; \
-	printf "ostrzeżenia jako błędy (-gnatwe).$(C_RESET)\n\n"
+	@printf "    $(C_GRAY)Kompilacja produkcyjna: optymalizacja (-O2), inlining (-gnatn), ostrzeżenia jako błędy (-gnatwe).$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make build-sanitized$(C_RESET)\n"
+	@printf "    $(C_GRAY)Kompilacja diagnostyczna z ASan + UBSan (-O1, -g, -fno-omit-frame-pointer).$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make run$(C_RESET) / $(C_CYAN)make run-bin$(C_RESET)\n"
 	@printf "    $(C_GRAY)Uruchamia program przez 'alr run' albo bezpośrednio z "; \
 	printf "bin/$(EXE_NAME).$(C_RESET)\n"
@@ -217,8 +222,7 @@ help-utils:
 	$(call print_banner,make help-utils)
 	@printf "$(C_BLUE)=== MODUŁ 04-utils.mk: DIAGNOSTYKA, STYL, METRYKI I WERSJA ===$(C_RESET)\n\n"
 	@printf "  $(C_GREEN)make check$(C_RESET)\n"
-	@printf "    $(C_GRAY)Bezpieczny przegląd Read-Only: doctor -> syntax -> "; \
-	printf "format-check.$(C_RESET)\n\n"
+	@printf "    $(C_GRAY)Bezpieczny przegląd Read-Only: syntax -> format-check.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make doctor$(C_RESET)\n"
 	@printf "    $(C_GRAY)Weryfikuje narzędzia systemowe, toolchain GNAT/Alire, hooki Git i "; \
 	printf "macOS SDK.$(C_RESET)\n\n"
@@ -311,8 +315,9 @@ help-amu:
 	@printf "    $(C_GRAY)Zarządza polityką auto-sprawdzania w "; \
 	printf "amu/config-amu/amu-config.toml.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make amu-workhelp$(C_RESET) (Alias: amu-how)\n"
-	@printf "    $(C_GRAY)Przewodnik po 3 trybach pracy AMU: copy/clone, install i "; \
-	printf "update.$(C_RESET)\n"
+	@printf "    $(C_GRAY)Przewodnik po 3 trybach pracy AMU: copy/clone, install i update.$(C_RESET)\n\n"
+	@printf "  $(C_CYAN)make amu-clone / amu-global-install / amu-global-uninstall$(C_RESET)\n"
+	@printf "    $(C_GRAY)Klonowanie do nowego projektu oraz instalacja/usunięcie globalnego CLI amu.$(C_RESET)\n"
 
 ## help-tui: Interaktywna przeglądarka całej dokumentacji pomocy w fzf
 help-tui:
@@ -331,6 +336,7 @@ help-tui:
 			"10. Cykl życia projektu    (make workflow)" \
 			"11. Procedury testowania   (make workflow-test)" \
 			"12. Przewodnik Git         (make git-workhelp)" \
+			"13. Biblioteki vendor/     (make help-vendor)" \
 		| fzf --ansi --prompt="Wybierz sekcję pomocy > " \
 			--height=100% --reverse --preview-window=right:70%:wrap \
 			--preview 'case {} in \
@@ -346,6 +352,7 @@ help-tui:
 				*10.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 workflow ;; \
 				*11.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 workflow-test ;; \
 				*12.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 git-workhelp ;; \
+				*13.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-vendor ;; \
 			esac' || true; \
 	else \
 		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-all-paged; \
@@ -364,6 +371,7 @@ help-all-paged:
 		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-dump; printf "\n"; \
 		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-git; printf "\n"; \
 		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-amu; printf "\n"; \
+		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-vendor; printf "\n"; \
 		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 workflow; printf "\n"; \
 		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 workflow-test; printf "\n"; \
 		$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 help-all; \

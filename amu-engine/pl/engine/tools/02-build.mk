@@ -47,16 +47,16 @@ build-release build-prod:
 		printf "./bin/$(EXE_NAME))$(C_RESET)\n"; \
 	fi
 
-## build-sanitized: Buduje projekt z sanitizerami pamieci (ASan + UBSan, -O1 -g)
+## build-sanitized: Buduje projekt z sanitizerami pamięci (ASan + UBSan, -O1 -g)
 build-sanitized:
 	$(call print_banner,make build-sanitized)
 	$(call check_gpr)
 	@if ! grep -q '"sanitized"' "$(WORK_DIR)/$(ACTIVE_GPR)" 2>/dev/null; then \
-		printf "$(C_YELLOW)UWAGA: Ten plik .gpr nie zawiera jeszcze trybu "sanitized" w Build_Mode_Type.$(C_RESET)\n"; exit 1; \
+		printf "$(C_YELLOW)UWAGA: Ten plik .gpr nie zawiera jeszcze trybu 'sanitized' w Build_Mode_Type.$(C_RESET)\n"; exit 1; \
 	fi
 	@printf "$(C_BLUE)==> Kompilacja diagnostyczna projektu $(PROJECT_NAME) (sanitized: ASan + UBSan)...$(C_RESET)\n"
 	@(cd "$(WORK_DIR)" && alr build -- -j0 -XBUILD_MODE=sanitized)
-	@printf "$(C_GREEN)==> Kompilacja sanitized zakonczona sukcesem.$(C_RESET)\n"
+	@printf "$(C_GREEN)==> Kompilacja sanitized zakończona sukcesem.$(C_RESET)\n"
 
 ## rebuild: Czysta rekompilacja projektu (clean -> build)
 rebuild:

@@ -26,7 +26,7 @@ project @PROJECT@_Example is
    Host_OS : Host_OS_Type := external ("ALIRE_HOST_OS", "others");
 
    --  EDUKACJA: Przełącznik trybu (debug: -O0/asercje, release: -O2/-gnatwe).
-   type Build_Mode_Type is ("debug", "release", "validation");
+   type Build_Mode_Type is ("debug", "release", "validation", "sanitized");
    Build_Mode : Build_Mode_Type := external ("BUILD_MODE", "debug");
 
    --  EDUKACJA: Zmienna scenariusza dla dowodzenia formalnego gnatprove.
@@ -50,7 +50,7 @@ project @PROJECT@_Example is
 
       Adc_Mode_Switches := ();
       case Build_Mode is
-         when "debug" | "validation" =>
+         when "debug" | "validation" | "sanitized" =>
             Adc_Mode_Switches := ("-gnatec=" & Config_Dir & "debug.adc");
          when "release" =>
             Adc_Mode_Switches := ("-gnatec=" & Config_Dir & "release.adc");
@@ -99,6 +99,15 @@ project @PROJECT@_Example is
 
       Mode_Switches := ();
       case Build_Mode is
+         when "sanitized" =>
+            Mode_Switches :=
+              ("-g",
+               "-gnata",
+               "-gnato",
+               "-O1",
+               "-fno-omit-frame-pointer",
+               "-fsanitize=address",
+               "-fsanitize=undefined");
          when "debug" | "validation" =>
             Mode_Switches :=
               ("-g",               --  Symbole debugowania (LLDB/GDB)
@@ -151,6 +160,14 @@ project @PROJECT@_Example is
 
    package Linker is
       --  EDUKACJA: Opcja generowania mapy pamięci przy --create-map-file.
+      Sanitizer_Switches := ();
+      case Build_Mode is
+         when "sanitized" =>
+            Sanitizer_Switches := ("-fsanitize=address", "-fsanitize=undefined");
+         when others =>
+            null;
+      end case;
+
       case Host_OS is
          when "macos" =>
             for Map_File_Option use "-Wl,-map,@PROJECT_LOWER@_example.map";
@@ -159,19 +176,19 @@ project @PROJECT@_Example is
                "-Wl,-dead_strip",        --  Usuwanie martwych sekcji (macOS)
                "-lm",
                "-lpthread"
-            );
+            ) & Sanitizer_Switches;
          when "linux" | "windows" =>
             for Map_File_Option use "-Wl,-Map=@PROJECT_LOWER@_example.map";
             for Switches ("Ada") use (
                "-Wl,--gc-sections",      --  Usuwanie martwych sekcji (Linux/GNU)
                "-Wl,--as-needed",        --  Linkowanie tylko użytych bibliotek
                "-lm"
-            );
+            ) & Sanitizer_Switches;
          when others =>
             for Switches ("Ada") use (
                "-L/usr/local/lib",
                "-lm"
-            );
+            ) & Sanitizer_Switches;
       end case;
    end Linker;
 
@@ -209,7 +226,7 @@ project @PROJECT@_Example is
       );
 
       case Build_Mode is
-         when "debug" | "validation" =>
+         when "debug" | "validation" | "sanitized" =>
             for Proof_Switches ("Ada") use Prove_Switches &
               ("--level=1",
                "--timeout=15");

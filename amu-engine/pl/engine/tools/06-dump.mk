@@ -71,23 +71,28 @@ dump:
 			14.*) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-headers ;; \
 		esac; \
 	else \
-		printf "Wybierz numer opcji (1-14): "; read -r ans; \
-		case "$$ans" in \
-			1)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-full ;; \
-			2)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-src ;; \
-			3)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-ads ;; \
-			4)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-adb ;; \
-			5)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-dir ;; \
-			6)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-list ;; \
-			7)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-tests ;; \
-			8)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-data ;; \
-			9)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-tree ;; \
-			10) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-makefile ;; \
-			11) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-project ;; \
-			12) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-editor ;; \
-			13) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-env ;; \
-			14) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-headers ;; \
-		esac; \
+		while true; do \
+			printf "\nWybierz numer opcji (1-14, 0=anuluj): "; read -r ans || ans="0"; \
+			case "$$ans" in \
+				0|q|Q) break ;; \
+			1)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-full; break ;; \
+			2)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-src; break ;; \
+			3)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-ads; break ;; \
+			4)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-adb; break ;; \
+			5)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-dir; break ;; \
+			6)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-list; break ;; \
+			7)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-tests; break ;; \
+			8)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-data; break ;; \
+			9)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-tree; break ;; \
+			10) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-makefile; break ;; \
+			11) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-project; break ;; \
+			12) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-editor; break ;; \
+			13) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-env; break ;; \
+				14) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-headers; break ;; \
+				1|2|3|4|5|6|7|8|9|10|11|12|13) break ;; \
+				*) printf "$(C_YELLOW)  Nieprawidłowy wybór — wpisz 1-14 lub 0.$(C_RESET)\n" ;; \
+			esac; \
+		done; \
 	fi
 
 ## dump-full: Pełny zrzut kodu src/ + alire.toml + *.gpr + *.adc (Opcja: COMPACT=1)

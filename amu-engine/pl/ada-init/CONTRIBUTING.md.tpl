@@ -63,9 +63,8 @@ Przykłady:
 - SPARK: `pragma SPARK_Mode (On)` w modułach dowodzonych; kontrakty Pre/Post
   na interfejsach publicznych
 - 1 plik = 1 odpowiedzialność; moduły w `src/<podkatalog>`
-- nowy moduł: `make new-module NAME=nazwa DIR=core`
-- testy: własna uprząż AUnit w `tests/`; nowy przypadek wygeneruje
-  `make new-test NAME=nazwa`
+- nowy moduł: dodaj parę `.ads/.adb` w `src/<podkatalog>/`
+- testy: własna uprząż AUnit w `tests/` (pliki `test_<nazwa>.ad[sb]`)
 - przed commitem: `make syntax` + `make test-aunit`; przy zmianie kontraktów
   `make prove-l2`
 

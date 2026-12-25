@@ -255,7 +255,7 @@ package:
 	@if ! command -v zip >/dev/null 2>&1; then printf "$(C_RED)Error: Missing zip utility.$(C_RESET)\n"; exit 1; fi
 	@mkdir -p dist; OUT="dist/$(PROJECT_NAME)_v$(VERSION).zip"; rm -f "$$OUT"; \
 	printf "$(C_BLUE)==> Creating release archive $$OUT...$(C_RESET)\n"; \
-	zip -rq "$$OUT" $(wildcard src tests data doc example amu Makefile alire.toml $(GPR_FILE) README.md ROADMAP.md CONTRIBUTING.md VERSION LICENSE NOTICE .editorconfig .clang-format .cz.toml .gitignore .gitmodules) -x "*/obj/*" "*/bin/*" "*/lib/*" "*/alire/*" "*/config/*" "dump-txt/*" "*.DS_Store" "*.trace" "*.srctrace"; \
+	zip -rq "$$OUT" $(wildcard src tests data doc example vendor amu Makefile alire.toml $(GPR_FILE) README.md ROADMAP.md CONTRIBUTING.md VERSION LICENSE NOTICE .editorconfig .clang-format .cz.toml .gitignore .gitmodules) -x "*/obj/*" "*/bin/*" "*/lib/*" "*/alire/*" "*/config/*" "dump-txt/*" "*.DS_Store" "*.trace" "*.srctrace"; \
 	printf "$(C_GREEN)==> Ready: $$OUT ($$(du -h "$$OUT" | awk '{print $$1}'))$(C_RESET)\n"
 
 ## release: Full release chain (verify -> bump -> commit -> tag) by LEVEL=patch|minor|major

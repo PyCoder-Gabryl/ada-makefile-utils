@@ -73,8 +73,8 @@ make verify       # pełna 5-etapowa bramka jakości przed scaleniem na main
 
 - **Commity i wersjonowanie:** zgodnie z [CONTRIBUTING.md](CONTRIBUTING.md) (format `prefiks: opis po polsku`).
 - **Plan rozwoju:** kamienie milowe w [ROADMAP.md](ROADMAP.md).
-- **Nowy moduł:** `make new-module NAME=nazwa DIR=core` (tworzy pakiety nadrzędne `Pure`).
-- **Nowy test:** `make new-test NAME=nazwa` (szkielet testu AUnit w `tests/`).
+- **Biblioteki zewnętrzne:** `make vendor-add` (katalog AMU lub własny adres GitHub).
+- **Nowy test:** dodaj przypadek AUnit w `tests/` i zarejestruj w `test_runner.adb`.
 - **Wydanie wersji:** `make release LEVEL=patch|minor|major`.
 
 ---

@@ -46,7 +46,7 @@ vendor-add:
 		printf "$(C_YELLOW)Wymagany python3 oraz skrypt amu/scripts/amu-vendor.py.$(C_RESET)\n"; \
 	fi
 
-## vendor-check: Sprawdza w sieci, czy biblioteki vendor/ maja nowsze wersje (fail-safe)
+## vendor-check: Sprawdza w sieci, czy biblioteki vendor/ mają nowsze wersje (fail-safe)
 vendor-check:
 	$(call print_banner,make vendor-check)
 	@if command -v python3 >/dev/null 2>&1 && [ -f "$(VENDOR_PY)" ]; then \
@@ -75,7 +75,7 @@ vendor-remove:
 			$(if $(LIB),--lib "$(LIB)",) \
 			$(if $(filter 1,$(AUTO)),--yes,); \
 	else \
-		printf "$(C_YELLOW)Requires python3 / amu-vendor.py.$(C_RESET)\n"; \
+		printf "$(C_YELLOW)Wymagany python3 oraz skrypt amu/scripts/amu-vendor.py.$(C_RESET)\n"; \
 	fi
 
 ## vendor-rollback: Przywraca poprzednią wersję biblioteki z kopii zapasowej (LIB=x)
@@ -111,14 +111,14 @@ vendor-backup-clean:
 		printf "$(C_YELLOW)Wymagany python3 oraz skrypt amu/scripts/amu-vendor.py.$(C_RESET)\n"; \
 	fi
 
-## help-vendor: Pomoc dla polecen zarządzania bibliotekami zewnętrznymi vendor/
+## help-vendor: Pomoc dla poleceń zarządzania bibliotekami zewnętrznymi vendor/
 help-vendor:
 	$(call print_banner,make help-vendor)
-	@printf "$(C_BLUE)=== ZARZADZANIE BIBLIOTEKAMI ZEWNĘTRZNYMI (vendor/) ===$(C_RESET)\n\n"
+	@printf "$(C_BLUE)=== ZARZĄDZANIE BIBLIOTEKAMI ZEWNĘTRZNYMI (vendor/) ===$(C_RESET)\n\n"
 	@printf "  $(C_GREEN)make vendor-list$(C_RESET)          - Lista bibliotek vendor/ + Alire, rozmiar i kopie zapasowe (alias: vendor-status)\n"
 	@printf "  $(C_GREEN)make vendor-scan$(C_RESET)          - Skanuje katalog vendor/, alire.toml i *.gpr (rejestruje ręcznie wrzucone)\n"
 	@printf "  $(C_GREEN)make vendor-add$(C_RESET)           - Dodaje bibliotekę z katalogu AMU lub URL GitHub (LIB=x | URL=x | MODE=vendor|alire)\n"
-	@printf "  $(C_GREEN)make vendor-check$(C_RESET)         - Sprawdza w sieci, czy biblioteki vendor/ maja nowsze wersje (fail-safe)\n"
+	@printf "  $(C_GREEN)make vendor-check$(C_RESET)         - Sprawdza w sieci, czy biblioteki vendor/ mają nowsze wersje (fail-safe)\n"
 	@printf "  $(C_GREEN)make vendor-update$(C_RESET)        - Aktualizuje bibliotekę z diffem i kopią w dump-txt/backup/vendor/ (LIB=x)\n"
 	@printf "  $(C_GREEN)make vendor-remove$(C_RESET)        - Odepnij i usuń bibliotekę z vendor/ (LIB=x | AUTO=1)\n"
 	@printf "  $(C_GREEN)make vendor-rollback$(C_RESET)      - Przywraca poprzednią wersję biblioteki z kopii zapasowej (LIB=x)\n"

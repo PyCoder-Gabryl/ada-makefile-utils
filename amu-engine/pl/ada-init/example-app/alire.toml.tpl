@@ -92,7 +92,7 @@ ada_toml = "*"         # Parser plików konfiguracyjnych TOML
 [gpr-externals]
 #  Zmienna BUILD_MODE pozwala na przełączanie flag kompilatora z poziomu Alire.
 #  Użycie: alr build -- -XBUILD_MODE=release
-BUILD_MODE = ["debug", "release", "validation"]
+BUILD_MODE = ["debug", "release", "validation", "sanitized"]
 
 
 SPARK_MODE = ["Off", "On"]

@@ -16,8 +16,14 @@ init-example:
 	[ -d "$$TROOT" ] || TROOT="$(HOME)/.amu/amu-engine/pl/ada-init"; \
 	if [ -d example ]; then \
 		if [ "$${AMU_FORCE_EXAMPLE:-0}" = "1" ]; then ans="t"; \
-		else printf "$(C_CYAN)Katalog example/ już istnieje. Zarchiwizować w dump-txt/backup/ i nadpisać? [t/N]: $(C_RESET)"; read -r ans || ans=""; fi; \
-		case "$$ans" in t|T|tak|y|Y|yes) \
+		else \
+			while true; do \
+				printf "\n$(C_CYAN)Katalog example/ już istnieje. Zarchiwizować w dump-txt/backup/ i nadpisać? [t/N]: $(C_RESET)"; \
+				read -r ans || ans="n"; \
+				case "$$ans" in t|T|tak|Tak|y|Y|yes|""|n|N|nie|Nie|no|No) break ;; *) printf "$(C_YELLOW)  Wpisz t/tak/y/yes lub n/nie/no.$(C_RESET)\n" ;; esac; \
+			done; \
+		fi; \
+		case "$$ans" in t|T|tak|Tak|y|Y|yes) \
 			TS="$$(date +%Y%m%d-%H%M%S)"; mkdir -p "dump-txt/backup/$$TS"; \
 			mv example "dump-txt/backup/$$TS/example" ;; \
 		*) printf "$(C_YELLOW)Pominięto — zachowano istniejący katalog example/.$(C_RESET)\n"; exit 0 ;; esac; \
@@ -58,7 +64,7 @@ help-example:
 	@printf "$(C_BLUE)=== PODPROJEKT DEMONSTRACYJNY example/ (TYLKO BIBLIOTEKA) ===$(C_RESET)\n\n"
 	@printf "$(C_GREEN)  make init-example      - Tworzy lub odtwarza example/ (język z .amu-meta)$(C_RESET)\n"
 	@printf "$(C_CYAN)  make example-<cel>     - Uruchamia cel Ada wewnątrz example/, np.:$(C_RESET)\n"
-	@printf "$(C_GRAY)    example-build | example-build-release | example-rebuild | example-run\n    example-check | example-syntax | example-format | example-format-check\n    example-test-aunit | example-prove-l1..l3 | example-verify | example-coverage\n    example-stats | example-metrics | example-todos | example-clean | example-dump-*$(C_RESET)\n\n"
+	@printf "$(C_GRAY)    example-build | example-build-release | example-build-sanitized | example-rebuild | example-run | example-alr-check | example-doc\n    example-check | example-syntax | example-format | example-format-check\n    example-test-aunit | example-prove-l1..l3 | example-verify | example-coverage\n    example-stats | example-metrics | example-todos | example-clean | example-dump-*$(C_RESET)\n\n"
 	@printf "$(C_YELLOW)  Raporty i zrzuty trafiają do dump-txt/{reports,snapshots}/{library,example}/.$(C_RESET)\n"
 
 example-%:
