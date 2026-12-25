@@ -178,16 +178,21 @@ PY
     fi
 else
     # Wywołanie spoza źródłowego repozytorium AMU (np. z zainstalowanego projektu lub globalnie)
-    WORKSPACE="${AMU_WORKSPACE:-$PWD}"
-    printf "\n\033[33mInformacja:\033[0m Nie znajdujesz się w repozytorium źródłowym AMU z GitHuba.\n"
-    printf "\033[36m==> Pobieranie najnowszej wersji AMU z GitHuba...\033[0m\n"
+    if [[ -z "${AMU_WORKSPACE:-}" && -f "$PWD/.amu-repo" ]]; then
+        WORKSPACE="$(cd "$PWD/.." && pwd -P)"
+        printf "\n\033[33mUwaga:\033[0m Jesteś wewnątrz repozytorium AMU Builder — nowy projekt zostanie utworzony obok, w:\n"
+        printf "       \033[1;37m%s\033[0m\n" "$WORKSPACE"
+    else
+        WORKSPACE="${AMU_WORKSPACE:-$PWD}"
+    fi
+    printf "\n\033[36m==> Tryb globalny CLI: pobieranie najnowszej wersji AMU Builder z GitHuba...\033[0m\n"
     TEMP_CLONE_SRC="$(mktemp -d /tmp/amu-src-XXXXXX)"
 
     UPSTREAM_SSH="git@github.com:PyCoder-Gabryl/ada-makefile-utils.git"
     if GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_SSH" "$TEMP_CLONE_SRC" >/dev/null 2>&1 || \
        GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_GIT" "$TEMP_CLONE_SRC" >/dev/null 2>&1; then
         AMU_ROOT="$TEMP_CLONE_SRC"
-        printf "\033[32m    [OK] Pobrano AMU v%s z GitHuba -> %s.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.0.3")" "$TEMP_CLONE_SRC"
+        printf "\033[32m    [OK] Pobrano AMU Builder v%s z GitHuba (katalog tymczasowy zostanie usunięty automatycznie).\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.6.0")"
     elif [[ -d "$CACHE_DIR/amu-engine/pl" && -d "$CACHE_DIR/amu-engine/en" ]]; then
         printf "\033[33m    [UWAGA] Nie udało się pobrać z GitHuba (brak sieci).\033[0m\n"
         CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "cache")"
@@ -326,8 +331,17 @@ while true; do
         continue
     fi
 
-    if [[ "$DEST_ABS" == "/" || "$DEST_ABS" == "$HOME" || "$DEST_ABS" == "$HOME/Documents" || "$DEST_ABS" == "$HOME/Desktop" || "$DEST_ABS" == "$WORKSPACE" || "$DEST_ABS" == "$AMU_ROOT" || "$DEST_ABS" == "$AMU_ROOT"/* ]]; then
-        printf "\n\033[31mBŁĄD KRYTYCZNY: Ścieżka '%s' jest chroniona lub leży wewnątrz źródłowego AMU! Operacja zablokowana.\033[0m\n" "$DEST_ABS" >&2
+    INSIDE_AMU_REPO=0
+    _chk="$DEST_ABS"
+    while [[ "$_chk" != "/" && "$_chk" != "." ]]; do
+        if [[ -f "$_chk/.amu-repo" ]]; then
+            INSIDE_AMU_REPO=1
+            break
+        fi
+        _chk="$(dirname "$_chk")"
+    done
+    if [[ "$INSIDE_AMU_REPO" -eq 1 || "$DEST_ABS" == "/" || "$DEST_ABS" == "$HOME" || "$DEST_ABS" == "$HOME/Documents" || "$DEST_ABS" == "$HOME/Desktop" || "$DEST_ABS" == "$WORKSPACE" || "$DEST_ABS" == "$AMU_ROOT" || "$DEST_ABS" == "$AMU_ROOT"/* ]]; then
+        printf "\n\033[31mBŁĄD KRYTYCZNY: Ścieżka '%s' jest chroniona lub leży wewnątrz repozytorium AMU Builder (.amu-repo)! Operacja zablokowana.\033[0m\n" "$DEST_ABS" >&2
         continue
     fi
 
