@@ -40,8 +40,13 @@ def _safe_input(prompt: str, default: str = "") -> str:
 def _ask_yes(prompt: str, default_yes: bool = False) -> bool:
     if not sys.stdin.isatty():
         return default_yes
-    ans = _safe_input(prompt, "y" if default_yes else "n").lower()
-    return ans in ("t", "tak", "y", "yes")
+    while True:
+        ans = _safe_input(prompt, "y" if default_yes else "n").lower()
+        if ans in ("t", "tak", "y", "yes"):
+            return True
+        if ans in ("n", "nie", "no"):
+            return False
+        print("  Wpisz t/tak/y/yes lub n/nie/no.")
 
 
 def _slug_crate(name: str) -> str:
@@ -211,22 +216,25 @@ def _choose_profile(args: argparse.Namespace, custom_map: dict[str, dict]) -> st
         for idx, ck in enumerate(custom_keys, 1):
             cdesc = custom_map[ck].get("description", "") or "Wlasny profil"
             print(f"  [c{idx}] {ck} — {cdesc}")
-    ch = _safe_input("Profil [1]: ", "1").lower()
-    if ch in ("2", "tui"):
-        return "tui"
-    if ch in ("3", "gui"):
-        return "gui"
-    if ch in ("4", "spark"):
-        return "spark"
-    if ch in ("5", "lib", "library"):
-        return "library"
-    if ch.startswith("c") and ch[1:].isdigit():
-        cidx = int(ch[1:]) - 1
-        if 0 <= cidx < len(custom_keys):
-            return f"custom:{custom_keys[cidx]}"
-    if ch in custom_map:
-        return f"custom:{ch}"
-    return "cli"
+    while True:
+        ch = _safe_input("Profil [1]: ", "1").lower()
+        if ch in ("1", "cli"):
+            return "cli"
+        if ch in ("2", "tui"):
+            return "tui"
+        if ch in ("3", "gui"):
+            return "gui"
+        if ch in ("4", "spark"):
+            return "spark"
+        if ch in ("5", "lib", "library"):
+            return "library"
+        if ch.startswith("c") and ch[1:].isdigit():
+            cidx = int(ch[1:]) - 1
+            if 0 <= cidx < len(custom_keys):
+                return f"custom:{custom_keys[cidx]}"
+        if ch in custom_map:
+            return f"custom:{ch}"
+        print("  Nieprawidlowy wybor — sprobuj ponownie.")
 
 
 def _choose_libs(profile: str, args: argparse.Namespace) -> tuple[str, list[str], str]:
@@ -294,25 +302,39 @@ def _choose_libs(profile: str, args: argparse.Namespace) -> tuple[str, list[str]
             return "ansi_termicap", ["ansiada", "termicap"], ""
         return "none", [], ""
 
-    if not eng and sys.stdin.isatty() and not args.yes:
+    cards = {
+        "flyology_tui": ("Flyology TUI", "https://github.com/flyology-ada/flyology-tui", "Czysta Ada 2022, architektura Elm (okna, komponenty, mysz, rolka).\nBackend POSIX wspiera macOS i Linux; idealne do gier i aplikacji TUI."),
+        "ncursesada": ("Ncursesada", "https://github.com/Blady-Com/ncurses", "Klasyczny binding Ada do ncurses/terminfo (lib_adacurses.gpr).\nDomyslnie instalowane z indeksu Alire (wymaga m4 i cc)."),
+        "ansiada": ("ANSI-Ada", "https://github.com/mosteo/ansi-ada", "Lekki pakiet czystych sekwencji ANSI (kolory, kursor, ekran).\nBrak detekcji TTY; mozesz opcjonalnie dolozyc Termicap."),
+    }
+    while not eng and sys.stdin.isatty() and not args.yes:
         print("\nWybierz silnik TUI:")
         print("  [1] Flyology TUI  [macOS | Linux] (rekomendowany do gier)")
         print("  [2] Ncursesada    [macOS | Linux] (domyslnie indeks Alire, vendor opcjonalnie)")
         print("  [3] ANSI-Ada      [macOS | Linux | Windows]")
+        print("  [4] Wlasny adres GitHub")
+        print("")
         print("  [0] Bez zewnetrznych bibliotek")
-        print("  [u] Wlasny adres GitHub")
         ch = _safe_input("Wybor [1]: ", "1").lower()
         if ch in ("0", "none"):
             return "none", [], ""
-        if ch == "u":
-            u = _safe_input("Adres GitHub: ", "")
-            return ("custom", [], u) if u else ("none", [], "")
-        if ch == "2":
-            eng = "ncursesada"
-        elif ch == "3":
-            eng = "ansiada"
-        else:
-            eng = "flyology_tui"
+        if ch in ("4", "u"):
+            u = _safe_input("\nPodaj adres repozytorium z GitHub: ", "")
+            if u:
+                return "custom", [], u
+            continue
+        pick_map = {"1": "flyology_tui", "2": "ncursesada", "3": "ansiada"}
+        if ch not in pick_map:
+            print("  Nieprawidlowy wybor — sprobuj ponownie.")
+            continue
+        cand = pick_map[ch]
+        cname, curl, cdesc = cards[cand]
+        print(f"\n  Wybrana biblioteka: {cname}")
+        print(f"  Repo: {curl}")
+        for _dl in cdesc.splitlines():
+            print(f"  {_dl}")
+        if _ask_yes("\n  Potwierdzic wybor tej biblioteki? [T/n]: ", default_yes=True):
+            eng = cand
 
     if eng in ("", "0", "none"):
         return "none", [], ""
@@ -326,10 +348,8 @@ def _choose_libs(profile: str, args: argparse.Namespace) -> tuple[str, list[str]
         add_tcap = True
     elif use_tcap_raw in ("0", "no", "false", "n"):
         add_tcap = False
-    elif sys.stdin.isatty() and not args.yes:
-        def_yes = eng == "ansiada"
-        tag = "[T/n]" if def_yes else "[t/N]"
-        add_tcap = _ask_yes(f"Dodac Termicap (detekcja TTY/kolorow/Unicode/SIGWINCH)? {tag}: ", default_yes=def_yes)
+    elif sys.stdin.isatty() and not args.yes and eng == "ansiada":
+        add_tcap = _ask_yes("Dodac Termicap (detekcja TTY/kolorow/Unicode/SIGWINCH)? [T/n]: ", default_yes=True)
     else:
         add_tcap = False
 
@@ -413,11 +433,20 @@ def main() -> int:
 
     if args.yes or not sys.stdin.isatty():
         auth, mail, gh_usr = def_auth, def_mail, def_gh
+        gh_url = f"https://github.com/{gh_usr}"
     else:
-        auth = _safe_input(f"  1. Autor projektu [{def_auth}]: ", def_auth)
-        mail = _safe_input(f"  2. Adres e-mail [{def_mail}]: ", def_mail)
-        gh_usr = _safe_input(f"  3. Uzytkownik GitHub [{def_gh}]: ", def_gh)
-    gh_url = f"https://github.com/{gh_usr}" if args.yes or not sys.stdin.isatty() else _safe_input(f"  4. URL GitHub [https://github.com/{gh_usr}]: ", f"https://github.com/{gh_usr}")
+        while True:
+            print("\nDane autora (uzywane w naglowkach plikow Ada, alire.toml, LICENSE i linkach GitHub):")
+            auth = _safe_input(f"  1. Autor projektu [{def_auth}]: ", def_auth)
+            mail = _safe_input(f"  2. Adres e-mail [{def_mail}]: ", def_mail)
+            gh_usr = _safe_input(f"  3. Uzytkownik GitHub [{def_gh}]: ", def_gh)
+            def_url = f"https://github.com/{gh_usr}"
+            gh_url = _safe_input(f"  4. URL GitHub [{def_url}]: ", def_url)
+            print("\n  Podsumowanie danych autora:")
+            print(f"    1. {auth}\n    2. {mail}\n    3. {gh_usr}\n    4. {gh_url}")
+            if _ask_yes("\n  Potwierdzasz te dane? [T/n]: ", default_yes=True):
+                break
+            def_auth, def_mail, def_gh = auth, mail, gh_usr
 
     main_file = "main.adb"
     if profile != "library" and sys.stdin.isatty() and not args.yes:
@@ -610,6 +639,17 @@ def main() -> int:
                     cmd.append("--yes")
                 subprocess.run(cmd, check=False)
 
+    print(f"\n  {chr(45)*56}")
+    print("  Wygenerowana struktura projektu:")
+    print(f"  {slug}/")
+    print(f"  ├── Makefile, alire.toml, {slug}.gpr, VERSION, README.md")
+    print(f"  ├── amu/        (tools/, hooks/, scripts/, ide/, misc/)")
+    print(f"  ├── data/configs/ ({slug}.adc, debug.adc, release.adc, spark.adc)")
+    print(f"  ├── src/        ({chr(44).join(subdirs)})")
+    print(f"  └── tests/      (tests.gpr, test_runner.adb, test_sample.ads/adb)")
+    if (proj / "vendor").is_dir():
+        print(f"  └── vendor/     (vendor-lock.toml, README.md)")
+    print(f"  {chr(45)*56}")
     print(f"\n==> Struktura projektu Ada zostala przygotowana ({slug} | {gpr_id} | {profile} | {variant})")
     if profile == "library":
         subprocess.run(["make", "--no-print-directory", "AMU_BANNER_SHOWN=1", "init-example"], cwd=proj, check=False)

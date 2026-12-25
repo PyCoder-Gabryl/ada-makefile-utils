@@ -1,0 +1,25 @@
+======================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.6.2 (2026-12-25)
+======================================================================
+
+[PL] POPRAWKI:
+- Naprawiono falszywe ostrzezenie preflight 'gnat: 16.1.0 < 13' (parse_ver).
+- Automatyczne 'alr -n update' po dodaniu biblioteki vendor/ (oraz przed
+  make syntax w 04-utils.mk) — brak bledu missing config/*_config.gpr.
+- Scisla walidacja odpowiedzi w menu amu-setup.py (odrzuca bledne znaki,
+  spojna obsluga t/T/tak/y/Y/yes/n/N/nie/no).
+- Menu TUI: [4] Wlasny adres GitHub przed odstepem i [0]; karta potwierdzenia
+  biblioteki; brak pytania o Termicap przy Flyology TUI i Ncursesada.
+- Naglowek i podsumowanie [T/n] dla danych autora 1-4 w amu-setup.py.
+- Przywrocone drzewo wygenerowanego projektu w amu-setup.py.
+- Uczciwy status w amu-install.sh gdy weryfikacja startowa zglosi blad.
+
+[EN] FIXES:
+- Fixed false preflight warning 'gnat: 16.1.0 < 13' in parse_ver().
+- Auto 'alr -n update' after vendor/ add (and before make syntax) to generate
+  config/*_config.gpr before the first check/pre-push.
+- Strict menu validation and t/y/n handling in amu-setup.py.
+- TUI picker order ([4] custom URL, blank line, [0] none), confirmation card,
+  no Termicap prompt for Flyology TUI / Ncursesada.
+- Author metadata header + confirm loop and restored project tree summary.
+- Honest warning banner in amu-install.sh when initial verification fails.

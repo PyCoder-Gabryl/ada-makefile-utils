@@ -85,6 +85,13 @@ syntax:
 	@printf "$(C_BLUE)==> Sprawdzanie składni i semantyki jednostek Ada (gnatc)...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Weryfikacja reguł Ada 2022 i ostrzeżeń (-gnatwe) bez generowania kodu "; \
 	printf "maszynowego$(C_RESET)\n"
+	@if [ -d "$(WORK_DIR)/vendor" ] && command -v alr >/dev/null 2>&1; then \
+		for _vd in "$(WORK_DIR)"/vendor/*/; do \
+			if [ -f "$${_vd}alire.toml" ] && [ ! -d "$${_vd}config" ]; then \
+				(cd "$(WORK_DIR)" && alr -n update >/dev/null 2>&1) || true; break; \
+			fi; \
+		done; \
+	fi
 	@(cd "$(WORK_DIR)" && alr exec gprbuild -- -c -gnatc -P $(ACTIVE_GPR))
 	@printf "$(C_GREEN)==> Składnia i semantyka jednostek Ada są poprawne.$(C_RESET)\n"
 

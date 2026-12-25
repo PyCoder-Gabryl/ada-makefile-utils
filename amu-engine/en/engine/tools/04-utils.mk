@@ -83,6 +83,13 @@ syntax:
 	$(call check_gpr)
 	@printf "$(C_BLUE)==> Checking Ada syntax and semantics (gnatc)...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Verifying Ada 2022 rules without generating machine code$(C_RESET)\n"
+	@if [ -d "$(WORK_DIR)/vendor" ] && command -v alr >/dev/null 2>&1; then \
+		for _vd in "$(WORK_DIR)"/vendor/*/; do \
+			if [ -f "$${_vd}alire.toml" ] && [ ! -d "$${_vd}config" ]; then \
+				(cd "$(WORK_DIR)" && alr -n update >/dev/null 2>&1) || true; break; \
+			fi; \
+		done; \
+	fi
 	@(cd "$(WORK_DIR)" && alr exec gprbuild -- -c -gnatc -P $(ACTIVE_GPR))
 	@printf "$(C_GREEN)==> Ada units syntax and semantics are valid.$(C_RESET)\n"
 

@@ -269,6 +269,9 @@ def cmd_add(project_dir: Path, args: argparse.Namespace) -> int:
         "tree_sha256": vbkp.tree_sha256(project_dir / vlck.VENDOR_DIR_NAME / crate_name) if mode == "vendor" else "",
     }
     vlck.upsert_lock_entry(project_dir, entry)
+    if mode == "vendor" and not args.offline_src and shutil.which("alr") and (project_dir / "alire.toml").is_file():
+        import subprocess as _sp
+        _sp.run(["alr", "-n", "update"], cwd=project_dir, stdout=_sp.DEVNULL, stderr=_sp.DEVNULL, check=False)
     _print_summary(entry, total_files, ada_files, alire_ok, gpr_path.name if gpr_path else "", gpr_ok)
     return 0
 

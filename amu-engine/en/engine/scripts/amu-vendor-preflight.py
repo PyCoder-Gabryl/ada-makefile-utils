@@ -26,10 +26,10 @@ from pathlib import Path
 
 
 def parse_ver(text: str) -> tuple[int, int, int] | None:
-    m = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", text)
+    m = re.search(r"(\d+)(?:\.(\d+))?(?:\.(\d+))?", text)
     if not m:
         return None
-    return (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0))
+    return (int(m.group(1)), int(m.group(2) or 0), int(m.group(3) or 0))
 
 
 def ver_str(ver: tuple[int, int, int] | None) -> str:

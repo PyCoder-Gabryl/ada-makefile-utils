@@ -681,7 +681,11 @@ if [[ "$IS_IN_PLACE" -eq 1 ]]; then
             ;;
         *)
             printf "\n\033[1;34m==> Uruchamianie weryfikacji startowej projektu...\033[0m\n"
-            (cd "$TARGET_DIR" && make --no-print-directory check && make --no-print-directory build && make --no-print-directory test-aunit && (make --no-print-directory prove-l1 2>/dev/null || echo "SPARK prove-l1 pominięte.") && if grep -qE "^PROFILE=(tui|gui)$" "$TARGET_DIR/amu/.amu-meta" 2>/dev/null; then echo "[INFO] TUI/GUI: pominięto automatyczne make run (uruchom ręcznie)."; else make --no-print-directory run; fi) 2>&1 | python3 -c 'import re,sys; p=open(sys.argv[1],"a",encoding="utf-8"); r=re.compile(r"\x1b\[[0-9;]*m"); [ (sys.stdout.write(l), sys.stdout.flush(), p.write(r.sub("",l))) for l in sys.stdin ]; p.close()' "$LOG_FILE" || true
+            VERIFY_RC=0
+            set +e
+            (cd "$TARGET_DIR" && make --no-print-directory check && make --no-print-directory build && make --no-print-directory test-aunit && (make --no-print-directory prove-l1 2>/dev/null || echo "SPARK prove-l1 pominięte.") && if grep -qE "^PROFILE=(tui|gui)$" "$TARGET_DIR/amu/.amu-meta" 2>/dev/null; then echo "[INFO] TUI/GUI: pominięto automatyczne make run (uruchom ręcznie)."; else make --no-print-directory run; fi) 2>&1 | python3 -c 'import re,sys; p=open(sys.argv[1],"a",encoding="utf-8"); r=re.compile(r"\x1b\[[0-9;]*m"); [ (sys.stdout.write(l), sys.stdout.flush(), p.write(r.sub("",l))) for l in sys.stdin ]; p.close()' "$LOG_FILE"
+            VERIFY_RC=${PIPESTATUS[0]}
+            set -e
             ;;
     esac
 
@@ -695,7 +699,11 @@ Typ projektu    : $(grep -qiE '^[[:space:]]*library[[:space:]]+project' "$TARGET
 INSTREP
     printf "\n\033[1;32m╔══════════════════════════════════════════════════════════════════════╗\n"
     if [[ "$SELECTED_LANG" == "pl" ]]; then
-        printf "║  SUKCES: Projekt Ada został pomyślnie utworzony i zainicjalizowany!  ║\n"
+        if [[ "${VERIFY_RC:-0}" -ne 0 ]]; then
+            printf "║  UWAGA: Projekt utworzony, ale weryfikacja zglosila blad (zobacz log)║\n"
+        else
+            printf "║  SUKCES: Projekt Ada został pomyślnie utworzony i zainicjalizowany!  ║\n"
+        fi
         printf "╚══════════════════════════════════════════════════════════════════════╝\033[0m\n"
         printf "  \033[90mLokalizacja     :\033[0m %s\n" "$TARGET_DIR"
         printf "  \033[90mWersja AMU      :\033[0m v%s (%s)\n" "$VERSION_VAL" "$SELECTED_LANG"
