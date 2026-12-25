@@ -177,42 +177,90 @@ PY
         fi
     fi
 else
-    # Wywołanie spoza źródłowego repozytorium AMU (np. z zainstalowanego projektu lub globalnie)
+    # Tryb globalny CLI (amu new): cache-first (~/.amu) + lekki check VERSION na GitHubie
+    RUN_INSIDE_AMU_REPO=0
     if [[ -z "${AMU_WORKSPACE:-}" && -f "$PWD/.amu-repo" ]]; then
         WORKSPACE="$(cd "$PWD/.." && pwd -P)"
-        printf "\n\033[33mUwaga:\033[0m Jesteś wewnątrz repozytorium AMU Builder — nowy projekt zostanie utworzony obok, w:\n"
-        printf "       \033[1;37m%s\033[0m\n" "$WORKSPACE"
+        RUN_INSIDE_AMU_REPO=1
     else
         WORKSPACE="${AMU_WORKSPACE:-$PWD}"
     fi
-    printf "\n\033[36m==> Tryb globalny CLI: pobieranie najnowszej wersji AMU Builder z GitHuba...\033[0m\n"
-    TEMP_CLONE_SRC="$(mktemp -d /tmp/amu-src-XXXXXX)"
 
+    TEMP_CLONE_SRC="$(mktemp -d /tmp/amu-src-XXXXXX)"
     UPSTREAM_SSH="git@github.com:PyCoder-Gabryl/ada-makefile-utils.git"
-    if GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_SSH" "$TEMP_CLONE_SRC" >/dev/null 2>&1 || \
-       GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_GIT" "$TEMP_CLONE_SRC" >/dev/null 2>&1; then
-        AMU_ROOT="$TEMP_CLONE_SRC"
-        printf "\033[32m    [OK] Pobrano AMU Builder v%s z GitHuba (katalog tymczasowy zostanie usunięty automatycznie).\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.6.0")"
-    elif [[ -d "$CACHE_DIR/amu-engine/pl" && -d "$CACHE_DIR/amu-engine/en" ]]; then
-        printf "\033[33m    [UWAGA] Nie udało się pobrać z GitHuba (brak sieci).\033[0m\n"
-        CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "cache")"
-        printf "\033[1;36mCzy sklonować z lokalnego cache ~/.amu (v%s)? [T/n]: \033[0m" "$CACHE_VER"
-        read -r use_cache || use_cache=""
-        case "$use_cache" in
-            n|N|nie|no) printf "Przerwano.\n"; exit 0 ;;
-        esac
-        mkdir -p "$TEMP_CLONE_SRC/amu-engine"
+
+    populate_from_cache() {
+        local cv="$1"
+        mkdir -p "$TEMP_CLONE_SRC/amu-engine" "$TEMP_CLONE_SRC/amu-builder"
         cp -Rf "$CACHE_DIR/amu-engine/pl" "$TEMP_CLONE_SRC/amu-engine/"
         cp -Rf "$CACHE_DIR/amu-engine/en" "$TEMP_CLONE_SRC/amu-engine/"
-        cp -f "$CACHE_DIR/VERSION" "$TEMP_CLONE_SRC/VERSION" 2>/dev/null || echo "$CACHE_VER" > "$TEMP_CLONE_SRC/VERSION"
-        mkdir -p "$TEMP_CLONE_SRC/amu-builder"
         cp -Rf "$CACHE_DIR/amu-builder/"* "$TEMP_CLONE_SRC/amu-builder/" 2>/dev/null || true
         [[ -f "$CACHE_DIR/Makefile" ]] && cp -f "$CACHE_DIR/Makefile" "$TEMP_CLONE_SRC/Makefile"
-        printf 'AMU_REPO=1\nAMU_VERSION=%s\n' "$CACHE_VER" > "$TEMP_CLONE_SRC/.amu-repo"
+        [[ -f "$CACHE_DIR/VERSION" ]] && cp -f "$CACHE_DIR/VERSION" "$TEMP_CLONE_SRC/VERSION" || echo "$cv" > "$TEMP_CLONE_SRC/VERSION"
+        [[ -d "$CACHE_DIR/docs" ]] && cp -Rf "$CACHE_DIR/docs" "$TEMP_CLONE_SRC/docs"
+        printf 'AMU_REPO=1
+AMU_VERSION=%s
+' "$cv" > "$TEMP_CLONE_SRC/.amu-repo"
         AMU_ROOT="$TEMP_CLONE_SRC"
+    }
+
+    sync_cache_from_github() {
+        local _dl
+        _dl="$(mktemp -d /tmp/amu-upd-XXXXXX)"
+        if GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_SSH" "$_dl" >/dev/null 2>&1 ||            GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_GIT" "$_dl" >/dev/null 2>&1; then
+            mkdir -p "$CACHE_DIR/amu-engine" "$CACHE_DIR/amu-builder"
+            cp -Rf "$_dl/amu-engine/"* "$CACHE_DIR/amu-engine/"
+            cp -Rf "$_dl/amu-builder/"* "$CACHE_DIR/amu-builder/"
+            cp -f "$_dl/Makefile" "$_dl/VERSION" "$CACHE_DIR/"
+            [[ -d "$_dl/docs" ]] && { rm -rf "$CACHE_DIR/docs"; cp -Rf "$_dl/docs" "$CACHE_DIR/docs"; }
+            chmod +x "$CACHE_DIR/amu-builder/"*.sh "$CACHE_DIR/amu-builder/"*.py 2>/dev/null || true
+            rm -rf "$_dl"
+            return 0
+        fi
+        rm -rf "$_dl"
+        return 1
+    }
+
+    if [[ -d "$CACHE_DIR/amu-engine/pl" && -d "$CACHE_DIR/amu-engine/en" ]]; then
+        CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "3.6.1")"
+        printf "\n\033[1;36m==> Sprawdzanie lokalnego AMU (~/.amu, v%s)...\033[0m\n" "$CACHE_VER"
+        RES="$(check_remote_version "$CACHE_VER" || echo "OFFLINE|$CACHE_VER|")"
+        ST="$(printf '%s' "$RES" | cut -d'|' -f1)"
+        REM_V="$(printf '%s' "$RES" | cut -d'|' -f3)"
+        if [[ "$ST" == "CURRENT" ]]; then
+            printf "\033[32m    [OK] Wersja aktualna (v%s = GitHub v%s) — używam lokalnego ~/.amu.\033[0m\n" "$CACHE_VER" "$REM_V"
+        elif [[ "$ST" == "UPDATE" ]]; then
+            printf "\033[33m    [!] Dostępna aktualizacja AMU: v%s -> v%s\033[0m\n\n" "$CACHE_VER" "$REM_V"
+            printf "\033[1;36mCzy zaktualizować lokalne ~/.amu przed utworzeniem projektu? [T/n]: \033[0m"
+            read -r _upd_cache || _upd_cache=""
+            case "$_upd_cache" in
+                n|N|nie|no)
+                    printf "    Pominięto — kontynuuję z lokalnego ~/.amu (v%s).\n" "$CACHE_VER"
+                    ;;
+                *)
+                    printf "    \033[36m==> Aktualizacja ~/.amu (v%s -> v%s)...\033[0m\n" "$CACHE_VER" "$REM_V"
+                    if sync_cache_from_github; then
+                        CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "$REM_V")"
+                        printf "    \033[32m[OK] ~/.amu zaktualizowane do v%s.\033[0m\n" "$CACHE_VER"
+                    else
+                        printf "    \033[33m[!] Nie udało się zaktualizować — kontynuuję z lokalnego ~/.amu (v%s).\033[0m\n" "$CACHE_VER"
+                    fi
+                    ;;
+            esac
+        else
+            printf "\033[33m    [!] Brak połączenia z GitHubem (offline) — kontynuuję z lokalnego ~/.amu (v%s).\033[0m\n" "$CACHE_VER"
+        fi
+        populate_from_cache "$CACHE_VER"
     else
-        printf "\033[31mBŁĄD: Brak sieci oraz brak lokalnego cache w ~/.amu.\033[0m\n" >&2
-        exit 1
+        printf "\n\033[36m==> Brak lokalnego cache ~/.amu — pobieranie AMU z GitHuba...\033[0m\n"
+        if sync_cache_from_github; then
+            CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "3.6.1")"
+            printf "    \033[32m[OK] Pobrano i zapisano AMU v%s w ~/.amu.\033[0m\n" "$CACHE_VER"
+            populate_from_cache "$CACHE_VER"
+        else
+            printf "\033[31mBŁĄD: Brak sieci oraz brak lokalnego cache w ~/.amu.\033[0m\n" >&2
+            exit 1
+        fi
     fi
 fi
 
@@ -259,89 +307,144 @@ DEFAULT_DEST="$WORKSPACE/$SUGGESTED_NAME"
 
 DEST_ARG="${1:-}"
 DEST_ABS=""
+PROJ_DIR_NAME=""
+BASE_REPO_DIR="$WORKSPACE"
+
+if [[ -n "$DEST_ARG" ]]; then
+    _raw="$(printf '%s' "$DEST_ARG" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+    if [[ "$_raw" == "~" ]]; then
+        _raw="$HOME"
+    elif [[ "$_raw" == "~/"* ]]; then
+        _raw="$HOME/${_raw#~/}"
+    fi
+    if [[ "$_raw" == /* || "$_raw" == */* ]]; then
+        _norm="$(normalize_path "$([[ "$_raw" == /* ]] && echo "$_raw" || echo "$PWD/$_raw")")"
+        BASE_REPO_DIR="$(dirname "$_norm")"
+        PROJ_DIR_NAME="$(basename "$_norm")"
+    else
+        PROJ_DIR_NAME="$_raw"
+        BASE_REPO_DIR="$WORKSPACE"
+    fi
+else
+    PROJ_DIR_NAME="$SUGGESTED_NAME"
+    BASE_REPO_DIR="$WORKSPACE"
+fi
+
+expand_base_dir() {
+    local d="$1"
+    d="$(printf '%s' "$d" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+    if [[ "$d" == "~" ]]; then
+        d="$HOME"
+    elif [[ "$d" == "~/"* ]]; then
+        d="$HOME/${d#~/}"
+    elif [[ "$d" != /* ]]; then
+        d="$PWD/$d"
+    fi
+    normalize_path "$d"
+}
+
+AMU_CUR_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.6.1")"
+SRC_DISPLAY="$AMU_ROOT"
+[[ -n "$TEMP_CLONE_SRC" && -d "$CACHE_DIR/amu-engine" ]] && SRC_DISPLAY="~/.amu (v$AMU_CUR_VER)"
 
 while true; do
-    if [[ -n "$DEST_ARG" ]]; then
-        DEST_RAW="$DEST_ARG"
-        DEST_ARG=""
-    else
-        printf "\n\033[1;36mKatalog nowego projektu / New project directory:\033[0m\n"
-        printf "  \033[90m• sama nazwa (np. moj-proj)  -> utworzy w %s/\033[0m\n" "$WORKSPACE"
-        printf "  \033[90m• ścieżka względna (np. ../x) -> względem %s\033[0m\n" "$PWD"
-        printf "  \033[90m• pełna ścieżka (np. /tmp/x)  -> bezpośrednio lub [Enter]\033[0m\n"
-        printf "\033[1;36m  [%s]: \033[0m" "$DEFAULT_DEST"
-        read -r input || input=""
-        DEST_RAW="${input:-$DEFAULT_DEST}"
-    fi
+    BASE_REPO_DIR="$(expand_base_dir "$BASE_REPO_DIR")"
+    DEST_NORM="$(normalize_path "$BASE_REPO_DIR/$PROJ_DIR_NAME")"
 
-    DEST_RAW="$(printf '%s' "$DEST_RAW" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
-    if [[ -z "$DEST_RAW" ]]; then
-        printf "\n\033[31mBŁĄD: Ścieżka nie może być pusta.\033[0m\n" >&2
-        continue
-    fi
-
-    if [[ "$DEST_RAW" == "~" ]]; then
-        DEST_EXPANDED="$HOME"
-    elif [[ "$DEST_RAW" == "~/"* ]]; then
-        DEST_EXPANDED="$HOME/${DEST_RAW#~/}"
-    elif [[ "$DEST_RAW" == /* ]]; then
-        DEST_EXPANDED="$DEST_RAW"
-    elif [[ "$DEST_RAW" == "." || "$DEST_RAW" == ".." || "$DEST_RAW" == */* ]]; then
-        DEST_EXPANDED="$PWD/$DEST_RAW"
-    else
-        DEST_EXPANDED="$WORKSPACE/$DEST_RAW"
-    fi
-
-    DEST_NORM="$(normalize_path "$DEST_EXPANDED")"
     ANC="$DEST_NORM"
     SUFFIX=""
     while [[ ! -e "$ANC" && "$ANC" != "/" ]]; do
         BASE_PART="$(basename "$ANC")"
         ANC="$(dirname "$ANC")"
-        if [[ -z "$SUFFIX" ]]; then
-            SUFFIX="$BASE_PART"
-        else
-            SUFFIX="$BASE_PART/$SUFFIX"
-        fi
+        if [[ -z "$SUFFIX" ]]; then SUFFIX="$BASE_PART"; else SUFFIX="$BASE_PART/$SUFFIX"; fi
     done
-
     if [[ ! -d "$ANC" ]]; then
         printf "\n\033[31mBŁĄD: Ścieżka nadrzędna '%s' nie jest katalogiem.\033[0m\n" "$ANC" >&2
+        printf "\033[1;36mPodaj katalog repozytorium projektów [%s]: \033[0m" "$WORKSPACE"
+        read -r _nb || _nb=""
+        BASE_REPO_DIR="${_nb:-$WORKSPACE}"
         continue
     fi
-
     ANC_REAL="$(cd "$ANC" && pwd -P)"
     if [[ -n "$SUFFIX" ]]; then
-        if [[ "$ANC_REAL" == "/" ]]; then
-            DEST_ABS="/$SUFFIX"
-        else
-            DEST_ABS="$ANC_REAL/$SUFFIX"
-        fi
+        [[ "$ANC_REAL" == "/" ]] && DEST_ABS="/$SUFFIX" || DEST_ABS="$ANC_REAL/$SUFFIX"
     else
         DEST_ABS="$ANC_REAL"
     fi
 
+    if [[ -t 0 && -t 1 ]]; then
+        printf "\n\033[1;36m==> Nowy projekt Ada (AMU v%s)\033[0m\n" "$AMU_CUR_VER"
+        printf "    \033[90mŹródło  :\033[0m %s\n" "$SRC_DISPLAY"
+        printf "    \033[90mKatalog :\033[0m %s\n" "$BASE_REPO_DIR"
+        printf "    \033[90mNazwa   :\033[0m \033[32m%s\033[0m\n" "$PROJ_DIR_NAME"
+        printf "    \033[90mŚcieżka :\033[0m \033[1;37m%s\033[0m\n" "$DEST_ABS"
+        if [[ "${RUN_INSIDE_AMU_REPO:-0}" -eq 1 ]]; then
+            printf "    \033[33m(Uruchomiono wewnątrz repozytorium AMU — domyślny katalog ustawiony obok.)\033[0m\n"
+        fi
+        printf "\033[90m----------------------------------------------------------------------\033[0m\n"
+        printf "  \033[32m[1]\033[0m Utwórz projekt tutaj                             \033[90m[domyślny]\033[0m\n"
+        printf "  \033[32m[2]\033[0m Zmień katalog projektu (%s)\n" "$PROJ_DIR_NAME"
+        printf "  \033[32m[3]\033[0m Zmień katalog repozytorium projektów (%s)\n" "$BASE_REPO_DIR"
+        printf "  \033[32m[4]\033[0m Zmień oba katalogi\n"
+        printf "  \033[31m[0]\033[0m Anuluj\n"
+        printf "\033[1;36mWybór [1]: \033[0m"
+        read -r _mc || _mc=""
+        _mc="${_mc:-1}"
+        case "$_mc" in
+            1) : ;;
+            2)
+                printf "\033[1;36mNowa nazwa katalogu projektu [%s]: \033[0m" "$PROJ_DIR_NAME"
+                read -r _nn || _nn=""
+                PROJ_DIR_NAME="${_nn:-$PROJ_DIR_NAME}"
+                continue
+                ;;
+            3)
+                printf "\033[1;36mNowy katalog repozytorium projektów [%s]: \033[0m" "$BASE_REPO_DIR"
+                read -r _nb || _nb=""
+                BASE_REPO_DIR="${_nb:-$BASE_REPO_DIR}"
+                continue
+                ;;
+            4)
+                printf "\033[1;36m  1. Nowa nazwa katalogu projektu [%s]: \033[0m" "$PROJ_DIR_NAME"
+                read -r _nn || _nn=""
+                PROJ_DIR_NAME="${_nn:-$PROJ_DIR_NAME}"
+                printf "\033[1;36m  2. Nowy katalog repozytorium projektów [%s]: \033[0m" "$BASE_REPO_DIR"
+                read -r _nb || _nb=""
+                BASE_REPO_DIR="${_nb:-$BASE_REPO_DIR}"
+                continue
+                ;;
+            0|q|Q|exit|abort|anuluj)
+                printf "\nAnulowano.\n"
+                exit 0
+                ;;
+            *)
+                printf "\033[33mNieprawidłowy wybór '%s'. Wybierz 1, 2, 3, 4 lub 0.\033[0m\n" "$_mc"
+                continue
+                ;;
+        esac
+    fi
+
+    if [[ -z "$PROJ_DIR_NAME" ]]; then
+        printf "\n\033[31mBŁĄD: Nazwa projektu nie może być pusta.\033[0m\n" >&2
+        continue
+    fi
     if [[ -e "$DEST_ABS" && ! -d "$DEST_ABS" ]]; then
         printf "\n\033[31mBŁĄD: '%s' istnieje i nie jest katalogiem.\033[0m\n" "$DEST_ABS" >&2
         continue
     fi
-
     if [[ ! -d "$DEST_ABS" && ! -w "$ANC_REAL" ]]; then
-        printf "\n\033[31mBŁĄD: Brak uprawnień zapisu w katalogu '%s' (niepoprawna ścieżka docelowa '%s').\033[0m\n" "$ANC_REAL" "$DEST_ABS" >&2
+        printf "\n\033[31mBŁĄD: Brak uprawnień zapisu w katalogu '%s'.\033[0m\n" "$ANC_REAL" >&2
         continue
     fi
 
     INSIDE_AMU_REPO=0
     _chk="$DEST_ABS"
     while [[ "$_chk" != "/" && "$_chk" != "." ]]; do
-        if [[ -f "$_chk/.amu-repo" ]]; then
-            INSIDE_AMU_REPO=1
-            break
-        fi
+        if [[ -f "$_chk/.amu-repo" ]]; then INSIDE_AMU_REPO=1; break; fi
         _chk="$(dirname "$_chk")"
     done
-    if [[ "$INSIDE_AMU_REPO" -eq 1 || "$DEST_ABS" == "/" || "$DEST_ABS" == "$HOME" || "$DEST_ABS" == "$HOME/Documents" || "$DEST_ABS" == "$HOME/Desktop" || "$DEST_ABS" == "$WORKSPACE" || "$DEST_ABS" == "$AMU_ROOT" || "$DEST_ABS" == "$AMU_ROOT"/* ]]; then
-        printf "\n\033[31mBŁĄD KRYTYCZNY: Ścieżka '%s' jest chroniona lub leży wewnątrz repozytorium AMU Builder (.amu-repo)! Operacja zablokowana.\033[0m\n" "$DEST_ABS" >&2
+    if [[ "$INSIDE_AMU_REPO" -eq 1 || "$DEST_ABS" == "/" || "$DEST_ABS" == "$HOME" || "$DEST_ABS" == "$HOME/Documents" || "$DEST_ABS" == "$HOME/Desktop" || "$DEST_ABS" == "$BASE_REPO_DIR" || "$DEST_ABS" == "$AMU_ROOT" || "$DEST_ABS" == "$AMU_ROOT"/* ]]; then
+        printf "\n\033[31mBŁĄD KRYTYCZNY: Ścieżka '%s' jest chroniona lub leży wewnątrz repozytorium AMU Builder (.amu-repo)!\033[0m\n" "$DEST_ABS" >&2
         continue
     fi
 
@@ -350,65 +453,30 @@ while true; do
     REMOVED_COUNT=0
     REMOVED_PREVIEW=""
     if [[ -d "$DEST_ABS" ]] && [[ -n "$(ls -A "$DEST_ABS" 2>/dev/null)" ]]; then
-        printf "\n\033[33m⚠️  UWAGA: Katalog nie jest pusty:\033[0m %s\n" "$DEST_ABS"
-        printf "\033[1;36mCzy wyświetlić jego zawartość? [t/N]: \033[0m"
-        read -r show_ans || show_ans=""
-        case "$show_ans" in
-            t|T|tak|Tak|y|Y|yes)
-                printf "\033[1;36mCzy rozwinąć zawartość podkatalogów? [t/N]: \033[0m"
-                read -r expand_ans || expand_ans=""
-                printf "\n\033[90m--- Zawartość: %s ---\033[0m\n" "$DEST_ABS"
-                if command -v tree >/dev/null 2>&1; then
-                    case "$expand_ans" in
-                        t|T|tak|Tak|y|Y|yes) tree -a --dirsfirst "$DEST_ABS" || true ;;
-                        *)                   tree -a -L 1 --dirsfirst "$DEST_ABS" || true ;;
-                    esac
+        printf "\n\033[33mUWAGA: Katalog nie jest pusty:\033[0m %s\n" "$DEST_ABS"
+        printf "\033[1;36m  [1]\033[0m Wyczyść katalog CAŁKOWICIE i nadpisz\n"
+        printf "\033[1;36m  [2]\033[0m Zmień ścieżkę\n"
+        printf "\033[1;36m  [0]\033[0m Przerwij\n"
+        printf "\033[1;36mWybór [2]: \033[0m"
+        read -r act || act=""
+        act="${act:-2}"
+        case "$act" in
+            1)
+                printf "\033[1;31mAby potwierdzić usunięcie, wpisz KASUJ lub DELETE:\033[0m "
+                read -r confirm || confirm=""
+                if [[ "$confirm" == "KASUJ" || "$confirm" == "DELETE" ]]; then
+                    WAS_CLEANED=1
+                    REMOVED_COUNT="$(find "$DEST_ABS" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')"
+                    REMOVED_PREVIEW="$(find "$DEST_ABS" -mindepth 1 -maxdepth 1 -exec basename {} \; | sort | head -n 4 | tr '\n' ',' | sed 's/,$//; s/,/, /g')"
+                    find "$DEST_ABS" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
                 else
-                    case "$expand_ans" in
-                        t|T|tak|Tak|y|Y|yes) find "$DEST_ABS" -mindepth 1 | sort || true ;;
-                        *)                   find "$DEST_ABS" -mindepth 1 -maxdepth 1 | sort || true ;;
-                    esac
+                    continue
                 fi
-                printf "\033[90m%s\033[0m\n\n" "--------------------------------------------------------"
                 ;;
+            2) NEED_NEW_PATH=1 ;;
+            *) exit 0 ;;
         esac
-
-        while true; do
-            printf "\033[1;36mWybierz działanie:\033[0m\n"
-            printf "  \033[31m[1]\033[0m Wyczyść katalog CAŁKOWICIE i nadpisz (skopiuj tu AMU)\n"
-            printf "  \033[32m[2]\033[0m Wybierz inny katalog\n"
-            printf "  \033[90m--------------------------------------------------------\033[0m\n"
-            printf "  \033[90m[0]\033[0m Przerwij działanie\n"
-            printf "\033[1;36mWybór [1]: \033[0m"
-            read -r act || act=""
-            act="${act:-1}"
-            case "$act" in
-                1)
-                    printf "\n\033[1;31mAby potwierdzić CAŁKOWITE USUNIĘCIE, wpisz KASUJ lub DELETE:\033[0m "
-                    read -r confirm || confirm=""
-                    if [[ "$confirm" == "KASUJ" || "$confirm" == "DELETE" ]]; then
-                        WAS_CLEANED=1
-                        REMOVED_ITEMS="$(find "$DEST_ABS" -mindepth 1 -maxdepth 1 -exec basename {} \; | sort)"
-                        REMOVED_COUNT="$(printf '%s\n' "$REMOVED_ITEMS" | grep -c . || true)"
-                        if [[ "$REMOVED_COUNT" -gt 4 ]]; then
-                            REMOVED_PREVIEW="$(printf '%s\n' "$REMOVED_ITEMS" | head -n 4 | tr '\n' ',' | sed 's/,$//; s/,/, /g'), ..."
-                        else
-                            REMOVED_PREVIEW="$(printf '%s\n' "$REMOVED_ITEMS" | tr '\n' ',' | sed 's/,$//; s/,/, /g')"
-                        fi
-                        find "$DEST_ABS" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-                        break
-                    else
-                        printf "\033[33mNie wpisano KASUJ — anulowano czyszczenie.\033[0m\n\n"
-                        continue
-                    fi
-                    ;;
-                2) NEED_NEW_PATH=1; break ;;
-                0|q|Q|exit|abort|przerwij) printf "\nPrzerwano działanie.\n"; exit 0 ;;
-                *) printf "\033[33mNieprawidłowy wybór '%s'. Wybierz 1, 2 lub 0.\033[0m\n\n" "$act"; continue ;;
-            esac
-        done
     fi
-
     [[ "$NEED_NEW_PATH" -eq 1 ]] && continue
     break
 done

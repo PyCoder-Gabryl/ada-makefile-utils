@@ -1,0 +1,15 @@
+======================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.6.1 (2026-12-25)
+======================================================================
+
+[PL] ZMIANY:
+- amu new dziala teraz w trybie cache-first (~/.amu/): lekki check VERSION
+  na GitHubie zamiast zbednego pelnego git clone przy kazdym uruchomieniu.
+- Nowe, czytelne menu potwierdzania sciezki w amu-clone.sh:
+  [1] Utworz tutaj  [2] Zmien nazwe  [3] Zmien katalog  [4] Zmien oba  [0] Anuluj.
+- Przejrzyste komunikaty dla stanu aktualnego, offline oraz dostepnej aktualizacji.
+
+[EN] CHANGES:
+- amu new now uses cache-first mode (~/.amu/) with a lightweight VERSION check.
+- Interactive path confirmation menu [1]..[4]/[0] in amu-clone.sh.
+- Clearer status messages for up-to-date, offline, and update-available states.
