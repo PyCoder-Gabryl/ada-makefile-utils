@@ -12,7 +12,7 @@
 #  CREATED:          2026-12-23
 #  =============================================================================
 
-"""Operacje Git/curl na bibliotekach vendor/: pobieranie, usuwanie .git, sprawdzanie tagow."""
+"""Operacje Git/curl na bibliotekach vendor/: pobieranie, usuwanie .git, sprawdzanie tagów."""
 
 from __future__ import annotations
 

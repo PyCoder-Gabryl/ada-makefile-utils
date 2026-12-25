@@ -46,12 +46,12 @@ def test_engine(proj_dir: Path) -> int:
 
     errors = 0
 
-    # 1. Weryfikacja 9 modułów Makefile
+    # 1. Weryfikacja 11 modułów Makefile (00..10)
     print("\033[1;34m[1/6] Kontrola modułów automatyzacji (amu/tools/*.mk)...\033[0m")
     tools_dir = amu_dir / "tools"
     expected_tools = [
         "00-core.mk", "01-init.mk", "02-build.mk", "03-test.mk",
-        "04-utils.mk", "05-git.mk", "06-dump.mk", "07-help.mk", "08-amu.mk", "09-example.mk"
+        "04-utils.mk", "05-git.mk", "06-dump.mk", "07-help.mk", "08-amu.mk", "09-example.mk", "10-vendor.mk"
     ]
     for mk in expected_tools:
         mk_path = tools_dir / mk

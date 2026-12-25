@@ -321,7 +321,7 @@ def cmd_check(project_dir: Path, lib: str, passive: bool) -> int:
         elif not passive:
             print(f"  [{res['status'].upper()}] {e['crate_name']}")
     if not passive and updates == 0:
-        print("Wszystkie biblioteki vendor/ sa aktualne.")
+        print("Wszystkie biblioteki vendor/ są aktualne.")
     return 0
 
 

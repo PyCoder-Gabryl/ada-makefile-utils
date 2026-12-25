@@ -127,7 +127,7 @@ def ensure_vendor_readme(project_dir: Path) -> Path:
             "- `make vendor-list` — lista bibliotek, rozmiar i status\n"
             "- `make vendor-add` — dodanie biblioteki z katalogu lub URL GitHub\n"
             "- `make vendor-check` — sprawdzenie aktualizacji w sieci\n"
-            "- `make vendor-update` — aktualizacja z kopia zapasowa w dump-txt/backup/vendor/\n"
+            "- `make vendor-update` — aktualizacja z kopią zapasową w dump-txt/backup/vendor/\n"
             "- `make vendor-rollback` — przywrócenie poprzedniej wersji\n"
             "- `make vendor-backup-clean` — czyszczenie starych kopii zapasowych\n",
             encoding="utf-8",

@@ -12,7 +12,7 @@
 #  CREATED:          2026-12-23
 #  =============================================================================
 
-"""Interaktywny i automatyczny kreator projektów Ada (CLI/TUI/SPARK/Library)."""
+"""Interaktywny i automatyczny kreator projektów Ada (CLI/TUI/GUI/SPARK/Library)."""
 
 from __future__ import annotations
 
@@ -291,7 +291,7 @@ def _choose_libs(profile: str, args: argparse.Namespace) -> tuple[str, list[str]
         while not eng and sys.stdin.isatty() and not args.yes:
             print("\n" + _c("36;1", "Opcjonalna biblioteka dla CLI:"))
             print("  " + _c("32;1", "[1]") + " ANSI-Ada  [macOS | Linux | Windows]")
-            print("  " + _c("32;1", "[2]") + "Termicap  [macOS | Linux | Windows] (parser Terminfo + TTY/kolory, GNAT >= 16)")
+            print("  " + _c("32;1", "[2]") + " Termicap  [macOS | Linux | Windows] (parser Terminfo + TTY/kolory, GNAT >= 16)")
             print("  " + _c("32;1", "[3]") + " ANSI-Ada + Termicap")
             print("  " + _c("32;1", "[4]") + " Własny adres GitHub")
             print("")
@@ -323,7 +323,7 @@ def _choose_libs(profile: str, args: argparse.Namespace) -> tuple[str, list[str]
 
     cards = {
         "flyology_tui": ("Flyology TUI", "https://github.com/flyology-ada/flyology-tui", "Czysta Ada 2022, architektura Elm (okna, komponenty, mysz, rolka).\nBackend POSIX wspiera macOS i Linux; idealne do gier i aplikacji TUI."),
-        "ncursesada": ("Ncursesada", "https://github.com/Blady-Com/ncurses", "Klasyczny binding Ada do ncurses/terminfo (lib_adacurses.gpr).\nDomyslnie instalowane z indeksu Alire (wymaga m4 i cc)."),
+        "ncursesada": ("Ncursesada", "https://github.com/Blady-Com/ncurses", "Klasyczny binding Ada do ncurses/terminfo (lib_adacurses.gpr).\nDomyślnie instalowane z indeksu Alire (wymaga m4 i cc)."),
         "ansiada": ("ANSI-Ada", "https://github.com/mosteo/ansi-ada", "Lekki pakiet czystych sekwencji ANSI (kolory, kursor, ekran).\nBrak detekcji TTY; możesz opcjonalnie dołożyć Termicap."),
     }
     while not eng and sys.stdin.isatty() and not args.yes:
