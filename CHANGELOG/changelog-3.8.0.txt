@@ -7,7 +7,7 @@
   alire.toml.tpl (regresja Tested_Line=0 -> CONSTRAINT_ERROR w Print_Location)
   oraz automatyczna diagnostyka w make test-aunit (03-test.mk PL/EN).
 - Synchronizacja i porzadki (Sciezka L):
-  * wyrównanie wersji w .amu-repo, .cz.toml i fallbackach modulow;
+  * wyrownanie wersji w .amu-repo, .cz.toml i fallbackach modulow;
   * obsluga AMU_NONINTERACTIVE=1 w amu-clone.sh (Builder + PL/EN) oraz
     pelne tlumaczenie en/engine/scripts/amu-clone.sh;
   * brakujace check_system_updates / check_vendor_updates w en/amu-update.sh;

@@ -343,8 +343,14 @@ def check_vscode_plugins(
         for app_name, cli_name in (("Visual Studio Code.app", "code"), ("Antigravity.app", "agy"), ("Cursor.app", "cursor")):
             for base in (Path("/Applications"), Path.home() / "Applications"):
                 if (base / app_name).is_dir() and not any(app_name.split(".")[0] in d for d in detected_ides):
-                    detected_ides.append(f"{app_name} (CLI '{cli_name}' poza PATH)")
-                    manual_steps.append(f"{app_name}: zainstaluj wtyczkę AdaCore.ada lub włącz CLI '{cli_name}' w PATH")
+                    cli_miss = "poza PATH" if lang == "pl" else "not in PATH"
+                    detected_ides.append(f"{app_name} (CLI '{cli_name}' {cli_miss})")
+                    step = (
+                        f"{app_name}: zainstaluj wtyczkę AdaCore.ada lub włącz CLI '{cli_name}' w PATH"
+                        if lang == "pl" else
+                        f"{app_name}: install AdaCore.ada extension or add CLI '{cli_name}' to PATH"
+                    )
+                    manual_steps.append(step)
     if not found_any:
         hint = ("Zainstaluj wtyczkę 'AdaCore.ada' w VS Code / Cursor / Antigravity"
                 if lang == "pl" else "Install 'AdaCore.ada' extension in VS Code / Cursor / Antigravity")
@@ -544,7 +550,11 @@ def apply_profiles(
             if re.search(r"(?im)^\s*package\s+Ide\b", gtxt):
                 print(f"      • {gprs[0].name} (package Ide)        {c('90', '[OK]')}")
             else:
-                manual_steps.append(f"GNAT Studio: dodaj sekcję package Ide z {snip} do {gprs[0].name}")
+                manual_steps.append(
+                    f"GNAT Studio: dodaj sekcję package Ide z {snip} do {gprs[0].name}"
+                    if lang == "pl" else
+                    f"GNAT Studio: add the package Ide section from {snip} to {gprs[0].name}"
+                )
 
 
     if "helix" in selected:

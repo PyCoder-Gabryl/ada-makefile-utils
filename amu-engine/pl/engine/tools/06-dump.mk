@@ -89,7 +89,6 @@ dump:
 			12) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-editor; break ;; \
 			13) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-env; break ;; \
 				14) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-headers; break ;; \
-				1|2|3|4|5|6|7|8|9|10|11|12|13) break ;; \
 				*) printf "$(C_YELLOW)  Nieprawidłowy wybór — wpisz 1-14 lub 0.$(C_RESET)\n" ;; \
 			esac; \
 		done; \
