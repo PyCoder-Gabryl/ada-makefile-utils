@@ -81,7 +81,9 @@ ALIRE_HOST_OS.set = "linux"
 [[depends-on]]
 gnatprove = "*"       # Narzędzie do formalnej weryfikacji SPARK
 gnatcov = "*"         # Narzędzie do analizy pokrycia kodu (Coverage)
-aunit = "*"           # Framework do testów jednostkowych (xUnit style)
+#  UWAGA: aunit 27.0.0 ma regresję (Tested_Line=0 -> CONSTRAINT_ERROR w Print_Location).
+#  Czekamy na poprawkę >= 27.0.1; jeśli taki błąd wystąpi, użyj aunit = "<27.0.0" (26.x).
+aunit = "/=27.0.0 & <28.0.0" # Framework do testów jednostkowych (xUnit style)
 
 ada_toml = "*"         # Parser plików konfiguracyjnych TOML
 

@@ -24,7 +24,15 @@ test-aunit:
 	@printf "    $(C_GRAY)Test environment (AUnit) : $(TEST_GPR) -> report in $(REPORTS_DIR)/aunit.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
 	@(cd "$(WORK_DIR)" && alr exec gprbuild -- -p -P $(TEST_GPR) -j0)
-	@bash -o pipefail -c '(cd "$(WORK_DIR)" && $(TEST_RUNNER)) | tee $(REPORTS_DIR)/aunit.txt'
+	@bash -o pipefail -c '(cd "$(WORK_DIR)" && $(TEST_RUNNER)) | tee $(REPORTS_DIR)/aunit.txt' || { \
+		_rc=$$?; \
+		if grep -q "erroneous memory access" "$(REPORTS_DIR)/aunit.txt" 2>/dev/null && \
+		   grep -q "27\.0\.0" "$(WORK_DIR)/alire/alire.lock" "$(WORK_DIR)/alire.lock" 2>/dev/null; then \
+			printf "$(C_YELLOW)[AMU WARN] Known aunit 27.0.0 regression detected (Tested_Line=0 -> CONSTRAINT_ERROR).$(C_RESET)\n"; \
+			printf "$(C_YELLOW)Set in alire.toml: aunit = \"<27.0.0\" (use 26.x) and run: alr -n update$(C_RESET)\n"; \
+		fi; \
+		exit $$_rc; \
+	}
 	@printf "$(C_GREEN)==> All AUnit unit tests passed successfully.$(C_RESET)\n"
 	@printf "\n$(C_YELLOW)Next step: make prove-l1 (SPARK data flow analysis)$(C_RESET)\n"
 

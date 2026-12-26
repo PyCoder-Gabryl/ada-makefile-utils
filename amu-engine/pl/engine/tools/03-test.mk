@@ -24,7 +24,15 @@ test-aunit:
 	@printf "    $(C_GRAY)Środowisko testowe (AUnit) : $(TEST_GPR) -> raport w $(REPORTS_DIR)/aunit.txt$(C_RESET)\n"
 	@mkdir -p $(REPORTS_DIR)
 	@(cd "$(WORK_DIR)" && alr exec gprbuild -- -p -P $(TEST_GPR) -j0)
-	@bash -o pipefail -c '(cd "$(WORK_DIR)" && $(TEST_RUNNER)) | tee $(REPORTS_DIR)/aunit.txt'
+	@bash -o pipefail -c '(cd "$(WORK_DIR)" && $(TEST_RUNNER)) | tee $(REPORTS_DIR)/aunit.txt' || { \
+		_rc=$$?; \
+		if grep -q "erroneous memory access" "$(REPORTS_DIR)/aunit.txt" 2>/dev/null && \
+		   grep -q "27\.0\.0" "$(WORK_DIR)/alire/alire.lock" "$(WORK_DIR)/alire.lock" 2>/dev/null; then \
+			printf "$(C_YELLOW)[UWAGA AMU] Wykryto znany błąd aunit 27.0.0 (Tested_Line=0 -> CONSTRAINT_ERROR).$(C_RESET)\n"; \
+			printf "$(C_YELLOW)Ustaw w alire.toml: aunit = \"<27.0.0\" (powrót do 26.x) i wykonaj: alr -n update$(C_RESET)\n"; \
+		fi; \
+		exit $$_rc; \
+	}
 	@printf "$(C_GREEN)==> Wszystkie testy jednostkowe AUnit zakończone sukcesem.$(C_RESET)\n"
 	@printf "\n$(C_YELLOW)Następny krok: make prove-l1 (analiza przepływu danych SPARK)$(C_RESET)\n"
 

@@ -67,7 +67,9 @@ ALIRE_HOST_OS.set = "linux"
 [[depends-on]]
 gnatprove = "*"       # SPARK formal verification tool
 gnatcov = "*"         # Code coverage analysis tool
-aunit = "*"           # Unit testing framework (xUnit style)
+#  NOTE: aunit 27.0.0 has a regression (Tested_Line=0 -> CONSTRAINT_ERROR in Print_Location).
+#  Waiting for >= 27.0.1 fix; if this crash occurs, pin aunit = "<27.0.0" (26.x).
+aunit = "/=27.0.0 & <28.0.0" # Unit testing framework (xUnit style)
 ada_toml = "*"        # TOML configuration parser
 
 #  ============================================================================
