@@ -22,7 +22,7 @@ set -euo pipefail
 
 TARGET_DIR="${1:-$(pwd -P)}"
 
-AMU_ST_VER="$(cat "$TARGET_DIR/amu/VERSION" 2>/dev/null || cat "$TARGET_DIR/VERSION" 2>/dev/null || echo "3.7.0")"
+AMU_ST_VER="$(cat "$TARGET_DIR/amu/VERSION" 2>/dev/null || cat "$TARGET_DIR/VERSION" 2>/dev/null || echo "3.8.0")"
 printf "\033[36m======================================================================\n"
 AMU_ROLE_ST="AMU Engine"
 [[ -f "$TARGET_DIR/.amu-repo" ]] && AMU_ROLE_ST="AMU Builder"

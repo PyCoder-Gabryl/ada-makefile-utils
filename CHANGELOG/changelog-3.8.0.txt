@@ -1,0 +1,34 @@
+======================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.8.0 (2026-12-26)
+======================================================================
+
+[PL] NOWOSCI I POPRAWKI:
+- AUnit: wykluczenie wadliwego aunit 27.0.0 (/=27.0.0 & <28.0.0) w szablonach
+  alire.toml.tpl (regresja Tested_Line=0 -> CONSTRAINT_ERROR w Print_Location)
+  oraz automatyczna diagnostyka w make test-aunit (03-test.mk PL/EN).
+- Synchronizacja i porzadki (Sciezka L):
+  * wyrównanie wersji w .amu-repo, .cz.toml i fallbackach modulow;
+  * obsluga AMU_NONINTERACTIVE=1 w amu-clone.sh (Builder + PL/EN) oraz
+    pelne tlumaczenie en/engine/scripts/amu-clone.sh;
+  * brakujace check_system_updates / check_vendor_updates w en/amu-update.sh;
+  * zlokalizowane prompty i notatka w update-project-meta.py (PL/EN);
+  * naprawa en/engine/tools/07-help.mk, kodow ANSI oraz duplikatu w
+    amu-engine-test.py.
+- Testy: naprawa tests-amu/test_installer.py (importy, izolacja HOME,
+  testy amu-clone.sh i walidacji promptow) oraz czystszy amu-self-test.sh;
+  pelna weryfikacja make test-suite (37/37) i make test-live LANG_TEST=en (5/5).
+
+[EN] HIGHLIGHTS:
+- AUnit: excluded broken aunit 27.0.0 (/=27.0.0 & <28.0.0) in alire.toml.tpl
+  templates (Tested_Line=0 -> CONSTRAINT_ERROR regression in Print_Location)
+  plus automatic diagnostic hint in make test-aunit (03-test.mk PL/EN).
+- Audit & sync (Track L):
+  * aligned versions across .amu-repo, .cz.toml, and module fallbacks;
+  * added AMU_NONINTERACTIVE=1 to amu-clone.sh and completed EN messages;
+  * synced check_system_updates / check_vendor_updates in en/amu-update.sh;
+  * localized prompts and skip note in update-project-meta.py (PL/EN);
+  * fixed broken line in en/07-help.mk, ANSI escapes, and duplicate entry
+    in amu-engine-test.py.
+- Tests: fixed tests-amu/test_installer.py (imports, isolated HOME, clone
+  and negative prompt validation), simplified amu-self-test.sh, verified
+  make test-suite (37/37) and make test-live LANG_TEST=en (5/5).

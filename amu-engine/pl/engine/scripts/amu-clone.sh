@@ -132,7 +132,7 @@ if [[ -f "$CANDIDATE_ROOT/.amu-repo" && -d "$CANDIDATE_ROOT/amu-engine/pl" && -d
     AMU_ROOT="$CANDIDATE_ROOT"
     PARENT_DIR="$(cd "$AMU_ROOT/.." && pwd -P)"
     WORKSPACE="${AMU_WORKSPACE:-$PARENT_DIR}"
-    LOCAL_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.7.0")"
+    LOCAL_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.8.0")"
 
     if [[ "${AMU_NONINTERACTIVE:-0}" != "1" ]] && command -v python3 >/dev/null 2>&1; then
         printf "\033[90m==> Sprawdzanie aktualności lokalnego repozytorium AMU (v%s) na GitHubie...\033[0m\n" "$LOCAL_VER"
@@ -228,7 +228,7 @@ AMU_VERSION=%s
     }
 
     if [[ -d "$CACHE_DIR/amu-engine/pl" && -d "$CACHE_DIR/amu-engine/en" ]]; then
-        CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "3.7.0")"
+        CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "3.8.0")"
         printf "\n\033[1;36m==> Sprawdzanie lokalnego AMU (~/.amu, v%s)...\033[0m\n" "$CACHE_VER"
         RES="$(check_remote_version "$CACHE_VER" || echo "OFFLINE|$CACHE_VER|")"
         ST="$(printf '%s' "$RES" | cut -d'|' -f1)"
@@ -255,7 +255,7 @@ AMU_VERSION=%s
     else
         printf "\n\033[36m==> Brak lokalnego cache ~/.amu — pobieranie AMU z GitHuba...\033[0m\n"
         if sync_cache_from_github; then
-            CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "3.7.0")"
+            CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "3.8.0")"
             printf "    \033[32m[OK] Pobrano i zapisano AMU v%s w ~/.amu.\033[0m\n" "$CACHE_VER"
             populate_from_cache "$CACHE_VER"
         else
@@ -344,7 +344,7 @@ expand_base_dir() {
     normalize_path "$d"
 }
 
-AMU_CUR_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.7.0")"
+AMU_CUR_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.8.0")"
 SRC_DISPLAY="$AMU_ROOT"
 [[ -n "$TEMP_CLONE_SRC" && -d "$CACHE_DIR/amu-engine" ]] && SRC_DISPLAY="~/.amu (v$AMU_CUR_VER)"
 
@@ -510,7 +510,7 @@ while true; do
     break
 done
 
-AMU_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.7.0")"
+AMU_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.8.0")"
 if [[ "$WAS_CLEANED" -eq 1 ]]; then
     CLONE_MODE="Nadpisanie po wyczyszczeniu ($REMOVED_COUNT poz.: $REMOVED_PREVIEW)"
 elif [[ -d "$DEST_ABS" ]]; then

@@ -6,7 +6,7 @@ EMAIL:            pycoder.gabryl@gmail.com
 GITHUB:           https://github.com/PyCoder-Gabryl/ada-makefile-utils
 LICENSE:          Apache License 2.0
 --------------------------------------------------------------------------------
-DESCRIPTION:      Main documentation and tutorial for AMU v3.7.0 (EN).
+DESCRIPTION:      Main documentation and tutorial for AMU v3.8.0 (EN).
 --------------------------------------------------------------------------------
 PATH:             README_EN.md
 CREATED:          2026-12-14
@@ -21,7 +21,7 @@ CREATED:          2026-12-14
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a><br>
   <a href="https://alire.ada.dev/"><img src="https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge" alt="Alire"></a>
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.7.0-brightgreen.svg?style=for-the-badge" alt="Version 3.7.0"></a><br>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.8.0-brightgreen.svg?style=for-the-badge" alt="Version 3.8.0"></a><br>
   <a href="#-requirements--platforms"><img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux_(Win_WIP)-lightgrey.svg?style=for-the-badge" alt="Platform"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
@@ -173,8 +173,8 @@ flowchart LR
 ```text
 ada-makefile-utils/
 ├── Makefile                  # Thin entry point (Builder vs Engine)
-├── VERSION                   # 3.7.0
-├── CHANGELOG/                # Release history (changelog-1.0.0.txt .. 3.7.0.txt)
+├── VERSION                   # 3.8.0
+├── CHANGELOG/                # Release history (changelog-1.0.0.txt .. 3.8.0.txt)
 ├── docs/
 │   ├── pl/                   # Polish guides (COMMANDS.md, GUIDE_VENDOR.md, GUIDE_WORKFLOW.md)
 │   └── en/                   # English 1:1 equivalents
@@ -188,7 +188,7 @@ ada-makefile-utils/
 * **Full 109-target catalog:** [docs/en/COMMANDS.md](docs/en/COMMANDS.md)
 * **`vendor/` guide:** [docs/en/GUIDE_VENDOR.md](docs/en/GUIDE_VENDOR.md)
 * **Engine workflow guide (profiles, tests, Git, IDE, AI):** [docs/en/GUIDE_WORKFLOW.md](docs/en/GUIDE_WORKFLOW.md)
-* **Upcoming roadmap (`v3.7.0` GUI, `sanitized`, new IDEs):** [ROADMAP_EN.md](ROADMAP_EN.md)
+* **Upcoming roadmap (open R&D tracks):** [ROADMAP_EN.md](ROADMAP_EN.md)
 
 ---
 
@@ -204,7 +204,7 @@ ada-makefile-utils/
 
 | Attribute | Details |
 | :--- | :--- |
-| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.7.0` |
+| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.8.0` |
 | **Author** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

@@ -127,7 +127,7 @@ ask_yn() {
     done
 }
 
-VERSION_VAL="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.7.0")"
+VERSION_VAL="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.8.0")"
 
 AMU_STAGE="init"
 exec 3>&1
@@ -475,7 +475,7 @@ else
     printf "\033[1;34mWriting metadata (.amu-meta) and generating SHA-256 checksums...\033[0m\n"
 fi
 
-VERSION_VAL="$(cat "$TARGET_DIR/amu/VERSION" 2>/dev/null || echo "3.7.0")"
+VERSION_VAL="$(cat "$TARGET_DIR/amu/VERSION" 2>/dev/null || echo "3.8.0")"
 cat <<META >| "$TARGET_DIR/amu/.amu-meta"
 LANG=$SELECTED_LANG
 VERSION=$VERSION_VAL
