@@ -40,7 +40,7 @@ amu-update amu-upgrade:
 	@printf "    $(C_GRAY)Compares versions, fetches update to /tmp, never touches src/$(C_RESET)\n"
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-builder"; \
 	if [ -f "$$SDIR/amu-update.sh" ]; then \
-		AMU_FORCE_UPDATE="$(FORCE)" bash "$$SDIR/amu-update.sh" "$(CURDIR)" "$(SRC)"; \
+		AMU_FORCE_UPDATE="$${AMU_FORCE_UPDATE:-$(FORCE)}" bash "$$SDIR/amu-update.sh" "$(CURDIR)" "$(SRC)"; \
 	else \
 		printf "$(C_RED)Error: Missing amu-update.sh in %s$(C_RESET)\n" "$$SDIR"; exit 1; \
 	fi
@@ -137,7 +137,7 @@ amu-global-uninstall:
 	@BIN_P="$${BIN_DIR:-$$HOME/.local/bin}/amu"; CACHE="$$HOME/.amu"; \
 	printf "$(C_YELLOW)WARNING: This removes global CLI (%s) and cache (%s).$(C_RESET)\n" "$$BIN_P" "$$CACHE"; \
 	if [ "$(CONFIRM)" != "1" ]; then \
-		printf "\033[1;35mType DELETE to confirm: \033[0m"; read -r _c || _c=""; \
+		printf "\033[1;35mType DELETE to confirm: \033[0m"; if ! read -r _c; then printf "\nPrzerwano / Aborted (Ctrl+D).\n"; exit 130; fi; \
 		if [ "$$_c" != "DELETE" ] && [ "$$_c" != "KASUJ" ]; then printf "Aborted.\n"; exit 0; fi; \
 	fi; \
 	rm -f "$$BIN_P"; rm -rf "$$CACHE"; \

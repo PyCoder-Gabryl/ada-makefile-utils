@@ -31,7 +31,7 @@ while true; do
     printf "  --------------------------------------------------\n"
     printf "  [0] Przerwij / Abort\n"
     printf "Wybór [1]: "
-    read -r ans || ans=""
+    if ! read -r ans; then [[ -t 0 ]] && { printf "\nPrzerwano / Aborted (Ctrl+D).\n"; exit 130; } || ans=""; fi
     case "$ans" in
         0|q|Q|exit|abort|anuluj)
             printf "\nOperacja przerwana przez użytkownika / Operation aborted.\n"

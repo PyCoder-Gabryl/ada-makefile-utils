@@ -42,7 +42,8 @@ def _safe_input(prompt: str, default: str = "") -> str:
         raw = input(_c("36;1", prompt)).strip()
         return raw if raw else default
     except EOFError:
-        return default
+        print("\n" + _c("33", "Przerwano / Aborted (Ctrl+D)."))
+        raise SystemExit(130)
 
 
 def _ask_yes(prompt: str, default_yes: bool = False) -> bool:

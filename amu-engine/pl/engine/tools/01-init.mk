@@ -95,7 +95,7 @@ git-init:
 		if printf '%s' "$$_ssh_out" | grep -qi "successfully authenticated"; then printf "  $(C_GREEN)Status SSH : [OK] połączenie z GitHubem aktywne$(C_RESET)\n"; else printf "  $(C_YELLOW)Status SSH : [!] brak połączenia — po wybraniu 't' uruchomię asystenta SSH$(C_RESET)\n"; fi; \
 		while true; do \
 			printf "\n$(C_CYAN)Czy chcesz utworzyć zdalne repozytorium na GitHubie (gh repo create via SSH)? [t/N]: $(C_RESET)"; \
-			read -r make_gh || make_gh=""; \
+			if ! read -r make_gh; then [ -t 0 ] && { printf "\nPrzerwano / Aborted (Ctrl+D).\n"; exit 130; } || make_gh=""; fi; \
 			case "$$make_gh" in \
 				t|T|tak|Tak|y|Y|yes) $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 gh-repo; break ;; \
 				""|n|N|nie|Nie|no|No) printf "      • Pominięto tworzenie repozytorium GitHub (możesz później: make gh-repo) $(C_YELLOW)[pominięto]$(C_RESET)\n"; break ;; \
@@ -137,7 +137,7 @@ git-reset:
 	$(call print_banner,make git-reset)
 	@if [ "$(CONFIRM)" != "1" ]; then \
 		printf "$(C_YELLOW)UWAGA: ta operacja usunie historię .git i cofnie VERSION do 0.1.0.$(C_RESET)\n"; \
-		printf "\033[1;35mAby potwierdzić, wpisz KASUJ lub DELETE: \033[0m"; read -r _c || _c=""; \
+		printf "\033[1;35mAby potwierdzić, wpisz KASUJ lub DELETE: \033[0m"; if ! read -r _c; then printf "\nPrzerwano / Aborted (Ctrl+D).\n"; exit 130; fi; \
 		if [ "$$_c" != "KASUJ" ] && [ "$$_c" != "DELETE" ]; then printf "Anulowano.\n"; exit 0; fi; \
 	fi
 	@$(RM) .git

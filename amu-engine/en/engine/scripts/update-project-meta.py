@@ -130,13 +130,16 @@ def main() -> int:
             p_auth, p_mail, p_gh, p_lic = "  1. Autor", "  2. E-mail", "  3. GitHub", "  4. Licencja SPDX"
         else:
             p_auth, p_mail, p_gh, p_lic = "  1. Author", "  2. E-mail", "  3. GitHub", "  4. License SPDX"
-        meta = {
-            "author": input(f"{p_auth} [{cur['author']}]: ").strip() or cur["author"],
-            "email": input(f"{p_mail} [{cur['email']}]: ").strip() or cur["email"],
-            "github_user": input(f"{p_gh} [{cur['github_user']}]: ").strip() or cur["github_user"],
-            "license": input(f"{p_lic} [{cur['license']}]: ").strip() or cur["license"],
-        }
-
+        try:
+            meta = {
+                "author": input(f"{p_auth} [{cur['author']}]: ").strip() or cur["author"],
+                "email": input(f"{p_mail} [{cur['email']}]: ").strip() or cur["email"],
+                "github_user": input(f"{p_gh} [{cur['github_user']}]: ").strip() or cur["github_user"],
+                "license": input(f"{p_lic} [{cur['license']}]: ").strip() or cur["license"],
+            }
+        except EOFError:
+            print("\nPrzerwano / Aborted (Ctrl+D).")
+            return 130
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     changed: list[str] = []
     for alr_p in (proj / "alire.toml", proj / "example" / "alire.toml"):

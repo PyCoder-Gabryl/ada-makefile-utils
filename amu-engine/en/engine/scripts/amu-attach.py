@@ -41,6 +41,9 @@ def ask(prompt: str, default: str, non_int: bool) -> str:
     try:
         return input(c("36;1", prompt)).strip() or default
     except EOFError:
+        if sys.stdin.isatty():
+            print("\n" + c("33", "Przerwano / Aborted (Ctrl+D)."))
+            raise SystemExit(130)
         return default
 
 
@@ -51,6 +54,9 @@ def ask_choice(prompt: str, valid: tuple[str, ...], default: str, non_int: bool,
         try:
             ans = input(c("36;1", prompt)).strip() or default
         except EOFError:
+            if sys.stdin.isatty():
+                print("\n" + c("33", "Przerwano / Aborted (Ctrl+D)."))
+                raise SystemExit(130)
             return default
         if ans in valid:
             return ans

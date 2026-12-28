@@ -46,7 +46,7 @@ git-branch:
 		printf "$(C_YELLOW)--- CREATING NEW WORKING BRANCH ---$(C_RESET)\n"; \
 		printf "    $(C_GRAY)Protects 'main' from unfinished or experimental code$(C_RESET)\n"; \
 		printf "$(C_CYAN)Enter new branch name (e.g. feat/map-renderer, fix/parser): $(C_RESET)"; \
-		read -r B || B=""; \
+		if ! read -r B; then printf "\nPrzerwano / Aborted (Ctrl+D).\n"; exit 130; fi; \
 	fi; \
 	B=$$(printf '%s' "$$B" | tr ' ' '-' | sed 's/[^a-zA-Z0-9_\/\.-]//g'); \
 	if [ -z "$$B" ]; then printf "$(C_RED)Error: No branch name provided.$(C_RESET)\n"; exit 1; fi; \

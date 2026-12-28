@@ -29,7 +29,7 @@ fi
 printf "\n  ${C_Y}! Brak działającego połączenia SSH z GitHubem (git@github.com).${C_Z}\n"
 while true; do
     printf "${C_P}Czy chcesz teraz skonfigurować klucz SSH ${C_GR}(instrukcja krok po kroku)${C_P}? ${C_G}[T/n]: ${C_Z}"
-    read -r ans || { ans="t"; break; }
+    if ! read -r ans; then [[ -t 0 ]] && { printf "\nPrzerwano (Ctrl+D).\n"; exit 130; } || { ans="t"; break; }; fi
     case "$ans" in
         ""|t|T|tak|Tak|y|Y|yes) break ;;
         n|N|nie|Nie|no|No) printf "  ${C_GR}Pominięto konfigurację SSH — możesz to zrobić później: make gh-repo${C_Z}\n"; exit 1 ;;
@@ -44,7 +44,7 @@ for k in "$HOME/.ssh/id_ed25519.pub" "$HOME/.ssh/id_rsa.pub"; do
 done
 if [[ -z "$PUB" ]]; then
     printf "${C_P}Podaj adres e-mail do nowego klucza SSH: ${C_Z}"
-    read -r em || em=""
+    if ! read -r em; then [[ -t 0 ]] && { printf "\nPrzerwano / Aborted (Ctrl+D).\n"; exit 130; } || em=""; fi
     ssh-keygen -t ed25519 -C "${em:-github}" -f "$HOME/.ssh/id_ed25519" || exit 1
     chmod 600 "$HOME/.ssh/id_ed25519"
     PUB="$HOME/.ssh/id_ed25519.pub"
@@ -79,7 +79,7 @@ for try in 1 2; do
     if [[ "$try" -eq 1 ]]; then
         while true; do
             printf "${C_P}Spróbować sprawdzić połączenie jeszcze raz? ${C_G}[t/N]: ${C_Z}"
-            read -r again || { again="n"; break; }
+            if ! read -r again; then [[ -t 0 ]] && { printf "\nPrzerwano / Aborted (Ctrl+D).\n"; exit 130; } || { again="n"; break; }; fi
             case "$again" in
                 t|T|tak|Tak|y|Y|yes) break ;;
                 ""|n|N|nie|Nie|no|No) break 2 ;;

@@ -89,6 +89,9 @@ def configure_project(proj_dir: Path) -> int:
         try:
             choice = input(prompt).strip() or "0"
         except EOFError:
+            if sys.stdin.isatty():
+                print("\n\033[33mPrzerwano / Aborted (Ctrl+D).\033[0m")
+                raise SystemExit(130)
             return 0
         if choice in ("0", "1", "2", "3", "4", "5", "6", "7"):
             break
@@ -139,12 +142,15 @@ def configure_user_profile() -> int:
     print("\n\033[1;36m======================================================================\033[0m")
     print("\033[1;36m  GLOBAL AMU USER PROFILE (~/.amu/user-config.toml)\033[0m")
     print("\033[1;36m======================================================================\033[0m")
-    a = input(f"\033[1;36m  1. Default Author [{cur['author']}]: \033[0m").strip() or cur["author"]
-    e = input(f"\033[1;36m  2. Default E-mail [{cur['email']}]: \033[0m").strip() or cur["email"]
-    g = input(f"\033[1;36m  3. Default GitHub [{cur['github_user']}]: \033[0m").strip() or cur["github_user"]
-    print("\033[90m     SPDX examples: Apache-2.0, MIT, GPL-3.0-or-later, BSD-3-Clause, MPL-2.0, Proprietary\033[0m")
-    lic = input(f"\033[1;36m  4. Default License (SPDX) [{cur['license']}]: \033[0m").strip() or cur["license"]
-
+    try:
+        a = input(f"\033[1;36m  1. Default Author [{cur['author']}]: \033[0m").strip() or cur["author"]
+        e = input(f"\033[1;36m  2. Default E-mail [{cur['email']}]: \033[0m").strip() or cur["email"]
+        g = input(f"\033[1;36m  3. Default GitHub [{cur['github_user']}]: \033[0m").strip() or cur["github_user"]
+        print("\033[90m     SPDX examples: Apache-2.0, MIT, GPL-3.0-or-later, BSD-3-Clause, MPL-2.0, Proprietary\033[0m")
+        lic = input(f"\033[1;36m  4. Default License (SPDX) [{cur['license']}]: \033[0m").strip() or cur["license"]
+    except EOFError:
+        print("\n\033[33mPrzerwano / Aborted (Ctrl+D).\033[0m")
+        return 130
     user_cfg.parent.mkdir(parents=True, exist_ok=True)
     user_cfg.write_text(
         f'author = "{a}"\nemail = "{e}"\ngithub_user = "{g}"\nlicense = "{lic}"\n',

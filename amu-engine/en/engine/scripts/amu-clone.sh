@@ -34,6 +34,7 @@ ask_yn() {
     while true; do
         printf "%b" "$prompt"
         if ! read -r ans; then
+            [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; }
             [[ "$def" == "y" ]] && return 0 || return 1
         fi
         case "$ans" in
@@ -362,7 +363,7 @@ while true; do
     if [[ ! -d "$ANC" ]]; then
         printf "\n\033[31mERROR: Parent path '%s' nie jest katalogiem.\033[0m\n" "$ANC" >&2
         printf "\033[1;36mEnter projects workspace directory [%s]: \033[0m" "$WORKSPACE"
-        read -r _nb || _nb=""
+        if ! read -r _nb; then [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; } || _nb=""; fi
         BASE_REPO_DIR="${_nb:-$WORKSPACE}"
         continue
     fi
@@ -389,28 +390,28 @@ while true; do
         printf "  \033[32m[4]\033[0m Change both directories\n"
         printf "  \033[31m[0]\033[0m Cancel\n"
         printf "\033[1;36mChoice [1]: \033[0m"
-        read -r _mc || _mc=""
+        if ! read -r _mc; then [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; } || _mc=""; fi
         _mc="${_mc:-1}"
         case "$_mc" in
             1) : ;;
             2)
                 printf "\033[1;36mNowa nazwa katalogu projektu [%s]: \033[0m" "$PROJ_DIR_NAME"
-                read -r _nn || _nn=""
+                if ! read -r _nn; then [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; } || _nn=""; fi
                 PROJ_DIR_NAME="${_nn:-$PROJ_DIR_NAME}"
                 continue
                 ;;
             3)
                 printf "\033[1;36mNowy katalog repozytorium projektów [%s]: \033[0m" "$BASE_REPO_DIR"
-                read -r _nb || _nb=""
+                if ! read -r _nb; then [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; } || _nb=""; fi
                 BASE_REPO_DIR="${_nb:-$BASE_REPO_DIR}"
                 continue
                 ;;
             4)
                 printf "\033[1;36m  1. Nowa nazwa katalogu projektu [%s]: \033[0m" "$PROJ_DIR_NAME"
-                read -r _nn || _nn=""
+                if ! read -r _nn; then [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; } || _nn=""; fi
                 PROJ_DIR_NAME="${_nn:-$PROJ_DIR_NAME}"
                 printf "\033[1;36m  2. Nowy katalog repozytorium projektów [%s]: \033[0m" "$BASE_REPO_DIR"
-                read -r _nb || _nb=""
+                if ! read -r _nb; then [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; } || _nb=""; fi
                 BASE_REPO_DIR="${_nb:-$BASE_REPO_DIR}"
                 continue
                 ;;
@@ -478,12 +479,12 @@ while true; do
             printf "  \033[90m--------------------------------------------------------\033[0m\n"
             printf "  \033[90m[0]\033[0m Abort\n"
             printf "\033[1;36mWybór [2]: \033[0m"
-            read -r act || act=""
+            if ! read -r act; then [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; } || act=""; fi
             act="${act:-2}"
             case "$act" in
                 1)
                     printf "\n\033[1;31mTo confirm COMPLETE WIPE, type DELETE or KASUJ:\033[0m "
-                    read -r confirm || confirm=""
+                    if ! read -r confirm; then [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; } || confirm=""; fi
                     if [[ "$confirm" == "KASUJ" || "$confirm" == "DELETE" ]]; then
                         WAS_CLEANED=1
                         REMOVED_ITEMS="$(find "$DEST_ABS" -mindepth 1 -maxdepth 1 -exec basename {} \; | sort)"

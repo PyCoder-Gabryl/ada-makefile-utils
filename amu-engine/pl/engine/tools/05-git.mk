@@ -47,7 +47,7 @@ git-branch:
 		printf "    $(C_GRAY)Chroni gałąź 'main' przed niedokończonym lub eksperymentalnym "; \
 		printf "kodem$(C_RESET)\n"; \
 		printf "$(C_CYAN)Podaj nazwę nowej gałęzi (np. feat/map-renderer, fix/parser): $(C_RESET)"; \
-		read -r B || B=""; \
+		if ! read -r B; then printf "\nPrzerwano / Aborted (Ctrl+D).\n"; exit 130; fi; \
 	fi; \
 	B=$$(printf '%s' "$$B" | tr ' ' '-' | sed 's/[^a-zA-Z0-9_\/\.-]//g'); \
 	if [ -z "$$B" ]; then printf "$(C_RED)Błąd: Nie podano nazwy gałęzi.$(C_RESET)\n"; exit 1; fi; \

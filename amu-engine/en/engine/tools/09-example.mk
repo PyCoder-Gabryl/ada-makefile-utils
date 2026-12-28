@@ -19,7 +19,7 @@ init-example:
 		else \
 			while true; do \
 				printf "\n$(C_CYAN)example/ already exists. Back up to dump-txt/backup/ and overwrite? [y/N]: $(C_RESET)"; \
-				read -r ans || ans="n"; \
+				if ! read -r ans; then [ -t 0 ] && { printf "\nPrzerwano / Aborted (Ctrl+D).\n"; exit 130; } || ans="n"; fi; \
 				case "$$ans" in t|T|tak|Tak|y|Y|yes|""|n|N|nie|Nie|no|No) break ;; *) printf "$(C_YELLOW)  Enter y/yes/t/tak or n/no/nie.$(C_RESET)\n" ;; esac; \
 			done; \
 		fi; \

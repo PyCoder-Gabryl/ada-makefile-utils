@@ -72,7 +72,7 @@ dump:
 		esac; \
 	else \
 		while true; do \
-			printf "\nSelect option (1-14, 0=cancel): "; read -r ans || ans="0"; \
+			printf "\nSelect option (1-14, 0=cancel): "; if ! read -r ans; then [ -t 0 ] && { printf "\nPrzerwano / Aborted (Ctrl+D).\n"; exit 130; } || ans="0"; fi; \
 			case "$$ans" in \
 				0|q|Q) break ;; \
 				1)  $(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 dump-full; break ;; \

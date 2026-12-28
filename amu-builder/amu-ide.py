@@ -54,6 +54,9 @@ def ask_yes_no(prompt: str, lang: str, default_yes: bool = False) -> bool:
         try:
             ans = input(c("36;1", prompt)).strip().lower()
         except EOFError:
+            if sys.stdin.isatty():
+                print("\n" + c("33", "Przerwano / Aborted (Ctrl+D)."))
+                raise SystemExit(130)
             return default_yes
         if not ans:
             return default_yes
@@ -703,6 +706,9 @@ def prompt_ides(lang: str, prefill: list[str], mode: str = "install") -> list[st
         try:
             raw = input(c("35;1", q.split("[")[0]) + c("32;1", "[" + q.split("[")[1])).strip().lower() or def_str
         except EOFError:
+            if sys.stdin.isatty():
+                print("\n" + c("33", "Przerwano / Aborted (Ctrl+D)."))
+                raise SystemExit(130)
             raw = def_str
         if raw in ("q", "quit", "exit", "abort", "przerwij"):
             msg = ("Instalacja przerwana przez użytkownika." if mode == "install" else "Anulowano bez zmian.") if lang == "pl" else ("Installation aborted by user." if mode == "install" else "Canceled with no changes.")

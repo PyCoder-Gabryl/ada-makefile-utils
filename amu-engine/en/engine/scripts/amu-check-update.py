@@ -145,6 +145,9 @@ def ask_yes_no(prompt: str, default_no: bool = True) -> bool:
         try:
             ans = input(prompt).strip().lower()
         except EOFError:
+            if sys.stdin.isatty():
+                print("\n\033[33mPrzerwano / Aborted (Ctrl+D).\033[0m")
+                raise SystemExit(130)
             return not default_no
         if not ans:
             return not default_no

@@ -57,6 +57,9 @@ def _ask_yes(prompt: str, default_yes: bool = False) -> bool:
         try:
             ans = input(_c("36;1", prompt)).strip().lower()
         except EOFError:
+            if sys.stdin.isatty():
+                print("\n" + _c("33", "Przerwano / Aborted (Ctrl+D)."))
+                raise SystemExit(130)
             return False
         if not ans:
             return default_yes
@@ -161,6 +164,9 @@ def _choose_interactive_lib() -> tuple[dict | None, str]:
         try:
             raw = input("Choice: ").strip()
         except EOFError:
+            if sys.stdin.isatty():
+                print("\n" + _c("33", "Przerwano / Aborted (Ctrl+D)."))
+                raise SystemExit(130)
             return None, ""
         if raw in ("0", "q", "Q"):
             return None, ""
@@ -168,6 +174,9 @@ def _choose_interactive_lib() -> tuple[dict | None, str]:
             try:
                 url = input("GitHub URL (e.g. https://github.com/owner/repo): ").strip()
             except EOFError:
+                if sys.stdin.isatty():
+                    print("\n" + _c("33", "Przerwano / Aborted (Ctrl+D)."))
+                    raise SystemExit(130)
                 return None, ""
             if url:
                 return None, url
@@ -351,6 +360,9 @@ def _pick_locked(project_dir: Path, lib: str) -> dict | None:
         try:
             raw = input("Choice: ").strip()
         except EOFError:
+            if sys.stdin.isatty():
+                print("\n" + _c("33", "Przerwano / Aborted (Ctrl+D)."))
+                raise SystemExit(130)
             return None
         if raw in ("0", "q", "Q"):
             return None

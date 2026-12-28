@@ -116,6 +116,7 @@ ask_yn() {
     while true; do
         printf "%b" "$prompt"
         if ! read -r ans; then
+            [[ -t 0 ]] && { printf "\nPrzerwano / Aborted (Ctrl+D).\n"; exit 130; }
             [[ "$def" == "y" ]] && return 0 || return 1
         fi
         case "$ans" in
@@ -190,7 +191,7 @@ if [[ -z "${AMU_QUIET:-}" && -z "${LANG_CHOICE:-}" && "${AMU_NONINTERACTIVE:-0}"
         printf "  \033[32m[1]\033[0m Pełny (interaktywny + testy)   \033[90m[domyślny / default]\033[0m\n"
         printf "  \033[32m[2]\033[0m Cichy (pytania na starcie -> raporty w dump-txt/reports/)\n"
         printf "\033[1;36mWybór / Choice [1]: \033[0m"
-        read -r _mode_ans || { _mode_ans="1"; break; }
+        if ! read -r _mode_ans; then [[ -t 0 ]] && { printf "\nPrzerwano / Aborted (Ctrl+D).\n"; exit 130; } || { _mode_ans="1"; break; }; fi
         case "$_mode_ans" in
             ""|1|full|pelny|pełny) AMU_QUIET=0; break ;;
             2|q|quiet|cichy) AMU_QUIET=1; break ;;
@@ -209,7 +210,7 @@ if [[ -z "$SELECTED_LANG" ]]; then
         printf "  \033[90m--------------------------------------------------\033[0m\n"
         printf "  \033[90m[0]\033[0m Przerwij instalację / Abort installation\n"
         printf "\033[1;36mTwój wybór / Your choice [1]: \033[0m"
-        read -r ans || ans=""
+        if ! read -r ans; then [[ -t 0 ]] && { printf "\nPrzerwano / Aborted (Ctrl+D).\n"; exit 130; } || ans=""; fi
         case "$ans" in
             0|q|Q|exit|abort|anuluj)
                 printf "\nInstalacja została przerwana przez użytkownika / Installation aborted.\n"
@@ -277,15 +278,15 @@ if [[ "$AMU_QUIET" == "1" ]]; then
             if ask_yn "\033[1;35mUtworzyć nowy szkielet projektu Ada w $TARGET_DIR? [T/n]: \033[0m" y; then QUIET_MAKE_PROJ="t"; else QUIET_MAKE_PROJ="n"; fi
             if [[ "$QUIET_MAKE_PROJ" == "t" && -z "${PROFILE:-}" ]]; then
                 _def_n="$(basename "$TARGET_DIR" | tr "A-Z" "a-z" | sed "s/[^a-z0-9_]/_/g")"
-                printf "  Nazwa projektu [%s]: " "$_def_n"; read -r _qn || _qn=""
+                printf "  Nazwa projektu [%s]: " "$_def_n"; if ! read -r _qn; then [[ -t 0 ]] && { printf "\nPrzerwano (Ctrl+D).\n"; exit 130; } || { _qn=""; }; fi
                 export NAME="${_qn:-$_def_n}"
                 while true; do
-                    printf "  Profil [1=cli, 2=tui, 3=gui, 4=spark, 5=library] [1]: "; read -r _qprof || { _qprof="1"; break; }
+                    printf "  Profil [1=cli, 2=tui, 3=gui, 4=spark, 5=library] [1]: "; if ! read -r _qprof; then [[ -t 0 ]] && { printf "\nPrzerwano (Ctrl+D).\n"; exit 130; } || { _qprof=""; }; fi
                     case "$_qprof" in ""|1|cli) export PROFILE="cli"; break;; 2|tui) export PROFILE="tui"; break;; 3|gui) export PROFILE="gui"; break;; 4|spark) export PROFILE="spark"; break;; 5|lib|library) export PROFILE="library"; break;; *) printf "\033[33m  Wybierz 1-5.\033[0m\n";; esac
                 done
                 if [[ "$PROFILE" == "tui" ]]; then
                     while true; do
-                        printf "  Silnik TUI [flyology_tui/ncursesada/ansiada/none] [flyology_tui]: "; read -r _qe || { _qe="flyology_tui"; break; }
+                        printf "  Silnik TUI [flyology_tui/ncursesada/ansiada/none] [flyology_tui]: "; if ! read -r _qe; then [[ -t 0 ]] && { printf "\nPrzerwano (Ctrl+D).\n"; exit 130; } || { _qe=""; }; fi
                         case "${_qe:-flyology_tui}" in flyology_tui|ncursesada|ansiada|none) export TUI_ENGINE="${_qe:-flyology_tui}"; break;; *) printf "\033[33m  Nieznany silnik TUI.\033[0m\n";; esac
                     done
                     if [[ "$TUI_ENGINE" != "none" ]]; then
@@ -293,7 +294,7 @@ if [[ "$AMU_QUIET" == "1" ]]; then
                     fi
                 elif [[ "$PROFILE" == "gui" ]]; then
                     while true; do
-                        printf "  Silnik GUI [ada_gui/gnoga/sdlada/asfml/aicwl/gwindows/none] [ada_gui]: "; read -r _qg || { _qg="ada_gui"; break; }
+                        printf "  Silnik GUI [ada_gui/gnoga/sdlada/asfml/aicwl/gwindows/none] [ada_gui]: "; if ! read -r _qg; then [[ -t 0 ]] && { printf "\nPrzerwano (Ctrl+D).\n"; exit 130; } || { _qg=""; }; fi
                         case "${_qg:-ada_gui}" in ada_gui|gnoga|sdlada|asfml|aicwl|gwindows|none) export GUI_ENGINE="${_qg:-ada_gui}"; break;; *) printf "\033[33m  Nieznany silnik GUI.\033[0m\n";; esac
                     done
                 fi
