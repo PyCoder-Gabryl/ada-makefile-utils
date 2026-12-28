@@ -37,12 +37,17 @@ def test_engine(proj_dir: Path) -> int:
     ver_file = amu_dir / "VERSION"
     version = ver_file.read_text(encoding="utf-8").strip() if ver_file.is_file() else "nieznana"
 
-    print("\n\033[1;36m╔══════════════════════════════════════════════════════════════════════════════╗\033[0m")
-    if lang == "pl":
-        print(f"\033[1;36m║   AUTOTEST ZDROWIA I AUDYT MODYFIKACJI LOKALNYCH — \033[1;32m(AMU Engine) v{version}\033[1;36m   ║\033[0m")
-    else:
-        print(f"\033[1;36m║   HEALTH SELF-TEST & LOCAL CUSTOMIZATION AUDIT — \033[1;32m(AMU Engine) v{version}\033[1;36m     ║\033[0m")
-    print("\033[1;36m╚══════════════════════════════════════════════════════════════════════════════╝\033[0m\n")
+    title_plain = (
+        f"AUTOTEST ZDROWIA I AUDYT MODYFIKACJI LOKALNYCH — (AMU Engine) v{version}"
+        if lang == "pl"
+        else f"HEALTH SELF-TEST & LOCAL CUSTOMIZATION AUDIT — (AMU Engine) v{version}"
+    )
+    pad = max(0, 78 - len(title_plain))
+    lp, rp = pad // 2, pad - (pad // 2)
+    title_col = title_plain.replace("(AMU Engine)", "\033[1;32m(AMU Engine)\033[1;36m")
+    print("\n\033[1;36m╔" + "═" * 78 + "╗\033[0m")
+    print(f"\033[1;36m║{' ' * lp}{title_col}{' ' * rp}║\033[0m")
+    print("\033[1;36m╚" + "═" * 78 + "╝\033[0m\n")
 
     errors = 0
 
