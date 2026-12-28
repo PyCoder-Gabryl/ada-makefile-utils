@@ -25,3 +25,5 @@
 - vendor/ v2: MODE=submodule support + live GUI suite (SUITE=live-gui).
 - Synced README*.md, docs/{pl,en}/, en/ada-init/*.tpl, ROADMAP*.md
   (Tracks A..B), and aligned amu-engine-test.py banner (111 targets).
+- macOS ARM64/SDK fix: dynamic @MACOS_SDK@ + C_INCLUDE_PATH/LIBRARY_PATH
+  in alire.toml.tpl (C crates like Ada_GUI) and auto SDL2 linker flags.

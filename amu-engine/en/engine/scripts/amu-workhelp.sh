@@ -44,7 +44,8 @@ printf "      providing 111 'make' targets: builds, AUnit, SPARK L1-L3, GNATcov,
 
 printf "\033[1;36m  ▸ UPDATE MODE:\033[0m\n"
 printf "    • Compares local vs GitHub version, shows CHANGELOG, blocks unconfirmed MAJOR jumps.\n"
-printf "    • Fetches release to /tmp and updates ONLY amu/.\n"
+printf "    • Detects version and uses global amu / amu-migrate.py for update or full migration.\n"
+printf "    • Supports --dry-run, 2 listings, Git checkpoint, backup and dump-txt/reports/ report.\n"
 printf "    • \033[32mResult:\033[0m latest AMU Engine & SHA-256 — src/, tests/, data/, *.gpr stay untouched.\n\n"
 
 printf "\033[1;34m[BLOCK 3/3] USEFUL MAINTENANCE COMMANDS:\033[0m\n"

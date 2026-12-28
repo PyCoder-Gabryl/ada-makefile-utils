@@ -40,3 +40,9 @@ Możesz dodać własny szablon projektu bez ruszania kodu AMU:
 ## 7. Cicha instalacja i tabela podsumowania SPARK
 * `amu-install.sh --quiet --config preset.toml` zbiera parametry z góry lub z pliku TOML (wzorzec: `amu-builder/amu-install.toml.example`), zapisuje przebieg do `dump-txt/reports/install.log` i wyświetla ścieżki raportów.
 * Polecenia `make prove-l1..l3` automatycznie drukują tabelę `Proved | Flow | Unproved | Timeout` i dopisują ją do raportu.
+
+## 8. Benchmarki, sanitizery i bezpieczna migracja
+
+* **`make bench`:** tworzy starter `bench/` (`Ada.Real_Time`) i uruchamia testy wydajności w trybie `-O2` (raport w `dump-txt/reports/bench.txt`).
+* **`make test-sanitized`:** kompiluje i uruchamia testy AUnit z `ASan + UBSan` (`BUILD_MODE=sanitized`).
+* **Aktualizacja i migracja (`amu update` / `amu migrate`):** obsługuje `--dry-run`, 2 osobne listingi, punkt bezpieczeństwa Git, backup `amu-migrate-*` i raport `dump-txt/reports/amu-update-report.txt`. Skrót `Ctrl+D` przerywa bezpiecznie każde menu.

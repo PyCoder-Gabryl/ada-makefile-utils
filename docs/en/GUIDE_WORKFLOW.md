@@ -40,3 +40,9 @@ Add personal or company project templates without editing AMU core:
 ## 7. Quiet Install & SPARK Summary Table
 * `amu-install.sh --quiet --config preset.toml` collects answers upfront or from TOML (template: `amu-builder/amu-install.toml.example`), logs to `dump-txt/reports/install.log`, and prints report paths.
 * `make prove-l1..l3` automatically prints a `Proved | Flow | Unproved | Timeout` summary table and appends it to the report.
+
+## 8. Benchmarks, Sanitizers & Safe Migration
+
+* **`make bench`:** scaffolds `bench/` (`Ada.Real_Time`) and runs `-O2` microbenchmarks (`dump-txt/reports/bench.txt`).
+* **`make test-sanitized`:** compiles and runs AUnit tests with `ASan + UBSan` (`BUILD_MODE=sanitized`).
+* **Update & migration (`amu update` / `amu migrate`):** supports `--dry-run`, 2 listings, Git safety checkpoint, `amu-migrate-*` backups, and `dump-txt/reports/amu-update-report.txt`. `Ctrl+D` cleanly aborts prompts.

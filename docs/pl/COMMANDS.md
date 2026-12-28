@@ -29,7 +29,7 @@
 | `make clean-reports` | Czyści raporty w `dump-txt/reports/` |
 | `make clean-all` | Gruntowne czyszczenie wraz ze zrzutami i cache Alire |
 
-## [03-test] Testy AUnit, SPARK i pokrycie kodu (11)
+## [03-test] Testy AUnit, SPARK i pokrycie kodu (13)
 | Polecenie | Opis |
 | :--- | :--- |
 | `make verify` | Bramka jakości: `syntax` -> `rebuild` -> `build-release` -> `test-aunit` -> `prove-l2` |
@@ -146,3 +146,13 @@
 | `make vendor-backup-list` | Lista kopii zapasowych z datami i rozmiarem na dysku |
 | `make vendor-backup-clean` | Usuwa stare kopie (`LIB=x`, `KEEP=1`, `ALL=1`, `CONFIRM=1`) |
 | `make help-vendor` | Pomoc modułu `10-vendor.mk` |
+
+## Aliasy poleceń Make
+| Alias | Cel główny | Alias | Cel główny |
+| :--- | :--- | :--- | :--- |
+| `build-prod` | `build-release` | `wf` / `wft` | `workflow` / `workflow-test` |
+| `prove` | `prove-l2` | `wfl` / `wflt` | `workflow-library` / `workflow-library-test` |
+| `cov` / `cov-sum` / `cov-view` | `coverage` / `coverage-summary` / `show-coverage` | `amu-upgrade` | `amu-update` |
+| `mt` | `metrics` | `amu-how` / `amu-test` | `amu-workhelp` / `amu-self-test` |
+| `gs` / `gl` | `git-status` / `git-log` | `amu-new` | `amu-clone` |
+| `dump-all` / `dump-make` / `clean-dump` | `dump-full` / `dump-makefile` / `dump-clean` | `vendor-status` | `vendor-list` |

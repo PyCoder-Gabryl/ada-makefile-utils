@@ -57,7 +57,8 @@ printf "      zrzuty dla AI, workflow Git, wydania 'make release' i auto-aktuali
 printf "\033[1;36m  ▸ TRYB UPDATE (Bezpieczna aktualizacja w projekcie):\033[0m\n"
 printf "    • Porównuje wersję lokalną z GitHubem, pokazuje CHANGELOG nowej wersji\n"
 printf "      i blokuje niekompatybilny skok MAJOR bez potwierdzenia migracji.\n"
-printf "    • Pobiera nową wersję do /tmp i podmienia wyłącznie katalog amu/.\n"
+printf "    • Wykrywa wersję i przez globalne amu / amu-migrate.py wykonuje update lub pełną migrację.\n"
+printf "    • Obsługuje --dry-run, 2 listingi, punkt Git, backup w dump-txt/backup/ i raport w dump-txt/reports/.\n"
 printf "    • \033[32mEfekt:\033[0m najnowsze narzędzia AMU i sumy SHA-256 — Twój kod w src/,\n"
 printf "      testy w tests/, dane w data/ oraz *.gpr pozostają w 100%% nietknięte.\n\n"
 

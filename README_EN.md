@@ -36,7 +36,7 @@ The same thin `Makefile` automatically detects whether you are inside the **AMU 
 
 ```mermaid
 flowchart LR
-    B["AMU Builder<br/>(source repo with .amu-repo)"] --> I["Installer / amu CLI<br/>(amu-install.sh, amu-clone.sh, amu-attach.py)"]
+    B["AMU Builder<br/>(source repo with .amu-repo)"] --> I["Installer / amu CLI<br/>(amu-install.sh, amu-clone.sh, amu-migrate.py, amu-attach.py)"]
     I --> E["Ada Project + AMU Engine<br/>(Makefile + amu/tools/00..10.mk)"]
     I --> M["Offline guides<br/>(docs/en/* -> amu/misc/)"]
     E --> S["amu-setup.py Wizard<br/>(CLI / TUI / GUI / SPARK / Library)"]
@@ -59,7 +59,9 @@ make amu-global-install
 # Then from anywhere on disk:
 amu config                  # default author, email, GitHub in ~/.amu/user-config.toml
 amu new ../my-project       # fetches AMU, runs installer and 5-profile wizard
+amu install ../my-project   # installs or integrates AMU into an existing project
 amu update ../my-project    # updates or migrates v0-v2 -> v3 (--dry-run)
+amu migrate ../my-project   # alias for update on incompatible migrations
 ```
 
 ### Path B — Clone from the AMU Repo
@@ -167,6 +169,8 @@ flowchart LR
    GUI apps don't inherit shell `PATH` — add `~/.alire/bin` to `PATH` / `launchctl`. `dump-txt/reports/post-install.txt` notes this automatically.
 6. **How do I switch AMU language between `en` and `pl`?**
    Run `make amu-reinstall` inside your project — `src/`, `tests/`, `data/`, and `vendor/` stay untouched.
+7. **How do I safely upgrade a legacy `v0.x`/`v1.x`/`v2.x` project to `v3.9.1`?**
+   Run `amu update /path/to/project --dry-run`, review both listings, then run `amu update /path/to/project` (full backup + Git safety checkpoint).
 
 ---
 

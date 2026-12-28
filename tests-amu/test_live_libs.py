@@ -14,8 +14,10 @@ def run_suite(lang: str = "pl", keep_on_fail: bool = False) -> list[str]:
     if not shutil.which("alr"):
         raise AssertionError("alr is required for --suite live")
 
-    for eng, tcap in (("none", "0"), ("ansiada", "0"), ("ansiada", "1"), ("flyology_tui", "0"), ("ncursesada", "0")):
+    tui_cases = (("none", "0"), ("ansiada", "0"), ("ansiada", "1"), ("flyology_tui", "0"), ("ncursesada", "0"))
+    for idx, (eng, tcap) in enumerate(tui_cases, 1):
         lbl = f"{eng}{'+termicap' if tcap == '1' else ''}"
+        print(f"   • [{idx}/{len(tui_cases)}] tui:{lbl} ({lg})...", end="", flush=True)
         with sandbox_dir(f"amu-live-{eng}-", keep_on_fail) as tmp:
             p = tmp / f"live_{eng}"
             (p / "amu" / "scripts").mkdir(parents=True)
@@ -38,6 +40,7 @@ def run_suite(lang: str = "pl", keep_on_fail: bool = False) -> list[str]:
             run_cmd(["alr", "-n", "exec", "--", "gprbuild", "-p", "-P", "tests/tests.gpr"], cwd=p, timeout=120)
             run_cmd([str(p / "tests/bin/test_runner")], cwd=p)
             results.append(f"live:tui:{lbl}:{lg}")
+            print(" OK", flush=True)
     return results
 
 
@@ -51,7 +54,8 @@ def run_gui_suite(lang: str = "pl", keep_on_fail: bool = False) -> list[str]:
     gui_libs = ["ada_gui", "gnoga"]
     if shutil.which("pkg-config") and _sp.run(["pkg-config", "--exists", "sdl2"], capture_output=True).returncode == 0:
         gui_libs.append("sdlada")
-    for eng in gui_libs:
+    for idx, eng in enumerate(gui_libs, 1):
+        print(f"   • [{idx}/{len(gui_libs)}] gui:{eng} ({lg})...", end="", flush=True)
         with sandbox_dir(f"amu-livegui-{eng}-", keep_on_fail) as tmp:
             p = tmp / f"gui_{eng}"
             (p / "amu" / "scripts").mkdir(parents=True)
@@ -71,4 +75,5 @@ def run_gui_suite(lang: str = "pl", keep_on_fail: bool = False) -> list[str]:
             run_cmd(["alr", "-n", "exec", "--", "gprbuild", "-p", "-P", "tests/tests.gpr"], cwd=p, timeout=120)
             run_cmd([str(p / "tests/bin/test_runner")], cwd=p)
             results.append(f"live:gui:{eng}:{lg}")
+            print(" OK", flush=True)
     return results

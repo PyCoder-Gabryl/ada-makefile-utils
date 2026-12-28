@@ -2,7 +2,7 @@
 
 AMU pozwala bezpiecznie dołączać biblioteki Ada zarówno z katalogu proponowanych bibliotek (CLI, TUI, GUI), jak i z dowolnego adresu GitHub — **także po inicjalizacji projektu**, jeśli na starcie wybrałeś `[0] Bez zewnętrznych bibliotek`.
 
-## 1. Dwa tryby podpinania: `vendor/` vs indeks `alire` vs `submodule`
+## 1. Trzy tryby podpinania: `vendor/` vs indeks `alire` vs `submodule`
 
 ### Biblioteki CLI / TUI
 | Biblioteka | Domyślny tryb | Plik GPR | Licencja | Platformy | Uwagi |
@@ -56,3 +56,8 @@ make vendor-backup-clean ALL=1                        # Czyści wszystkie kopie 
 * `make vendor-remove` zachowuje kopię w `*-removed/` i sprząta `vendor-lock.toml`, `alire.toml`, root `*.gpr` oraz `tests/tests.gpr`.
 * Ponieważ `dump-txt/` nie jest w Git, na **drugim komputerze** zawsze cofniesz aktualizację `vendor/` przez standardowe `git revert` / `git checkout`.
 * Pasywny check `check_vendor_updates = true` w `amu/config-amu/amu-config.toml` działa co `check_interval_days` dni, tylko w terminalu interaktywnym i nigdy nie blokuje pracy offline.
+
+## 5. Tryb `submodule` i wsparcie C/SDL2 na macOS
+
+* **`MODE=submodule`:** `make vendor-add LIB=ansiada MODE=submodule` podpina bibliotekę jako submoduł Git w `vendor/<crate>/` (wymaga zainicjalizowanego `.git`; wspiera `vendor-update`, `vendor-rollback` po commicie oraz `vendor-remove`).
+* **macOS SDK + C (`Ada_GUI`, `SDLAda`):** `alire.toml.tpl` ustawia `C_INCLUDE_PATH` i `LIBRARY_PATH` (aktywny SDK z `xcrun` + `/opt/homebrew`), a `SDLAda` automatycznie dopisuje flagi linkera w `*.gpr` (usuwane przy `vendor-remove`).

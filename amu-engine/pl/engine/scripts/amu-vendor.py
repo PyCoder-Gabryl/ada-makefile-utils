@@ -456,7 +456,7 @@ def cmd_rollback(project_dir: Path, lib: str, auto_yes: bool) -> int:
     if entry.get("mode") == "submodule":
         prev_c = entry.get("last_backup", "")
         if not prev_c:
-            print(f"No previous submodule commit recorded for {name}")
+            print(f"Brak zapisanego poprzedniego commitu submodule dla {name}")
             return 1
         target = project_dir / vlck.VENDOR_DIR_NAME / name
         import subprocess as _sp

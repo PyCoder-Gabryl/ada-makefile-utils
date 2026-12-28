@@ -36,7 +36,7 @@ Ten sam cienki `Makefile` automatycznie wykrywa, czy jesteś w repozytorium **AM
 
 ```mermaid
 flowchart LR
-    B["AMU Builder<br/>(repozytorium źródłowe .amu-repo)"] --> I["Instalator / CLI amu<br/>(amu-install.sh, amu-clone.sh, amu-attach.py)"]
+    B["AMU Builder<br/>(repozytorium źródłowe .amu-repo)"] --> I["Instalator / CLI amu<br/>(amu-install.sh, amu-clone.sh, amu-migrate.py, amu-attach.py)"]
     I --> E["Projekt Ada + AMU Engine<br/>(Makefile + amu/tools/00..10.mk)"]
     I --> M["Dokumentacja offline<br/>(docs/pl/* -> amu/misc/)"]
     E --> S["Kreator amu-setup.py<br/>(CLI / TUI / GUI / SPARK / Library)"]
@@ -59,7 +59,9 @@ make amu-global-install
 # Potem z dowolnego miejsca na dysku:
 amu config                  # domyślny autor, e-mail, GitHub w ~/.amu/user-config.toml
 amu new ../moj-projekt      # pobiera AMU, odpala instalator i kreator 5 profili
+amu install ../moj-projekt  # instalacja lub integracja z istniejącym projektem
 amu update ../moj-projekt   # aktualizacja lub migracja v0-v2 -> v3 (--dry-run)
+amu migrate ../moj-projekt  # alias dla update przy migracji niekompatybilnej
 ```
 
 ### Ścieżka B — Klonowanie z repozytorium AMU
@@ -167,6 +169,8 @@ flowchart LR
    Aplikacje GUI nie dziedziczą pełnego `PATH` z powłoki — dodaj `~/.alire/bin` do `PATH` / `launchctl`. Raport `dump-txt/reports/post-install.txt` przypomina o tym automatycznie.
 6. **Jak przełączyć język AMU z `pl` na `en` (lub odwrotnie)?**
    Uruchom `make amu-reinstall` w katalogu projektu — kod `src/`, `tests/`, `data/` i `vendor/` pozostaną nietknięte.
+7. **Jak bezpiecznie zaktualizować stary projekt `v0.x`/`v1.x`/`v2.x` do `v3.9.1`?**
+   Uruchom `amu update /sciezka/do/projektu --dry-run`, a po sprawdzeniu listingu właściwe `amu update /sciezka/do/projektu` (pełny backup w `dump-txt/backup/` + punkt Git).
 
 ---
 

@@ -2,7 +2,7 @@
 
 AMU lets you attach Ada libraries from the curated catalog (CLI, TUI, GUI) or from any GitHub URL — **including after project creation**, even if you picked `[0] No external libraries` during setup.
 
-## 1. Two Wiring Modes: `vendor/` vs `alire` Index vs `submodule`
+## 1. Three Wiring Modes: `vendor/` vs `alire` Index vs `submodule`
 
 ### CLI / TUI Libraries
 | Library | Default Mode | GPR File | License | Platforms | Notes |
@@ -56,3 +56,8 @@ make vendor-backup-clean ALL=1                        # Delete all backups (recl
 * `make vendor-remove` saves a `*-removed/` snapshot and cleans `vendor-lock.toml`, `alire.toml`, root `*.gpr`, and `tests/tests.gpr`.
 * Since `dump-txt/` is gitignored, on a **second machine** you can always revert a bad `vendor/` update via `git revert` / `git checkout`.
 * Passive `check_vendor_updates = true` in `amu/config-amu/amu-config.toml` runs once per `check_interval_days`, only on interactive TTYs, and never blocks offline work.
+
+## 5. `submodule` Mode & macOS C/SDL2 Support
+
+* **`MODE=submodule`:** `make vendor-add LIB=ansiada MODE=submodule` tracks the crate as a Git submodule under `vendor/<crate>/` (requires `.git`; supports `vendor-update`, commit `vendor-rollback`, and `vendor-remove`).
+* **macOS SDK + C (`Ada_GUI`, `SDLAda`):** `alire.toml.tpl` sets `C_INCLUDE_PATH` and `LIBRARY_PATH` (`xcrun` SDK + `/opt/homebrew`), and `SDLAda` auto-wires linker flags in `*.gpr` (cleaned on `vendor-remove`).

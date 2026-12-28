@@ -530,7 +530,7 @@ printf "\033[90m----------------------------------------------------------------
 
 printf "\033[1;34m[1/3] Preparing target directory...\033[0m\n"
 if [[ "$WAS_CLEANED" -eq 1 ]]; then
-    printf "      • Removed previous contents (%s poz.: %s) \033[1;32m[OK]\033[0m\n" "$REMOVED_COUNT" "$REMOVED_PREVIEW"
+    printf "      • Removed previous contents (%s item(s): %s) \033[1;32m[OK]\033[0m\n" "$REMOVED_COUNT" "$REMOVED_PREVIEW"
 fi
 mkdir -p "$DEST_ABS"
 printf "      • Target directory is empty and ready \033[1;32m[OK]\033[0m\n\n"

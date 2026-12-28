@@ -113,17 +113,17 @@ CACHE_DIR="$HOME/.amu"
 if [[ "$TARGET_DIR" != "$AMU_ROOT" && ! -f "$TARGET_DIR/.amu-repo" && -d "$TARGET_DIR/amu" && "${AMU_ALLOW_ATTACH_DIRECT:-0}" != "1" && "${AMU_NONINTERACTIVE:-0}" != "1" && -t 0 && -t 1 ]]; then
     _mig_py="$AMU_ROOT/amu-builder/amu-migrate.py"
     [[ -f "$_mig_py" ]] || _mig_py="$CACHE_DIR/amu-builder/amu-migrate.py"
-    printf "\n\033[1;33mWykryto istniejący projekt z katalogiem amu/ (%s).\033[0m\n" "$TARGET_DIR"
-    printf "Twoje pliki src/, tests/, data/, *.gpr i alire.toml pozostaną NIETKNIĘTE.\n"
+    printf "\n\033[1;33mDetected existing project with amu/ directory (%s).\033[0m\n" "$TARGET_DIR"
+    printf "Your src/, tests/, data/, *.gpr, and alire.toml will stay UNTOUCHED.\n"
     if [[ -f "$_mig_py" ]]; then
-        printf "  [1] Przejdź do bezpiecznej aktualizacji/migracji (zalecane)\n"
-        printf "  [2] Kontynuuj w trybie integracji (amu-install)\n"
+        printf "  [1] Run safe update/migration (recommended)\n"
+        printf "  [2] Continue in attach/integration mode (amu-install)\n"
         printf "  [0] Anuluj\n"
-        printf "\033[1;36mWybór [1]: \033[0m"
+        printf "\033[1;36mChoice [1]: \033[0m"
         if ! read -r _ea; then printf "\nPrzerwano (Ctrl+D).\n"; exit 130; fi
         case "${_ea:-1}" in
             1) exec python3 -B "$_mig_py" --project-dir "$TARGET_DIR" --src-root "$AMU_ROOT" ;;
-            0|q|Q) printf "Anulowano.\n"; exit 0 ;;
+            0|q|Q) printf "Aborted.\n"; exit 0 ;;
             2) : ;;
             *) printf "Nieznany wybór — kontynuuję bezpiecznie.\n" ;;
         esac
