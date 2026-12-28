@@ -38,6 +38,9 @@ amu-status:
 ## amu-update: Aktualizuje pliki narzędziowe AMU z GitHuba (Alias: amu-upgrade, opcja FORCE=1)
 amu-update amu-upgrade:
 	$(call print_banner,make amu-update)
+	@if [ -z "$$AMU_DELEGATED" ] && [ -z "$(SRC)" ] && command -v amu >/dev/null 2>&1 && [ -f "$$HOME/.amu/amu-builder/amu-migrate.py" ]; then \
+		AMU_DELEGATED=1 exec amu update "$(CURDIR)" $(if $(filter 1,$(DRY)),--dry-run,) $(if $(filter 1,$(FORCE)),--force,); \
+	fi
 	@printf "$(C_BLUE)==> Aktualizacja frameworka AMU z repozytorium GitHub...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Porównuje wersję, pobiera aktualizację do /tmp i chroni kod w "; \
 	printf "src/$(C_RESET)\n"

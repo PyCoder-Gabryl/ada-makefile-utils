@@ -266,7 +266,7 @@ def main() -> int:
     if not uni.is_dir():
         uni = Path.home() / ".amu" / "amu-engine" / args.lang / "ide" / "universal"
 
-    print(f"\n{c('36;1', '=== WPINANIE AMU ENGINE W ISTNIEJĄCY PROJEKT ADA ===' if args.lang == 'pl' else '=== ATTACHING AMU ENGINE TO EXISTING ADA PROJECT ===')}")
+    print(f"\n{c('36;1', '=== INTEGRACJA AMU ENGINE Z ISTNIEJĄCYM PROJEKTEM ADA ===' if args.lang == 'pl' else '=== ATTACHING AMU ENGINE TO EXISTING ADA PROJECT ===')}")
     handle_legacy_dirs(proj, stamp, args.lang, non_int, args.archive_mode, backups, manual)
     handle_makefile(proj, amu_root, stamp, args.lang, non_int, args.archive_mode, backups, added, manual)
 
@@ -317,7 +317,7 @@ def main() -> int:
     extra.extend(f"  [ADD] {a}" for a in added)
     extra.extend(f"  [ ] {m}" for m in manual)
     rep.write_text((rep.read_text(encoding="utf-8") if rep.is_file() else "") + "\n".join(extra) + "\n", encoding="utf-8")
-    print(f"  {c('32', '==> Zakończono wpinanie AMU.' if args.lang == 'pl' else '==> AMU attach finished.')} ({rep.relative_to(proj)})")
+    print(f"  {c('32', '==> Zakończono integrację AMU.' if args.lang == 'pl' else '==> AMU attach finished.')} ({rep.relative_to(proj)})")
     return 0
 
 

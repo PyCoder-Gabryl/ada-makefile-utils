@@ -15,6 +15,7 @@ import test_engine
 import test_init
 import test_installer
 import test_live_libs
+import test_migrate
 
 SUITES = {
     "builder": test_builder.run_suite,
@@ -22,17 +23,18 @@ SUITES = {
     "init": test_init.run_suite,
     "engine": test_engine.run_suite,
     "live": test_live_libs.run_suite,
+    "migrate": test_migrate.run_suite,
 }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--suite", default="all", choices=["all", "builder", "installer", "init", "engine", "live"])
+    parser.add_argument("--suite", default="all", choices=["all", "builder", "installer", "init", "engine", "migrate", "live"])
     parser.add_argument("--lang", default="both", choices=["pl", "en", "both"])
     parser.add_argument("--keep-on-fail", action="store_true")
     args = parser.parse_args()
 
-    chosen = ["builder", "installer", "init", "engine"] if args.suite == "all" else [args.suite]
+    chosen = ["builder", "installer", "init", "engine", "migrate"] if args.suite == "all" else [args.suite]
     t0 = time.monotonic()
     total_checks: list[str] = []
 

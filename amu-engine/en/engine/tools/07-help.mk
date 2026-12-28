@@ -302,7 +302,7 @@ help-amu:
 	printf "tweaks.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make amu-update$(C_RESET) (Alias: amu-upgrade) [SRC=/local/path]\n"
 	@printf "    $(C_GRAY)Updates amu/ modules from GitHub (preserving language, never touches "; \
-	printf "src/).$(C_RESET)\n\n"
+	printf "src/; prefers global amu CLI when installed).$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make amu-reinstall$(C_RESET)\n"
 	@printf "    $(C_GRAY)Reinstalls AMU tooling or switches language (pl <-> en).$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make amu-config-update$(C_RESET)\n"

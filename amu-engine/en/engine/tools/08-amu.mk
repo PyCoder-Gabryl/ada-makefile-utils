@@ -36,6 +36,9 @@ amu-status:
 ## amu-update: Updates AMU tooling modules from GitHub (Alias: amu-upgrade, FORCE=1)
 amu-update amu-upgrade:
 	$(call print_banner,make amu-update)
+	@if [ -z "$$AMU_DELEGATED" ] && [ -z "$(SRC)" ] && command -v amu >/dev/null 2>&1 && [ -f "$$HOME/.amu/amu-builder/amu-migrate.py" ]; then \
+		AMU_DELEGATED=1 exec amu update "$(CURDIR)" $(if $(filter 1,$(DRY)),--dry-run,) $(if $(filter 1,$(FORCE)),--force,); \
+	fi
 	@printf "$(C_BLUE)==> Updating AMU framework from GitHub...$(C_RESET)\n"
 	@printf "    $(C_GRAY)Compares versions, fetches update to /tmp, never touches src/$(C_RESET)\n"
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-builder"; \

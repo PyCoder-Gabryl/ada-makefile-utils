@@ -1,20 +1,9 @@
 #!/usr/bin/env bash
-#  =============================================================================
-#  PROJECT:          Ada Makefile Utils Framework (AMU Builder)
-#  AUTHOR:           PyCoder Gabryl
-#  EMAIL:            pycoder.gabryl@gmail.com
-#  GITHUB:           https://github.com/PyCoder-Gabryl
-#  LICENSE:          Apache License 2.0
-#  -----------------------------------------------------------------------------
-#  DESCRIPTION:      Globalne narzędzie CLI 'amu' (instalacja: make amu-global-install).
-#  -----------------------------------------------------------------------------
-#  PATH:             amu-builder/amu.sh
-#  CREATED:          2026-12-18
-#  =============================================================================
 set -euo pipefail
 
 CACHE_DIR="$HOME/.amu"
 UPSTREAM_GIT="https://github.com/PyCoder-Gabryl/ada-makefile-utils.git"
+RAW_BASE="https://raw.githubusercontent.com/PyCoder-Gabryl/ada-makefile-utils/main"
 SELF_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/$(basename "${BASH_SOURCE[0]}")"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -27,6 +16,125 @@ fi
 
 CACHE_BLD="$CACHE_DIR/amu-builder"
 [[ -d "$CACHE_BLD" ]] || CACHE_BLD="$CACHE_DIR/scripts"
+
+read_or_abort() {
+    local __var="$1" __ans=""
+    if ! read -r __ans; then
+        [[ -t 0 ]] && { printf "\n\033[33mPrzerwano (Ctrl+D).\033[0m\n"; exit 130; }
+        __ans=""
+    fi
+    printf -v "$__var" '%s' "$__ans"
+}
+
+sync_global_cache() {
+    local tmp_u
+    tmp_u="$(mktemp -d /tmp/amu-selfupd-XXXXXX)"
+    trap 'rm -rf "$tmp_u"' RETURN
+    if ! GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_GIT" "$tmp_u" >/dev/null 2>&1; then
+        printf "\033[31mBŁĄD: Nie udało się pobrać aktualizacji z GitHuba.\033[0m\n" >&2
+        return 1
+    fi
+    mkdir -p "$CACHE_DIR/amu-builder" "$CACHE_DIR/amu-engine"
+    cp -Rf "$tmp_u/amu-engine/"* "$CACHE_DIR/amu-engine/"
+    cp -Rf "$tmp_u/amu-builder/"* "$CACHE_DIR/amu-builder/"
+    cp -f "$tmp_u/Makefile" "$tmp_u/VERSION" "$CACHE_DIR/"
+    [[ -d "$tmp_u/docs" ]] && { rm -rf "$CACHE_DIR/docs"; cp -Rf "$tmp_u/docs" "$CACHE_DIR/docs"; }
+    chmod +x "$CACHE_DIR/amu-builder/"*.sh "$CACHE_DIR/amu-builder/"*.py 2>/dev/null || true
+    if [[ -w "$SELF_PATH" ]] && [[ "$SELF_PATH" != "$tmp_u"* ]]; then
+        cp -f "$tmp_u/amu-builder/amu.sh" "$SELF_PATH"
+        chmod +x "$SELF_PATH"
+    fi
+    printf "\033[32m==> Sukces: Globalne 'amu' zaktualizowane do v%s.\033[0m\n" "$(cat "$CACHE_DIR/VERSION")"
+}
+
+ensure_global_fresh() {
+    [[ -n "$REPO_DIR" && -f "$REPO_DIR/.amu-repo" ]] && return 0
+    [[ "${AMU_NO_GLOBAL_CHECK:-0}" == "1" ]] && return 0
+    [[ ! -t 0 || ! -t 1 ]] && return 0
+    local loc_v rem_v cmp
+    loc_v="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "0.0.0")"
+    cmp="$(python3 - "$loc_v" "$RAW_BASE/VERSION" <<'PYV' 2>/dev/null || echo "OFFLINE"
+import re, ssl, sys, urllib.request
+loc = sys.argv[1]
+def p(v):
+    a = v.split("+")[0].split("-")[0].split(".")
+    return tuple(int(re.sub(r"[^0-9]", "", a[i])) if i < len(a) else 0 for i in range(3))
+try:
+    with urllib.request.urlopen(urllib.request.Request(sys.argv[2], headers={"User-Agent": "AMU-CLI/3.9"}), timeout=2.0, context=ssl.create_default_context()) as r:
+        rem = r.read().decode("utf-8", errors="replace").strip().splitlines()[0].strip()
+    print(f"UPDATE|{rem}" if p(rem) > p(loc) else f"OK|{rem}")
+except Exception:
+    print("OFFLINE")
+PYV
+)"
+    if [[ "$cmp" == UPDATE\|* ]]; then
+        rem_v="${cmp#UPDATE|}"
+        printf "\n\033[1;33mGlobalne amu (%s) jest starsze niż repozytorium GitHub (v%s).\033[0m\n" "$loc_v" "$rem_v"
+        printf "Dlaczego warto: aktualizacja/migracja projektu użyje najnowszych narzędzi i poprawek.\n"
+        while true; do
+            printf "\033[1;36mZaktualizować globalne ~/.local/bin/amu i ~/.amu/ przed kontynuacją? [T/n]: \033[0m"
+            read_or_abort _ga
+            case "$_ga" in
+                ""|t|T|tak|Tak|y|Y|yes|Yes) sync_global_cache || true; break ;;
+                n|N|nie|Nie|no|No) printf "Kontynuuję z lokalnym ~/.amu (v%s).\n" "$loc_v"; break ;;
+                *) printf "\033[33m  Wpisz t/tak/y/yes lub n/nie/no.\033[0m\n" ;;
+            esac
+        done
+    fi
+}
+
+confirm_target_dir() {
+    local action="$1" cand="${2:-$PWD}"
+    [[ -t 0 && -t 1 ]] || { TARGET_RESOLVED="$cand"; return 0; }
+    while true; do
+        [[ -d "$cand" ]] && cand="$(cd "$cand" && pwd -P)"
+        local hint="pusty / inny katalog"
+        if [[ -f "$cand/.amu-repo" ]]; then
+            hint="UWAGA: repozytorium AMU Builder (chronione!)"
+        elif [[ -d "$cand/amu" ]]; then
+            hint="zainstalowane AMU v$(cat "$cand/amu/VERSION" 2>/dev/null || echo "?")"
+        elif ls "$cand"/*.gpr >/dev/null 2>&1 || [[ -f "$cand/alire.toml" ]]; then
+            hint="projekt Ada bez katalogu amu/"
+        fi
+        printf "\n\033[1;36m==> Polecenie: amu %s\033[0m\n" "$action"
+        printf "    Katalog docelowy : \033[1;37m%s\033[0m (%s)\n" "$cand" "$hint"
+        printf "  [1] Kontynuuj w tym katalogu\n"
+        printf "  [2] Zmień ścieżkę katalogu\n"
+        printf "  [0] Anuluj\n"
+        printf "\033[1;36mWybór [1]: \033[0m"
+        read_or_abort _dc
+        _dc="${_dc:-1}"
+        case "$_dc" in
+            1)
+                if [[ -f "$cand/.amu-repo" ]]; then
+                    printf "\033[31mBŁĄD: Nie wolno uruchamiać '%s' wewnątrz repozytorium AMU Builder.\033[0m\n" "$action"
+                    continue
+                fi
+                TARGET_RESOLVED="$cand"
+                return 0
+                ;;
+            2)
+                printf "\033[1;36mPodaj ścieżkę katalogu projektu: \033[0m"
+                read_or_abort _np
+                [[ -n "$_np" ]] && cand="${_np/#\~/$HOME}"
+                ;;
+            0|q|Q|exit|anuluj) printf "Anulowano.\n"; exit 0 ;;
+            *) printf "\033[33mWybierz 1, 2 lub 0.\033[0m\n" ;;
+        esac
+    done
+}
+
+resolve_src_root() {
+    if [[ -n "${SRC_ARG:-}" && -d "$SRC_ARG" ]]; then
+        printf '%s\n' "$(cd "$SRC_ARG" && pwd -P)"
+    elif [[ -n "$REPO_DIR" && -d "$REPO_DIR/amu-engine" ]]; then
+        printf '%s\n' "$REPO_DIR"
+    elif [[ -d "$CACHE_DIR/amu-engine" ]]; then
+        printf '%s\n' "$CACHE_DIR"
+    else
+        printf '\n'
+    fi
+}
 
 CMD="${1:-help}"
 shift || true
@@ -44,14 +152,47 @@ case "$CMD" in
         else
             TMP_SRC="$(mktemp -d /tmp/amu-cli-XXXXXX)"
             trap 'rm -rf "$TMP_SRC"' EXIT
-            printf "\033[36m==> Pobieranie frameworka AMU z GitHuba...\033[0m\n"
             GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_GIT" "$TMP_SRC" >/dev/null 2>&1 || {
-                printf "\033[31mBŁĄD: Nie udało się pobrać AMU z GitHuba.\033[0m\n" >&2
-                exit 1
+                printf "\033[31mBŁĄD: Nie udało się pobrać AMU z GitHuba.\033[0m\n" >&2; exit 1;
             }
-            B_DIR="$TMP_SRC/amu-builder"; [[ -d "$B_DIR" ]] || B_DIR="$TMP_SRC/scripts"
-            bash "$B_DIR/amu-clone.sh" "$DEST"
+            exec bash "$TMP_SRC/amu-builder/amu-clone.sh" "$DEST"
         fi
+        ;;
+    install)
+        TARGET_ARG="${1:-$PWD}"
+        SRC_ARG=""
+        ensure_global_fresh
+        confirm_target_dir "install" "$TARGET_ARG"
+        SRC_R="$(resolve_src_root)"
+        [[ -n "$SRC_R" && -f "$SRC_R/amu-builder/amu-install.sh" ]] || {
+            printf "\033[31mBŁĄD: Brak źródeł AMU. Uruchom: amu self-update\033[0m\n" >&2; exit 1;
+        }
+        AMU_DELEGATED=1 exec bash "$SRC_R/amu-builder/amu-install.sh" "$TARGET_RESOLVED"
+        ;;
+    update|upgrade|migrate)
+        TARGET_ARG=""
+        SRC_ARG=""
+        EXTRA_FLAGS=()
+        while [[ $# -gt 0 ]]; do
+            case "$1" in
+                --dry-run) EXTRA_FLAGS+=("--dry-run"); shift ;;
+                --force) EXTRA_FLAGS+=("--force"); shift ;;
+                --src) SRC_ARG="${2:-}"; shift 2 ;;
+                --src=*) SRC_ARG="${1#*=}"; shift ;;
+                -*) EXTRA_FLAGS+=("$1"); shift ;;
+                *) [[ -z "$TARGET_ARG" ]] && TARGET_ARG="$1"; shift ;;
+            esac
+        done
+        [[ -z "$SRC_ARG" ]] && ensure_global_fresh
+        confirm_target_dir "$CMD" "${TARGET_ARG:-$PWD}"
+        SRC_R="$(resolve_src_root)"
+        [[ -n "$SRC_R" && -f "$SRC_R/amu-builder/amu-migrate.py" ]] || {
+            printf "\033[31mBŁĄD: Brak amu-migrate.py. Uruchom: amu self-update\033[0m\n" >&2; exit 1;
+        }
+        if [[ "$CMD" == "migrate" ]]; then
+            printf "\033[90m(amu migrate jest aliasem dla amu update — dla wersji kompatybilnych wykona zwykłą aktualizację.)\033[0m\n"
+        fi
+        AMU_DELEGATED=1 exec python3 -B "$SRC_R/amu-builder/amu-migrate.py" --project-dir "$TARGET_RESOLVED" --src-root "$SRC_R" "${EXTRA_FLAGS[@]}"
         ;;
     info)
         OUT_ARG="${1:-${OUT:-}}"
@@ -60,8 +201,7 @@ case "$CMD" in
         elif [[ -f "$CACHE_BLD/amu-info.py" ]]; then
             exec python3 -B "$CACHE_BLD/amu-info.py" --target-dir "$PWD" ${OUT_ARG:+--out "$OUT_ARG"}
         else
-            printf "\033[31mBłąd: Brak amu-info.py. Uruchom: amu self-update\033[0m\n" >&2
-            exit 1
+            printf "\033[31mBłąd: Brak amu-info.py. Uruchom: amu self-update\033[0m\n" >&2; exit 1;
         fi
         ;;
     doctor)
@@ -70,8 +210,7 @@ case "$CMD" in
         elif [[ -f "$CACHE_BLD/amu-doctor.sh" ]]; then
             exec bash "$CACHE_BLD/amu-doctor.sh" "$PWD"
         else
-            printf "\033[31mBłąd: Brak amu-doctor.sh. Uruchom: amu self-update\033[0m\n" >&2
-            exit 1
+            printf "\033[31mBłąd: Brak amu-doctor.sh. Uruchom: amu self-update\033[0m\n" >&2; exit 1;
         fi
         ;;
     status)
@@ -90,14 +229,6 @@ case "$CMD" in
             fi
         fi
         ;;
-    update|upgrade)
-        if [[ -d "$PWD/amu" && -f "$PWD/Makefile" ]]; then
-            exec make amu-update
-        else
-            printf "\033[33mUwaga: nie znajdujesz się w projekcie Ady z AMU.\033[0m\n"
-            printf "Aby zaktualizować globalne CLI: \033[36mamu self-update\033[0m\n"
-        fi
-        ;;
     config)
         if [[ -d "$PWD/amu" && -f "$PWD/Makefile" ]]; then
             exec make amu-config-update
@@ -106,43 +237,17 @@ case "$CMD" in
         elif [[ -f "$CACHE_BLD/amu-config-update.py" ]]; then
             exec python3 "$CACHE_BLD/amu-config-update.py" --user-profile
         else
-            printf "\033[31mBłąd: Brak amu-config-update.py. Uruchom: amu self-update\033[0m\n" >&2
-            exit 1
+            printf "\033[31mBłąd: Brak amu-config-update.py. Uruchom: amu self-update\033[0m\n" >&2; exit 1;
         fi
         ;;
     self-update|upgrade-global)
         printf "\033[36m==> Aktualizacja globalnego narzędzia 'amu' oraz cache ~/.amu z GitHuba...\033[0m\n"
-        TMP_UPD="$(mktemp -d /tmp/amu-selfupd-XXXXXX)"
-        trap 'rm -rf "$TMP_UPD"' EXIT
-        GIT_TERMINAL_PROMPT=0 git clone --depth=1 "$UPSTREAM_GIT" "$TMP_UPD" >/dev/null 2>&1 || {
-            printf "\033[31mBŁĄD: Nie udało się pobrać aktualizacji z GitHuba.\033[0m\n" >&2
-            exit 1
-        }
-        if [[ -d "$CACHE_DIR/pl" && ! -d "$CACHE_DIR/amu-engine" ]]; then
-            mkdir -p "$CACHE_DIR/backup-v2"
-            for old in pl en scripts Makefile VERSION; do
-                [[ -e "$CACHE_DIR/$old" ]] && mv "$CACHE_DIR/$old" "$CACHE_DIR/backup-v2/"
-            done
-            printf "\033[33m==> Przeniesiono stary cache v2.x do %s/backup-v2\033[0m\n" "$CACHE_DIR"
-        fi
-        mkdir -p "$CACHE_DIR/amu-builder" "$CACHE_DIR/amu-engine"
-        E_SRC="$TMP_UPD/amu-engine"
-        B_SRC="$TMP_UPD/amu-builder"
-        cp -Rf "$E_SRC/"* "$CACHE_DIR/amu-engine/"
-        cp -Rf "$B_SRC/"* "$CACHE_DIR/amu-builder/"
-        cp -f "$TMP_UPD/Makefile" "$CACHE_DIR/Makefile"
-        cp -f "$TMP_UPD/VERSION" "$CACHE_DIR/VERSION"
-        chmod +x "$CACHE_DIR/amu-builder/"*.sh "$CACHE_DIR/amu-builder/"*.py 2>/dev/null || true
-        if [[ -w "$SELF_PATH" ]] && [[ "$SELF_PATH" != "$TMP_UPD"* ]]; then
-            cp -f "$B_SRC/amu.sh" "$SELF_PATH"
-            chmod +x "$SELF_PATH"
-        fi
-        printf "\033[32m==> Sukces: Globalne 'amu' zaktualizowane do v%s.\033[0m\n" "$(cat "$CACHE_DIR/VERSION")"
+        sync_global_cache
         ;;
     uninstall)
         printf "\033[33mUWAGA: Usunie globalne CLI (%s) oraz cache (%s).\033[0m\n" "$SELF_PATH" "$CACHE_DIR"
         printf "\033[1;35mAby potwierdzić usunięcie, wpisz KASUJ lub DELETE: \033[0m"
-        read -r _c || _c=""
+        read_or_abort _c
         if [[ "$_c" == "KASUJ" || "$_c" == "DELETE" ]]; then
             rm -f "$SELF_PATH" && rm -rf "$CACHE_DIR"
             printf "\033[32m==> Usunięto globalne CLI 'amu' oraz ~/.amu/.\033[0m\n"
@@ -162,16 +267,22 @@ case "$CMD" in
     help|-h|--help)
         printf "\033[1;36mAda Makefile Utils (AMU) — Globalne CLI\033[0m\n\n"
         printf "Użycie:\n"
-        printf "  \033[32mamu new [katalog]\033[0m      Pobiera AMU z GitHuba i tworzy nowy projekt Ady\n"
+        printf "  \033[32mamu new [katalog]\033[0m      Pobiera AMU i tworzy nowy projekt Ady\n"
         printf "  \033[32mamu clone [katalog]\033[0m    Klonuje AMU (lokalnie z repo lub z GitHuba)\n"
+        printf "  \033[32mamu install [katalog]\033[0m  Instaluje lub integruje AMU z istniejącym projektem\n"
+        printf "  \033[32mamu update [katalog]\033[0m   Aktualizuje/migruje AMU (opcje: --dry-run, --src X)\n"
         printf "  \033[32mamu info [plik]\033[0m        Raport środowiska (Builder / Engine / CLI)\n"
         printf "  \033[32mamu doctor\033[0m             Diagnostyka samego frameworka AMU\n"
         printf "  \033[32mamu status\033[0m             Status AMU w projekcie lub globalnego CLI\n"
-        printf "  \033[32mamu update\033[0m             Aktualizuje AMU w bieżącym projekcie\n"
         printf "  \033[32mamu config\033[0m             Konfiguruje interwał aktualizacji (lub profil ~/.amu)\n"
         printf "  \033[32mamu workhelp\033[0m           Wyjaśnia 3 tryby pracy (copy, install, update)\n"
         printf "  \033[32mamu self-update\033[0m        Aktualizuje globalne CLI 'amu' i cache ~/.amu\n"
-        printf "  \033[32mamu uninstall\033[0m          Usuwa globalne CLI 'amu' i cache ~/.amu\n"
+        printf "  \033[32mamu uninstall\033[0m          Usuwa globalne CLI 'amu' i cache ~/.amu\n\n"
+        printf "\033[33mAliasy:\033[0m\n"
+        printf "  migrate / upgrade -> update   (migrate = aktualizacja lub migracja niekompatybilna)\n"
+        printf "  upgrade-global    -> self-update\n"
+        printf "  how               -> workhelp\n"
+        printf "  -h / --help       -> help\n"
         ;;
     *)
         printf "\033[31mNieznane polecenie: '%s'. Użyj: amu help\033[0m\n" "$CMD" >&2

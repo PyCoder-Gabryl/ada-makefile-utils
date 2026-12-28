@@ -307,7 +307,7 @@ help-amu:
 	printf "lokalnych.$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make amu-update$(C_RESET) (Alias: amu-upgrade) [SRC=/lokalna/sciezka]\n"
 	@printf "    $(C_GRAY)Aktualizuje moduły amu/ z GitHuba (zachowując wybrany język i bez "; \
-	printf "nadpisywania src/).$(C_RESET)\n\n"
+	printf "nadpisywania src/; najpierw używa globalnego amu jeśli jest).$(C_RESET)\n\n"
 	@printf "  $(C_CYAN)make amu-reinstall$(C_RESET)\n"
 	@printf "    $(C_GRAY)Reinstaluje narzędzia AMU lub przełącza język frameworka (pl <-> "; \
 	printf "en).$(C_RESET)\n\n"

@@ -44,8 +44,12 @@ help-amu-dev help:
 amu-install:
 	@bash amu-builder/amu-install.sh "$(TARGET)"
 
-amu-update:
-	@bash amu-builder/amu-update.sh "$(TARGET)"
+amu-update amu-migrate:
+	@TGT="$(TARGET)"; SRC_R="$(or $(SRC),$(CURDIR))"; \
+	[ -n "$$TGT" ] || { printf "Podaj TARGET=/sciezka/do/projektu\n"; exit 1; }; \
+	python3 -B amu-builder/amu-migrate.py --project-dir "$$TGT" --src-root "$$SRC_R" \
+		$(if $(filter 1,$(DRY)),--dry-run,) $(if $(filter 1,$(FORCE)),--force,) \
+		$(if $(filter 1,$(AUTO)),--non-interactive,)
 
 amu-reinstall:
 	@bash amu-builder/amu-reinstall.sh "$(TARGET)"

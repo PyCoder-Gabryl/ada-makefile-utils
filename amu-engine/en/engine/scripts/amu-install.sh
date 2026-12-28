@@ -110,6 +110,25 @@ mkdir -p "$RAW_TARGET"
 TARGET_DIR="$(cd "$RAW_TARGET" && pwd -P)"
 
 CACHE_DIR="$HOME/.amu"
+if [[ "$TARGET_DIR" != "$AMU_ROOT" && ! -f "$TARGET_DIR/.amu-repo" && -d "$TARGET_DIR/amu" && "${AMU_ALLOW_ATTACH_DIRECT:-0}" != "1" && "${AMU_NONINTERACTIVE:-0}" != "1" && -t 0 && -t 1 ]]; then
+    _mig_py="$AMU_ROOT/amu-builder/amu-migrate.py"
+    [[ -f "$_mig_py" ]] || _mig_py="$CACHE_DIR/amu-builder/amu-migrate.py"
+    printf "\n\033[1;33mWykryto istniejący projekt z katalogiem amu/ (%s).\033[0m\n" "$TARGET_DIR"
+    printf "Twoje pliki src/, tests/, data/, *.gpr i alire.toml pozostaną NIETKNIĘTE.\n"
+    if [[ -f "$_mig_py" ]]; then
+        printf "  [1] Przejdź do bezpiecznej aktualizacji/migracji (zalecane)\n"
+        printf "  [2] Kontynuuj w trybie integracji (amu-install)\n"
+        printf "  [0] Anuluj\n"
+        printf "\033[1;36mWybór [1]: \033[0m"
+        if ! read -r _ea; then printf "\nPrzerwano (Ctrl+D).\n"; exit 130; fi
+        case "${_ea:-1}" in
+            1) exec python3 -B "$_mig_py" --project-dir "$TARGET_DIR" --src-root "$AMU_ROOT" ;;
+            0|q|Q) printf "Anulowano.\n"; exit 0 ;;
+            2) : ;;
+            *) printf "Nieznany wybór — kontynuuję bezpiecznie.\n" ;;
+        esac
+    fi
+fi
 
 ask_yn() {
     local prompt="$1" def="$2" ans=""
@@ -343,7 +362,7 @@ if [[ "$SELECTED_LANG" == "pl" ]]; then
         printf "  \033[90mWybrane IDE      :\033[0m \033[36m%s\033[0m\n" "$IDE_SUMMARY"
         printf "  \033[90mTryb instalacji  :\033[0m Instalacja narzędzi AMU Engine w sklonowanym katalogu\n\n"
         else
-        printf "  \033[90mTryb instalacji  :\033[0m Wpięcie narzędzi AMU do istniejącego katalogu\n"
+        printf "  \033[90mTryb instalacji  :\033[0m Integracja AMU z istniejącym projektem\n"
         printf "  \033[90mZakres kroków    :\033[0m cache ~/.amu -> moduły amu/ -> SHA-256 -> Makefile -> weryfikacja\n"
     fi
     printf "\033[90m----------------------------------------------------------------------\033[0m\n"
@@ -803,17 +822,17 @@ else
     [[ -f "$ATT_PY" ]] || ATT_PY="$CACHE_DIR/amu-builder/amu-attach.py"
     if [[ -f "$ATT_PY" ]] && command -v python3 >/dev/null 2>&1; then
         ATT_ARGS=(--project-dir "$TARGET_DIR" --amu-root "$AMU_ROOT" --lang "$SELECTED_LANG")
-        [[ "${AMU_NONINTERACTIVE:-0}" == "1" ]] && ATT_ARGS+=(--non-interactive)
+        [[ "${AMU_NONINTERACTIVE:-0}" == "1" || "${AMU_QUIET:-0}" == "1" ]] && ATT_ARGS+=(--non-interactive)
         [[ -n "${AMU_ARCHIVE_MODE:-}" ]] && ATT_ARGS+=(--archive-mode "$AMU_ARCHIVE_MODE")
         [[ -n "${AMU_GITIGNORE_MODE:-}" ]] && ATT_ARGS+=(--gitignore-mode "$AMU_GITIGNORE_MODE")
         python3 -B "$ATT_PY" "${ATT_ARGS[@]}" || true
     fi
     printf "\n\033[1;34m[5/5]\033[0m "
     if [[ "$SELECTED_LANG" == "pl" ]]; then
-        printf "\033[1;34mFinalizacja wpięcia narzędzi AMU do istniejącego katalogu...\033[0m\n"
+        printf "\033[1;34mFinalizacja integracji AMU z istniejącym projektem...\033[0m\n"
         printf "      • Narzędzia AMU gotowe w %s/amu/ \033[1;32m[OK]\033[0m\n\n" "$TARGET_DIR"
         printf "\033[1;32m======================================================================\033[0m\n"
-        printf "\033[1;32m  SUKCES: Moduły AMU (v%s, %s) zostały wpięte do projektu!\033[0m\n" "$VERSION_VAL" "$SELECTED_LANG"
+        printf "\033[1;32m  SUKCES: Moduły AMU (v%s, %s) zostały zintegrowane z projektem!\033[0m\n" "$VERSION_VAL" "$SELECTED_LANG"
         printf "\033[1;32m======================================================================\033[0m\n"
         printf "  Wskazówka: Wejdź do projektu i wykonaj \033[36mmake help\033[0m lub \033[36mmake doctor\033[0m.\n\n"
     else
