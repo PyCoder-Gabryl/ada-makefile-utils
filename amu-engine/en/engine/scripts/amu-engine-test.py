@@ -39,7 +39,7 @@ def test_engine(proj_dir: Path) -> int:
     tools_dir = amu_dir / "tools"
     expected_tools = [
         "00-core.mk", "01-init.mk", "02-build.mk", "03-test.mk",
-        "04-utils.mk", "05-git.mk", "06-dump.mk", "07-help.mk", "08-amu.mk", "09-example.mk", "10-vendor.mk", "10-vendor.mk",
+        "04-utils.mk", "05-git.mk", "06-dump.mk", "07-help.mk", "08-amu.mk", "09-example.mk", "10-vendor.mk",
     ]
     for mk in expected_tools:
         mk_path = tools_dir / mk
@@ -57,7 +57,7 @@ def test_engine(proj_dir: Path) -> int:
                 bool(err_txt) and "No rule to make target" not in err_txt
             )
             if bad_mk:
-                print(f"      • [31m[MAKE SYNTAX ERROR] {mk}: {err_txt}[0m")
+                print(f"      • \033[31m[MAKE SYNTAX ERROR] {mk}: {err_txt}\033[0m")
                 errors += 1
             else:
                 print(f"      • {mk:<16} \033[1;32m[OK]\033[0m")
@@ -169,7 +169,8 @@ def test_engine(proj_dir: Path) -> int:
 
     print("\n\033[90m----------------------------------------------------------------------\033[0m")
     if errors == 0:
-        print("\033[1;32m==> SUCCESS: AMU Engine is 100% healthy!\033[0m")
+        print(f"\033[1;32m==> SUCCESS: AMU Engine v{version} is 100% healthy!\033[0m")
+        print("    (Check for a newer version on GitHub: make amu-status)")
         if local_mods:
             print(f"    ({len(local_mods)} locally modified files verified).")
         print()

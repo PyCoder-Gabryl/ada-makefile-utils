@@ -147,7 +147,7 @@ ask_yn() {
     done
 }
 
-VERSION_VAL="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.8.0")"
+VERSION_VAL="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.9.0")"
 
 AMU_STAGE="init"
 exec 3>&1
@@ -495,7 +495,7 @@ else
     printf "\033[1;34mWriting metadata (.amu-meta) and generating SHA-256 checksums...\033[0m\n"
 fi
 
-VERSION_VAL="$(cat "$TARGET_DIR/amu/VERSION" 2>/dev/null || echo "3.8.0")"
+VERSION_VAL="$(cat "$TARGET_DIR/amu/VERSION" 2>/dev/null || echo "3.9.0")"
 cat <<META >| "$TARGET_DIR/amu/.amu-meta"
 LANG=$SELECTED_LANG
 VERSION=$VERSION_VAL
@@ -564,9 +564,9 @@ PY
 (
     cd "$TARGET_DIR/amu"
     if command -v shasum >/dev/null 2>&1; then
-        find tools scripts hooks ide -type f | sort | xargs shasum -a 256 > .amu-checksums 2>/dev/null || true
+        find tools scripts hooks ide misc -type f | sort | xargs shasum -a 256 > .amu-checksums 2>/dev/null || true
     elif command -v sha256sum >/dev/null 2>&1; then
-        find tools scripts hooks ide -type f | sort | xargs sha256sum > .amu-checksums 2>/dev/null || true
+        find tools scripts hooks ide misc -type f | sort | xargs sha256sum > .amu-checksums 2>/dev/null || true
     fi
 )
 CHK_COUNT="$(wc -l < "$TARGET_DIR/amu/.amu-checksums" 2>/dev/null | tr -d ' ' || echo "0")"

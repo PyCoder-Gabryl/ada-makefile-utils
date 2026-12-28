@@ -161,7 +161,7 @@ def audit_checksums(amu_dir: Path) -> tuple[list[str], list[str]]:
         fp = amu_dir / rel
         if fp.is_file() and hashlib.sha256(fp.read_bytes()).hexdigest() != digest:
             mods.append(rel)
-    for cat in ("tools", "scripts", "hooks", "ide"):
+    for cat in ("tools", "scripts", "hooks", "ide", "misc"):
         cdir = amu_dir / cat
         if cdir.is_dir():
             for fp in sorted(cdir.rglob("*")):
@@ -189,9 +189,9 @@ def collect_manual_notes(proj: Path, lang: str) -> list[str]:
     alr = proj / "alire.toml"
     if alr.is_file():
         atxt = alr.read_text(encoding="utf-8", errors="replace")
-        if re.search(r'(?m)^\s*aunit\s*=\s*"\*"', atxt) or "27.0.0" in atxt:
-            notes.append('alire.toml: rozważ aunit = "/=27.0.0 & <28.0.0" (regresja aunit 27.0.0)'
-                         if lang == "pl" else 'alire.toml: consider aunit = "/=27.0.0 & <28.0.0" (aunit 27.0.0 regression)')
+        if re.search(r'(?m)^\s*aunit\s*=\s*"\*"', atxt) or re.search(r'(?m)^\s*aunit\s*=\s*"27\.0\.0', atxt):
+            notes.append('alire.toml: pod [[depends-on]] ustaw dokładnie: aunit = "/=27.0.0 & <28.0.0" (wyklucza wadliwe 27.0.0: Tested_Line=0 -> CONSTRAINT_ERROR)'
+                         if lang == "pl" else 'alire.toml: under [[depends-on]] set exactly: aunit = "/=27.0.0 & <28.0.0" (excludes broken 27.0.0)')
     if (proj / "dump").is_dir() and not (proj / "dump-txt").is_dir():
         notes.append("Stary katalog dump/ pozostaje nietknięty (v3 używa dump-txt/)"
                      if lang == "pl" else "Legacy dump/ directory kept intact (v3 uses dump-txt/)")
@@ -214,7 +214,7 @@ def detect_state(proj: Path, target_ver: str) -> dict:
             continue
         if item.name.lower() in LEGACY_NAMES and any(item.iterdir()):
             legacy_dirs.append(item)
-        elif any(item.rglob("*.mk")) or (item / "Makefile").is_file():
+        elif any(item.rglob("*.mk")) or any(item.rglob("Makefile")):
             unrelated_mk_dirs.append(item)
     legacy_root_mks = [p for p in sorted(proj.glob("*.mk")) if p.name != "project.mk" and p in inc_files]
 
@@ -304,9 +304,11 @@ def git_safety_checkpoint(proj: Path, local_ver: str, target_ver: str, lang: str
         print("\n  " + c("33", "! " + msg))
         if git_mode == "skip" or non_int:
             return ""
-        print("    [1] Zainicjuj Git i utwórz commit bazowy" if lang == "pl" else "    [1] Initialize Git and create baseline commit")
-        print("    [2] Kontynuuj tylko z backupem katalogowym" if lang == "pl" else "    [2] Continue with filesystem backup only")
-        print("    [0] Anuluj" if lang == "pl" else "    [0] Abort")
+        print()
+        print("    " + c("32", "[1]") + (" Zainicjuj Git i utwórz commit bazowy" if lang == "pl" else " Initialize Git and create baseline commit"))
+        print("    " + c("36", "[2]") + (" Kontynuuj tylko z backupem katalogowym" if lang == "pl" else " Continue with filesystem backup only"))
+        print("    " + c("31", "[0]") + (" Anuluj" if lang == "pl" else " Abort"))
+        print()
         ch = ask_choice("    Wybór [2]: " if lang == "pl" else "    Choice [2]: ", ("1", "2", "0"), "2", False, lang)
         if ch == "0":
             raise SystemExit(130)
@@ -340,9 +342,11 @@ def git_safety_checkpoint(proj: Path, local_ver: str, target_ver: str, lang: str
     elif non_int:
         ch = "2"
     else:
-        print("    [1] Utwórz commit bezpieczeństwa (chore: ...)" if lang == "pl" else "    [1] Create safety commit (chore: ...)")
-        print("    [2] Pomiń commit (tylko backup katalogowy)" if lang == "pl" else "    [2] Skip commit (filesystem backup only)")
-        print("    [0] Anuluj" if lang == "pl" else "    [0] Abort")
+        print()
+        print("    " + c("32", "[1]") + (" Utwórz commit bezpieczeństwa (chore: ...)" if lang == "pl" else " Create safety commit (chore: ...)"))
+        print("    " + c("36", "[2]") + (" Pomiń commit (tylko backup katalogowy)" if lang == "pl" else " Skip commit (filesystem backup only)"))
+        print("    " + c("31", "[0]") + (" Anuluj" if lang == "pl" else " Abort"))
+        print()
         ch = ask_choice("    Wybór [1]: " if lang == "pl" else "    Choice [1]: ", ("1", "2", "0"), "1", False, lang)
     if ch == "0":
         raise SystemExit(130)
@@ -375,10 +379,12 @@ def show_friendly_diff(label: str, role_desc: str, old_txt: str, new_txt: str, l
     if non_int:
         return "keep"
     while True:
-        print("    [1] Zaktualizuj do wersji z AMU (kopia starego trafi do backupu)" if lang == "pl" else "    [1] Update to AMU version (backup old)")
-        print("    [2] Zostaw obecny plik bez zmian" if lang == "pl" else "    [2] Keep existing file")
-        print("    [d] Pokaż pełne różnice" if lang == "pl" else "    [d] Show full diff")
-        print("    [0] Anuluj" if lang == "pl" else "    [0] Abort")
+        print()
+        print("    " + c("32", "[1]") + (" Zaktualizuj do wersji z AMU (kopia starego trafi do backupu)" if lang == "pl" else " Update to AMU version (backup old)"))
+        print("    " + c("36", "[2]") + (" Zostaw obecny plik bez zmian" if lang == "pl" else " Keep existing file"))
+        print("    " + c("33", "[d]") + (" Pokaż pełne różnice" if lang == "pl" else " Show full diff"))
+        print("    " + c("31", "[0]") + (" Anuluj" if lang == "pl" else " Abort"))
+        print()
         ch = ask_choice("    Wybór [1]: " if lang == "pl" else "    Choice [1]: ", ("1", "2", "d", "0"), "1", False, lang)
         if ch == "d":
             for dl in diff_lines[:60]:
@@ -458,7 +464,7 @@ def convert_builder_to_engine(amu_dir: Path) -> None:
 
 def write_checksums(amu_dir: Path) -> None:
     lines = []
-    for cat in ("tools", "scripts", "hooks", "ide"):
+    for cat in ("tools", "scripts", "hooks", "ide", "misc"):
         cdir = amu_dir / cat
         if not cdir.is_dir():
             continue
@@ -566,10 +572,13 @@ def handle_gitignore_friendly(proj: Path, tpl_path: Path, backup_dir: Path, lang
     elif non_int:
         ch = "1"
     else:
-        print("    [1] Nowy .gitignore AMU + zachowaj unikalne wpisy ze starego" if lang == "pl" else "    [1] New AMU .gitignore + preserve unique old rules")
-        print("    [2] Stary .gitignore + dopisz brakujące wpisy AMU" if lang == "pl" else "    [2] Keep old .gitignore + append missing AMU rules")
-        print("    [3] Zastąp w całości nowym .gitignore AMU" if lang == "pl" else "    [3] Replace with AMU .gitignore")
-        print("    [4] Zostaw bez zmian" if lang == "pl" else "    [4] Keep unchanged")
+        print()
+        print("    " + c("32", "[1]") + (" Nowy .gitignore AMU + zachowaj unikalne wpisy ze starego" if lang == "pl" else " New AMU .gitignore + preserve unique old rules"))
+        print("    " + c("36", "[2]") + (" Stary .gitignore + dopisz brakujące wpisy AMU" if lang == "pl" else " Keep old .gitignore + append missing AMU rules"))
+        print("    " + c("33", "[3]") + (" Zastąp w całości nowym .gitignore AMU" if lang == "pl" else " Replace with AMU .gitignore"))
+        print("    " + c("90", "[4]") + (" Zostaw bez zmian" if lang == "pl" else " Keep unchanged"))
+        print("    " + c("31", "[0]") + (" Anuluj" if lang == "pl" else " Abort"))
+        print()
         ch = ask_choice("    Wybór [1]: " if lang == "pl" else "    Choice [1]: ", ("1", "2", "3", "4", "0"), "1", False, lang)
         if ch == "0":
             raise SystemExit(130)
@@ -634,7 +643,7 @@ def main() -> int:
     proj = Path(args.project_dir).resolve()
     src_root = Path(args.src_root).resolve()
     non_int = args.non_interactive or (not sys.stdin.isatty())
-    target_ver = read_ver(src_root / "VERSION", "3.8.0")
+    target_ver = read_ver(src_root / "VERSION", "3.9.0")
     info = detect_state(proj, target_ver)
     lang = info["lang"] if args.lang == "auto" else args.lang
 
@@ -674,11 +683,17 @@ def main() -> int:
 
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     backup_dir = proj / "dump-txt" / "backup" / f"amu-migrate-{stamp}"
+    rep_dir = proj / "dump-txt" / "reports"
+    rep_dir.mkdir(parents=True, exist_ok=True)
+    log_p = rep_dir / "amu-update.log"
+    rep_p = rep_dir / "amu-update-report.txt"
+    actions_log: list[str] = [f"START {stamp} {title} state={info['state']} src={src_root}"]
     git_head = ""
     if is_migration or info["state"] == "ADA_NO_AMU":
         git_head = git_safety_checkpoint(proj, info["local_ver"], target_ver, lang, non_int, args.git_mode)
 
     atomic_replace_amu(proj, src_root, lang, target_ver, info, backup_dir)
+    actions_log.append(f"REPLACED amu/ {info['local_ver']} -> {target_ver}")
     print(f"\n  {c('32', '[OK]')} Podmieniono amu/ -> v{target_ver}" if lang == "pl" else f"\n  {c('32', '[OK]')} Replaced amu/ -> v{target_ver}")
 
     if is_migration or info["state"] == "ADA_NO_AMU":
@@ -689,7 +704,12 @@ def main() -> int:
                 ch = "2"
             else:
                 print(f"\n  {c('33;1', '!')} Wykryto stary katalog narzędziowy: {ld.name}/")
-                print("    [1] Przenieś do backupu i usuń z projektu  [2] Skopiuj do backupu  [3] Pomiń  [0] Anuluj")
+                print()
+                print("    " + c("32", "[1]") + " Przenieś do backupu i usuń z projektu")
+                print("    " + c("36", "[2]") + " Skopiuj do backupu")
+                print("    " + c("90", "[3]") + " Pomiń")
+                print("    " + c("31", "[0]") + " Anuluj")
+                print()
                 ch = ask_choice("    Wybór [1]: ", ("1", "2", "3", "0"), "1", False, lang)
                 if ch == "0":
                     raise SystemExit(130)
@@ -747,11 +767,37 @@ def main() -> int:
     if test_py.is_file():
         subprocess.run([sys.executable, "-B", str(test_py), "--project-dir", str(proj)], check=False)
 
+    actions_log.append(f"GIT_HEAD={git_head or '-'}")
+    actions_log.append(f"BACKUP={backup_dir.relative_to(proj) if backup_dir.exists() else '-'}")
+    actions_log.append(f"DONE {datetime.datetime.now().strftime('%Y%m%d-%H%M%S')}")
+    with log_p.open("a", encoding="utf-8") as fh:
+        fh.write("\n".join(actions_log) + "\n---\n")
+    rep_lines = [
+        "=" * 72,
+        f"  RAPORT: {title}",
+        "=" * 72,
+        f"Data          : {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+        f"Projekt       : {proj}",
+        f"Stan wykryty  : {info['state']}",
+        f"Wersja        : v{info['local_ver']} -> v{target_ver}",
+        f"Backup        : {backup_dir.relative_to(proj) if backup_dir.exists() else '-'}",
+        f"Git rollback  : {'git reset --hard ' + git_head if git_head else '-'}",
+        "",
+        "Uwagi ręczne:",
+        *([f"  [ ] {n}" for n in info["manual_notes"]] or ["  (brak)"]),
+        "=" * 72,
+    ]
+    rep_p.write_text("\n".join(rep_lines) + "\n", encoding="utf-8")
+
     print("\n" + c("32;1", "=" * 72))
     print(c("32;1", f"  SUKCES: {title}"))
     print(c("32;1", "=" * 72))
     if backup_dir.exists():
         print(f"  Backup       : {backup_dir.relative_to(proj)}")
+    print(f"  Raport       : {rep_p.relative_to(proj)}")
+    print(f"  Log działań  : {log_p.relative_to(proj)}")
+    if (rep_dir / "post-install.txt").is_file():
+        print("  Post-install : dump-txt/reports/post-install.txt")
     if git_head:
         print(f"  Git rollback : git reset --hard {git_head}")
     if info["manual_notes"]:

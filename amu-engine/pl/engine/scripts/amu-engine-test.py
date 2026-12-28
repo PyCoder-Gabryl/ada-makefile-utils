@@ -69,7 +69,7 @@ def test_engine(proj_dir: Path) -> int:
                 bool(err_txt) and "No rule to make target" not in err_txt
             )
             if bad_mk:
-                print(f"      • [31m[BŁĄD SKŁADNI MAKE] {mk}: {err_txt}[0m")
+                print(f"      • \033[31m[BŁĄD SKŁADNI MAKE] {mk}: {err_txt}\033[0m")
                 errors += 1
             else:
                 print(f"      • {mk:<16} \033[1;32m[OK]\033[0m")
@@ -196,7 +196,8 @@ def test_engine(proj_dir: Path) -> int:
 
     print("\n\033[90m----------------------------------------------------------------------\033[0m")
     if errors == 0:
-        print(f"\033[1;32m==> SUKCES: Silnik AMU Engine jest w 100% sprawny technicznie!\033[0m")
+        print(f"\033[1;32m==> SUKCES: Silnik AMU Engine v{version} jest w 100% sprawny technicznie!\033[0m")
+        print("    (Sprawdzenie nowszej wersji na GitHubie: make amu-status)")
         if local_mods:
             print(f"    (Wykryto {len(local_mods)} plików zmodyfikowanych lokalnie — działają poprawnie).")
         print()

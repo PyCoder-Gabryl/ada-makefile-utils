@@ -1,0 +1,34 @@
+======================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.9.0 (2026-12-28)
+======================================================================
+
+[PL] NOWOSCI I POPRAWKI:
+- Zunifikowany silnik aktualizacji i migracji amu-builder/amu-migrate.py:
+  detekcja stanow (ADA_NO_AMU, LEGACY_AMU, AMU_MAJOR_OLD, AMU_COMPAT),
+  parser include/-include w Makefile (bez falszywych trafien w external/),
+  tryb --dry-run, 2 listingi (NIETKNIETE vs ZMIENIANE/USUWANE),
+  punkt bezpieczenstwa Git, pelny backup i atomowa podmiana amu/ z rollbackiem.
+- Globalne CLI amu: nowe polecenia install/update/migrate (alias), wybor
+  katalogu docelowego, pytanie o aktualizacje globalnego ~/.amu/ oraz
+  delegacja Engine -> global amu (AMU_DELEGATED=1).
+- Obsluga Ctrl+D (EOF = czyste przerwanie 130) we wszystkich interaktywnych
+  promptach (z zachowaniem wyjatkow header-ada.sh i dump-list).
+- Bezpieczny tryb cichy (--quiet) w amu-install.sh (pytania przed logiem +
+  --non-interactive dla amu-attach.py) oraz polskie nazewnictwo 'integracja'.
+- Sekcja Aliasy w help (amu-dev.mk, 07-help.mk PL/EN, amu.sh).
+- Poprawki v3.8.0: AMU_FORCE_UPDATE w 08-amu.mk, zachowanie PROFILE/DATE w
+  .amu-meta, dopisywanie kluczy w amu-config.toml, duplikat 10-vendor.mk i
+  kody ANSI w amu-engine-test.py, kopiowanie docs/ w amu-global-install oraz
+  pelne tlumaczenie en/engine/scripts/amu-clone.sh.
+
+[EN] HIGHLIGHTS:
+- Unified update & migration engine amu-builder/amu-migrate.py with Makefile
+  include parsing, --dry-run, 2 listings, Git safety checkpoint, full backup,
+  and atomic amu/ replacement with rollback.
+- Global amu CLI: install/update/migrate (alias), target dir prompt, explicit
+  global ~/.amu/ update prompt, Engine -> global delegation (AMU_DELEGATED=1).
+- Clean Ctrl+D (EOF -> exit 130) across all interactive prompts (preserving
+  multiline input EOF in header-ada.sh and dump-list).
+- Safe quiet install (--quiet), Aliases section in help (Builder/Engine/CLI),
+  v3.8.0 updater/test fixes, docs/ copy in amu-global-install, and complete
+  EN translation for amu-clone.sh.

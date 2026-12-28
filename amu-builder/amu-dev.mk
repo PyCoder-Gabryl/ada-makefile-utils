@@ -11,7 +11,7 @@
 #  CREATED:          2026-12-18
 #  =============================================================================
 
-AMU_DEV_VER := $(shell cat VERSION 2>/dev/null || echo "3.8.0")
+AMU_DEV_VER := $(shell cat VERSION 2>/dev/null || echo "3.9.0")
 DUMP_DIR    := dump-txt
 
 .DEFAULT_GOAL := help-amu-dev
@@ -39,6 +39,10 @@ help-amu-dev help:
 	@printf "  \033[36mmake dump-engine-pl / en\033[0m    - Zrzut amu-engine/pl lub amu-engine/en\n"
 	@printf "  \033[36mmake dump-builder-pl / tree\033[0m - Builder+PL (bez licencji) / drzewo i statystyki\n"
 	@printf "  \033[36mmake dump-clean [ALL=1]\033[0m     - Czyści snapshots/build (ALL=1 usuwa cały dump-txt/)\n"
+	@printf "\n\033[33mAliasy (Builder / CLI):\033[0m\n"
+	@printf "  help -> help-amu-dev | amu-new -> amu-clone | amu-how -> amu-workhelp\n"
+	@printf "  amu-migrate -> amu-update (niekompatybilne; kompatybilne = update)\n"
+	@printf "  dump-all -> dump-builder | CLI: upgrade/migrate -> update, how -> workhelp\n\n"
 	@printf "  \033[90m(Pełny 'make help' projektu Ada działa w katalogu zainstalowanego projektu)\033[0m\n\n"
 
 amu-install:
@@ -58,13 +62,13 @@ amu-clone amu-new:
 	@bash amu-builder/amu-clone.sh "$(DEST)"
 
 amu-global-install:
-	@BIN_DIR="$${BIN_DIR:-$$HOME/.local/bin}"; 	CACHE="$$HOME/.amu"; 	mkdir -p "$$BIN_DIR" "$$CACHE"; 	if [ -d "$$CACHE/pl" ] && [ ! -d "$$CACHE/amu-engine" ]; then 		BKP="$$CACHE/backup-v2"; mkdir -p "$$BKP"; 		for old in pl en scripts Makefile VERSION; do 			[ -e "$$CACHE/$$old" ] && mv "$$CACHE/$$old" "$$BKP/"; 		done; 		printf "\033[33m==> Przeniesiono stary cache v2.x do %s\033[0m\n" "$$BKP"; 	fi; 	mkdir -p "$$CACHE/amu-builder" "$$CACHE/amu-engine"; 	cp -Rf amu-engine/* "$$CACHE/amu-engine/"; 	cp -Rf amu-builder/* "$$CACHE/amu-builder/"; 	cp -f Makefile VERSION "$$CACHE/"; 	chmod +x "$$CACHE/amu-builder/"*.sh "$$CACHE/amu-builder/"*.py 2>/dev/null || true; 	cp -f amu-builder/amu.sh "$$BIN_DIR/amu" && chmod +x "$$BIN_DIR/amu"; 	printf "\033[32m==> Zainstalowano globalne polecenie: %s/amu\033[0m\n" "$$BIN_DIR"; 	case ":$$PATH:" in *":$$BIN_DIR:"*) : ;; *) 		printf "\033[33mUwaga: dodaj %s do PATH (np. export PATH=\"%s:\$PATH\")\033[0m\n" "$$BIN_DIR" "$$BIN_DIR" ;; 	esac
+	@BIN_DIR="$${BIN_DIR:-$$HOME/.local/bin}"; 	CACHE="$$HOME/.amu"; 	mkdir -p "$$BIN_DIR" "$$CACHE"; 	if [ -d "$$CACHE/pl" ] && [ ! -d "$$CACHE/amu-engine" ]; then 		BKP="$$CACHE/backup-v2"; mkdir -p "$$BKP"; 		for old in pl en scripts Makefile VERSION; do 			[ -e "$$CACHE/$$old" ] && mv "$$CACHE/$$old" "$$BKP/"; 		done; 		printf "\033[33m==> Przeniesiono stary cache v2.x do %s\033[0m\n" "$$BKP"; 	fi; 	mkdir -p "$$CACHE/amu-builder" "$$CACHE/amu-engine"; 	cp -Rf amu-engine/* "$$CACHE/amu-engine/"; 	cp -Rf amu-builder/* "$$CACHE/amu-builder/"; 	cp -f Makefile VERSION "$$CACHE/"; [ -d docs ] && { rm -rf "$$CACHE/docs"; cp -Rf docs "$$CACHE/docs"; }; 	chmod +x "$$CACHE/amu-builder/"*.sh "$$CACHE/amu-builder/"*.py 2>/dev/null || true; 	cp -f amu-builder/amu.sh "$$BIN_DIR/amu" && chmod +x "$$BIN_DIR/amu"; 	printf "\033[32m==> Zainstalowano globalne polecenie: %s/amu\033[0m\n" "$$BIN_DIR"; 	case ":$$PATH:" in *":$$BIN_DIR:"*) : ;; *) 		printf "\033[33mUwaga: dodaj %s do PATH (np. export PATH=\"%s:\$PATH\")\033[0m\n" "$$BIN_DIR" "$$BIN_DIR" ;; 	esac
 
 amu-global-uninstall:
 	@BIN_P="$${BIN_DIR:-$$HOME/.local/bin}/amu"; CACHE="$$HOME/.amu"; \
 	printf "\033[33mUWAGA: Usunie globalne CLI (%s) oraz cache (%s).\033[0m\n" "$$BIN_P" "$$CACHE"; \
 	if [ "$(CONFIRM)" != "1" ]; then \
-		printf "\033[1;35mAby potwierdzić usunięcie, wpisz KASUJ lub DELETE: \033[0m"; read -r _c || _c=""; \
+		printf "\033[1;35mAby potwierdzić usunięcie, wpisz KASUJ lub DELETE: \033[0m"; if ! read -r _c; then printf "\nPrzerwano (Ctrl+D).\n"; exit 130; fi; \
 		if [ "$$_c" != "KASUJ" ] && [ "$$_c" != "DELETE" ]; then printf "Anulowano.\n"; exit 0; fi; \
 	fi; \
 	rm -f "$$BIN_P"; rm -rf "$$CACHE"; \
@@ -104,7 +108,7 @@ check-parity:
 DUMP_FLAGS := $(if $(filter 1,$(COMPACT)),--compact,)               $(if $(filter 1,$(FULL_HEADERS)),--full-headers,)               $(if $(filter 1,$(CLIP)),--clip,)
 
 dump:
-	@printf "%s\n" 		"1. Pełny zrzut Buildera        (dump-builder)" 		"2. Sam Builder / instalator    (dump-builder-installer)" 		"3. Pakiet Engine + szablony PL (dump-engine-pl)" 		"4. Pakiet Engine + szablony EN (dump-engine-en)" 		"5. Builder + PL (bez licencji) (dump-builder-pl)" 		"6. Bieżące zmiany git diff     (dump-diff)" 		"7. Drzewo i statystyka plików  (dump-builder-tree)" 		"8. Czyszczenie snapshots/build (dump-clean)" 	| if command -v fzf >/dev/null 2>&1; then 		ch=$$(fzf --prompt="Zrzut AMU Builder > " --height=45% --reverse); 		case "$$ch" in 			1.*) $(MAKE) --no-print-directory dump-builder ;; 			2.*) $(MAKE) --no-print-directory dump-builder-installer ;; 			3.*) $(MAKE) --no-print-directory dump-engine-pl ;; 			4.*) $(MAKE) --no-print-directory dump-engine-en ;; 			5.*) $(MAKE) --no-print-directory dump-builder-pl ;; 			6.*) $(MAKE) --no-print-directory dump-diff ;; 			7.*) $(MAKE) --no-print-directory dump-builder-tree ;; 			8.*) $(MAKE) --no-print-directory dump-clean ;; 		esac; 	else 		while true; do printf "Wybierz opcję (1-8, 0=anuluj): "; if ! read -r ans; then break; fi; case "$$ans" in 0|q|Q) break ;; 1) $(MAKE) --no-print-directory dump-builder; break ;; 2) $(MAKE) --no-print-directory dump-builder-installer; break ;; 3) $(MAKE) --no-print-directory dump-engine-pl; break ;; 4) $(MAKE) --no-print-directory dump-engine-en; break ;; 5) $(MAKE) --no-print-directory dump-builder-pl; break ;; 6) $(MAKE) --no-print-directory dump-diff; break ;; 7) $(MAKE) --no-print-directory dump-builder-tree; break ;; 8) $(MAKE) --no-print-directory dump-clean; break ;; *) printf "\033[33mNieprawidłowy wybór (wpisz 1-8 lub 0).\033[0m\n" ;; esac; done; 	fi
+	@printf "%s\n" 		"1. Pełny zrzut Buildera        (dump-builder)" 		"2. Sam Builder / instalator    (dump-builder-installer)" 		"3. Pakiet Engine + szablony PL (dump-engine-pl)" 		"4. Pakiet Engine + szablony EN (dump-engine-en)" 		"5. Builder + PL (bez licencji) (dump-builder-pl)" 		"6. Bieżące zmiany git diff     (dump-diff)" 		"7. Drzewo i statystyka plików  (dump-builder-tree)" 		"8. Czyszczenie snapshots/build (dump-clean)" 	| if command -v fzf >/dev/null 2>&1; then 		ch=$$(fzf --prompt="Zrzut AMU Builder > " --height=45% --reverse); 		case "$$ch" in 			1.*) $(MAKE) --no-print-directory dump-builder ;; 			2.*) $(MAKE) --no-print-directory dump-builder-installer ;; 			3.*) $(MAKE) --no-print-directory dump-engine-pl ;; 			4.*) $(MAKE) --no-print-directory dump-engine-en ;; 			5.*) $(MAKE) --no-print-directory dump-builder-pl ;; 			6.*) $(MAKE) --no-print-directory dump-diff ;; 			7.*) $(MAKE) --no-print-directory dump-builder-tree ;; 			8.*) $(MAKE) --no-print-directory dump-clean ;; 		esac; 	else 		while true; do printf "Wybierz opcję (1-8, 0=anuluj): "; if ! read -r ans; then printf "\nPrzerwano (Ctrl+D).\n"; exit 130; fi; case "$$ans" in 0|q|Q) break ;; 1) $(MAKE) --no-print-directory dump-builder; break ;; 2) $(MAKE) --no-print-directory dump-builder-installer; break ;; 3) $(MAKE) --no-print-directory dump-engine-pl; break ;; 4) $(MAKE) --no-print-directory dump-engine-en; break ;; 5) $(MAKE) --no-print-directory dump-builder-pl; break ;; 6) $(MAKE) --no-print-directory dump-diff; break ;; 7) $(MAKE) --no-print-directory dump-builder-tree; break ;; 8) $(MAKE) --no-print-directory dump-clean; break ;; *) printf "\033[33mNieprawidłowy wybór (wpisz 1-8 lub 0).\033[0m\n" ;; esac; done; 	fi
 
 dump-builder dump-all:
 	@python3 -B amu-builder/amu-dump.py --mode builder $(DUMP_FLAGS)

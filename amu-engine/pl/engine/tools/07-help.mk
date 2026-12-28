@@ -98,6 +98,14 @@ ifeq ($(IS_LIBRARY),1)
 	@printf "  make help-example      - Lista celów obsługiwanych z prefiksem example-\n"
 endif
 	@printf "$(C_CYAN)======================================================================$(C_RESET)\n"
+	@printf "$(C_YELLOW)--- [ALIASY] SKRÓTY POLECEŃ ---$(C_RESET)\n"
+	@printf "  build-prod -> build-release | prove -> prove-l2 | cov -> coverage\n"
+	@printf "  cov-sum -> coverage-summary | cov-view -> show-coverage | mt -> metrics\n"
+	@printf "  gs -> git-status | gl -> git-log | wf -> workflow | wft -> workflow-test\n"
+	@printf "  wfl -> workflow-library | wflt -> workflow-library-test\n"
+	@printf "  dump-all -> dump-full | dump-make -> dump-makefile | clean-dump -> dump-clean\n"
+	@printf "  amu-upgrade -> amu-update | amu-how -> amu-workhelp | amu-test -> amu-self-test\n"
+	@printf "  amu-new -> amu-clone | vendor-status -> vendor-list\n\n"
 	@printf "$(C_CYAN)  SZCZEGÓŁOWA POMOC I PRZEWODNIKI:$(C_RESET)\n"
 	@printf "  • Spis alfabetyczny WSZYSTKICH poleceń : $(C_GREEN)make help-all$(C_RESET)\n"
 	@printf "  • Przeglądarka TUI (fzf) / Pager (less): $(C_GREEN)make help-tui$(C_RESET) | "; \
@@ -127,7 +135,7 @@ help-all:
 	done
 	@printf "$(C_GRAY)%s$(C_RESET)\n" "----------------------------------------------------------------------"
 	@printf "  $(C_GRAY)Skróty aliasów: build-prod | mt | gs | gl | wf | wft | prove | cov | "; \
-	printf "cov-sum | cov-view | amu-upgrade | dump-make | dump-all | clean-dump | vendor-status | wfl | wflt$(C_RESET)\n"
+	printf "cov-sum | cov-view | amu-upgrade | amu-how | amu-test | amu-new | dump-make | dump-all | clean-dump | vendor-status | wfl | wflt$(C_RESET)\n"
 	@printf "  $(C_YELLOW)Szczegółowy opis wybranego modułu: make help-init | help-build | "; \
 	printf "help-test | help-utils | help-dump | help-git | help-amu$(C_RESET)\n"
 

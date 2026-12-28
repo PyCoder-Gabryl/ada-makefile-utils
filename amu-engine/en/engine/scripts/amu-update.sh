@@ -55,7 +55,7 @@ if [[ -z "$SRC_OVERRIDE" && -f "$CHECK_SCRIPT" ]] && command -v python3 >/dev/nu
         printf "Major version upgrade may introduce breaking changes (migration required).\n"
         python3 "$CHECK_SCRIPT" --project-dir "$TARGET_DIR" --mode show-changelog --version "$REM_VER" || true
         printf "\033[1;36mType MIGRATE to confirm (or run: make amu-update FORCE=1): \033[0m"
-        read -r mig_ans || mig_ans=""
+        if ! read -r mig_ans; then [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; } || mig_ans=""; fi
         if [[ "$mig_ans" != "MIGRATE" && "$mig_ans" != "MIGRUJ" ]]; then
             printf "Update canceled. Existing files left untouched.\n"
             exit 0
@@ -89,7 +89,7 @@ SRC_LANG_DIR="$TEMP_WORK_DIR/amu-engine/$CURRENT_LANG"
 SRC_ENG_DIR="$SRC_LANG_DIR/engine"
 [[ -d "$SRC_ENG_DIR" ]] || SRC_ENG_DIR="$SRC_LANG_DIR/amu"
 if [[ ! -d "$SRC_ENG_DIR" ]]; then
-    printf "\033[31mERROR: Missing %s/amu directory in downloaded archive.\033[0m\n" "$CURRENT_LANG" >&2
+    printf "\033[31mERROR: Missing amu-engine/%s/engine directory in downloaded archive.\033[0m\n" "$CURRENT_LANG" >&2
     exit 1
 fi
 
@@ -120,12 +120,16 @@ chmod +x "$TARGET_DIR/amu/hooks/"* 2>/dev/null || true
 chmod +x "$TARGET_DIR/amu/scripts/"* 2>/dev/null || true
 
 NEW_VER="$(cat "$TARGET_DIR/amu/VERSION")"
-cat <<META >| "$TARGET_DIR/amu/.amu-meta"
-LANG=$CURRENT_LANG
-VERSION=$NEW_VER
-UPSTREAM=https://github.com/PyCoder-Gabryl/ada-makefile-utils.git
-UPDATED_DATE=$(date +%Y-%m-%d)
-META
+OLD_PROFILE="$(grep '^PROFILE=' "$META_FILE" 2>/dev/null | cut -d= -f2 || true)"
+OLD_INSTALLED="$(grep '^INSTALLED_DATE=' "$META_FILE" 2>/dev/null | cut -d= -f2 || true)"
+{
+    printf 'LANG=%s\n' "$CURRENT_LANG"
+    printf 'VERSION=%s\n' "$NEW_VER"
+    [[ -n "$OLD_PROFILE" ]] && printf 'PROFILE=%s\n' "$OLD_PROFILE"
+    [[ -n "$OLD_INSTALLED" ]] && printf 'INSTALLED_DATE=%s\n' "$OLD_INSTALLED"
+    printf 'UPSTREAM=https://github.com/PyCoder-Gabryl/ada-makefile-utils.git\n'
+    printf 'UPDATED_DATE=%s\n' "$(date +%Y-%m-%d)"
+} >| "$TARGET_DIR/amu/.amu-meta"
 
 mkdir -p "$TARGET_DIR/amu/config-amu"
 CFG_FILE="$TARGET_DIR/amu/config-amu/amu-config.toml"
@@ -150,14 +154,20 @@ import sys
 from pathlib import Path
 p = Path(sys.argv[1])
 ver, today = sys.argv[2], sys.argv[3]
+raw = p.read_text(encoding="utf-8").splitlines()
 lines = []
-for l in p.read_text(encoding="utf-8").splitlines():
+for l in raw:
     if l.startswith("version = "):
         lines.append(f'version = "{ver}"')
     elif l.startswith("last_check_date = "):
         lines.append(f'last_check_date = "{today}"')
     else:
         lines.append(l)
+joined = "\n".join(lines)
+if "check_system_updates" not in joined:
+    lines.append("check_system_updates = false")
+if "check_vendor_updates" not in joined:
+    lines.append("check_vendor_updates = true")
 p.write_text("\n".join(lines) + "\n", encoding="utf-8")
 PY
 fi
@@ -176,9 +186,11 @@ for item in amu_dir.rglob("*"):
             continue
         nt = (
             txt.replace(src_tag, dst_tag)
+            .replace("PATH:             amu-engine/pl/engine/scripts/", "PATH:             amu/scripts/")
+            .replace("PATH:             amu-engine/en/engine/scripts/", "PATH:             amu/scripts/")
+            .replace("PATH:             amu-builder/", "PATH:             amu/scripts/")
             .replace("PATH:             amu-engine/pl/engine/", "PATH:             amu/")
             .replace("PATH:             amu-engine/en/engine/", "PATH:             amu/")
-            .replace("PATH:             amu-engine/en/engine/scripts/", "PATH:             amu/scripts/")
         )
         if nt != txt:
             item.write_text(nt, encoding="utf-8")
@@ -187,15 +199,30 @@ PY
 (
     cd "$TARGET_DIR/amu"
     if command -v shasum >/dev/null 2>&1; then
-        find tools scripts hooks ide -type f | sort | xargs shasum -a 256 > .amu-checksums 2>/dev/null || true
+        find tools scripts hooks ide misc -type f | sort | xargs shasum -a 256 > .amu-checksums 2>/dev/null || true
     elif command -v sha256sum >/dev/null 2>&1; then
-        find tools scripts hooks ide -type f | sort | xargs sha256sum > .amu-checksums 2>/dev/null || true
+        find tools scripts hooks ide misc -type f | sort | xargs sha256sum > .amu-checksums 2>/dev/null || true
     fi
 )
 
 
 GLOB_BIN="${BIN_DIR:-$HOME/.local/bin}/amu"
-if [[ -x "$GLOB_BIN" && -d "$TEMP_WORK_DIR/amu-builder" ]]; then
+DO_GLOB_UPD=0
+if [[ -z "$SRC_OVERRIDE" && -x "$GLOB_BIN" && -d "$TEMP_WORK_DIR/amu-builder" && -t 0 && -t 1 && "${AMU_SKIP_GLOBAL_PROMPT:-0}" != "1" ]]; then
+    printf "\n\033[1;36mGlobal CLI amu detected (%s).\033[0m\n" "$GLOB_BIN"
+    printf "Update global ~/.local/bin/amu and ~/.amu/ cache to v%s?\n" "$NEW_VER"
+    printf "Why: keeps global amu in sync with the newest engine/migrator.\n"
+    while true; do
+        printf "\033[1;35mUpdate global amu now? \033[1;32m[y/N]: \033[0m"
+        if ! read -r _ug; then printf "\nAborted (Ctrl+D).\n"; exit 130; fi
+        case "$_ug" in
+            t|T|tak|Tak|y|Y|yes|Yes) DO_GLOB_UPD=1; break ;;
+            ""|n|N|nie|Nie|no|No) break ;;
+            *) printf "\033[33m    Enter y/yes/t/tak or n/no/nie.\033[0m\n" ;;
+        esac
+    done
+fi
+if [[ "$DO_GLOB_UPD" -eq 1 ]]; then
     mkdir -p "$HOME/.amu/amu-builder" "$HOME/.amu/amu-engine"
     cp -Rf "$TEMP_WORK_DIR/amu-engine/"* "$HOME/.amu/amu-engine/"
     cp -Rf "$TEMP_WORK_DIR/amu-builder/"* "$HOME/.amu/amu-builder/"
@@ -206,7 +233,7 @@ if [[ -x "$GLOB_BIN" && -d "$TEMP_WORK_DIR/amu-builder" ]]; then
 elif [[ -t 0 && -t 1 && "${AMU_SKIP_GLOBAL_PROMPT:-0}" != "1" && -d "$TEMP_WORK_DIR/amu-builder" ]]; then
     while true; do
         printf "\033[1;35mInstall global 'amu' command in ~/.local/bin? \033[1;32m[y/N]: \033[0m"
-        read -r ig || { ig="n"; break; }
+        if ! read -r ig; then printf "\nAborted (Ctrl+D).\n"; exit 130; fi
         case "$ig" in
             t|T|tak|Tak|y|Y|yes) (cd "$TARGET_DIR" && AMU_BANNER_SHOWN=1 make --no-print-directory amu-global-install) || true; break ;;
             ""|n|N|nie|Nie|no|No) break ;;

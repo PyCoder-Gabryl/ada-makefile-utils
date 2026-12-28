@@ -96,11 +96,18 @@ confirm_target_dir() {
         elif ls "$cand"/*.gpr >/dev/null 2>&1 || [[ -f "$cand/alire.toml" ]]; then
             hint="projekt Ada bez katalogu amu/"
         fi
+        local tip=""
+        case "$action" in
+            install) tip="Zainstaluje AMU (pusty katalog) albo zintegruje z projektem Ada bez ruszania src/." ;;
+            update|upgrade) tip="Sprawdzi wersję: dla kompatybilnej zaktualizuje amu/, dla starszej/legacy wykona migrację z backupem i Git." ;;
+            migrate) tip="Alias dla update: wykona pełną migrację (dla wersji kompatybilnych zrobi zwykłą aktualizację)." ;;
+        esac
         printf "\n\033[1;36m==> Polecenie: amu %s\033[0m\n" "$action"
-        printf "    Katalog docelowy : \033[1;37m%s\033[0m (%s)\n" "$cand" "$hint"
-        printf "  [1] Kontynuuj w tym katalogu\n"
-        printf "  [2] Zmień ścieżkę katalogu\n"
-        printf "  [0] Anuluj\n"
+        printf "    \033[90mCo zrobi         :\033[0m %s\n" "$tip"
+        printf "    \033[90mKatalog docelowy :\033[0m \033[1;37m%s\033[0m (%s)\n\n" "$cand" "$hint"
+        printf "  \033[32m[1]\033[0m Kontynuuj w tym katalogu\n"
+        printf "  \033[36m[2]\033[0m Zmień ścieżkę katalogu\n"
+        printf "  \033[31m[0]\033[0m Anuluj\n\n"
         printf "\033[1;36mWybór [1]: \033[0m"
         read_or_abort _dc
         _dc="${_dc:-1}"
