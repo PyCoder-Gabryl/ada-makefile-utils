@@ -136,7 +136,7 @@ if [[ -f "$CANDIDATE_ROOT/.amu-repo" && -d "$CANDIDATE_ROOT/amu-engine/pl" && -d
     LOCAL_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.8.0")"
 
     if [[ "${AMU_NONINTERACTIVE:-0}" != "1" ]] && command -v python3 >/dev/null 2>&1; then
-        printf "\033[90m==> Checking local AMU repository (v%s) na GitHubie...\033[0m\n" "$LOCAL_VER"
+        printf "\033[90m==> Checking local AMU repository (v%s) on GitHub...\033[0m\n" "$LOCAL_VER"
         RES="$(check_remote_version "$LOCAL_VER" || echo "OFFLINE|$LOCAL_VER|")"
         ST="$(printf '%s' "$RES" | cut -d'|' -f1)"
         REM_V="$(printf '%s' "$RES" | cut -d'|' -f3)"
@@ -144,7 +144,7 @@ if [[ -f "$CANDIDATE_ROOT/.amu-repo" && -d "$CANDIDATE_ROOT/amu-engine/pl" && -d
         if [[ "$ST" == "CURRENT" ]]; then
             printf "\033[32m    [OK] Local AMU sources are up to date (v%s = GitHub v%s).\033[0m\n" "$LOCAL_VER" "$REM_V"
         elif [[ "$ST" == "UPDATE" ]]; then
-            printf "\n\033[1;33mNOTICE: A newer AMU version is available on GitHub!\033[0m (lokalna: v%s -> GitHub: v%s)\n" "$LOCAL_VER" "$REM_V"
+            printf "\n\033[1;33mNOTICE: A newer AMU version is available on GitHub!\033[0m (local: v%s -> GitHub: v%s)\n" "$LOCAL_VER" "$REM_V"
             python3 - "$RAW_BASE_URL/CHANGELOG/changelog-$REM_V.txt" <<'PY' 2>/dev/null || true
 import sys, urllib.request, ssl, subprocess
 url = sys.argv[1]
@@ -161,24 +161,24 @@ if txt:
     print('\n\033[36m' + txt + '\033[0m\n')
 PY
             if [[ -d "$AMU_ROOT/.git" ]] && [[ -z "$(git -C "$AMU_ROOT" status --porcelain 2>/dev/null)" ]]; then
-                if ! ask_yn "\033[1;36mCzy zaktualizować lokalne repozytorium (git pull --rebase) przed klonowaniem? [T/n]: \033[0m" y; then
+                if ! ask_yn "\033[1;36mUpdate local repository (git pull --rebase) before cloning? [Y/n]: \033[0m" y; then
                     printf "    Update skipped — cloning local v%s.\n" "$LOCAL_VER"
                 else
                         if git -C "$AMU_ROOT" pull --rebase origin main; then
                             printf "\033[32m    [OK] Repository updated to v%s.\033[0m\n" "$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "$REM_V")"
                         else
-                            printf "\033[33m    [UWAGA] Pull failed — cloning local v%s.\033[0m\n" "$LOCAL_VER"
+                            printf "\033[33m    [WARN] Pull failed — cloning local v%s.\033[0m\n" "$LOCAL_VER"
                         fi
                 fi
             else
                 printf "\033[33m    Note: repository has uncommitted changes — auto-pull skipped.\033[0m\n"
-                if ! ask_yn "\033[1;36mClone from local version anyway (v$LOCAL_VER)? [T/n]: \033[0m" y; then
+                if ! ask_yn "\033[1;36mClone from local version anyway (v$LOCAL_VER)? [Y/n]: \033[0m" y; then
                     printf "Aborted.\n"; exit 0
                 fi
             fi
         else
-            printf "\033[33m    [UWAGA] Offline or GitHub timeout — cannot check remote version.\033[0m\n"
-            if ! ask_yn "\033[1;36mClone from current local version anyway (v$LOCAL_VER)? [T/n]: \033[0m" y; then
+            printf "\033[33m    [WARN] Offline or GitHub timeout — cannot check remote version.\033[0m\n"
+            if ! ask_yn "\033[1;36mClone from current local version anyway (v$LOCAL_VER)? [Y/n]: \033[0m" y; then
                 printf "Aborted.\n"; exit 0
             fi
         fi
@@ -238,7 +238,7 @@ AMU_VERSION=%s
             printf "\033[32m    [OK] Up to date (v%s = GitHub v%s)\033[0m\n" "$CACHE_VER" "$REM_V"
         elif [[ "$ST" == "UPDATE" ]]; then
             printf "\033[33m    [!] AMU update available: v%s -> v%s\033[0m\n\n" "$CACHE_VER" "$REM_V"
-            if ! ask_yn "\033[1;36mUpdate local ~/.amu cache before creating project? [T/n]: \033[0m" y; then
+            if ! ask_yn "\033[1;36mUpdate local ~/.amu cache before creating project? [Y/n]: \033[0m" y; then
                 printf "    Skipped — continuing from local ~/.amu (v%s).\n" "$CACHE_VER"
             else
                     printf "    \033[36m==> Updating ~/.amu (v%s -> v%s)...\033[0m\n" "$CACHE_VER" "$REM_V"
@@ -257,7 +257,7 @@ AMU_VERSION=%s
         printf "\n\033[36m==> No local ~/.amu cache — downloading AMU from GitHub...\033[0m\n"
         if sync_cache_from_github; then
             CACHE_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || echo "3.8.0")"
-            printf "    \033[32m[OK] Downloaded and cached AMU v%s w ~/.amu.\033[0m\n" "$CACHE_VER"
+            printf "    \033[32m[OK] Downloaded and cached AMU v%s in ~/.amu.\033[0m\n" "$CACHE_VER"
             populate_from_cache "$CACHE_VER"
         else
             printf "\033[31mERROR: Offline and no local cache in ~/.amu.\033[0m\n" >&2
@@ -361,7 +361,7 @@ while true; do
         if [[ -z "$SUFFIX" ]]; then SUFFIX="$BASE_PART"; else SUFFIX="$BASE_PART/$SUFFIX"; fi
     done
     if [[ ! -d "$ANC" ]]; then
-        printf "\n\033[31mERROR: Parent path '%s' nie jest katalogiem.\033[0m\n" "$ANC" >&2
+        printf "\n\033[31mERROR: Parent path '%s' is not a directory.\033[0m\n" "$ANC" >&2
         printf "\033[1;36mEnter projects workspace directory [%s]: \033[0m" "$WORKSPACE"
         if ! read -r _nb; then [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; } || _nb=""; fi
         BASE_REPO_DIR="${_nb:-$WORKSPACE}"
@@ -381,10 +381,10 @@ while true; do
         printf "    \033[90mName    :\033[0m \033[32m%s\033[0m\n" "$PROJ_DIR_NAME"
         printf "    \033[90mPath    :\033[0m \033[1;37m%s\033[0m\n" "$DEST_ABS"
         if [[ "${RUN_INSIDE_AMU_REPO:-0}" -eq 1 ]]; then
-            printf "    \033[33m(Uruchomiono wewnątrz repozytorium AMU — domyślny katalog ustawiony obok.)\033[0m\n"
+            printf "    \033[33m(Running inside AMU repo — default directory placed alongside it.)\033[0m\n"
         fi
         printf "\033[90m----------------------------------------------------------------------\033[0m\n"
-        printf "  \033[32m[1]\033[0m Create project directory and install AMU Engine ver. %s  \033[90m[domyślny]\033[0m\n" "$AMU_CUR_VER"
+        printf "  \033[32m[1]\033[0m Create project directory and install AMU Engine ver. %s  \033[90m[default]\033[0m\n" "$AMU_CUR_VER"
         printf "  \033[32m[2]\033[0m Change project directory (%s)\n" "$PROJ_DIR_NAME"
         printf "  \033[32m[3]\033[0m Change projects workspace directory (%s)\n" "$BASE_REPO_DIR"
         printf "  \033[32m[4]\033[0m Change both directories\n"
@@ -395,22 +395,22 @@ while true; do
         case "$_mc" in
             1) : ;;
             2)
-                printf "\033[1;36mNowa nazwa katalogu projektu [%s]: \033[0m" "$PROJ_DIR_NAME"
+                printf "\033[1;36mNew project directory name [%s]: \033[0m" "$PROJ_DIR_NAME"
                 if ! read -r _nn; then [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; } || _nn=""; fi
                 PROJ_DIR_NAME="${_nn:-$PROJ_DIR_NAME}"
                 continue
                 ;;
             3)
-                printf "\033[1;36mNowy katalog repozytorium projektów [%s]: \033[0m" "$BASE_REPO_DIR"
+                printf "\033[1;36mNew projects workspace directory [%s]: \033[0m" "$BASE_REPO_DIR"
                 if ! read -r _nb; then [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; } || _nb=""; fi
                 BASE_REPO_DIR="${_nb:-$BASE_REPO_DIR}"
                 continue
                 ;;
             4)
-                printf "\033[1;36m  1. Nowa nazwa katalogu projektu [%s]: \033[0m" "$PROJ_DIR_NAME"
+                printf "\033[1;36m  1. New project directory name [%s]: \033[0m" "$PROJ_DIR_NAME"
                 if ! read -r _nn; then [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; } || _nn=""; fi
                 PROJ_DIR_NAME="${_nn:-$PROJ_DIR_NAME}"
-                printf "\033[1;36m  2. Nowy katalog repozytorium projektów [%s]: \033[0m" "$BASE_REPO_DIR"
+                printf "\033[1;36m  2. New projects workspace directory [%s]: \033[0m" "$BASE_REPO_DIR"
                 if ! read -r _nb; then [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; } || _nb=""; fi
                 BASE_REPO_DIR="${_nb:-$BASE_REPO_DIR}"
                 continue
@@ -420,7 +420,7 @@ while true; do
                 exit 0
                 ;;
             *)
-                printf "\033[33mInvalid choice '%s'. Wybierz 1, 2, 3, 4 lub 0.\033[0m\n" "$_mc"
+                printf "\033[33mInvalid choice '%s'. Choose 1, 2, 3, 4, or 0.\033[0m\n" "$_mc"
                 continue
                 ;;
         esac
@@ -431,11 +431,11 @@ while true; do
         continue
     fi
     if [[ -e "$DEST_ABS" && ! -d "$DEST_ABS" ]]; then
-        printf "\n\033[31mBŁĄD: '%s' exists and is not a directory.\033[0m\n" "$DEST_ABS" >&2
+        printf "\n\033[31mERROR: '%s' exists and is not a directory.\033[0m\n" "$DEST_ABS" >&2
         continue
     fi
     if [[ ! -d "$DEST_ABS" && ! -w "$ANC_REAL" ]]; then
-        printf "\n\033[31mBŁĄD: No write permission in '%s'.\033[0m\n" "$ANC_REAL" >&2
+        printf "\n\033[31mERROR: No write permission in '%s'.\033[0m\n" "$ANC_REAL" >&2
         continue
     fi
 
@@ -448,9 +448,9 @@ while true; do
     done
     if [[ "$INSIDE_AMU_REPO" -eq 1 || "$DEST_ABS" == "/" || "$DEST_ABS" == "$HOME" || "$DEST_ABS" == "$HOME/Documents" || "$DEST_ABS" == "$HOME/Desktop" || "$DEST_ABS" == "$BASE_REPO_DIR" || "$DEST_ABS" == "$AMU_ROOT" || "$DEST_ABS" == "$AMU_ROOT"/* ]]; then
         if [[ -n "$AMU_REPO_HIT" ]]; then
-            printf "\n\033[31mBŁĄD KRYTYCZNY: Ścieżka '%s' is inside AMU Builder repo (wykryto: %s)!\033[0m\n" "$DEST_ABS" "$AMU_REPO_HIT" >&2
+            printf "\n\033[31mCRITICAL ERROR: Path '%s' is inside AMU Builder repo (detected: %s)!\033[0m\n" "$DEST_ABS" "$AMU_REPO_HIT" >&2
         else
-            printf "\n\033[31mBŁĄD KRYTYCZNY: Ścieżka '%s' is protected!\033[0m\n" "$DEST_ABS" >&2
+            printf "\n\033[31mCRITICAL ERROR: Path '%s' is protected!\033[0m\n" "$DEST_ABS" >&2
         fi
         continue
     fi
@@ -474,11 +474,11 @@ while true; do
 
         while true; do
             printf "\033[1;36mChoose an action:\033[0m\n"
-            printf "  \033[31m[1]\033[0m Wipe directory COMPLETELY and overwrite (skopiuj tu AMU)\n"
+            printf "  \033[31m[1]\033[0m Wipe directory COMPLETELY and overwrite (copy AMU here)\n"
             printf "  \033[32m[2]\033[0m Change directory name or path\n"
             printf "  \033[90m--------------------------------------------------------\033[0m\n"
             printf "  \033[90m[0]\033[0m Abort\n"
-            printf "\033[1;36mWybór [2]: \033[0m"
+            printf "\033[1;36mChoice [2]: \033[0m"
             if ! read -r act; then [[ -t 0 ]] && { printf "\nAborted (Ctrl+D).\n"; exit 130; } || act=""; fi
             act="${act:-2}"
             case "$act" in
@@ -503,7 +503,7 @@ while true; do
                     ;;
                 2) NEED_NEW_PATH=1; break ;;
                 0|q|Q|exit|abort|przerwij) printf "\nAborted.\n"; exit 0 ;;
-                *) printf "\033[33mInvalid choice '%s'. Wybierz 1, 2 lub 0.\033[0m\n\n" "$act"; continue ;;
+                *) printf "\033[33mInvalid choice '%s'. Choose 1, 2, or 0.\033[0m\n\n" "$act"; continue ;;
             esac
         done
     fi
@@ -513,11 +513,11 @@ done
 
 AMU_VER="$(cat "$AMU_ROOT/VERSION" 2>/dev/null || echo "3.8.0")"
 if [[ "$WAS_CLEANED" -eq 1 ]]; then
-    CLONE_MODE="Nadpisanie po wyczyszczeniu ($REMOVED_COUNT poz.: $REMOVED_PREVIEW)"
+    CLONE_MODE="Overwrite after wipe ($REMOVED_COUNT poz.: $REMOVED_PREVIEW)"
 elif [[ -d "$DEST_ABS" ]]; then
-    CLONE_MODE="Zapis do pustego katalogu"
+    CLONE_MODE="Write to empty directory"
 else
-    CLONE_MODE="Utworzenie nowego katalogu"
+    CLONE_MODE="Create new directory"
 fi
 
 printf "\n\033[1;36m======================================================================\033[0m\n"
@@ -530,7 +530,7 @@ printf "\033[90m----------------------------------------------------------------
 
 printf "\033[1;34m[1/3] Preparing target directory...\033[0m\n"
 if [[ "$WAS_CLEANED" -eq 1 ]]; then
-    printf "      • Usunięto starą zawartość (%s poz.: %s) \033[1;32m[OK]\033[0m\n" "$REMOVED_COUNT" "$REMOVED_PREVIEW"
+    printf "      • Removed previous contents (%s poz.: %s) \033[1;32m[OK]\033[0m\n" "$REMOVED_COUNT" "$REMOVED_PREVIEW"
 fi
 mkdir -p "$DEST_ABS"
 printf "      • Target directory is empty and ready \033[1;32m[OK]\033[0m\n\n"
@@ -577,9 +577,9 @@ printf "      • \033[36m[amu-builder/]\033[0m    installer, updater, and self-
 printf "      • \033[36m[root]\033[0m            %s \033[1;32m[OK]\033[0m\n" "$ROOT_STR"
 printf "      • \033[36m[dotfiles]\033[0m        %s \033[1;32m[OK]\033[0m\n" "$DOT_STR"
 if (( ${#SKIPPED_LIST[@]} > 0 )); then
-    printf "      • \033[33m[skipped]\033[0m       .git, .idea, .DS_Store oraz robocze: %s\n\n" "${SKIPPED_LIST[*]}"
+    printf "      • \033[33m[skipped]\033[0m       .git, .idea, .DS_Store and workspace: %s\n\n" "${SKIPPED_LIST[*]}"
 else
-    printf "      • \033[33m[skipped]\033[0m       historia .git repozytorium AMU, .idea i .DS_Store\n\n"
+    printf "      • \033[33m[skipped]\033[0m       AMU repo .git history, .idea, and .DS_Store\n\n"
 fi
 
 printf "\033[1;34m[3/3] Verifying copied structure...\033[0m\n"
@@ -617,7 +617,7 @@ CLONEREP
 printf "\033[1;32m  SUCCESS: AMU Framework cloned successfully!\033[0m\n"
 printf "\033[1;32m======================================================================\033[0m\n\n"
 
-if [[ "${AMU_NONINTERACTIVE:-0}" == "1" ]] || ! ask_yn "\033[1;35mRun installer \033[90m(make amu-install)\033[1;35m w nowym katalogu? \033[1;32m[T/n]: \033[0m" y; then
+if [[ "${AMU_NONINTERACTIVE:-0}" == "1" ]] || ! ask_yn "\033[1;35mRun installer \033[90m(make amu-install)\033[1;35m in the new directory? \033[1;32m[Y/n]: \033[0m" y; then
         printf "\n\033[1;33mNext step (copy and run in terminal):\033[0m\n"
         if [[ "$DEST_ABS" == *" "* ]]; then CD_Q="cd \"$DEST_ABS\""; else CD_Q="cd $DEST_ABS"; fi
         printf "  \033[1;32m%s && make amu-install\033[0m\n\n" "$CD_Q"

@@ -59,6 +59,7 @@ make amu-global-install
 # Potem z dowolnego miejsca na dysku:
 amu config                  # domyślny autor, e-mail, GitHub w ~/.amu/user-config.toml
 amu new ../moj-projekt      # pobiera AMU, odpala instalator i kreator 5 profili
+amu update ../moj-projekt   # aktualizacja lub migracja v0-v2 -> v3 (--dry-run)
 ```
 
 ### Ścieżka B — Klonowanie z repozytorium AMU
