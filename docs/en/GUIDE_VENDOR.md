@@ -2,7 +2,7 @@
 
 AMU lets you attach Ada libraries from the curated catalog (CLI, TUI, GUI) or from any GitHub URL — **including after project creation**, even if you picked `[0] No external libraries` during setup.
 
-## 1. Two Wiring Modes: `vendor/` vs `alire` Index
+## 1. Two Wiring Modes: `vendor/` vs `alire` Index vs `submodule`
 
 ### CLI / TUI Libraries
 | Library | Default Mode | GPR File | License | Platforms | Notes |

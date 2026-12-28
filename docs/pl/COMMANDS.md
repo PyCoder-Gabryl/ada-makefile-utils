@@ -1,4 +1,4 @@
-# Katalog poleceń Make — AMU Engine (`00..10.mk`, 109 celów)
+# Katalog poleceń Make — AMU Engine (`00..10.mk`, 111 celów)
 
 > Pełna referencja wszystkich **109 udokumentowanych celów** (`101` w projektach typu Program + `4` cele podprojektu `example/` w Bibliotece).
 > W projekcie zainstalowanym ten plik trafia automatycznie do `amu/misc/COMMANDS.md`.
@@ -6,7 +6,7 @@
 ## [01-init] Inicjalizacja projektu i profili (8)
 | Polecenie | Opis |
 | :--- | :--- |
-| `make setup-project` | Kreator 5 profili (`PROFILE=cli\|tui\|gui\|spark\|library`, `TUI_ENGINE=`, `TERMICAP=`, `VENDOR_URL=`, `VENDOR_MODE=`, `OFFLINE_VENDOR=1`, `AUTO=1`) |
+| `make setup-project` | Kreator 5 profili (`PROFILE=cli\|tui\|gui\|spark\|library`, `TUI_ENGINE=`, `GUI_ENGINE=`, `TERMICAP=`, `VENDOR_URL=`, `VENDOR_MODE=`, `OFFLINE_VENDOR=1`, `AUTO=1`) |
 | `make init-all` | Pełna inicjalizacja: `setup-project` + `git-init` |
 | `make git-init` | Inicjalizuje Git (`main`), instaluje hooki `commit-msg` i `pre-push`, pyta o GitHub |
 | `make gh-repo` | Tworzy repozytorium na GitHubie przez `gh` (SSH) i wypycha kod |
@@ -36,6 +36,8 @@
 | `make test-all` | Szybka weryfikacja: `test-aunit` -> `prove-l1` |
 | `make test-aunit` | Kompilacja i wykonanie testów AUnit (`tests/`) |
 | `make test` | Skrót testów jednostkowych |
+| `make test-sanitized` | Testy AUnit z ASan + UBSan (`BUILD_MODE=sanitized`) |
+| `make bench` | Mikrobenchmarki `Ada.Real_Time` (`-O2`, `bench/`) |
 | `make prove-l1` | SPARK Poziom 1 (Data Flow) |
 | `make prove-l2` | SPARK Poziom 2 (dowód AoRTE) |
 | `make prove-l3` | SPARK Poziom 3 (pełne kontrakty `Pre`/`Post`) |
@@ -47,7 +49,7 @@
 ## [04-utils] Diagnostyka, styl, metryki i SemVer (17)
 | Polecenie | Opis |
 | :--- | :--- |
-| `make check` | Kontrola Read-Only: `doctor` -> `syntax` -> `format-check` |
+| `make check` | Kontrola Read-Only: `syntax` -> `format-check` |
 | `make doctor` | Diagnostyka narzędzi systemowych, Alire, GNAT i SDK |
 | `make syntax` | Szybka kontrola semantyczna Ada 2022 (`gnatc`) |
 | `make format` | Automatyczne formatowanie `gnatpp` (3 spacje, UTF-8) |
@@ -112,7 +114,7 @@
 | Polecenie | Opis |
 | :--- | :--- |
 | `make amu-status` | Audyt wersji, języka i sum SHA-256 |
-| `make amu-update` | Aktualizacja `amu/` z GitHuba (bez dotykania `src/`, `tests/`, `data/`) |
+| `make amu-update` | Aktualizacja/migracja `amu/` (`DRY=1`, `FORCE=1`; preferuje globalne `amu`) |
 | `make amu-reinstall` | Naprawa lub przełączenie języka (`pl` <-> `en`) |
 | `make amu-config-update` | Interwał auto-checku w `amu-config.toml` |
 | `make amu-workhelp` | Przewodnik 3 trybów pracy AMU |
@@ -136,7 +138,7 @@
 | :--- | :--- |
 | `make vendor-list` (`vendor-status`) | Lista bibliotek z `vendor-lock.toml`, rozmiar, liczba kopii i spójność |
 | `make vendor-scan` | Skanuje `vendor/`, `alire.toml` i `*.gpr` (rejestruje ręcznie wrzucone katalogi) |
-| `make vendor-add` | Dodaje bibliotekę z katalogu AMU lub własnego URL (`LIB=x`, `URL=x`, `MODE=vendor\|alire`, `AUTO=1`) |
+| `make vendor-add` | Dodaje bibliotekę z katalogu AMU lub własnego URL (`LIB=x`, `URL=x`, `MODE=vendor\|alire\|submodule`, `AUTO=1`) |
 | `make vendor-check` | Sprawdza w sieci dostępność nowszych tagów/commitów (fail-safe offline) |
 | `make vendor-update` | Staging + diff + potwierdzenie + kopia do `dump-txt/backup/vendor/` + aktualizacja |
 | `make vendor-remove` | Odpina i usuwa bibliotekę (backup + czyszczenie `alire.toml` / `*.gpr`) |

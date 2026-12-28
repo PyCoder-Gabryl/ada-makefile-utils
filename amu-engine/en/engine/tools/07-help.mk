@@ -44,6 +44,8 @@ help:
 	@printf "    ├─ test-aunit        - Compiles and runs AUnit test suite (tests/)\n"
 	@printf "    └─ prove-l1          - SPARK L1: Data Flow analysis\n"
 	@printf "  make prove-l2 / l3     - SPARK L2 (AoRTE) / L3 (Pre/Post contracts)\n"
+	@printf "  make test-sanitized    - AUnit tests with ASan + UBSan (BUILD_MODE=sanitized)\n"
+	@printf "  make bench             - Ada.Real_Time microbenchmarks (-O2, bench/)\n"
 	@printf "  make coverage          - AUnit code coverage analysis (GNATcov)\n"
 	@printf "  make cov-view / sum    - TUI browser (.xcov) / coverage percentage table\n\n"
 	@printf "$(C_YELLOW)--- [4] DIAGNOSTICS, STYLE, METRICS & VERSIONING ---$(C_RESET)\n"

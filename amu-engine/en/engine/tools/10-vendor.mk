@@ -31,7 +31,7 @@ vendor-scan:
 		printf "$(C_YELLOW)Requires python3 and amu/scripts/amu-vendor.py.$(C_RESET)\n"; \
 	fi
 
-## vendor-add: Add a library from AMU catalog or GitHub URL (LIB=x | URL=x | MODE=vendor|alire)
+## vendor-add: Add a library from AMU catalog or GitHub URL (LIB=x | URL=x | MODE=vendor|alire|submodule)
 vendor-add:
 	$(call print_banner,make vendor-add)
 	@if command -v python3 >/dev/null 2>&1 && [ -f "$(VENDOR_PY)" ]; then \
@@ -117,7 +117,7 @@ help-vendor:
 	@printf "$(C_BLUE)=== EXTERNAL LIBRARY MANAGEMENT (vendor/) ===$(C_RESET)\n\n"
 	@printf "  $(C_GREEN)make vendor-list$(C_RESET)          - List vendor/ + Alire libraries, size and backups (alias: vendor-status)\n"
 	@printf "  $(C_GREEN)make vendor-scan$(C_RESET)          - Scan vendor/, alire.toml and *.gpr (adopt manually dropped directories)\n"
-	@printf "  $(C_GREEN)make vendor-add$(C_RESET)           - Add a library from AMU catalog or GitHub URL (LIB=x | URL=x | MODE=vendor|alire)\n"
+	@printf "  $(C_GREEN)make vendor-add$(C_RESET)           - Add a library from AMU catalog or GitHub URL (LIB=x | URL=x | MODE=vendor|alire|submodule)\n"
 	@printf "  $(C_GREEN)make vendor-check$(C_RESET)         - Check upstream for newer vendor/ library versions (fail-safe)\n"
 	@printf "  $(C_GREEN)make vendor-update$(C_RESET)        - Update a library with diff and backup in dump-txt/backup/vendor/ (LIB=x)\n"
 	@printf "  $(C_GREEN)make vendor-remove$(C_RESET)        - Detach and remove a vendor/ library (LIB=x | AUTO=1)\n"

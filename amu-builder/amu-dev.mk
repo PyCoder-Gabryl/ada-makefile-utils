@@ -11,7 +11,7 @@
 #  CREATED:          2026-12-18
 #  =============================================================================
 
-AMU_DEV_VER := $(shell cat VERSION 2>/dev/null || echo "3.9.0")
+AMU_DEV_VER := $(shell cat VERSION 2>/dev/null || echo "3.9.1")
 DUMP_DIR    := dump-txt
 
 .DEFAULT_GOAL := help-amu-dev
@@ -101,6 +101,9 @@ test-suite:
 
 test-live:
 	@python3 -B tests-amu/run-tests.py --suite live --lang "$(or $(LANG_TEST),pl)" $(if $(filter 1,$(KEEP)),--keep-on-fail,)
+
+test-live-gui:
+	@python3 -B tests-amu/run-tests.py --suite live-gui --lang "$(or $(LANG_TEST),pl)" $(if $(filter 1,$(KEEP)),--keep-on-fail,)
 
 check-parity:
 	@bash amu-builder/amu-check-parity.sh

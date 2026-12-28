@@ -6,7 +6,7 @@ EMAIL:            pycoder.gabryl@gmail.com
 GITHUB:           https://github.com/PyCoder-Gabryl/ada-makefile-utils
 LICENSE:          Apache License 2.0
 --------------------------------------------------------------------------------
-DESCRIPTION:      Main documentation and tutorial for AMU v3.9.0 (EN).
+DESCRIPTION:      Main documentation and tutorial for AMU v3.9.1 (EN).
 --------------------------------------------------------------------------------
 PATH:             README_EN.md
 CREATED:          2026-12-14
@@ -21,12 +21,12 @@ CREATED:          2026-12-14
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a><br>
   <a href="https://alire.ada.dev/"><img src="https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge" alt="Alire"></a>
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.9.0-brightgreen.svg?style=for-the-badge" alt="Version 3.8.0"></a><br>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.9.1-brightgreen.svg?style=for-the-badge" alt="Version 3.9.1"></a><br>
   <a href="#-requirements--platforms"><img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux_(Win_WIP)-lightgrey.svg?style=for-the-badge" alt="Platform"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
 
-> **AMU** is a complete engineering kit for **Ada 2022** and **SPARK**: it combines **Builder** (source framework and installer), a **5-profile project wizard** (`CLI`, `TUI`, `GUI`, `SPARK`, `Library`), **Engine** (**109 Make targets** across `00..10.mk`), and a **local `vendor/` library manager** with backups and rollback.
+> **AMU** is a complete engineering kit for **Ada 2022** and **SPARK**: it combines **Builder** (source framework and installer), a **5-profile project wizard** (`CLI`, `TUI`, `GUI`, `SPARK`, `Library`), **Engine** (**111 Make targets** across `00..10.mk`), and a **local `vendor/` library manager** with backups and rollback.
 
 ---
 
@@ -96,8 +96,9 @@ flowchart TD
     C --> D["3. Makefile + optional setup-project (amu-setup.py)"]
     D --> P1["[1] CLI Program<br/>optional: AnsiAda / Termicap"]
     D --> P2["[2] TUI Program<br/>Flyology TUI / Ncursesada / AnsiAda / ANSI"]
-    D --> P3["[3] Pure SPARK Domain<br/>src/main.adb + src/core/ (zero I/O, no ada_toml)"]
-    D --> P4["[4] Ada Library<br/>library project + example/"]
+    D --> P3["[3] GUI Program<br/>Ada_GUI / Gnoga / SDLAda / ASFML / AICWL"]
+    D --> P4["[4] Pure SPARK Domain<br/>src/main.adb + src/core/ (zero I/O, no ada_toml)"]
+    D --> P5["[5] Ada Library<br/>library project + example/"]
     P2 --> V["Two-step picker: add Termicap?<br/>vendor/ or Alire index or custom GitHub URL"]
 ```
 
@@ -174,8 +175,8 @@ flowchart LR
 ```text
 ada-makefile-utils/
 ├── Makefile                  # Thin entry point (Builder vs Engine)
-├── VERSION                   # 3.8.0
-├── CHANGELOG/                # Release history (changelog-1.0.0.txt .. 3.8.0.txt)
+├── VERSION                   # 3.9.1
+├── CHANGELOG/                # Release history (changelog-1.0.0.txt .. 3.9.1.txt)
 ├── docs/
 │   ├── pl/                   # Polish guides (COMMANDS.md, GUIDE_VENDOR.md, GUIDE_WORKFLOW.md)
 │   └── en/                   # English 1:1 equivalents
@@ -205,7 +206,7 @@ ada-makefile-utils/
 
 | Attribute | Details |
 | :--- | :--- |
-| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.9.0` |
+| **Project** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.9.1` |
 | **Author** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

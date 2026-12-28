@@ -53,13 +53,22 @@ MACOSX_DEPLOYMENT_TARGET.set = "@MACOS_TARGET@"
 
 #  Poniższe ustawienia są specyficzne dla macOS ARM (M1/M2/M3).
 #  Przekazanie ścieżki SDK do każdej zewnętrznej zależności w C oraz linkera.
-CFLAGS.set = "-isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
-CXXFLAGS.set = "-isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
-LDFLAGS.set = "-isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
+CFLAGS.set = "-isysroot @MACOS_SDK@"
+CXXFLAGS.set = "-isysroot @MACOS_SDK@"
+LDFLAGS.set = "-isysroot @MACOS_SDK@"
 
-#  Globalna zmienna środowiskowa Apple, wymuszająca na wszystkich narzędziach
-#  użycie odpowiedniego SDK (rozwiązuje m.in. błąd "-lSystem").
-SDKROOT.set = "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
+#  Globalna zmienna środowiskowa Apple, wymuszająca na narzędziach Apple użycie SDK.
+SDKROOT.set = "@MACOS_SDK@"
+
+#  EDUKACJA (macOS + FSF GNAT / zewnętrzne biblioteki C, np. Ada_GUI, SDL2, SQLite):
+#  gprbuild nie przekazuje zmiennych CFLAGS/LDFLAGS do plików .c wewnątrz obcych skrzynek
+#  Alire (np. sqlite3.c w simple_components), a FSF gcc nie czyta Apple SDKROOT.
+#  Dlatego FSF gcc/ld potrzebuje jawnych ścieżek w C_INCLUDE_PATH i LIBRARY_PATH
+#  (SDK macOS z xcrun + Homebrew ARM64 /opt/homebrew oraz Intel /usr/local).
+#  Używamy .append (nie .prepend), aby nagłówki SDK weszły PO wewnętrznych nagłówkach GCC
+#  - wymaga tego dyrektywa #include_next <stdint.h> w GCC.
+C_INCLUDE_PATH.append = "@MACOS_SDK@/usr/include:/opt/homebrew/include:/usr/local/include"
+LIBRARY_PATH.append = "@MACOS_SDK@/usr/lib:/opt/homebrew/lib:/usr/local/lib"
 
 [environment.'case(os)'.windows]
 #  Dla systemu Windows wymuszamy zmienną środowiskową platformy dla Alire / GNAT

@@ -116,7 +116,7 @@ clean:
 		\( -name "*.stdout" -o -name "*.stderr" -o -name "*.cswi" -o -name "*.lexch" \) \
 		-delete 2>/dev/null || true
 	@find src tests -type f -name "*.npp" -delete 2>/dev/null || true
-	@(cd "$(WORK_DIR)" && $(RM) obj bin lib tests/obj tests/bin gnatcov_rts gnatcov_rts.gpr) && $(RM) "$(ACTIVE_REP)/coverage"
+	@(cd "$(WORK_DIR)" && $(RM) obj bin lib tests/obj tests/bin bench/obj bench/bin gnatcov_rts gnatcov_rts.gpr) && $(RM) "$(ACTIVE_REP)/coverage"
 	@$(RM) *.trace *.srctrace *.map *_metrics.txt context.txt
 	@(cd "$(WORK_DIR)" && alr clean) 2>&1 | grep -v "could not be removed" || true
 	@printf "$(C_GREEN)==> Katalogi obiektowe i ślady zostały usunięte.$(C_RESET)\n"

@@ -42,6 +42,24 @@ test:
 	@printf "$(C_BLUE)==> Running AUnit unit tests (test-aunit)...$(C_RESET)\n"
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 SCOPE=$(SCOPE) test-aunit
 
+## test-sanitized: Builds and runs AUnit tests with ASan + UBSan (BUILD_MODE=sanitized)
+test-sanitized:
+	$(call print_banner,make test-sanitized)
+	@if [ ! -f "$(WORK_DIR)/$(TEST_GPR)" ]; then \
+		printf "$(C_RED)Error: Missing $(TEST_GPR).$(C_RESET)\n"; exit 1; \
+	fi
+	@if ! grep -q '"sanitized"' "$(WORK_DIR)/$(TEST_GPR)" 2>/dev/null; then \
+		printf "$(C_YELLOW)NOTE: $(TEST_GPR) does not define 'sanitized' mode yet.$(C_RESET)\n"; exit 1; \
+	fi
+	@mkdir -p $(REPORTS_DIR)
+	@printf "$(C_BLUE)==> Running AUnit tests with sanitizers (ASan + UBSan)...$(C_RESET)\n"
+	@if ! (cd "$(WORK_DIR)" && alr exec gprbuild -- -p -P $(TEST_GPR) -j0 -XBUILD_MODE=sanitized); then \
+		printf "$(C_YELLOW)Hint: on macOS ARM64 some FSF GNAT builds omit libasan/libubsan (works on Linux/CI).$(C_RESET)\n"; \
+		exit 1; \
+	fi
+	@bash -o pipefail -c '(cd "$(WORK_DIR)" && $(TEST_RUNNER)) | tee $(REPORTS_DIR)/aunit_sanitized.txt'
+	@printf "$(C_GREEN)==> Sanitized AUnit tests passed successfully.$(C_RESET)\n"
+
 ## prove-l1: SPARK Level 1 — Data Flow analysis
 prove-l1:
 	$(call print_banner,make prove-l1)
@@ -108,6 +126,34 @@ test-all:
 	@printf "$(C_BLUE)[2/2] SPARK L1 data flow analysis...$(C_RESET)\n"
 	@$(MAKE) --no-print-directory AMU_BANNER_SHOWN=1 prove-l1
 	@printf "$(C_GREEN)==> Compound test-all suite passed.$(C_RESET)\n"
+
+## bench: Builds (-O2) and runs Ada.Real_Time microbenchmarks (bench/)
+bench:
+	$(call print_banner,make bench)
+	$(call check_gpr)
+	@if [ ! -f "$(WORK_DIR)/bench/bench.gpr" ]; then \
+		LANG_V="$$(grep '^LANG=' "$(AMU_DIR)/.amu-meta" 2>/dev/null | cut -d= -f2 || echo "en")"; \
+		TROOT="$(HOME)/.amu/amu-engine/$$LANG_V/ada-init/bench"; \
+		[ -d "$$TROOT" ] || TROOT="$(CURDIR)/amu-engine/$$LANG_V/ada-init/bench"; \
+		if [ "$(INIT)" != "1" ]; then \
+			if [ ! -t 0 ]; then \
+				printf "$(C_YELLOW)Missing bench/bench.gpr — run: make bench INIT=1$(C_RESET)\n"; exit 0; \
+			fi; \
+			printf "$(C_CYAN)Missing bench/ — create Ada.Real_Time microbenchmark starter? [Y/n]: $(C_RESET)"; \
+			if ! read -r _ba; then printf "\nAborted (Ctrl+D).\n"; exit 130; fi; \
+			case "$$_ba" in ""|t|T|tak|Tak|y|Y|yes) : ;; *) exit 0 ;; esac; \
+		fi; \
+		[ -d "$$TROOT" ] || { printf "$(C_RED)Missing ada-init/bench templates.$(C_RESET)\n"; exit 1; }; \
+		mkdir -p "$(WORK_DIR)/bench/src"; \
+		sed -e "s|@PROJECT@|$(ACTIVE_NAME)|g" -e "s|@PROJECT_LOWER@|$(ACTIVE_NAME)|g" "$$TROOT/bench.gpr.tpl" > "$(WORK_DIR)/bench/bench.gpr"; \
+		sed -e "s|@PROJECT@|$(ACTIVE_NAME)|g" -e "s|@PROJECT_LOWER@|$(ACTIVE_NAME)|g" "$$TROOT/bench_runner.adb.tpl" > "$(WORK_DIR)/bench/src/bench_runner.adb"; \
+		printf "$(C_GREEN)==> Created microbenchmark starter in $(WORK_DIR)/bench/.$(C_RESET)\n"; \
+	fi
+	@mkdir -p $(REPORTS_DIR)
+	@printf "$(C_BLUE)==> Building (-O2) and running benchmarks (bench/)...$(C_RESET)\n"
+	@(cd "$(WORK_DIR)" && alr exec gprbuild -- -p -P bench/bench.gpr -j0)
+	@bash -o pipefail -c '(cd "$(WORK_DIR)" && ./bench/bin/bench_runner) | tee $(REPORTS_DIR)/bench.txt'
+	@printf "$(C_GREEN)==> Report saved to $(REPORTS_DIR)/bench.txt$(C_RESET)\n"
 
 ## verify: Quality gate before main (syntax -> rebuild -> release -> aunit -> l2)
 verify:
@@ -229,5 +275,5 @@ show-coverage cov-view:
 		if [ "$$(uname -s)" = "Darwin" ]; then open "$$COV_PATH"; else xdg-open "$$COV_PATH"; fi; \
 	fi
 
-.PHONY: test-aunit test prove-l1 prove-l2 prove prove-l3 test-all verify \
-        coverage cov coverage-app coverage-summary cov-sum show-coverage cov-view
+.PHONY: test-aunit test test-sanitized prove-l1 prove-l2 prove prove-l3 test-all verify \
+        bench coverage cov coverage-app coverage-summary cov-sum show-coverage cov-view

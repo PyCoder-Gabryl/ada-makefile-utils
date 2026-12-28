@@ -73,8 +73,6 @@ make verify       # full 5-stage quality gate before merging to main
 
 - **Commits & versioning:** see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Roadmap:** milestones plan in [ROADMAP.md](ROADMAP.md).
-- **New module:** `make new-module NAME=name DIR=core` (creates `Pure` parent packages).
-- **New test:** `make new-test NAME=name` (AUnit test case in `tests/`).
 - **Release tag:** `make release LEVEL=patch|minor|major`.
 
 ---

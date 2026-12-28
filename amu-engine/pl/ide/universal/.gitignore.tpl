@@ -33,6 +33,8 @@ dist/
 #  Obiekty i binaria uprzęży testowej AUnit
 tests/obj/
 tests/bin/
+bench/obj/
+bench/bin/
 
 #  Narzędzia jakości kodu, pokrycie GNATcov i metryki
 *.trace

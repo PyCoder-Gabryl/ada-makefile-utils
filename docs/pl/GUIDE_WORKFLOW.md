@@ -23,7 +23,7 @@
 * **L4 (audyt wydania):** `make verify && make prove-l3 && make coverage && make metrics && make stats`
 
 ## 4. Dyscyplina Git i dwa komputery
-1. Hook `commit-msg` wymusza Conventional Commits (`add:`, `fix:`, `docs:`, `feat:`, `chore:`...).
+1. Hook `commit-msg` wymusza Conventional Commits (`add:`, `fix:`, `docs:`, `test:`, `refactor:`, `build:`, `chore:`...).
 2. Hook `pre-push` uruchamia `make check && make test-all` przed wysłaniem na `origin/main`.
 3. Pracuj na gałęziach (`make git-branch NAME=feat/xyz`), synchronizuj przez `make git-getsync`.
 4. `make git-push-inprogress` działa wyłącznie na gałęziach roboczych (twarda blokada na `main`).

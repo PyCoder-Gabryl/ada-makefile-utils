@@ -302,3 +302,46 @@ def fetch_release_notes(repo_url: str, tag: str = "", timeout: float = 3.0) -> s
             lines.append("...")
     text = "\n".join(lines)
     return text[:900]
+
+
+def add_submodule(repo_url: str, rel_dest: str, project_dir: Path, branch: str = "") -> tuple[str, str]:
+    if not (project_dir / ".git").exists():
+        raise RuntimeError("MODE=submodule requires a Git repository (.git).")
+    if not shutil.which("git"):
+        raise RuntimeError("git is required for submodule mode.")
+    norm_url = normalize_repo_url(repo_url)
+    dest = project_dir / rel_dest
+    if dest.exists():
+        shutil.rmtree(dest)
+    cmd = ["git", "-c", "protocol.file.allow=always", "submodule", "add", "--force"]
+    if branch:
+        cmd.extend(["-b", branch])
+    cmd.extend([norm_url, rel_dest])
+    r = subprocess.run(cmd, cwd=project_dir, capture_output=True, text=True, check=False)
+    if r.returncode != 0 and branch:
+        remove_submodule(rel_dest, project_dir)
+        r = subprocess.run(["git", "-c", "protocol.file.allow=always", "submodule", "add", "--force", norm_url, rel_dest],
+                           cwd=project_dir, capture_output=True, text=True, check=False)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr.strip() or "git submodule add failed")
+    return _read_git_head(dest), branch or "HEAD"
+
+
+def update_submodule(rel_dest: str, project_dir: Path, branch: str = "") -> str:
+    dest = project_dir / rel_dest
+    if not dest.is_dir():
+        raise FileNotFoundError(f"Submodule directory not found: {rel_dest}")
+    subprocess.run(["git", "-c", "protocol.file.allow=always", "submodule", "update", "--remote", "--merge", rel_dest],
+                   cwd=project_dir, capture_output=True, text=True, check=False)
+    return _read_git_head(dest)
+
+
+def remove_submodule(rel_dest: str, project_dir: Path) -> None:
+    subprocess.run(["git", "submodule", "deinit", "-f", rel_dest], cwd=project_dir, capture_output=True, check=False)
+    subprocess.run(["git", "rm", "-f", rel_dest], cwd=project_dir, capture_output=True, check=False)
+    mod_dir = project_dir / ".git" / "modules" / rel_dest
+    if mod_dir.exists():
+        shutil.rmtree(mod_dir, ignore_errors=True)
+    leftover = project_dir / rel_dest
+    if leftover.exists():
+        shutil.rmtree(leftover, ignore_errors=True)

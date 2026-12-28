@@ -643,7 +643,7 @@ def main() -> int:
     proj = Path(args.project_dir).resolve()
     src_root = Path(args.src_root).resolve()
     non_int = args.non_interactive or (not sys.stdin.isatty())
-    target_ver = read_ver(src_root / "VERSION", "3.9.0")
+    target_ver = read_ver(src_root / "VERSION", "3.9.1")
     info = detect_state(proj, target_ver)
     lang = info["lang"] if args.lang == "auto" else args.lang
 

@@ -42,7 +42,7 @@ passing AUnit tests, and at least SPARK Level 1 proof.
 
 ## Engineering Rules (enforced at every milestone)
 
-- 1 file = 1 responsibility; scaffold new packages via `make new-module`
+- 1 file = 1 responsibility; add external crates via `make vendor-add`
 - `pragma SPARK_Mode (On)` + contracts on public interfaces
 - every domain module has unit tests in `tests/`
 - commit format per `CONTRIBUTING.md`; bump version via `make bump LEVEL=...`

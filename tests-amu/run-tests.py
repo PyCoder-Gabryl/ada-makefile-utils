@@ -23,13 +23,14 @@ SUITES = {
     "init": test_init.run_suite,
     "engine": test_engine.run_suite,
     "live": test_live_libs.run_suite,
+    "live-gui": test_live_libs.run_gui_suite,
     "migrate": test_migrate.run_suite,
 }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--suite", default="all", choices=["all", "builder", "installer", "init", "engine", "migrate", "live"])
+    parser.add_argument("--suite", default="all", choices=["all", "builder", "installer", "init", "engine", "migrate", "live", "live-gui"])
     parser.add_argument("--lang", default="both", choices=["pl", "en", "both"])
     parser.add_argument("--keep-on-fail", action="store_true")
     args = parser.parse_args()

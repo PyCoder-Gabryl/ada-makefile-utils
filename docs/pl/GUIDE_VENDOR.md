@@ -2,7 +2,7 @@
 
 AMU pozwala bezpiecznie dołączać biblioteki Ada zarówno z katalogu proponowanych bibliotek (CLI, TUI, GUI), jak i z dowolnego adresu GitHub — **także po inicjalizacji projektu**, jeśli na starcie wybrałeś `[0] Bez zewnętrznych bibliotek`.
 
-## 1. Dwa tryby podpinania: `vendor/` vs indeks `alire`
+## 1. Dwa tryby podpinania: `vendor/` vs indeks `alire` vs `submodule`
 
 ### Biblioteki CLI / TUI
 | Biblioteka | Domyślny tryb | Plik GPR | Licencja | Platformy | Uwagi |

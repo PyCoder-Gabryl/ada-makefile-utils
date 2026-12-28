@@ -45,11 +45,21 @@ project-files = ["@PROJECT_LOWER@.gpr"]
 ALIRE_HOST_OS.set = "macos"
 MACOSX_DEPLOYMENT_TARGET.set = "@MACOS_TARGET@"
 
-CFLAGS.set = "-isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
-CXXFLAGS.set = "-isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
-LDFLAGS.set = "-isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
-#  Forces Apple CommandLineTools SDK across tools (prevents "-lSystem" linker error).
-SDKROOT.set = "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
+CFLAGS.set = "-isysroot @MACOS_SDK@"
+CXXFLAGS.set = "-isysroot @MACOS_SDK@"
+LDFLAGS.set = "-isysroot @MACOS_SDK@"
+#  Forces Apple clang/ld tools to use the active macOS CommandLineTools/Xcode SDK.
+SDKROOT.set = "@MACOS_SDK@"
+
+#  EDUCATION (macOS + FSF GNAT / C-backed Alire crates such as Ada_GUI, SDL2, SQLite):
+#  gprbuild does not forward CFLAGS/LDFLAGS to .c units inside external Alire crates
+#  (e.g. sqlite3.c in simple_components), and FSF gcc ignores Apple's SDKROOT env var.
+#  C_INCLUDE_PATH and LIBRARY_PATH expose the active macOS SDK (via xcrun) and Homebrew
+#  prefixes (/opt/homebrew on Apple Silicon, /usr/local on Intel) directly to FSF gcc/ld.
+#  We use .append (not .prepend) so SDK headers follow GCC's internal headers, which is
+#  required by GCC's #include_next <stdint.h>.
+C_INCLUDE_PATH.append = "@MACOS_SDK@/usr/include:/opt/homebrew/include:/usr/local/include"
+LIBRARY_PATH.append = "@MACOS_SDK@/usr/lib:/opt/homebrew/lib:/usr/local/lib"
 
 [environment.'case(os)'.windows]
 ALIRE_HOST_OS.set = "windows"

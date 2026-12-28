@@ -1,5 +1,5 @@
 EXAMPLE_ALLOWED := build build-release build-prod build-sanitized rebuild run run-bin clean clean-reports \
-   clean-all test-aunit test prove-l1 prove-l2 prove prove-l3 test-all verify coverage cov \
+   clean-all test-aunit test test-sanitized bench prove-l1 prove-l2 prove prove-l3 test-all verify coverage cov \
    coverage-app coverage-summary cov-sum show-coverage cov-view doctor syntax format \
    format-check check metrics mt gpr-info alr-check doc stats-ada stats-data stats todos \
    header-ada dump dump-full dump-all dump-list dump-src dump-ads dump-adb dump-dir \
@@ -31,7 +31,8 @@ init-example:
 	N="$(PROJECT_NAME)"; \
 	GPR_ID="$$(grep -iE '^[[:space:]]*library[[:space:]]+project' "$(GPR_FILE)" | awk '{print $$3}' | head -n 1)"; \
 	[ -n "$$GPR_ID" ] || GPR_ID="$$N"; \
-	MAC_TGT="26.0"; \
+	MAC_TGT="26.0"; MAC_SDK="/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"; \
+	[ "$$(uname -s)" = "Darwin" ] && command -v xcrun >/dev/null 2>&1 && _s="$$(xcrun --show-sdk-path 2>/dev/null || true)" && [ -n "$$_s" ] && MAC_SDK="$$_s"; \
 	[ "$$(uname -s)" = "Darwin" ] && MAC_MAJ="$$(sw_vers -productVersion 2>/dev/null | cut -d. -f1)" && [ -n "$$MAC_MAJ" ] && MAC_TGT="$$MAC_MAJ.0"; \
 	CUR_D="$$(date +%Y-%m-%d)"; CUR_Y="$$(date +%Y)"; \
 	AUTH="$(AUTHOR)"; MAIL="$(EMAIL)"; GH_USR="$(GITHUB_USER)"; LIC_VAL="$(LICENSE)"; GH_URL="$(GITHUB_URL)"; \
@@ -46,7 +47,7 @@ init-example:
 	_sub() { sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$$N|g" \
 		-e "s|@YEAR@|$$CUR_Y|g" -e "s|@DATE@|$$CUR_D|g" -e "s|@AUTHOR@|$$AUTH|g" \
 		-e "s|@EMAIL@|$$MAIL|g" -e "s|@LICENSE@|$$LIC_VAL|g" -e "s|@GITHUB_USER@|$$GH_USR|g" -e "s|@GITHUB@|$$GH_URL|g" \
-		-e "s|@MACOS_TARGET@|$$MAC_TGT|g" "$$1" > "$$2"; }; \
+		-e "s|@MACOS_TARGET@|$$MAC_TGT|g" -e "s|@MACOS_SDK@|$$MAC_SDK|g" "$$1" > "$$2"; }; \
 	_sub "$$TROOT/example-app/alire.toml.tpl" example/alire.toml; \
 	_sub "$$TROOT/example-app/example.gpr.tpl" "example/$${N}_example.gpr"; \
 	_sub "$$TROOT/example-app/src/main.adb.tpl" example/src/main.adb; \

@@ -134,6 +134,17 @@ def _macos_target() -> str:
     return "26.0"
 
 
+def _macos_sdk() -> str:
+    if platform.system() == "Darwin" and shutil.which("xcrun"):
+        try:
+            sdk = subprocess.check_output(["xcrun", "--show-sdk-path"], text=True).strip()
+            if sdk:
+                return sdk
+        except Exception:
+            pass
+    return "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
+
+
 def _discover_custom_profiles() -> dict[str, dict]:
     base = Path.home() / ".amu" / "custom-profiles"
     found: dict[str, dict] = {}
@@ -520,6 +531,7 @@ def main() -> int:
         "@GITHUB_USER@": gh_usr,
         "@GITHUB@": gh_url,
         "@MACOS_TARGET@": _macos_target(),
+        "@MACOS_SDK@": _macos_sdk(),
         "@MAIN_PROCEDURE@": main_proc,
         "@MAIN_FILE@": main_file,
     }

@@ -33,6 +33,8 @@ dist/
 #  AUnit test harness objects and binaries
 tests/obj/
 tests/bin/
+bench/obj/
+bench/bin/
 
 #  Code quality tools, GNATcov coverage, and metrics
 *.trace

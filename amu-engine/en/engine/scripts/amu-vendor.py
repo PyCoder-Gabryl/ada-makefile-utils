@@ -74,8 +74,9 @@ def _print_summary(entry: dict, total_files: int, ada_files: int, alire_ok: bool
     print("\n" + _c("36;1", "======================================================================"))
     print(_c("36;1", f"  LIBRARY INTEGRATION SUMMARY: {entry['name']} ({entry['crate_name']})"))
     print(_c("36;1", "======================================================================"))
-    if entry["mode"] == "vendor":
-        print(f"  {'Location':<17}: vendor/{entry['crate_name']}/ (inner .git removed, safe to push to GitHub)")
+    if entry["mode"] in ("vendor", "submodule"):
+        note = "git submodule" if entry["mode"] == "submodule" else "inner .git removed, safe to push to GitHub"
+        print(f"  {'Location':<17}: vendor/{entry['crate_name']}/ ({note})")
         print(f"  {'Size':<17}: {vbkp.human_size(int(entry['size_bytes']))} ({total_files} files, {ada_files} .ads/.adb)")
     else:
         print(f"  {'Location':<17}: Alire index (not copied into vendor/)")
@@ -103,7 +104,7 @@ def cmd_list(project_dir: Path) -> int:
         ver = e.get("version") or e.get("tag") or e.get("commit") or "-"
         bkps = len(vbkp.list_backups(project_dir, item["name"]))
         issues = list(item["issues"])
-        if e.get("mode") == "vendor" and e.get("tree_sha256"):
+        if e.get("mode") in ("vendor", "submodule") and e.get("tree_sha256"):
             _ld = project_dir / vlck.VENDOR_DIR_NAME / item["name"]
             if _ld.is_dir() and vbkp.tree_sha256(_ld) != e["tree_sha256"]:
                 issues.append("modified")
@@ -250,7 +251,19 @@ def cmd_add(project_dir: Path, args: argparse.Namespace) -> int:
         "gpr_name": cat_entry["gpr_name"] if cat_entry else fallback_crate,
     }
 
-    if mode == "vendor":
+    if mode == "submodule":
+        vlck.ensure_vendor_readme(project_dir)
+        src_ref = str(Path(args.offline_src).resolve()) if args.offline_src else repo_url
+        commit, tag = vgit.add_submodule(src_ref, f"{vlck.VENDOR_DIR_NAME}/{fallback_crate}", project_dir, branch=branch)
+        dest = project_dir / vlck.VENDOR_DIR_NAME / fallback_crate
+        detected = vgit.detect_repo_meta(dest, fallback_crate)
+        meta["crate_name"] = fallback_crate
+        meta["version"] = detected["version"]
+        meta["license"] = detected["license"] or meta["license"]
+        meta["gpr_name"] = detected["gpr_name"] or meta["gpr_name"]
+        size_bytes = vbkp.dir_size_bytes(dest)
+        total_files, ada_files = vbkp.count_files(dest)
+    elif mode == "vendor":
         vlck.ensure_vendor_readme(project_dir)
         dest = project_dir / vlck.VENDOR_DIR_NAME / fallback_crate
         if dest.exists():
@@ -280,6 +293,8 @@ def cmd_add(project_dir: Path, args: argparse.Namespace) -> int:
         gpr_ok = vlck.patch_gpr_with(gpr_path, meta["gpr_name"])
         if tests_gpr.is_file():
             vlck.patch_gpr_with(tests_gpr, meta["gpr_name"])
+        if cat_entry and (cat_entry.get("linker_macos") or cat_entry.get("linker_other")):
+            vlck.patch_gpr_linker(gpr_path, crate_name, cat_entry.get("linker_macos", []), cat_entry.get("linker_other", []), cat_entry.get("linker_note", []))
 
     entry = {
         "name": display_name,
@@ -297,10 +312,10 @@ def cmd_add(project_dir: Path, args: argparse.Namespace) -> int:
         "updated_date": today,
         "last_backup": "",
         "size_bytes": size_bytes,
-        "tree_sha256": vbkp.tree_sha256(project_dir / vlck.VENDOR_DIR_NAME / crate_name) if mode == "vendor" else "",
+        "tree_sha256": vbkp.tree_sha256(project_dir / vlck.VENDOR_DIR_NAME / crate_name) if mode in ("vendor", "submodule") else "",
     }
     vlck.upsert_lock_entry(project_dir, entry)
-    if mode == "vendor" and not args.offline_src and shutil.which("alr") and (project_dir / "alire.toml").is_file():
+    if mode in ("vendor", "submodule") and not args.offline_src and shutil.which("alr") and (project_dir / "alire.toml").is_file():
         import subprocess as _sp
         _sp.run(["alr", "-n", "update"], cwd=project_dir, stdout=_sp.DEVNULL, stderr=_sp.DEVNULL, check=False)
     _print_summary(entry, total_files, ada_files, alire_ok, gpr_path.name if gpr_path else "", gpr_ok)
@@ -379,6 +394,20 @@ def cmd_update(project_dir: Path, lib: str, offline_src: str, auto_yes: bool) ->
     if entry is None:
         return 1
     name = entry["crate_name"]
+    if entry.get("mode") == "submodule":
+        prev_c = entry.get("commit", "")
+        new_c = vgit.update_submodule(f"{vlck.VENDOR_DIR_NAME}/{name}", project_dir, branch=entry.get("branch", ""))
+        target = project_dir / vlck.VENDOR_DIR_NAME / name
+        meta = vgit.detect_repo_meta(target, name)
+        entry["last_backup"] = prev_c
+        entry["commit"] = new_c or prev_c
+        entry["version"] = meta["version"] or entry.get("version", "")
+        entry["updated_date"] = datetime.date.today().isoformat()
+        entry["size_bytes"] = vbkp.dir_size_bytes(target)
+        entry["tree_sha256"] = vbkp.tree_sha256(target)
+        vlck.upsert_lock_entry(project_dir, entry)
+        print(f"[OK] Submodule {name}: {prev_c} -> {entry['commit']}")
+        return 0
     if entry.get("mode") != "vendor":
         print(f"Library is from Alire index — update with: alr update {name}")
         return 0
@@ -424,6 +453,19 @@ def cmd_rollback(project_dir: Path, lib: str, auto_yes: bool) -> int:
     if entry is None:
         return 1
     name = entry["crate_name"]
+    if entry.get("mode") == "submodule":
+        prev_c = entry.get("last_backup", "")
+        if not prev_c:
+            print(f"No previous submodule commit recorded for {name}")
+            return 1
+        target = project_dir / vlck.VENDOR_DIR_NAME / name
+        import subprocess as _sp
+        _sp.run(["git", "-C", str(target), "checkout", prev_c], check=True)
+        entry["commit"] = prev_c
+        entry["tree_sha256"] = vbkp.tree_sha256(target)
+        vlck.upsert_lock_entry(project_dir, entry)
+        print(f"[OK] Submodule {name} -> {prev_c}")
+        return 0
     chosen = vbkp.latest_valid_backup(project_dir, name)
     if chosen is None:
         print(f"No backup found for '{name}'")
@@ -453,12 +495,17 @@ def cmd_remove(project_dir: Path, lib: str, auto_yes: bool) -> int:
         return 0
     bkp_path: Path | None = None
     target = project_dir / vlck.VENDOR_DIR_NAME / name
-    if entry.get("mode") == "vendor" and target.exists():
+    if entry.get("mode") == "submodule" and target.exists():
+        bkp_path = vbkp.create_backup(project_dir, name, target, suffix="removed")
+        vgit.remove_submodule(f"{vlck.VENDOR_DIR_NAME}/{name}", project_dir)
+    elif entry.get("mode") == "vendor" and target.exists():
         bkp_path = vbkp.create_backup(project_dir, name, target, suffix="removed")
         shutil.rmtree(target)
     alire_ok = vlck.unpatch_alire_toml(project_dir / "alire.toml", name)
     gpr_p = vlck.find_root_gpr(project_dir)
     gpr_ok = vlck.unpatch_gpr_with(gpr_p, str(entry.get("gpr_name", ""))) if gpr_p else False
+    if gpr_p:
+        vlck.unpatch_gpr_linker(gpr_p, name)
     tests_gpr = project_dir / "tests" / "tests.gpr"
     if tests_gpr.is_file():
         vlck.unpatch_gpr_with(tests_gpr, str(entry.get("gpr_name", "")))
@@ -476,7 +523,7 @@ def cmd_doctor(project_dir: Path) -> int:
     for item in scan["locked"]:
         e = item["entry"]
         issues = list(item["issues"])
-        if e.get("mode") == "vendor" and e.get("tree_sha256"):
+        if e.get("mode") in ("vendor", "submodule") and e.get("tree_sha256"):
             ldir = project_dir / vlck.VENDOR_DIR_NAME / item["name"]
             if ldir.is_dir() and vbkp.tree_sha256(ldir) != e["tree_sha256"]:
                 issues.append("modified")
@@ -529,7 +576,7 @@ def main() -> int:
     p_add.add_argument("--lib", default="")
     p_add.add_argument("--url", default="")
     p_add.add_argument("--branch", default="")
-    p_add.add_argument("--mode", choices=["vendor", "alire"], default="")
+    p_add.add_argument("--mode", choices=["vendor", "alire", "submodule"], default="")
     p_add.add_argument("--offline-src", default="")
     p_add.add_argument("--skip-with", action="store_true")
     p_add.add_argument("--quiet", action="store_true")

@@ -1,0 +1,27 @@
+======================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.9.1 (2026-12-28)
+======================================================================
+
+[PL] NOWOSCI I POPRAWKI:
+- Nowy cel make bench (03-test.mk PL/EN + szablony ada-init/bench/):
+  mikrobenchmarki Ada.Real_Time w trybie release (-O2) z raportem
+  w dump-txt/reports/bench.txt.
+- Nowy cel make test-sanitized (03-test.mk PL/EN + tests.gpr.tpl):
+  kompilacja i uruchomienie testow AUnit z ASan + UBSan.
+- vendor/ v2: obsluga trybu MODE=submodule (git submodule add/update/
+  rollback/remove) oraz testy live GUI (SUITE=live-gui: ada_gui, gnoga,
+  opcjonalnie sdlada) w tests-amu/.
+- Pelna synchronizacja README*.md (5 profili z GUI), docs/{pl,en}/,
+  en/ada-init/*.tpl (usuniete martwe new-module/new-test), ROADMAP*.md
+  (usuniete Embedded, przenumerowane Sciezki A..B) oraz dynamiczna ramka
+  w amu-engine-test.py (111 celow Make).
+- macOS ARM64/SDK fix: dynamiczne @MACOS_SDK@ + C_INCLUDE_PATH/LIBRARY_PATH
+  w alire.toml.tpl (kompilacja C w skrzynkach jak Ada_GUI) oraz automatyczne
+  flagi linkera SDL2 (Homebrew / Cocoa) w *.gpr dla SDLAda.
+
+[EN] HIGHLIGHTS:
+- Added make bench (Ada.Real_Time -O2 microbenchmarks + report).
+- Added make test-sanitized (AUnit tests with ASan + UBSan).
+- vendor/ v2: MODE=submodule support + live GUI suite (SUITE=live-gui).
+- Synced README*.md, docs/{pl,en}/, en/ada-init/*.tpl, ROADMAP*.md
+  (Tracks A..B), and aligned amu-engine-test.py banner (111 targets).

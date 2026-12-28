@@ -3,24 +3,21 @@
 # Roadmapa rozwoju — Ada Makefile Utils Framework (AMU Builder)
 
 <p align="center">
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.9.0-brightgreen.svg?style=for-the-badge" alt="Version 3.8.0"></a>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.9.1-brightgreen.svg?style=for-the-badge" alt="Version 3.9.1"></a>
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a><br>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
 
-> Dokument zawiera wyłącznie **otwarte kierunki rozwoju** po wydaniu `v3.9.0`.
-> Zrealizowane kamienie milowe (`v1.0.0` – `v3.9.0`) znajdują się w katalogu [`CHANGELOG/`](CHANGELOG/).
+> Dokument zawiera wyłącznie **otwarte kierunki rozwoju** po wydaniu `v3.9.1`.
+> Zrealizowane kamienie milowe (`v1.0.0` – `v3.9.1`) znajdują się w katalogu [`CHANGELOG/`](CHANGELOG/).
 
 ---
 
 ## 🧭 Pozostałe ścieżki badawczo-rozwojowe
 
-* **Ścieżka D (`make bench`):** mikrobenchmarki wydajnościowe oparte o `Ada.Real_Time`.
-* **Ścieżka F (Pełne wsparcie Windows — WIP):** PowerShell / MSYS2, `.exe`, `sha256sum`, flagi linkera i CI na `windows-latest` *(obecnie priorytetem są macOS i Linux)*.
-* **Ścieżka G (`vendor/` v2 & testy live GUI):** opcjonalny tryb `git submodule` (`--mode submodule`) oraz testy kompilacji live w `tests-amu/` dla bibliotek **GUI** (`ada_gui`, `gnoga`, `sdlada`).
-* **Ścieżka J (Embedded / Bare-Metal — długofalowa):** lekki profil dla mikrokontrolerów ARM Cortex-M / RP2040 / ESP32-C3 (`light` / `light-tasking`, bez `Ada.Text_IO`, czysty rdzeń `spark`).
-* **Ścieżka M (Migracja AUnit 28+):** po ustabilizowaniu nowego API `AUnit.Test_Info` (`Package_Name`, `Location`, `Suffix`) w indeksie Alire — aktualizacja szablonów `tests/` oraz zdjęcie ograniczenia `/=27.0.0 & <28.0.0`.
+* **Ścieżka A (Pełne wsparcie Windows — WIP):** PowerShell / MSYS2, `.exe`, `sha256sum`, flagi linkera i CI na `windows-latest` *(docelowo testowane na runnerze GitHub Actions `windows-latest`)*.
+* **Ścieżka B (Migracja AUnit 28+):** po ustabilizowaniu nowego API `AUnit.Test_Info` (`Package_Name`, `Location`, `Suffix`) w indeksie Alire — aktualizacja szablonów `tests/` oraz zdjęcie ograniczenia `/=27.0.0 & <28.0.0`.
 
 ---
 
@@ -37,7 +34,7 @@
 
 | Atrybut | Szczegóły |
 | :--- | :--- |
-| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.9.0` |
+| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.9.1` |
 | **Autor** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

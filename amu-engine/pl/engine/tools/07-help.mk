@@ -44,6 +44,8 @@ help:
 	@printf "    ├─ test-aunit        - Kompiluje i uruchamia testy jednostkowe (tests/)\n"
 	@printf "    └─ prove-l1          - SPARK L1: analiza przepływu danych (Data Flow)\n"
 	@printf "  make prove-l2 / l3     - SPARK L2 (AoRTE) / L3 (kontrakty Pre/Post)\n"
+	@printf "  make test-sanitized    - Testy AUnit z ASan + UBSan (BUILD_MODE=sanitized)\n"
+	@printf "  make bench             - Mikrobenchmarki Ada.Real_Time (-O2, bench/)\n"
 	@printf "  make coverage          - Analiza pokrycia kodu testami AUnit (GNATcov)\n"
 	@printf "  make cov-view / sum    - Przeglądarka TUI (.xcov) / tabela procentowa pokrycia\n\n"
 	@printf "$(C_YELLOW)--- [4] DIAGNOSTYKA, STYL, METRYKI I WERSJA ---$(C_RESET)\n"

@@ -31,7 +31,7 @@ vendor-scan:
 		printf "$(C_YELLOW)Wymagany python3 oraz skrypt amu/scripts/amu-vendor.py.$(C_RESET)\n"; \
 	fi
 
-## vendor-add: Dodaje bibliotekę z katalogu AMU lub URL GitHub (LIB=x | URL=x | MODE=vendor|alire)
+## vendor-add: Dodaje bibliotekę z katalogu AMU lub URL GitHub (LIB=x | URL=x | MODE=vendor|alire|submodule)
 vendor-add:
 	$(call print_banner,make vendor-add)
 	@if command -v python3 >/dev/null 2>&1 && [ -f "$(VENDOR_PY)" ]; then \
@@ -117,7 +117,7 @@ help-vendor:
 	@printf "$(C_BLUE)=== ZARZĄDZANIE BIBLIOTEKAMI ZEWNĘTRZNYMI (vendor/) ===$(C_RESET)\n\n"
 	@printf "  $(C_GREEN)make vendor-list$(C_RESET)          - Lista bibliotek vendor/ + Alire, rozmiar i kopie zapasowe (alias: vendor-status)\n"
 	@printf "  $(C_GREEN)make vendor-scan$(C_RESET)          - Skanuje katalog vendor/, alire.toml i *.gpr (rejestruje ręcznie wrzucone)\n"
-	@printf "  $(C_GREEN)make vendor-add$(C_RESET)           - Dodaje bibliotekę z katalogu AMU lub URL GitHub (LIB=x | URL=x | MODE=vendor|alire)\n"
+	@printf "  $(C_GREEN)make vendor-add$(C_RESET)           - Dodaje bibliotekę z katalogu AMU lub URL GitHub (LIB=x | URL=x | MODE=vendor|alire|submodule)\n"
 	@printf "  $(C_GREEN)make vendor-check$(C_RESET)         - Sprawdza w sieci, czy biblioteki vendor/ mają nowsze wersje (fail-safe)\n"
 	@printf "  $(C_GREEN)make vendor-update$(C_RESET)        - Aktualizuje bibliotekę z diffem i kopią w dump-txt/backup/vendor/ (LIB=x)\n"
 	@printf "  $(C_GREEN)make vendor-remove$(C_RESET)        - Odpina i usuwa bibliotekę z vendor/ (LIB=x | AUTO=1)\n"

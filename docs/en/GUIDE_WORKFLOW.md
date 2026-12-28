@@ -23,7 +23,7 @@
 * **L4 (release audit):** `make verify && make prove-l3 && make coverage && make metrics && make stats`
 
 ## 4. Git Discipline & Two-Machine Sync
-1. `commit-msg` enforces Conventional Commits (`add:`, `fix:`, `docs:`, `feat:`, `chore:`...).
+1. `commit-msg` enforces Conventional Commits (`add:`, `fix:`, `docs:`, `test:`, `refactor:`, `build:`, `chore:`...).
 2. `pre-push` runs `make check && make test-all` before pushing to `origin/main`.
 3. Work on branches (`make git-branch NAME=feat/xyz`), sync via `make git-getsync`.
 4. `make git-push-inprogress` works only on feature branches (`main` is strictly protected).

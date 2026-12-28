@@ -65,4 +65,33 @@ def run_suite(lang: str = "both", keep_on_fail: bool = False) -> list[str]:
             sr = run_cmd(["python3", "-B", str(proj / "amu/scripts/amu-spark-summary.py"), "--work-dir", str(proj), "--level", "L1", "--report", str(srep)], cwd=proj)
             assert "SPARK L1" in sr.stdout and "|      1 |      1 |        0 |       0 |" in sr.stdout
             results.append(f"engine:spark-summary:{lg}")
+
+            run_cmd(["make", "--no-print-directory", "bench", "INIT=1"], cwd=proj)
+            assert (proj / "bench/bench.gpr").is_file()
+            results.append(f"engine:bench-init:{lg}")
+
+            sub_repo = tmp / f"sub_bare_{lg}"
+            (sub_repo / "src").mkdir(parents=True)
+            (sub_repo / "alire.toml").write_text('name = "ansiada"\nversion = "1.0.0"\nlicenses = "MIT"\n', encoding="utf-8")
+            (sub_repo / "ansiada.gpr").write_text("library project Ansiada is\nend Ansiada;\n", encoding="utf-8")
+            (sub_repo / "src/ansiada.ads").write_text("package Ansiada is end Ansiada;\n", encoding="utf-8")
+            run_cmd(["git", "init", "-b", "main"], cwd=sub_repo)
+            run_cmd(["git", "config", "user.email", "t@example.com"], cwd=sub_repo)
+            run_cmd(["git", "config", "user.name", "T"], cwd=sub_repo)
+            run_cmd(["git", "add", "-A"], cwd=sub_repo)
+            run_cmd(["git", "commit", "-m", "init"], cwd=sub_repo)
+            run_cmd(["git", "init", "-b", "main"], cwd=proj)
+            run_cmd(["git", "config", "user.email", "t@example.com"], cwd=proj)
+            run_cmd(["git", "config", "user.name", "T"], cwd=proj)
+            run_cmd(["make", "--no-print-directory", "vendor-add", "LIB=ansiada", "MODE=submodule", f"OFFLINE_SRC={sub_repo}", "AUTO=1"], cwd=proj)
+            assert (proj / ".gitmodules").is_file() and (proj / "vendor/ansiada/alire.toml").is_file()
+            (sub_repo / "alire.toml").write_text('name = "ansiada"\nversion = "1.2.0"\nlicenses = "MIT"\n', encoding="utf-8")
+            run_cmd(["git", "commit", "-am", "v1.2"], cwd=sub_repo)
+            run_cmd(["make", "--no-print-directory", "vendor-update", "LIB=ansiada", "AUTO=1"], cwd=proj)
+            assert "1.2.0" in (proj / "vendor/ansiada/alire.toml").read_text()
+            run_cmd(["make", "--no-print-directory", "vendor-rollback", "LIB=ansiada", "AUTO=1"], cwd=proj)
+            assert "1.0.0" in (proj / "vendor/ansiada/alire.toml").read_text()
+            run_cmd(["make", "--no-print-directory", "vendor-remove", "LIB=ansiada", "AUTO=1"], cwd=proj)
+            assert not (proj / "vendor/ansiada").exists()
+            results.append(f"engine:vendor-submodule:{lg}")
     return results

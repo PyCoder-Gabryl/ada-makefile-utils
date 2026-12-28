@@ -17,12 +17,23 @@ with "ada_toml";
 
 project Tests is
 
+   type Build_Mode_Type is ("debug", "release", "validation", "sanitized");
+   Build_Mode : Build_Mode_Type := external ("BUILD_MODE", "debug");
+
    for Source_Dirs use ("../src", "../src/**", ".");
    for Object_Dir use "obj";
    for Exec_Dir use "bin";
    for Main use ("test_runner.adb");
 
    package Compiler is
+      Sanitizer_Switches := ();
+      case Build_Mode is
+         when "sanitized" =>
+            Sanitizer_Switches := ("-O1", "-fno-omit-frame-pointer", "-fsanitize=address", "-fsanitize=undefined");
+         when others =>
+            null;
+      end case;
+
       for Default_Switches ("Ada") use
         ("-gnat2022",
          "-gnatec=" & Tests'Project_Dir & "../data/configs/@PROJECT_LOWER@.adc",
@@ -30,8 +41,17 @@ project Tests is
          "-g",
          "-gnata",
          "-gnatwa",
-         "-gnatwe");
+         "-gnatwe") & Sanitizer_Switches;
    end Compiler;
+
+   package Linker is
+      case Build_Mode is
+         when "sanitized" =>
+            for Switches ("Ada") use ("-fsanitize=address", "-fsanitize=undefined");
+         when others =>
+            null;
+      end case;
+   end Linker;
 
    package Builder is
       for Executable ("test_runner.adb") use "test_runner";

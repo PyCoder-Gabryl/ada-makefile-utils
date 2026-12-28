@@ -60,8 +60,6 @@ Examples:
 
 - **SPARK:** `pragma SPARK_Mode (On)` in proved domain packages; `Pre`/`Post` contracts on public APIs
 - **Modularity:** one file = one responsibility; place packages under `src/<subdir>`
-- **New module:** `make new-module NAME=name DIR=core`
-- **New test:** `make new-test NAME=name` (AUnit test case in `tests/`)
 - **Before commit:** `make syntax && make test-aunit`; run `make prove-l2` when changing contracts
 
 ## Author

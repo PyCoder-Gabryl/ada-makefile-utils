@@ -1,4 +1,4 @@
-# Make Targets Catalog — AMU Engine (`00..10.mk`, 109 targets)
+# Make Targets Catalog — AMU Engine (`00..10.mk`, 111 targets)
 
 > Complete reference of all **109 documented targets** (`101` in Program projects + `4` `example/` targets in Library projects).
 > In installed projects this guide is copied automatically to `amu/misc/COMMANDS.md`.
@@ -6,7 +6,7 @@
 ## [01-init] Project Initialization & Profiles (8)
 | Command | Description |
 | :--- | :--- |
-| `make setup-project` | 5-profile wizard (`PROFILE=cli\|tui\|gui\|spark\|library`, `TUI_ENGINE=`, `TERMICAP=`, `VENDOR_URL=`, `VENDOR_MODE=`, `OFFLINE_VENDOR=1`, `AUTO=1`) |
+| `make setup-project` | 5-profile wizard (`PROFILE=cli\|tui\|gui\|spark\|library`, `TUI_ENGINE=`, `GUI_ENGINE=`, `TERMICAP=`, `VENDOR_URL=`, `VENDOR_MODE=`, `OFFLINE_VENDOR=1`, `AUTO=1`) |
 | `make init-all` | Compound setup: `setup-project` + `git-init` |
 | `make git-init` | Initializes Git (`main`), installs `commit-msg` and `pre-push` hooks, prompts for GitHub |
 | `make gh-repo` | Creates remote GitHub repo via `gh` (SSH) and pushes |
@@ -36,6 +36,8 @@
 | `make test-all` | Fast automated check: `test-aunit` -> `prove-l1` |
 | `make test-aunit` | Builds and runs AUnit tests (`tests/`) |
 | `make test` | Unit test shortcut |
+| `make test-sanitized` | AUnit tests with ASan + UBSan (`BUILD_MODE=sanitized`) |
+| `make bench` | `Ada.Real_Time` microbenchmarks (`-O2`, `bench/`) |
 | `make prove-l1` | SPARK Level 1 (Data Flow) |
 | `make prove-l2` | SPARK Level 2 (AoRTE proof) |
 | `make prove-l3` | SPARK Level 3 (full `Pre`/`Post` contracts) |
@@ -47,7 +49,7 @@
 ## [04-utils] Diagnostics, Style, Metrics & SemVer (17)
 | Command | Description |
 | :--- | :--- |
-| `make check` | Read-only check: `doctor` -> `syntax` -> `format-check` |
+| `make check` | Read-only check: `syntax` -> `format-check` |
 | `make doctor` | Diagnoses system tools, Alire, GNAT toolchain, and SDK |
 | `make syntax` | Fast Ada 2022 semantic check (`gnatc`) |
 | `make format` | Auto-formats with `gnatpp` (3 spaces, UTF-8) |
@@ -112,7 +114,7 @@
 | Command | Description |
 | :--- | :--- |
 | `make amu-status` | Version, language, and SHA-256 audit |
-| `make amu-update` | Updates `amu/` from GitHub (never touches `src/`, `tests/`, `data/`) |
+| `make amu-update` | Updates/migrates `amu/` (`DRY=1`, `FORCE=1`; prefers global `amu`) |
 | `make amu-reinstall` | Repairs or switches language (`pl` <-> `en`) |
 | `make amu-config-update` | Configures auto-check interval in `amu-config.toml` |
 | `make amu-workhelp` | Guide to the 3 AMU modes |
@@ -136,7 +138,7 @@
 | :--- | :--- |
 | `make vendor-list` (`vendor-status`) | Lists libraries from `vendor-lock.toml`, size, backups, and wiring health |
 | `make vendor-scan` | Scans `vendor/`, `alire.toml`, and `*.gpr` (adopts manually dropped folders) |
-| `make vendor-add` | Adds a library from catalog or GitHub URL (`LIB=x`, `URL=x`, `MODE=vendor\|alire`, `AUTO=1`) |
+| `make vendor-add` | Adds a library from catalog or GitHub URL (`LIB=x`, `URL=x`, `MODE=vendor\|alire\|submodule`, `AUTO=1`) |
 | `make vendor-check` | Checks upstream tags/commits (fail-safe offline) |
 | `make vendor-update` | Staging + diff + confirm + backup to `dump-txt/backup/vendor/` + update |
 | `make vendor-remove` | Detaches and removes a library (backup + cleans `alire.toml` / `*.gpr`) |

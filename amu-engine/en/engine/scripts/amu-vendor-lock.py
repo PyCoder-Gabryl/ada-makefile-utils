@@ -215,7 +215,7 @@ def patch_alire_toml(alire_path: Path, crate_name: str, vendor_rel: str, mode: s
     orig = alire_path.read_text(encoding="utf-8", errors="replace")
     lines = orig.splitlines()
     lines = _insert_in_toml_section(lines, "depends-on", crate_name, f'{crate_name} = "*"')
-    if mode == "vendor":
+    if mode in ("vendor", "submodule"):
         lines = _insert_in_toml_section(lines, "pins", crate_name, f'{crate_name} = {{ path = "{vendor_rel}" }}')
     else:
         lines = _remove_from_toml_section(lines, "pins", crate_name)
@@ -326,11 +326,11 @@ def scan_project_libs(project_dir: Path) -> dict:
         mode = entry.get("mode", "vendor")
         gpr_name = str(entry.get("gpr_name", "")).lower()
         issues: list[str] = []
-        if mode == "vendor" and name not in actual_dirs:
+        if mode in ("vendor", "submodule") and name not in actual_dirs:
             issues.append("missing_dir")
         if name not in deps:
             issues.append("missing_dep")
-        if mode == "vendor" and name not in pins:
+        if mode in ("vendor", "submodule") and name not in pins:
             issues.append("missing_pin")
         if gpr_name and gpr_name not in withs:
             issues.append("missing_with")
@@ -345,3 +345,69 @@ def scan_project_libs(project_dir: Path) -> dict:
         "alire_extra": alire_extra,
         "gpr_file": gpr_p.name if gpr_p else "",
     }
+
+
+def patch_gpr_linker(
+    gpr_path: Path,
+    crate_name: str,
+    macos_flags: list[str],
+    other_flags: list[str],
+    comment_lines: list[str],
+) -> bool:
+    if not gpr_path.is_file() or (not macos_flags and not other_flags):
+        return False
+    orig = gpr_path.read_text(encoding="utf-8", errors="replace")
+    b_tag = f"--  [AMU-LINKER:{crate_name}:begin]"
+    e_tag = f"--  [AMU-LINKER:{crate_name}:end]"
+    if b_tag in orig:
+        return False
+    m_lnk = re.search(r"(?is)\bpackage\s+Linker\s+is\b(.*?)\bend\s+Linker\s*;", orig)
+    if not m_lnk or "Sanitizer_Switches" not in m_lnk.group(1):
+        return False
+    var_name = re.sub(r"[^A-Za-z0-9_]", "_", crate_name).title() + "_Linker"
+    m_str = ", ".join(f'"{x}"' for x in macos_flags)
+    o_str = ", ".join(f'"{x}"' for x in other_flags)
+    block = [f"      {b_tag}"]
+    for cl in comment_lines:
+        block.append(f"      --  {cl}")
+    block.extend([
+        f"      {var_name} := ();",
+        "      case Host_OS is",
+        '         when "macos" =>',
+        f"            {var_name} := ({m_str});" if m_str else f"            {var_name} := ();",
+        "         when others =>",
+        f"            {var_name} := ({o_str});" if o_str else f"            {var_name} := ();",
+        "      end case;",
+        f"      {e_tag}",
+        "",
+    ])
+    lnk_body = m_lnk.group(1)
+    lnk_body = lnk_body.replace("Sanitizer_Switches := ();", "\n".join(block) + "      Sanitizer_Switches := ();", 1)
+    lnk_body = re.sub(r"\)\s*&\s*Sanitizer_Switches(\b[^;]*;)", f") & Sanitizer_Switches & {var_name}\\1", lnk_body)
+    updated = orig[:m_lnk.start(1)] + lnk_body + orig[m_lnk.end(1):]
+    if updated != orig:
+        gpr_path.write_text(updated, encoding="utf-8")
+        return True
+    return False
+
+
+def unpatch_gpr_linker(gpr_path: Path, crate_name: str) -> bool:
+    if not gpr_path.is_file():
+        return False
+    orig = gpr_path.read_text(encoding="utf-8", errors="replace")
+    b_tag = f"--  [AMU-LINKER:{crate_name}:begin]"
+    e_tag = f"--  [AMU-LINKER:{crate_name}:end]"
+    if b_tag not in orig:
+        return False
+    var_name = re.sub(r"[^A-Za-z0-9_]", "_", crate_name).title() + "_Linker"
+    updated = re.sub(
+        rf"\n?[ \t]*{re.escape(b_tag)}.*?{re.escape(e_tag)}\n?",
+        "\n",
+        orig,
+        flags=re.DOTALL,
+    )
+    updated = updated.replace(f" & {var_name}", "")
+    if updated != orig:
+        gpr_path.write_text(updated, encoding="utf-8")
+        return True
+    return False
