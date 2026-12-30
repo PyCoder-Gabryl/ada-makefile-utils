@@ -245,7 +245,11 @@ doc:
 	fi; \
 	mkdir -p "$(WORK_DIR)/doc/api"; \
 	printf "$(C_BLUE)==> Generating API docs (gnatdoc) into %s/doc/api...$(C_RESET)\n" "$(WORK_DIR)"; \
-	(cd "$(WORK_DIR)" && "$$_gd" -P "$(ACTIVE_GPR)" --output-dir=doc/api) && \
+	if command -v alr >/dev/null 2>&1 && [ -f "$(WORK_DIR)/alire.toml" ]; then \
+		(cd "$(WORK_DIR)" && alr exec -- "$$_gd" -P "$(ACTIVE_GPR)" --output-dir=doc/api); \
+	else \
+		(cd "$(WORK_DIR)" && "$$_gd" -P "$(ACTIVE_GPR)" --output-dir=doc/api); \
+	fi && \
 		printf "$(C_GREEN)==> Documentation generated: %s/doc/api/index.html$(C_RESET)\n" "$(WORK_DIR)"
 
 ## package: Archives clean project sources, tests, and docs into dist/*.zip

@@ -246,7 +246,11 @@ doc:
 	fi; \
 	mkdir -p "$(WORK_DIR)/doc/api"; \
 	printf "$(C_BLUE)==> Generowanie dokumentacji API (gnatdoc) do %s/doc/api...$(C_RESET)\n" "$(WORK_DIR)"; \
-	(cd "$(WORK_DIR)" && "$$_gd" -P "$(ACTIVE_GPR)" --output-dir=doc/api) && \
+	if command -v alr >/dev/null 2>&1 && [ -f "$(WORK_DIR)/alire.toml" ]; then \
+		(cd "$(WORK_DIR)" && alr exec -- "$$_gd" -P "$(ACTIVE_GPR)" --output-dir=doc/api); \
+	else \
+		(cd "$(WORK_DIR)" && "$$_gd" -P "$(ACTIVE_GPR)" --output-dir=doc/api); \
+	fi && \
 		printf "$(C_GREEN)==> Dokumentacja wygenerowana: %s/doc/api/index.html$(C_RESET)\n" "$(WORK_DIR)"
 
 ## package: Pakuje czyste źródła, testy i dokumentację projektu do dist/*.zip
