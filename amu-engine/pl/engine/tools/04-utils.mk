@@ -251,6 +251,11 @@ doc:
 	else \
 		(cd "$(WORK_DIR)" && "$$_gd" -P "$(ACTIVE_GPR)" --output-dir=doc/api); \
 	fi && \
+	if [ -f "$(AMU_SCRIPTS_DIR)/ada-doc-highlight.py" ]; then \
+		python3 -B "$(AMU_SCRIPTS_DIR)/ada-doc-highlight.py" "$(WORK_DIR)/doc/api"; \
+	elif [ -f "$(CURDIR)/amu-builder/ada-doc-highlight.py" ]; then \
+		python3 -B "$(CURDIR)/amu-builder/ada-doc-highlight.py" "$(WORK_DIR)/doc/api"; \
+	fi && \
 		printf "$(C_GREEN)==> Dokumentacja wygenerowana: %s/doc/api/index.html$(C_RESET)\n" "$(WORK_DIR)"
 
 ## package: Pakuje czyste źródła, testy i dokumentację projektu do dist/*.zip
