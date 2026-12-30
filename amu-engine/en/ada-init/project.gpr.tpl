@@ -305,7 +305,7 @@ project @PROJECT@ is
       --  Exclude local subprojects (paths relative to root project dir):
       --  for Excluded_Project_Files use ("config/@PROJECT_LOWER@_config.gpr");
       for Output_Dir ("html") use "doc/api";
-      --  for Resources_Dir ("html") use "doc/gnatdoc_html";
+      for Resources_Dir ("html") use "doc/gnatdoc_html";
       --  for Image_Dirs ("html") use ("doc/images");
    end Documentation;
 

@@ -26,7 +26,7 @@ CREATED:          2026-12-14
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
 
-> **AMU** to kompletny zestaw inżynierski dla **Ada 2022** i **SPARK**: łączy **Builder** (źródłowy framework i instalator), **kreator 5 profili projektu** (`CLI`, `TUI`, `GUI`, `SPARK`, `Library`), **Engine** (**111 celów Make** w `00..10.mk`) oraz **menedżer bibliotek lokalnych `vendor/`** z bezpiecznymi kopiami zapasowymi i rollbackiem.
+> **AMU** to kompletny zestaw inżynierski dla **Ada 2022** i **SPARK**: łączy **Builder** (źródłowy framework i instalator), **kreator 5 profili projektu** (`CLI`, `TUI`, `GUI`, `SPARK`, `Library`), **Engine** (**112 celów Make** w `00..10.mk`) oraz **menedżer bibliotek lokalnych `vendor/`** z bezpiecznymi kopiami zapasowymi i rollbackiem.
 
 ---
 
@@ -133,7 +133,7 @@ flowchart LR
 
 ---
 
-## Top 15 poleceń na co dzień (pełna lista 111 celów w `docs/pl/COMMANDS.md`)
+## Top 15 poleceń na co dzień (pełna lista 112 celów w `docs/pl/COMMANDS.md`)
 
 | Polecenie | Co robi |
 | :--- | :--- |
@@ -191,7 +191,7 @@ ada-makefile-utils/
     └── en/                   # 100% parzystości AST i celów Make z pl/
 ```
 
-* **Pełny katalog 111 celów Make:** [docs/pl/COMMANDS.md](docs/pl/COMMANDS.md)
+* **Pełny katalog 112 celów Make:** [docs/pl/COMMANDS.md](docs/pl/COMMANDS.md)
 * **Poradnik `vendor/`:** [docs/pl/GUIDE_VENDOR.md](docs/pl/GUIDE_VENDOR.md)
 * **Poradnik pracy w Engine (profile, testy, Git, IDE, AI):** [docs/pl/GUIDE_WORKFLOW.md](docs/pl/GUIDE_WORKFLOW.md)
 * **Plany rozwoju (dalsze ścieżki badawczo-rozwojowe):** [ROADMAP.md](ROADMAP.md)

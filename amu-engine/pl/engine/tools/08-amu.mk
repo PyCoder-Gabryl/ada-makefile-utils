@@ -150,4 +150,26 @@ amu-global-uninstall:
 	rm -f "$$BIN_P"; rm -rf "$$CACHE"; \
 	printf "$(C_GREEN)==> Usunięto globalne CLI 'amu' oraz ~/.amu/.$(C_RESET)\n"
 
-.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-config-update amu-workhelp amu-how amu-self-test amu-test amu-info amu-doctor amu-clone amu-new amu-global-install amu-global-uninstall
+## amu-docs: Przegląda i wyświetla w terminalu poradniki z amu/misc/ (FILE=nazwa, alias: amu-guides)
+amu-docs amu-guides:
+	$(call print_banner,make amu-docs)
+	@MDIR="$(AMU_MISC_DIR)"; \
+	if [ ! -d "$$MDIR" ]; then printf "$(C_RED)Brak katalogu amu/misc/.$(C_RESET)\n"; exit 1; fi; \
+	PAGER_CMD="cat"; [ -t 1 ] && command -v less >/dev/null 2>&1 && PAGER_CMD="less -RFX"; \
+	if [ -n "$(FILE)" ]; then \
+		F="$$MDIR/$(FILE)"; [ -f "$$F" ] || { printf "$(C_RED)Brak pliku: %s$(C_RESET)\n" "$$F"; exit 1; }; \
+		if command -v bat >/dev/null 2>&1; then bat --paging=always "$$F"; else $$PAGER_CMD "$$F"; fi; \
+		exit 0; \
+	fi; \
+	if [ -t 0 ] && [ -t 1 ] && command -v fzf >/dev/null 2>&1; then \
+		ch=$$(find "$$MDIR" -maxdepth 1 -type f -name "*.md" | sort | xargs -n1 basename | \
+			fzf --prompt="Dokumentacja amu/misc/ > " --height=70% --reverse \
+			--preview-window=right:70%:wrap --preview "cat '$$MDIR/'{}"); \
+		[ -n "$$ch" ] && { if command -v bat >/dev/null 2>&1; then bat --paging=always "$$MDIR/$$ch"; else $$PAGER_CMD "$$MDIR/$$ch"; fi; }; \
+	else \
+		printf "$(C_BLUE)=== DOKUMENTACJA AMU W amu/misc/ ===$(C_RESET)\n"; \
+		ls -1 "$$MDIR"/*.md 2>/dev/null | xargs -n1 basename | nl -w2 -s". "; \
+		printf "\n$(C_GRAY)Użycie: make amu-docs FILE=<nazwa.md> (np. FILE=GUIDE_GNATDOC.md)$(C_RESET)\n"; \
+	fi
+
+.PHONY: amu-status amu-update amu-upgrade amu-reinstall amu-config-update amu-workhelp amu-how amu-self-test amu-test amu-info amu-doctor amu-clone amu-new amu-global-install amu-global-uninstall amu-docs amu-guides

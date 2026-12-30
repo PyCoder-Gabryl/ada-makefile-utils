@@ -1,4 +1,4 @@
-# Katalog poleceń Make — AMU Engine (`00..10.mk`, 111 celów)
+# Katalog poleceń Make — AMU Engine (`00..10.mk`, 112 celów)
 
 > Pełna referencja wszystkich **109 udokumentowanych celów** (`101` w projektach typu Program + `4` cele podprojektu `example/` w Bibliotece).
 > W projekcie zainstalowanym ten plik trafia automatycznie do `amu/misc/COMMANDS.md`.

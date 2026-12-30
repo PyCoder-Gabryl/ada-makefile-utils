@@ -559,6 +559,8 @@ def main() -> int:
         (sd / ".gitkeep").touch()
     for d in ("tests", "doc", "data/configs", "data/toml", "data/json", "data/dbase", "data/i18n", "data/text/md", "data/assets/images", "data/assets/audio", "data/assets/fonts", "dump-txt/snapshots", "dump-txt/reports", "dump-txt/tests", "dump-txt/backup", "dump-txt/build"):
         (proj / d).mkdir(parents=True, exist_ok=True)
+    if (tdir / "doc/gnatdoc_html").is_dir():
+        shutil.copytree(tdir / "doc/gnatdoc_html", proj / "doc/gnatdoc_html", dirs_exist_ok=True)
     stray = proj / "src" / f"{slug}.adb"
     if stray.is_file() and main_file != f"{slug}.adb":
         stray.unlink()

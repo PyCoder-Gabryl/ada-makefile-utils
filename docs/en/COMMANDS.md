@@ -1,4 +1,4 @@
-# Make Targets Catalog — AMU Engine (`00..10.mk`, 111 targets)
+# Make Targets Catalog — AMU Engine (`00..10.mk`, 112 targets)
 
 > Complete reference of all **109 documented targets** (`101` in Program projects + `4` `example/` targets in Library projects).
 > In installed projects this guide is copied automatically to `amu/misc/COMMANDS.md`.

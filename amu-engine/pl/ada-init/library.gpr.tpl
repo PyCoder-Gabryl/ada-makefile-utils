@@ -202,7 +202,7 @@ library project @PROJECT@ is
       --  Wyklucz lokalne podprojekty (względem katalogu głównego), np.:
       --  for Excluded_Project_Files use ("config/@PROJECT_LOWER@_config.gpr");
       for Output_Dir ("html") use "doc/api";
-      --  for Resources_Dir ("html") use "doc/gnatdoc_html";
+      for Resources_Dir ("html") use "doc/gnatdoc_html";
       --  for Image_Dirs ("html") use ("doc/images");
    end Documentation;
 
