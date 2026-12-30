@@ -196,6 +196,15 @@ library project @PROJECT@ is
    end Ide;
 
    --  Source directory hint for Ada Language Server (ALS).
+   package Documentation is
+      --  Uncomment to include only comments matching a prefix (e.g. "--<"):
+      --  for Documentation_Pattern use "^<";
+      for Excluded_Project_Files use ("ada_toml.gpr");
+      for Output_Dir ("html") use "doc/api";
+      --  for Resources_Dir ("html") use "doc/gnatdoc_html";
+      --  for Image_Dirs ("html") use ("doc/images");
+   end Documentation;
+
    package Language_Server is
       for Runtime_Source_Dir ("Ada") use "src";
    end Language_Server;

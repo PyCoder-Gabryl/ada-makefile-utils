@@ -299,6 +299,15 @@ project @PROJECT@ is
    --  =========================================================================
 
    --  Wskazówka ścieżki źródeł dla Ada Language Server (ALS).
+   package Documentation is
+      --  Odkomentuj, aby uwzględniać tylko komentarze z wybranym prefiksem (np. "--<"):
+      --  for Documentation_Pattern use "^<";
+      for Excluded_Project_Files use ("ada_toml.gpr");
+      for Output_Dir ("html") use "doc/api";
+      --  for Resources_Dir ("html") use "doc/gnatdoc_html";
+      --  for Image_Dirs ("html") use ("doc/images");
+   end Documentation;
+
    package Language_Server is
       for Runtime_Source_Dir ("Ada") use "src";
    end Language_Server;

@@ -241,12 +241,12 @@ doc:
 	$(call check_gpr)
 	@_gd="$$(command -v gnatdoc 2>/dev/null || (cd "$(WORK_DIR)" && alr exec -- which gnatdoc 2>/dev/null) || find "$$HOME/.local/share/alire" -name gnatdoc -type f 2>/dev/null | head -n 1 || true)"; \
 	if [ -z "$$_gd" ]; then \
-		printf "$(C_YELLOW)gnatdoc not found (optional). Install via: alr with gnatdoc_bin$(C_RESET)\n"; exit 0; \
+		printf "$(C_YELLOW)gnatdoc not found (optional). Install globally: alr install gnatdoc_bin$(C_RESET)\n"; exit 0; \
 	fi; \
-	mkdir -p "$(ACTIVE_REP)/doc"; \
-	printf "$(C_BLUE)==> Generating API docs (gnatdoc) into %s/doc...$(C_RESET)\n" "$(ACTIVE_REP)"; \
-	(cd "$(WORK_DIR)" && "$$_gd" -P "$(ACTIVE_GPR)" --output="$(ACTIVE_REP)/doc") && \
-		printf "$(C_GREEN)==> Documentation generated: %s/doc/index.html$(C_RESET)\n" "$(ACTIVE_REP)"
+	mkdir -p "$(WORK_DIR)/doc/api"; \
+	printf "$(C_BLUE)==> Generating API docs (gnatdoc) into %s/doc/api...$(C_RESET)\n" "$(WORK_DIR)"; \
+	(cd "$(WORK_DIR)" && "$$_gd" -P "$(ACTIVE_GPR)" --output-dir=doc/api) && \
+		printf "$(C_GREEN)==> Documentation generated: %s/doc/api/index.html$(C_RESET)\n" "$(WORK_DIR)"
 
 ## package: Archives clean project sources, tests, and docs into dist/*.zip
 package:
