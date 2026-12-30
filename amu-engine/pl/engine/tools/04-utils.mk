@@ -247,7 +247,7 @@ doc:
 	mkdir -p "$(WORK_DIR)/doc/api"; \
 	printf "$(C_BLUE)==> Generowanie dokumentacji API (gnatdoc) do %s/doc/api...$(C_RESET)\n" "$(WORK_DIR)"; \
 	if command -v alr >/dev/null 2>&1 && [ -f "$(WORK_DIR)/alire.toml" ]; then \
-		(cd "$(WORK_DIR)" && alr exec -- "$$_gd" -P "$(ACTIVE_GPR)" --output-dir=doc/api); \
+		(cd "$(WORK_DIR)" && alr exec -- "$$_gd" -P "$(ACTIVE_GPR)" --output-dir=doc/api $(DOC_FLAGS)); \
 	else \
 		(cd "$(WORK_DIR)" && "$$_gd" -P "$(ACTIVE_GPR)" --output-dir=doc/api); \
 	fi && \
