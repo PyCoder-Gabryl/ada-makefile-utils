@@ -14,7 +14,7 @@ alr install gnatdoc_bin
 ## 2. Konfiguracja w `*.gpr` (`package Documentation`)
 
 Szablony AMU (`project.gpr.tpl`, `library.gpr.tpl`) mają gotowy blok:
-* `Excluded_Project_Files` — wyklucza obce zależności (np. `ada_toml.gpr`),
+* `Excluded_Project_Files` — wyklucza lokalne podprojekty `.gpr` (względem katalogu projektu),
 * `Output_Dir ("html")` — ustawia wyjście na `doc/api`,
 * opcjonalne (zakomentowane): `Documentation_Pattern`, `Resources_Dir`, `Image_Dirs`.
 

@@ -199,7 +199,8 @@ library project @PROJECT@ is
    package Documentation is
       --  Uncomment to include only comments matching a prefix (e.g. "--<"):
       --  for Documentation_Pattern use "^<";
-      for Excluded_Project_Files use ("ada_toml.gpr");
+      --  Exclude local subprojects (paths relative to root project dir):
+      --  for Excluded_Project_Files use ("config/@PROJECT_LOWER@_config.gpr");
       for Output_Dir ("html") use "doc/api";
       --  for Resources_Dir ("html") use "doc/gnatdoc_html";
       --  for Image_Dirs ("html") use ("doc/images");

@@ -14,7 +14,7 @@ alr install gnatdoc_bin
 ## 2. `*.gpr` Configuration (`package Documentation`)
 
 AMU templates (`project.gpr.tpl`, `library.gpr.tpl`) include:
-* `Excluded_Project_Files` — skips external dependencies (e.g. `ada_toml.gpr`),
+* `Excluded_Project_Files` — skips local subproject `.gpr` files (relative to root dir),
 * `Output_Dir ("html")` — outputs to `doc/api`,
 * optional (commented): `Documentation_Pattern`, `Resources_Dir`, `Image_Dirs`.
 
