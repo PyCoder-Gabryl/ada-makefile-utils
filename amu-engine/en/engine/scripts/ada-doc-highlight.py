@@ -135,7 +135,7 @@ def process_snippet(snippet_html: str) -> str:
     if not m:
         return snippet_html
     prefix, body, suffix = m.group(1), m.group(2), m.group(3)
-    plain = strip_old_highlights(body).replace("'\n'", "\n")
+    plain = strip_old_highlights(body).replace("'\\n'", "\n")
     colored = "\n".join(highlight_line(ln) for ln in plain.splitlines())
     return prefix + colored + suffix
 
