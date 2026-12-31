@@ -27,24 +27,36 @@ NL = chr(10)
 
 
 def clean_amu_description(html_text: str) -> str:
-    # Wykrywa blok Description zawierający ramki AMU (PROJECT:, AUTHOR:, DESCRIPTION:, PATH:)
     m_desc = re.search(r"(<h2>Description</h2>\s*<p>)(.*?)(</p>|<h2>|<h4)", html_text, re.DOTALL)
     if not m_desc:
         return html_text
     
     desc_content = m_desc.group(2)
-    if "PROJECT:" not in desc_content or "DESCRIPTION:" not in desc_content:
+    if "=====" not in desc_content and "DESCRIPTION:" not in desc_content:
         return html_text
 
-    # Wyciągamy czysty tekst po "DESCRIPTION:" aż do "PATH:" lub końca ramki
+    # Spróbuj wyciągnąć czysty tekst po DESCRIPTION:
     m_ext = re.search(r"DESCRIPTION:\s*(.*?)(?:\s*=+|\s*PATH:|$)", desc_content, re.DOTALL)
     if m_ext:
         clean_text = re.sub(r"\s+", " ", m_ext.group(1)).strip()
-        # Czyszczenie ewentualnych śmieci po złączeniu linii
         clean_text = clean_text.replace("=", "").strip()
+        if clean_text:
+            new_p = f"<p>{clean_text}</p>"
+            return html_text[:m_desc.start(1)] + "<h2>Description</h2>" + new_p + html_text[m_desc.end(3):]
+
+    # Fallback: usuń z treści wszelkie linie zawierające ==== oraz słowa kluczowe metadanych AMU
+    lines = desc_content.splitlines()
+    filtered = []
+    for ln in lines:
+        if "=====" in ln or "PROJECT:" in ln or "AUTHOR:" in ln or "LICENSE:" in ln or "PATH:" in ln or "CREATED:" in ln:
+            continue
+        filtered.append(ln)
+    
+    clean_text = re.sub(r"\s+", " ", " ".join(filtered)).strip()
+    if clean_text:
         new_p = f"<p>{clean_text}</p>"
         return html_text[:m_desc.start(1)] + "<h2>Description</h2>" + new_p + html_text[m_desc.end(3):]
-    
+
     return html_text
 
 
@@ -100,16 +112,11 @@ def process_snippet(snippet_html: str) -> str:
 
 def process_html_file(path: Path) -> str:
     text = path.read_text(encoding="utf-8", errors="replace")
-    
-    # 1. Oczyszczenie brzydkiego nagłówka AMU z Description
     text = clean_amu_description(text)
-
-    # 2. Kolorowanie składni w blokach kodu Ada
     if "<pre class=ada-code-snippet>" in text:
         def _sub(m: re.Match) -> str:
             return process_snippet(m.group(0))
         text = re.sub(r"<pre class=ada-code-snippet><code>.*?</code></pre>", _sub, text, flags=re.DOTALL)
-
     return text
 
 
