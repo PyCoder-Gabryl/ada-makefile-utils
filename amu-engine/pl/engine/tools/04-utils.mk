@@ -241,7 +241,7 @@ doc:
 	$(call print_banner,make doc)
 	$(call check_gpr)
 	@_gd="$$(command -v gnatdoc 2>/dev/null || (cd "$(WORK_DIR)" && alr exec -- which gnatdoc 2>/dev/null) || find "$$HOME/.local/share/alire" -name gnatdoc -type f 2>/dev/null | head -n 1 || true)"; \
-	if [ -z "$$_gd" -gnatW8 ]; then \
+	if [ -z "$$_gd" ]; then \
 		printf "$(C_YELLOW)Brak narzędzia gnatdoc (opcjonalne). Zainstaluj globalnie: alr install gnatdoc_bin$(C_RESET)\n"; exit 0; \
 	fi; \
 	rm -rf "$(WORK_DIR)/doc/api" && rm -rf "$(WORK_DIR)/obj/debug/gnatdoc" "$(WORK_DIR)/obj/release/gnatdoc" && mkdir -p "$(WORK_DIR)/doc/api"; \
