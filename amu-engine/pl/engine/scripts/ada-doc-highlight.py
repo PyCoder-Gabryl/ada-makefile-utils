@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lekki post-procesor statycznego kolorowania skladni Ada w HTML generowanym przez gnatdoc."""
+"""Lekki post-procesor statycznego kolorowania składni Ada oraz oczyszczania nagłówków AMU w HTML z gnatdoc."""
 
 from __future__ import annotations
 
@@ -23,6 +23,29 @@ ADA_KEYWORDS = {
 KW_PAT = re.compile(r"\b(" + "|".join(sorted(ADA_KEYWORDS, key=len, reverse=True)) + r")\b", re.IGNORECASE)
 STR_PAT = re.compile(r'("(?:""|[^"\n])*")')
 NUM_PAT = re.compile(r"\b(\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?[\d_]+)?)\b")
+NL = chr(10)
+
+
+def clean_amu_description(html_text: str) -> str:
+    # Wykrywa blok Description zawierający ramki AMU (PROJECT:, AUTHOR:, DESCRIPTION:, PATH:)
+    m_desc = re.search(r"(<h2>Description</h2>\s*<p>)(.*?)(</p>|<h2>|<h4)", html_text, re.DOTALL)
+    if not m_desc:
+        return html_text
+    
+    desc_content = m_desc.group(2)
+    if "PROJECT:" not in desc_content or "DESCRIPTION:" not in desc_content:
+        return html_text
+
+    # Wyciągamy czysty tekst po "DESCRIPTION:" aż do "PATH:" lub końca ramki
+    m_ext = re.search(r"DESCRIPTION:\s*(.*?)(?:\s*=+|\s*PATH:|$)", desc_content, re.DOTALL)
+    if m_ext:
+        clean_text = re.sub(r"\s+", " ", m_ext.group(1)).strip()
+        # Czyszczenie ewentualnych śmieci po złączeniu linii
+        clean_text = clean_text.replace("=", "").strip()
+        new_p = f"<p>{clean_text}</p>"
+        return html_text[:m_desc.start(1)] + "<h2>Description</h2>" + new_p + html_text[m_desc.end(3):]
+    
+    return html_text
 
 
 def highlight_line(line: str) -> str:
@@ -71,21 +94,23 @@ def process_snippet(snippet_html: str) -> str:
         return snippet_html
     prefix, body, suffix = m.group(1), m.group(2), m.group(3)
     lines = body.splitlines()
-    colored = '\n'.join(highlight_line(ln) for ln in lines)
+    colored = f"{repr(NL)}".join(highlight_line(ln) for ln in lines)
     return prefix + colored + suffix
 
 
-def process_html_file(path: Path) -> None:
+def process_html_file(path: Path) -> str:
     text = path.read_text(encoding="utf-8", errors="replace")
-    if "<pre class=ada-code-snippet>" not in text:
-        return
+    
+    # 1. Oczyszczenie brzydkiego nagłówka AMU z Description
+    text = clean_amu_description(text)
 
-    def _sub(m: re.Match) -> str:
-        return process_snippet(m.group(0))
+    # 2. Kolorowanie składni w blokach kodu Ada
+    if "<pre class=ada-code-snippet>" in text:
+        def _sub(m: re.Match) -> str:
+            return process_snippet(m.group(0))
+        text = re.sub(r"<pre class=ada-code-snippet><code>.*?</code></pre>", _sub, text, flags=re.DOTALL)
 
-    new_text = re.sub(r"<pre class=ada-code-snippet><code>.*?</code></pre>", _sub, text, flags=re.DOTALL)
-    if new_text != text:
-        path.write_text(new_text, encoding="utf-8")
+    return text
 
 
 def main() -> int:
@@ -94,7 +119,8 @@ def main() -> int:
         return 0
     for f in target_dir.glob("*.html"):
         if f.name != "index.html":
-            process_html_file(f)
+            new_html = process_html_file(f)
+            f.write_text(new_html, encoding="utf-8")
     return 0
 
 
