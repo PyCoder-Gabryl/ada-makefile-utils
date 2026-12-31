@@ -243,7 +243,7 @@ doc:
 	if [ -z "$$_gd" -gnatW8 ]; then \
 		printf "$(C_YELLOW)gnatdoc not found (optional). Install globally: alr install gnatdoc_bin$(C_RESET)\n"; exit 0; \
 	fi; \
-	mkdir -p "$(WORK_DIR)/doc/api"; \
+	rm -rf "$(WORK_DIR)/doc/api" && mkdir -p "$(WORK_DIR)/doc/api"; \
 	printf "$(C_BLUE)==> Generating API docs (gnatdoc) into %s/doc/api...$(C_RESET)\n" "$(WORK_DIR)"; \
 	if command -v alr >/dev/null 2>&1 && [ -f "$(WORK_DIR)/alire.toml" ]; then \
 		(cd "$(WORK_DIR)" && alr exec -- "$$_gd" -gnatW8 -P "$(ACTIVE_GPR)" --output-dir=doc/api $(DOC_FLAGS)); \
