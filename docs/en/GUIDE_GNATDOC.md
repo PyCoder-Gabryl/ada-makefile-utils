@@ -29,6 +29,8 @@ AMU templates (`project.gpr.tpl`, `library.gpr.tpl`) include:
 | `@exception` | Exception raised by a subprogram | `--  @exception IO_Error Write failure.` |
 | `@field` | Record component description | `--  @field Host Server hostname.` |
 | `@value` | Enumeration literal description | `--  @value Info Informational message.` |
+| `@formal` | Generic formal parameter description | `--  @formal Element_Type Element type.` |
+| `@no_subprograms` | Hides subprogram list in package summary | `--  @no_subprograms` |
 | `@exclude` | Hides an entity from API docs | `--  @exclude Internal helper.` |
 
 ## 4. `.ads` Example
@@ -47,7 +49,7 @@ package Sample is
    --  Adds two bounded natural numbers.
    --  @param A First operand.
    --  @param B Second operand.
-   --  @return Sum of A and B.
+   --  @return Sum of A + B.
 
 end Sample;
 ```
@@ -61,7 +63,8 @@ end Sample;
 
 ```text
 Add gnatdoc comments to the provided .ads files:
-- include concise descriptions and @param, @return, @exception, @field, @value tags;
-- do not change code or SPARK contracts; keep 3-space indent and 120-column limit;
+- include concise descriptions and @param, @return, @exception, @field, @value, @formal tags;
+- always place comments AFTER declarations (trailing comments, e.g. "--  Description");
+- keep SPARK contracts and code intact, maintain 3-space indent and 120-column limit;
 - leave .adb files untouched.
 ```
