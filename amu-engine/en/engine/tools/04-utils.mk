@@ -243,12 +243,18 @@ doc:
 	if [ -z "$$_gd" ]; then \
 		printf "$(C_YELLOW)gnatdoc not found (optional). Install globally: alr install gnatdoc_bin$(C_RESET)\n"; exit 0; \
 	fi; \
-	rm -rf "$(WORK_DIR)/doc/api" && rm -rf "$(WORK_DIR)/obj/debug/gnatdoc" "$(WORK_DIR)/obj/release/gnatdoc" && mkdir -p "$(WORK_DIR)/doc/api"; \
+	if grep -q "doc/gnatdoc_html" "$(WORK_DIR)/$(ACTIVE_GPR)" 2>/dev/null && [ ! -d "$(WORK_DIR)/doc/gnatdoc_html" ]; then \
+		_l="$$(grep '^LANG=' "$(AMU_DIR)/.amu-meta" 2>/dev/null | cut -d= -f2 || echo "en")"; \
+		_css="$(CURDIR)/amu-engine/$$_l/ada-init/doc/gnatdoc_html"; \
+		[ -d "$$_css" ] || _css="$(HOME)/.amu/amu-engine/$$_l/ada-init/doc/gnatdoc_html"; \
+		[ -d "$$_css" ] && mkdir -p "$(WORK_DIR)/doc" && cp -Rf "$$_css" "$(WORK_DIR)/doc/gnatdoc_html" || true; \
+	fi; \
+	rm -rf "$(WORK_DIR)/doc/api" "$(WORK_DIR)/obj/debug/gnatdoc" "$(WORK_DIR)/obj/release/gnatdoc" && mkdir -p "$(WORK_DIR)/doc/api"; \
 	printf "$(C_BLUE)==> Generating API docs (gnatdoc) into %s/doc/api...$(C_RESET)\n" "$(WORK_DIR)"; \
 	if command -v alr >/dev/null 2>&1 && [ -f "$(WORK_DIR)/alire.toml" ]; then \
 		(cd "$(WORK_DIR)" && alr exec -- "$$_gd" -gnatW8 -P "$(ACTIVE_GPR)" --output-dir=doc/api $(DOC_FLAGS)); \
 	else \
-		(cd "$(WORK_DIR)" && "$$_gd" -P "$(ACTIVE_GPR)" --output-dir=doc/api); \
+		(cd "$(WORK_DIR)" && "$$_gd" -gnatW8 -P "$(ACTIVE_GPR)" --output-dir=doc/api $(DOC_FLAGS)); \
 	fi && \
 	if [ -f "$(AMU_SCRIPTS_DIR)/ada-doc-highlight.py" ]; then \
 		python3 -B "$(AMU_SCRIPTS_DIR)/ada-doc-highlight.py" "$(WORK_DIR)/doc/api"; \

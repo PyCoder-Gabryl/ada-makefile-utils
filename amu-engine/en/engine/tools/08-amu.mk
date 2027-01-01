@@ -106,7 +106,7 @@ amu-doctor:
 		printf "$(C_RED)Error: Missing amu-doctor.sh in %s$(C_RESET)\n" "$$SDIR"; exit 1; \
 	fi
 
-## amu-clone amu-new: Clones AMU framework to a new project from within the Engine (DEST=path)
+## amu-clone: Clones AMU framework to a new project from within the Engine (DEST=path)
 amu-clone amu-new:
 	$(call print_banner,make amu-clone)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/en/engine/scripts"; \

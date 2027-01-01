@@ -1,6 +1,6 @@
-# Make Targets Catalog — AMU Engine (`00..10.mk`, 112 targets)
+# Make Targets Catalog — AMU Engine (`00..10.mk`, 113 targets)
 
-> Complete reference of all **109 documented targets** (`101` in Program projects + `4` `example/` targets in Library projects).
+> Complete reference of all **113 targets** (`109` in Program projects + `4` `example/` targets in Library projects).
 > In installed projects this guide is copied automatically to `amu/misc/COMMANDS.md`.
 
 ## [01-init] Project Initialization & Profiles (8)
@@ -110,7 +110,7 @@
 | `make workflow` (`wf`) | 4-stage lifecycle guide |
 | `make workflow-test` (`wft`) | 4-level testing guide (L1–L4) |
 
-## [08-amu] AMU Engine Management (10)
+## [08-amu] AMU Engine Management (12)
 | Command | Description |
 | :--- | :--- |
 | `make amu-status` | Version, language, and SHA-256 audit |
@@ -123,6 +123,8 @@
 | `make amu-doctor` | Diagnostics for AMU Engine itself |
 | `make amu-global-install` | Installs global `amu` CLI and `~/.amu/` |
 | `make amu-global-uninstall` | Removes global `amu` CLI and `~/.amu/` |
+| `make amu-clone` (`amu-new`) | Clones AMU framework to a new project from within Engine (`DEST=path`) |
+| `make amu-docs` (`amu-guides`) | Browses offline guides from `amu/misc/` (`FILE=name`) |
 
 ## [09-example] `example/` Subproject — Libraries Only (4 + `example-%`)
 | Command | Description |

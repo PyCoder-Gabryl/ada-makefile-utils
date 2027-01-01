@@ -41,6 +41,10 @@ def run_suite(lang: str = "both", keep_on_fail: bool = False) -> list[str]:
             assert log_p.is_file() and "\x1b[" not in log_p.read_text(encoding="utf-8")
             assert (qdir / "dump-txt/reports/post-install.txt").is_file()
             assert (qdir / "dump-txt/reports/install-report.txt").is_file()
+            post_txt = (qdir / "dump-txt/reports/post-install.txt").read_text(encoding="utf-8")
+            assert "REMAINING STEPS" not in post_txt, f"Unexpected REMAINING STEPS: {post_txt}"
+            assert "DONE Ada project created successfully" in log_p.read_text(encoding="utf-8")
+            assert (qdir / "amu/misc/GUIDE_GNATDOC.md").is_file()
             assert not (qdir / "tests-amu").exists(), "tests-amu was not stripped during install"
             assert (qdir / ".helix/languages.toml").is_file()
             assert (qdir / f"src/core/q_app_{lg}_core.ads").is_file()
@@ -75,6 +79,9 @@ def run_suite(lang: str = "both", keep_on_fail: bool = False) -> list[str]:
             assert not (ldir / "old_mk").exists()
             assert (ldir / ".kateproject").is_file()
             assert "keep_me.txt" in (ldir / ".gitignore").read_text(encoding="utf-8")
+            assert "DONE AMU attached to existing project" in (ldir / "dump-txt/reports/install.log").read_text(encoding="utf-8")
+            assert "REMAINING STEPS" not in (ldir / "dump-txt/reports/post-install.txt").read_text(encoding="utf-8")
+            assert (ldir / "amu/misc/GUIDE_GNATDOC.md").is_file()
             results.append(f"installer:attach-quiet:{lg}")
 
             # Test klonowania (amu-clone.sh) w trybie nieinteraktywnym

@@ -110,7 +110,7 @@ amu-doctor:
 		printf "$(C_RED)Błąd: Brak skryptu amu-doctor.sh w %s$(C_RESET)\n" "$$SDIR"; exit 1; \
 	fi
 
-## amu-clone amu-new: Klonuje AMU do nowego projektu z poziomu Engine (DEST=ścieżka)
+## amu-clone: Klonuje AMU do nowego projektu z poziomu Engine (DEST=ścieżka)
 amu-clone amu-new:
 	$(call print_banner,make amu-clone)
 	@SDIR="$(AMU_SCRIPTS_DIR)"; [ -d "$$SDIR" ] || SDIR="$(CURDIR)/amu-engine/pl/engine/scripts"; \

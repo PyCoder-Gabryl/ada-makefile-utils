@@ -145,8 +145,10 @@ bench:
 		fi; \
 		[ -d "$$TROOT" ] || { printf "$(C_RED)Missing ada-init/bench templates.$(C_RESET)\n"; exit 1; }; \
 		mkdir -p "$(WORK_DIR)/bench/src"; \
-		sed -e "s|@PROJECT@|$(ACTIVE_NAME)|g" -e "s|@PROJECT_LOWER@|$(ACTIVE_NAME)|g" "$$TROOT/bench.gpr.tpl" > "$(WORK_DIR)/bench/bench.gpr"; \
-		sed -e "s|@PROJECT@|$(ACTIVE_NAME)|g" -e "s|@PROJECT_LOWER@|$(ACTIVE_NAME)|g" "$$TROOT/bench_runner.adb.tpl" > "$(WORK_DIR)/bench/src/bench_runner.adb"; \
+		GPR_ID="$$(grep -iE '^[[:space:]]*(library[[:space:]]+)?project[[:space:]]+' "$(WORK_DIR)/$(ACTIVE_GPR)" 2>/dev/null | awk '{for(i=1;i<=NF;i++) if(tolower($$i)=="project"){print $$(i+1); exit}}')"; \
+		[ -n "$$GPR_ID" ] || GPR_ID="$(ACTIVE_NAME)"; \
+		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$(ACTIVE_NAME)|g" "$$TROOT/bench.gpr.tpl" > "$(WORK_DIR)/bench/bench.gpr"; \
+		sed -e "s|@PROJECT@|$$GPR_ID|g" -e "s|@PROJECT_LOWER@|$(ACTIVE_NAME)|g" "$$TROOT/bench_runner.adb.tpl" > "$(WORK_DIR)/bench/src/bench_runner.adb"; \
 		printf "$(C_GREEN)==> Created microbenchmark starter in $(WORK_DIR)/bench/.$(C_RESET)\n"; \
 	fi
 	@mkdir -p $(REPORTS_DIR)

@@ -1,6 +1,6 @@
-# Katalog poleceń Make — AMU Engine (`00..10.mk`, 112 celów)
+# Katalog poleceń Make — AMU Engine (`00..10.mk`, 113 celów)
 
-> Pełna referencja wszystkich **109 udokumentowanych celów** (`101` w projektach typu Program + `4` cele podprojektu `example/` w Bibliotece).
+> Pełna referencja wszystkich **113 celów** (`109` w projektach typu Program + `4` cele podprojektu `example/` w Bibliotece).
 > W projekcie zainstalowanym ten plik trafia automatycznie do `amu/misc/COMMANDS.md`.
 
 ## [01-init] Inicjalizacja projektu i profili (8)
@@ -110,7 +110,7 @@
 | `make workflow` (`wf`) | Przewodnik 4 etapów cyklu życia projektu |
 | `make workflow-test` (`wft`) | Przewodnik 4 poziomów testów (L1–L4) |
 
-## [08-amu] Zarządzanie silnikiem AMU (10)
+## [08-amu] Zarządzanie silnikiem AMU (12)
 | Polecenie | Opis |
 | :--- | :--- |
 | `make amu-status` | Audyt wersji, języka i sum SHA-256 |
@@ -123,6 +123,8 @@
 | `make amu-doctor` | Diagnostyka samego AMU Engine |
 | `make amu-global-install` | Instalacja globalnego CLI `amu` i `~/.amu/` |
 | `make amu-global-uninstall` | Usunięcie globalnego CLI `amu` i `~/.amu/` |
+| `make amu-clone` (`amu-new`) | Klonuje AMU do nowego projektu z poziomu Engine (`DEST=sciezka`) |
+| `make amu-docs` (`amu-guides`) | Przegląda w terminalu poradniki z `amu/misc/` (`FILE=nazwa`) |
 
 ## [09-example] Podprojekt `example/` — tylko Biblioteka (4 + `example-%`)
 | Polecenie | Opis |

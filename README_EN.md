@@ -26,7 +26,7 @@ CREATED:          2026-12-14
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
 
-> **AMU** is a complete engineering kit for **Ada 2022** and **SPARK**: it combines **Builder** (source framework and installer), a **5-profile project wizard** (`CLI`, `TUI`, `GUI`, `SPARK`, `Library`), **Engine** (**112 Make targets** across `00..10.mk`), and a **local `vendor/` library manager** with backups and rollback.
+> **AMU** is a complete engineering kit for **Ada 2022** and **SPARK**: it combines **Builder** (source framework and installer), a **5-profile project wizard** (`CLI`, `TUI`, `GUI`, `SPARK`, `Library`), **Engine** (**113 Make targets** across `00..10.mk`), and a **local `vendor/` library manager** with backups and rollback.
 
 ---
 
@@ -133,7 +133,7 @@ flowchart LR
 
 ---
 
-## Top 15 Daily Commands (full 109-target catalog in `docs/en/COMMANDS.md`)
+## Top 15 Daily Commands (full 113-target catalog in `docs/en/COMMANDS.md`)
 
 | Command | Description |
 | :--- | :--- |
@@ -191,7 +191,7 @@ ada-makefile-utils/
     └── en/                   # 100% AST and Make-target parity with pl/
 ```
 
-* **Full 109-target catalog:** [docs/en/COMMANDS.md](docs/en/COMMANDS.md)
+* **Full 113-target catalog:** [docs/en/COMMANDS.md](docs/en/COMMANDS.md)
 * **`vendor/` guide:** [docs/en/GUIDE_VENDOR.md](docs/en/GUIDE_VENDOR.md)
 * **Engine workflow guide (profiles, tests, Git, IDE, AI):** [docs/en/GUIDE_WORKFLOW.md](docs/en/GUIDE_WORKFLOW.md)
 * **Upcoming roadmap (open R&D tracks):** [ROADMAP_EN.md](ROADMAP_EN.md)

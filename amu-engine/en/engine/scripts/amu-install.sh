@@ -750,8 +750,6 @@ INSTREP
         printf "  \033[90mWersja AMU      :\033[0m v%s (%s)\n" "$VERSION_VAL" "$SELECTED_LANG"
         printf "  \033[90mCodzienna praca :\033[0m \033[36mmake check -> make build -> make test-aunit -> make run\033[0m\n"
         printf "  \033[90mAktualizacje    :\033[0m \033[36mmake amu-status\033[0m | \033[36mmake amu-config-update\033[0m | \033[36mmake amu-workhelp\033[0m\n"
-        AMU_STAGE="done"
-amu_log "DONE Ada project created successfully"
         printf "  \033[90mWybrane IDE     :\033[0m %s\n" "$IDE_SUMMARY"
         printf "  \033[90mRaport i log    :\033[0m \033[36mdump-txt/reports/post-install.txt\033[0m | \033[36mdump-txt/reports/install.log\033[0m\n"
         printf "  \033[90mRekonfiguracja  :\033[0m \033[36mamu config\033[0m | \033[36mmake ide-setup\033[0m | \033[36mmake amu-config-update\033[0m\n"
@@ -766,6 +764,8 @@ amu_log "DONE Ada project created successfully"
         printf "  \033[90mIDE / Report    :\033[0m \033[36mmake ide-setup\033[0m | \033[36mdump-txt/reports/post-install.txt\033[0m\n"
         printf "  \033[90mGuide           :\033[0m \033[36mmake wf\033[0m | \033[36mmake help\033[0m\n\n"
     fi
+    AMU_STAGE="done"
+    amu_log "DONE Ada project created successfully"
     if command -v python3 >/dev/null 2>&1; then
         python3 - "$TARGET_DIR/dump-txt/reports/post-install.txt" "$SELECTED_LANG" <<'PYHW' || true
 import platform, subprocess, sys
@@ -843,4 +843,6 @@ else
         printf "\033[1;32m======================================================================\033[0m\n"
         printf "  Hint: Enter your project and run \033[36mmake help\033[0m or \033[36mmake doctor\033[0m.\n\n"
     fi
+    AMU_STAGE="done"
+    amu_log "DONE AMU attached to existing project"
 fi
