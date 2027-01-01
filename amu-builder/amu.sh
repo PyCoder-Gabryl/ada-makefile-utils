@@ -154,12 +154,12 @@ case "$CMD" in
 import sys
 v = sys.argv[1]
 txt = f"Ada Makefile Utils Framework (AMU CLI)  v{v}"
-p = max(0, 78 - len(txt))
-l = p // 2; r = p - l
+pad = max(0, 78 - len(txt))
+l = pad // 2; r = pad - l
 c = "\033[1;36m"; g = "\033[1;32m"; z = "\033[0m"
 print(f"{c}╔" + ("═" * 78) + f"╗")
-print(f"║{chr(32)*l}Ada Makefile Utils Framework {g}(AMU CLI){c}  v{v}{chr(32)*r}║")
-print("╚" + ("═" * 78) + f"╝{z}")
+print(f"║{' ' * l}Ada Makefile Utils Framework {g}(AMU CLI){c}  v{v}{' ' * r}║")
+print(f"╚" + ("═" * 78) + f"╝{z}\n")
 PYBOX
         else
             printf "Ada Makefile Utils (AMU CLI) v%s\n" "$CLI_VER"
@@ -293,7 +293,25 @@ PYBOX
         fi
         ;;
     help|-h|--help)
-        printf "\033[1;36mAda Makefile Utils (AMU) — Globalne CLI\033[0m\n\n"
+        CLI_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || cat "$SCRIPT_DIR/../VERSION" 2>/dev/null || echo "3.9.1")"
+        if command -v python3 >/dev/null 2>&1; then
+            python3 - "$CLI_VER" <<'PYBOX'
+import sys
+v = sys.argv[1]
+txt = f"Ada Makefile Utils Framework (AMU CLI)  v{v}"
+pad = max(0, 78 - len(txt))
+l = pad // 2; r = pad - l
+c = "\033[1;36m"; g = "\033[1;32m"; z = "\033[0m"
+print(f"{c}╔" + ("═" * 78) + f"╗")
+print(f"║{' ' * l}Ada Makefile Utils Framework {g}(AMU CLI){c}  v{v}{' ' * r}║")
+print(f"╚" + ("═" * 78) + f"╝{z}\n")
+PYBOX
+        else
+            printf "\033[1;36m╔══════════════════════════════════════════════════════════════════════════════╗\n"
+            printf "║                Ada Makefile Utils Framework (AMU CLI)  v%s                ║\n" "$CLI_VER"
+            printf "╚══════════════════════════════════════════════════════════════════════════════╝\n\n"
+        fi
+        printf "Użycie:\n"
         printf "Użycie:\n"
         printf "  \033[32mamu new [katalog]\033[0m      Pobiera AMU i tworzy nowy projekt Ady\n"
         printf "  \033[32mamu clone [katalog]\033[0m    Klonuje AMU (lokalnie z repo lub z GitHuba)\n"
