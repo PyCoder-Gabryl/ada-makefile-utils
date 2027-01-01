@@ -6,7 +6,7 @@ EMAIL:            pycoder.gabryl@gmail.com
 GITHUB:           https://github.com/PyCoder-Gabryl/ada-makefile-utils
 LICENSE:          Apache License 2.0
 --------------------------------------------------------------------------------
-DESCRIPTION:      Główna dokumentacja i samouczek frameworka AMU v3.9.1 (PL).
+DESCRIPTION:      Główna dokumentacja i samouczek frameworka AMU v3.9.2 (PL).
 --------------------------------------------------------------------------------
 PATH:             README.md
 CREATED:          2026-12-14
@@ -21,7 +21,7 @@ CREATED:          2026-12-14
   <a href="https://learn.adacore.com/"><img src="https://img.shields.io/badge/Ada-2022-blue.svg?style=for-the-badge&logo=ada" alt="Ada 2022"></a>
   <a href="https://www.adacore.com/about-spark"><img src="https://img.shields.io/badge/SPARK-Formally_Proven-green.svg?style=for-the-badge" alt="SPARK"></a><br>
   <a href="https://alire.ada.dev/"><img src="https://img.shields.io/badge/Package_Manager-Alire_Ready-teal.svg?style=for-the-badge" alt="Alire"></a>
-  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.9.1-brightgreen.svg?style=for-the-badge" alt="Version 3.9.1"></a><br>
+  <a href="VERSION"><img src="https://img.shields.io/badge/Version-3.9.2-brightgreen.svg?style=for-the-badge" alt="Version 3.9.2"></a><br>
   <a href="#-wymagania-i-platformy"><img src="https://img.shields.io/badge/Platform-macOS_%7C_Linux_(Win_WIP)-lightgrey.svg?style=for-the-badge" alt="Platform"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-orange.svg?style=for-the-badge" alt="Apache 2.0"></a>
 </p>
@@ -169,7 +169,7 @@ flowchart LR
    Aplikacje GUI nie dziedziczą pełnego `PATH` z powłoki — dodaj `~/.alire/bin` do `PATH` / `launchctl`. Raport `dump-txt/reports/post-install.txt` przypomina o tym automatycznie.
 6. **Jak przełączyć język AMU z `pl` na `en` (lub odwrotnie)?**
    Uruchom `make amu-reinstall` w katalogu projektu — kod `src/`, `tests/`, `data/` i `vendor/` pozostaną nietknięte.
-7. **Jak bezpiecznie zaktualizować stary projekt `v0.x`/`v1.x`/`v2.x` do `v3.9.1`?**
+7. **Jak bezpiecznie zaktualizować stary projekt `v0.x`/`v1.x`/`v2.x` do `v3.9.2`?**
    Uruchom `amu update /sciezka/do/projektu --dry-run`, a po sprawdzeniu listingu właściwe `amu update /sciezka/do/projektu` (pełny backup w `dump-txt/backup/` + punkt Git).
 
 ---
@@ -179,8 +179,8 @@ flowchart LR
 ```text
 ada-makefile-utils/
 ├── Makefile                  # Cienki punkt wejścia (Builder vs Engine)
-├── VERSION                   # 3.9.1
-├── CHANGELOG/                # Historia zmian (changelog-1.0.0.txt .. 3.9.1.txt)
+├── VERSION                   # 3.9.2
+├── CHANGELOG/                # Historia zmian (changelog-1.0.0.txt .. 3.9.2.txt)
 ├── docs/
 │   ├── pl/                   # COMMANDS.md, GUIDE_VENDOR.md, GUIDE_WORKFLOW.md
 │   └── en/                   # Angielskie odpowiedniki 1:1
@@ -210,7 +210,7 @@ ada-makefile-utils/
 
 | Atrybut | Szczegóły |
 | :--- | :--- |
-| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.9.1` |
+| **Projekt** | **Ada Makefile Utils Framework (AMU Builder)** · `v3.9.2` |
 | **Autor** | PyCoder Gabryl *(PyCoder Labs)* |
 | **E-mail** | `pycoder.gabryl@gmail.com` |
 | **GitHub** | [github.com/PyCoder-Gabryl/ada-makefile-utils](https://github.com/PyCoder-Gabryl/ada-makefile-utils) |

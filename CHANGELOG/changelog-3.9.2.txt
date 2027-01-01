@@ -1,0 +1,42 @@
+================================================================================
+  Ada Makefile Utils Framework (AMU) — CHANGELOG v3.9.2
+  Data wydania: 2027-01-01
+================================================================================
+[add] Nowe zrzuty kontekstu AI dla deweloperów i tłumaczy (amu-dump.py + amu-dev.mk):
+  • make dump-builder-newchat: generuje optymalny zrzut do nowego czatu (pełne drzewo
+    379 plików repozytorium + treść amu-builder/, amu-engine/pl/, docs/pl/, tests-amu/;
+    pomija powtarzalną warstwę EN, CHANGELOG i licencje) z automatycznym kopiowaniem do schowka.
+  • make dump-builder-translate-en: generuje zrzut dedykowany do wątków tłumaczeniowych
+    (raport parzystości amu-check-parity.sh + sparowane pliki PL <-> EN podlegające
+    lokalizacji w docs, README, ROADMAP, tools/*.mk, skryptach i szablonach adaconfig)
+    z automatycznym kopiowaniem do schowka.
+[fix] Poprawki stabilności i integracji w skryptach oraz narzędziach Make:
+  • Naprawiono obsługę stanu instalatora w wersji angielskiej (amu-install.sh): dodano
+    brakujące AMU_STAGE="done" i logowanie, eliminując fałszywy blok „REMAINING STEPS”
+    w pliku post-install.txt po pomyślnej instalacji EN.
+  • Naprawiono filtrowanie katalogu vendor/ w angielskim skrypcie amu-attach.py (dodano
+    "vendor" do zbioru SKIP_SCAN), zapobiegając omyłkowemu traktowaniu zewnętrznych
+    bibliotek jako starych katalogów narzędziowych.
+  • Usprawniono cel make doc (04-utils.mk PL/EN): dodano flagę -gnatW8 $(DOC_FLAGS)
+    w gałęzi awaryjnej (bez Alire) oraz automatyczny fail-safe uzupełniający brakujący
+    katalog doc/gnatdoc_html w starszych projektach.
+  • Naprawiono dynamiczne podstawianie nazwy pakietu w pliku bench.gpr.tpl w celu make bench.
+  • Zsynchronizowano licznik celów Make (113) we wszystkich plikach README*.md,
+    docs/{pl,en}/COMMANDS.md oraz skryptach amu-workhelp.sh.
+[style] Standaryzacja gnatdoc, układu .ads, szablonów .gpr i post-procesora HTML:
+  • Rozbudowano post-procesor ada-doc-highlight.py o inteligentne usuwanie ramek
+    sekcyjnych (--  ==== / ----) z uwzględnieniem polskich znaków diakrytycznych bez
+    zjadania właściwej treści, ochronę tagów HTML (<a href="...">) i encji (&quot;)
+    podczas kolorowania składni Ada oraz czyszczenie sklejonego nagłówka AMU w opisach.
+  • Usunięto zduplikowane pliki amu-engine/{pl,en}/engine/misc/GUIDE_GNATDOC.md na rzecz
+    pojedynczego kanonicznego źródła w docs/{pl,en}/GUIDE_GNATDOC.md.
+  • Zaktualizowano GUIDE_GNATDOC.md oraz INSTRUKCJA-ADA.md: trailing comments pod deklaracjami,
+    separacja ramek sekcyjnych pustymi liniami oraz precyzyjne zasady dla gnatdoc4.
+  • Włączono Excluded_Project_Files w project.gpr.tpl i library.gpr.tpl oraz dodano
+    pakiet Documentation do example-app/example.gpr.tpl.
+  • Dodano do ROADMAP*.md otwarte ścieżki D (make alr-tree) oraz E (tryb cichy QUIET=1
+    pod współpracę z agentami AI).
+[cli] Usprawnienia globalnego narzędzia systemowego 'amu':
+  • Dodano polecenie amu version (oraz flagi -v / --version) wypisujące wersję
+    wraz z wyśrodkowaną, zieloną ramką (AMU CLI).
+  • Poprawiono formatowanie ramki pomocy amu help.
