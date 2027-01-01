@@ -35,6 +35,8 @@ help-amu-dev help:
 	@printf "  \033[33mmake test-live-gui\033[0m          - Testy live GUI (ada_gui, gnoga, sdlada)\n"
 	@printf "  \033[36mmake dump\033[0m                   - Menu zrzutów Buildera (dump-txt/snapshots/)\n"
 	@printf "  \033[36mmake dump-builder (dump-all)\033[0m- Pełny zrzut repozytorium (Opcje: COMPACT=1 CLIP=1)\n"
+	@printf "  \033[32;1mmake dump-builder-newchat\033[0m   - Zrzut dla nowego czatu (PL + pełne drzewo -> schowek)\n"
+	@printf "  \033[32;1mmake dump-builder-translate-en\033[0m- Zrzut do translacji EN (tylko pliki PL <-> EN -> schowek)\n"
 	@printf "  \033[36mmake dump-diff [CLIP=1]\033[0m     - Zrzut bieżących zmian git diff\n"
 	@printf "  \033[36mmake dump-builder-installer\033[0m - Sam Builder (amu-builder/ + root)\n"
 	@printf "  \033[36mmake dump-engine-pl / en\033[0m    - Zrzut amu-engine/pl lub amu-engine/en\n"
@@ -112,10 +114,39 @@ check-parity:
 DUMP_FLAGS := $(if $(filter 1,$(COMPACT)),--compact,)               $(if $(filter 1,$(FULL_HEADERS)),--full-headers,)               $(if $(filter 1,$(CLIP)),--clip,)
 
 dump:
-	@printf "%s\n" 		"1. Pełny zrzut Buildera        (dump-builder)" 		"2. Sam Builder / instalator    (dump-builder-installer)" 		"3. Pakiet Engine + szablony PL (dump-engine-pl)" 		"4. Pakiet Engine + szablony EN (dump-engine-en)" 		"5. Builder + PL (bez licencji) (dump-builder-pl)" 		"6. Bieżące zmiany git diff     (dump-diff)" 		"7. Drzewo i statystyka plików  (dump-builder-tree)" 		"8. Czyszczenie snapshots/build (dump-clean)" 	| if command -v fzf >/dev/null 2>&1; then 		ch=$$(fzf --prompt="Zrzut AMU Builder > " --height=45% --reverse); 		case "$$ch" in 			1.*) $(MAKE) --no-print-directory dump-builder ;; 			2.*) $(MAKE) --no-print-directory dump-builder-installer ;; 			3.*) $(MAKE) --no-print-directory dump-engine-pl ;; 			4.*) $(MAKE) --no-print-directory dump-engine-en ;; 			5.*) $(MAKE) --no-print-directory dump-builder-pl ;; 			6.*) $(MAKE) --no-print-directory dump-diff ;; 			7.*) $(MAKE) --no-print-directory dump-builder-tree ;; 			8.*) $(MAKE) --no-print-directory dump-clean ;; 		esac; 	else 		while true; do printf "Wybierz opcję (1-8, 0=anuluj): "; if ! read -r ans; then printf "\nPrzerwano (Ctrl+D).\n"; exit 130; fi; case "$$ans" in 0|q|Q) break ;; 1) $(MAKE) --no-print-directory dump-builder; break ;; 2) $(MAKE) --no-print-directory dump-builder-installer; break ;; 3) $(MAKE) --no-print-directory dump-engine-pl; break ;; 4) $(MAKE) --no-print-directory dump-engine-en; break ;; 5) $(MAKE) --no-print-directory dump-builder-pl; break ;; 6) $(MAKE) --no-print-directory dump-diff; break ;; 7) $(MAKE) --no-print-directory dump-builder-tree; break ;; 8) $(MAKE) --no-print-directory dump-clean; break ;; *) printf "\033[33mNieprawidłowy wybór (wpisz 1-8 lub 0).\033[0m\n" ;; esac; done; 	fi
+	@printf "%s\n" \
+		"1. Pełny zrzut Buildera (379 plików)         (dump-builder)" \
+		"2. Zrzut dla nowego czatu (PL + pełne drzewo)(dump-builder-newchat)" \
+		"3. Zrzut do translacji EN (tylko PL <-> EN)  (dump-builder-translate-en)" \
+		"4. Sam Builder / instalator                  (dump-builder-installer)" \
+		"5. Pakiet Engine + szablony PL               (dump-engine-pl)" \
+		"6. Pakiet Engine + szablony EN               (dump-engine-en)" \
+		"7. Bieżące zmiany git diff                   (dump-diff)" \
+		"8. Drzewo i statystyka plików                (dump-builder-tree)" \
+		"9. Czyszczenie snapshots/build               (dump-clean)" \
+	| if command -v fzf >/dev/null 2>&1; then \
+		ch=$$(fzf --prompt="Zrzut AMU Builder > " --height=50% --reverse); \
+		case "$$ch" in \
+			1.*) $(MAKE) --no-print-directory dump-builder ;; \
+			2.*) $(MAKE) --no-print-directory dump-builder-newchat ;; \
+			3.*) $(MAKE) --no-print-directory dump-builder-translate-en ;; \
+			4.*) $(MAKE) --no-print-directory dump-builder-installer ;; \
+			5.*) $(MAKE) --no-print-directory dump-engine-pl ;; \
+			6.*) $(MAKE) --no-print-directory dump-engine-en ;; \
+			7.*) $(MAKE) --no-print-directory dump-diff ;; \
+			8.*) $(MAKE) --no-print-directory dump-builder-tree ;; \
+			9.*) $(MAKE) --no-print-directory dump-clean ;; \
+		esac; \
+	else \
+		while true; do printf "Wybierz opcję (1-9, 0=anuluj): "; if ! read -r ans; then printf "\nPrzerwano (Ctrl+D).\n"; exit 130; fi; case "$$ans" in 0|q|Q) break ;; 1) $(MAKE) --no-print-directory dump-builder; break ;; 2) $(MAKE) --no-print-directory dump-builder-newchat; break ;; 3) $(MAKE) --no-print-directory dump-builder-translate-en; break ;; 4) $(MAKE) --no-print-directory dump-builder-installer; break ;; 5) $(MAKE) --no-print-directory dump-engine-pl; break ;; 6) $(MAKE) --no-print-directory dump-engine-en; break ;; 7) $(MAKE) --no-print-directory dump-diff; break ;; 8) $(MAKE) --no-print-directory dump-builder-tree; break ;; 9) $(MAKE) --no-print-directory dump-clean; break ;; *) printf "\033[33mNieprawidłowy wybór (wpisz 1-9 lub 0).\033[0m\n" ;; esac; done; \
+	fi
 
 dump-builder dump-all:
 	@python3 -B amu-builder/amu-dump.py --mode builder $(DUMP_FLAGS)
+dump-builder-newchat:
+	@python3 -B amu-builder/amu-dump.py --mode builder-newchat $(DUMP_FLAGS)
+dump-builder-translate-en:
+	@python3 -B amu-builder/amu-dump.py --mode builder-translate-en $(DUMP_FLAGS)
 
 dump-builder-installer:
 	@python3 -B amu-builder/amu-dump.py --mode builder-installer $(DUMP_FLAGS)
@@ -142,4 +173,4 @@ clean:
 	@rm -rf dump/ $(DUMP_DIR)/snapshots $(DUMP_DIR)/build $(DUMP_DIR)/tests logs/ tmp/ context.txt *.log
 	@printf "\033[32m==> Wyczyszczono zrzuty robocze i logi testowe (backup/ i reports/ zachowane).\033[0m\n"
 
-.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone         amu-global-install amu-workhelp amu-how amu-status amu-info amu-doctor         doctor test-pl test-en test-suite test-live check-parity dump dump-builder dump-all         dump-builder-installer dump-engine-pl dump-engine-en dump-builder-pl         dump-builder-tree dump-diff dump-clean clean
+.PHONY: help-amu-dev help amu-install amu-update amu-reinstall amu-clone         amu-global-install amu-workhelp amu-how amu-status amu-info amu-doctor         doctor test-pl test-en test-suite test-live check-parity dump dump-builder dump-all         dump-builder-installer dump-engine-pl dump-engine-en dump-builder-pl         dump-builder-tree dump-diff dump-clean clean dump-builder-newchat dump-builder-translate-en

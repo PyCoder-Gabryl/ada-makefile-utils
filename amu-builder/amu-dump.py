@@ -87,14 +87,27 @@ def collect_files(root: Path, mode: str) -> list[Path]:
         elif mode == "engine-en":
             if rel.parts[:2] == ("amu-engine", "en") or top == "en":
                 selected.append(p)
-        elif mode == "builder-pl":
+        elif mode in ("builder-pl", "builder-newchat"):
             if top in ("en", "CHANGELOG") or rel.parts[:2] == ("amu-engine", "en"):
+                continue
+            if rel.parts[:2] == ("docs", "en"):
                 continue
             if len(rel.parts) == 1 and (
                 p.name in NON_CODE_PL or p.name in ("README_EN.md", "ROADMAP_EN.md")
             ):
                 continue
             selected.append(p)
+        elif mode == "builder-translate-en":
+            # Wyłącznie pliki podlegające lokalizacji i parzystości
+            if len(rel.parts) == 1 and p.name in ("README.md", "README_EN.md", "ROADMAP.md", "ROADMAP_EN.md"):
+                selected.append(p)
+            elif top == "docs" and len(rel.parts) >= 2 and rel.parts[1] in ("pl", "en"):
+                selected.append(p)
+            elif rel.parts[:2] in (("amu-engine", "pl"), ("amu-engine", "en")):
+                sub = rel.parts[2] if len(rel.parts) > 2 else ""
+                if sub in ("engine", "ada-init"):
+                    if p.suffix in (".mk", ".sh", ".py", ".githook", ".md", ".tpl", ".adc"):
+                        selected.append(p)
     return selected
 
 
@@ -238,6 +251,7 @@ def main() -> int:
         choices=[
             "builder", "builder-installer", "engine-pl",
             "engine-en", "builder-pl", "builder-tree", "diff",
+            "builder-newchat", "builder-translate-en",
         ],
     )
     parser.add_argument("--compact", action="store_true")
@@ -257,6 +271,8 @@ def main() -> int:
         "builder-pl": "dump-builder-pl.txt",
         "builder-tree": "dump-builder-tree.txt",
         "diff": "dump-diff.txt",
+        "builder-newchat": "dump-builder-newchat.txt",
+        "builder-translate-en": "dump-builder-translate-en.txt",
     }
     out_file = snap_dir / names[args.mode]
     if out_file.exists():
@@ -298,11 +314,43 @@ def main() -> int:
         chunks.append(f"\n===== {rel} =====")
         chunks.append(content.rstrip())
 
-    rendered = "\n".join(chunks) + "\n"
+    header_note = ""
+    if args.mode == "builder-newchat":
+        header_note = (
+            "=== ZRZUT DLA NOWEGO CZATU AMU BUILDER (ROZWÓJ I REFAKTORYZACJA) ===\n"
+            "Cel: Rozwój kodu Buildera oraz wzorcowego silnika PL bez marnowania tokenów na tłumaczenia.\n"
+            "Zawiera: Pełne drzewo wszystkich plików repozytorium + treść amu-builder/, amu-engine/pl/, docs/pl/, tests-amu/.\n"
+            "Pominięto w treści: amu-engine/en/ (tłumaczenie 1:1), docs/en/, README_EN.md, CHANGELOG/, licencje.\n"
+            "Wskazówka: Po zakończeniu zmian w PL zaktualizuj wersję EN poleceniem make dump-builder-translate-en.\n\n"
+        )
+    elif args.mode == "builder-translate-en":
+        parity_summary = ""
+        parity_sh = root / "amu-builder" / "amu-check-parity.sh"
+        if parity_sh.is_file():
+            res_p = subprocess.run(["bash", str(parity_sh)], capture_output=True, text=True)
+            parity_summary = "\n--- STAN PARZYSTOŚCI (amu-check-parity.sh) ---\n" + res_p.stdout.strip() + "\n\n"
+        header_note = (
+            "=== ZRZUT DLA CZATU TŁUMACZENIOWEGO EN (AMU BUILDER) ===\n"
+            "Cel: Translacja i synchronizacja wersji angielskiej względem zmian wprowadzonych w języku polskim.\n"
+            "Zawiera: Raport parzystości oraz wyłącznie sparowane pliki wymagające tłumaczenia (README, ROADMAP, docs, tools, scripts, szablony).\n"
+            "Pominięto: amu-builder/, tests-amu/, uniwersalne dotfiles, historię CHANGELOG i licencje.\n"
+            + parity_summary
+        )
+
+    all_repo_tree = ""
+    if args.mode == "builder-newchat":
+        all_files_raw = collect_files(root, "builder")
+        all_repo_tree = f"=== PEŁNE DRZEWO PLIKÓW REPOZYTORIUM ({len(all_files_raw)} plików) ===\n" + "\n".join(str(f.relative_to(root)) for f in all_files_raw) + "\n\n"
+
+    rendered = header_note + all_repo_tree + "\n".join(chunks) + "\n"
     out_file.write_text(rendered, encoding="utf-8")
     print_stats(out_file, len(files))
-    if args.clip:
+
+    # Dla nowych zrzutów domyślnie kopiujemy do schowka
+    should_clip = args.clip or (args.mode in ("builder-newchat", "builder-translate-en"))
+    if should_clip:
         copy_to_clipboard(rendered)
+        print("  [36m[INFO] Zawartość skopiowana do schowka systemowego — wklej (Cmd+V / Ctrl+V) w oknie nowego czatu.[0m")
     return 0
 
 

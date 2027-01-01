@@ -147,6 +147,12 @@ CMD="${1:-help}"
 shift || true
 
 case "$CMD" in
+    version|-v|--version|v)
+        CLI_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || cat "$SCRIPT_DIR/../VERSION" 2>/dev/null || echo "3.9.1")"
+        printf "Ada Makefile Utils (AMU CLI) v%s\n" "$CLI_VER"
+        exit 0
+        ;;
+
     new|clone)
         DEST="${1:-}"
         if [[ "$CMD" == "clone" && -n "$REPO_DIR" && -f "$REPO_DIR/amu-builder/amu-clone.sh" ]]; then
