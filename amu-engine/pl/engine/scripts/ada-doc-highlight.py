@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Post-procesor kolorowania skladni Ada i czyszczenia ramek AMU w HTML z gnatdoc."""
+"""Post-procesor kolorowania skladni Ada, UTF-8 i czyszczenia ramek AMU w HTML z gnatdoc."""
 
 from __future__ import annotations
 
@@ -36,15 +36,27 @@ PARA_RE = re.compile(
     r"|</(?:dl|body|html)\b|$))",
     re.DOTALL | re.IGNORECASE,
 )
+DESC_BOX_RE = re.compile(
+    r"(<h2>Description</h2>\s*)<p>(.*?)(?:</p>|(?=<(?:p|h[1-6]|dl|dt|dd|ul|ol|pre|div)\b"
+    r"|</(?:body|html)\b|$))",
+    re.DOTALL | re.IGNORECASE,
+)
+EMPTY_RET_RE = re.compile(
+    r"<h5>Return Value</h5>\s*<dl>\s*<dd>\s*(?:</dd>\s*)?</dl>",
+    re.IGNORECASE,
+)
+DL_RE = re.compile(r"<dl>(.*?)</dl>", re.DOTALL | re.IGNORECASE)
 SNIPPET_RE = re.compile(
     r'(<pre class="?ada-code-snippet"?><code>)(.*?)(</code></pre>)',
     re.DOTALL,
 )
+HTML_TAG_RE = re.compile(r"(<html\b[^>]*>)", re.IGNORECASE)
 EQ_BANNER_RE = re.compile(r"={4,}.*?={4,}", re.DOTALL)
 DASH_BANNER_RE = re.compile(
     r"-{4,}\s*[A-Za-z0-9_/.,:;()\t \-]{0,80}?\s*-{4,}", re.DOTALL
 )
 AMU_META_KEYS = ("PROJECT:", "AUTHOR:", "EMAIL:", "GITHUB:", "LICENSE:", "PATH:", "CREATED:")
+BS_N = chr(92) + "n"
 
 
 def strip_old_highlights(html_fragment: str) -> str:
@@ -86,6 +98,33 @@ def clean_amu_description(html_text: str) -> str:
         return f"<p>{res}</p>" if res else ""
 
     return PARA_RE.sub(_sub, html_text)
+
+
+def ensure_utf8_meta(html_text: str) -> str:
+    if "charset=" in html_text.lower():
+        return html_text
+    return HTML_TAG_RE.sub(r'\1\n<meta charset="utf-8">', html_text, count=1)
+
+
+def enhance_layout(html_text: str) -> str:
+    text = EMPTY_RET_RE.sub("", html_text)
+    if 'class="doc-desc-box"' not in text:
+        text = DESC_BOX_RE.sub(
+            lambda m: f'{m.group(1)}<div class="doc-desc-box">{m.group(2).strip()}</div>',
+            text,
+            count=1,
+        )
+
+    def _compact_dl(m: re.Match[str]) -> str:
+        inner = m.group(1)
+        if "<p" in inner.lower():
+            return m.group(0)
+        stripped = re.sub(r"<dt>[^<]*|</?dt>|</?dd>", "", inner, flags=re.IGNORECASE)
+        if not stripped.strip():
+            return f'<dl class="doc-params-compact">{inner}</dl>'
+        return m.group(0)
+
+    return DL_RE.sub(_compact_dl, text)
 
 
 def highlight_code_part(text: str) -> str:
@@ -135,14 +174,16 @@ def process_snippet(snippet_html: str) -> str:
     if not m:
         return snippet_html
     prefix, body, suffix = m.group(1), m.group(2), m.group(3)
-    plain = strip_old_highlights(body).replace("'\\n'", "\n")
+    plain = strip_old_highlights(body).replace(f"'{BS_N}'", "\n")
     colored = "\n".join(highlight_line(ln) for ln in plain.splitlines())
     return prefix + colored + suffix
 
 
 def process_html_file(path: Path) -> str:
     text = path.read_text(encoding="utf-8", errors="replace")
+    text = ensure_utf8_meta(text)
     text = clean_amu_description(text)
+    text = enhance_layout(text)
     return SNIPPET_RE.sub(lambda m: process_snippet(m.group(0)), text)
 
 
@@ -151,7 +192,10 @@ def main() -> int:
     if not target_dir.is_dir():
         return 0
     for f in target_dir.glob("*.html"):
-        if f.name != "index.html":
+        if f.name == "index.html":
+            txt = f.read_text(encoding="utf-8", errors="replace")
+            f.write_text(ensure_utf8_meta(txt), encoding="utf-8")
+        else:
             f.write_text(process_html_file(f), encoding="utf-8")
     return 0
 
