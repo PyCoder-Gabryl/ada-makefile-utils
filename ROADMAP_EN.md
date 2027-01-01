@@ -19,6 +19,8 @@
 * **Track A (Full Windows support — WIP):** PowerShell / MSYS2, `.exe`, `sha256sum`, linker flags, and `windows-latest` CI *(targeted via GitHub Actions `windows-latest` runner)*.
 * **Track B (AUnit 28+ API migration):** once `AUnit.Test_Info` (`Package_Name`, `Location`, `Suffix`) stabilizes in the Alire index, migrate `tests/` templates and drop the `/=27.0.0 & <28.0.0` constraint.
 * **Track C (`amu-spark-summary.py`):** fix `gnatprove.out` parser reporting `0 | 0 | 0 | 0` despite proved checks on some `gnatprove` versions (caught on `chron-ada`: 42 checks proved).
+* **Track D (`make alr-tree`):** new `04-utils.mk` target wrapping `alr show --tree` to inspect dependencies, pins, and Alire environment settings.
+* **Track E (Agent-friendly concise mode — `QUIET=1`):** optional quiet output mode across all AMU Engine targets (suppressing `Compile [Ada] ...` noise, printing errors/warnings only plus optional `errors_only.txt`).
 
 ---
 

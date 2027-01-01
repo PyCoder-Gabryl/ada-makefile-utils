@@ -8,7 +8,7 @@ LICENSE:          Apache License 2.0
 --------------------------------------------------------------------------------
 DESCRIPTION:      General guidelines for writing Ada 2022 and SPARK code for AMU.
 --------------------------------------------------------------------------------
-PATH:             en/amu/misc/INSTRUKCJA-ADA.md
+PATH:             amu-engine/en/engine/misc/INSTRUKCJA-ADA.md
 CREATED:          2026-12-14
 ================================================================================
 -->
@@ -57,7 +57,12 @@ mastery.
 - Indentation: **always 3 spaces** (never 4, no tabs).
 - Comments: **two spaces after `--`** (`--  Comment text`).
 - Line length: target ~100 columns, hard limit 120.
-- Logical code sections separated by uppercase headers in `--  ===...` frames.
+- Logical code sections separated by uppercase headers in `--  ===...` frames (always leave a blank line
+  above and below each section frame in `.ads` so `gnatdoc` does not merge it with declarations).
+- **API docs in `.ads` (`gnatdoc`):** place trailing comments directly below each declaration (no blank
+  line), package overview directly under `package ... is`, and use `@param`, `@return`, `@field`,
+  `@value`, `@exception`, `@formal` tags (details: `amu/misc/GUIDE_GNATDOC.md`). Section frames are
+  hidden automatically in HTML output.
 
 ## 5. SPARK, Proofs, and Coverage
 

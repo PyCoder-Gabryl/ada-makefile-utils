@@ -8,7 +8,7 @@ LICENSE:          Apache License 2.0
 --------------------------------------------------------------------------------
 DESCRIPTION:      Ogólna instrukcja pisania kodu Ada 2022 i SPARK dla AMU.
 --------------------------------------------------------------------------------
-PATH:             pl/amu/misc/INSTRUKCJA-ADA.md
+PATH:             amu-engine/pl/engine/misc/INSTRUKCJA-ADA.md
 CREATED:          2026-12-14
 ================================================================================
 -->
@@ -100,6 +100,10 @@ zrozumienia inżynierii oprogramowania oraz nauki Ady.
   lub wymóg stoi za daną linią; komentarz ma uczyć, a nie tylko powtarzać treść kodu.
 - Komunikaty wyświetlane przez program (terminal, UI) pisz po polsku, bez znaków diakrytycznych, i wyłącznie przez
   warstwę i18n — teksty są podmieniane przez moduł i18n, więc w kodzie nie ma literałów z diakrytyką.
+- **Dokumentacja API (`.ads` + `gnatdoc`):** komentarze API umieszczaj bezpośrednio pod deklaracją
+  (trailing comments, bez pustej linii), opis pakietu zaraz pod `package ... is`, a ramki sekcji
+  (`--  ====...`) zawsze oddzielaj pustą linią nad i pod ramką (w HTML są ukrywane przez `make doc`).
+  Tagi (`@param`, `@return`, `@field`, `@value`, `@exception`, `@formal`): `amu/misc/GUIDE_GNATDOC.md`.
 
 ## 7. SPARK, dowodzenie i pokrycie
 

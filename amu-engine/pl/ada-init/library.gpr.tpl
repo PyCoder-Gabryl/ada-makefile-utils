@@ -199,8 +199,8 @@ library project @PROJECT@ is
    package Documentation is
       --  Odkomentuj, aby uwzględniać tylko komentarze z wybranym prefiksem (np. "--<"):
       --  for Documentation_Pattern use "^<";
-      --  Wyklucz lokalne podprojekty (względem katalogu głównego), np.:
-      --  for Excluded_Project_Files use ("config/@PROJECT_LOWER@_config.gpr");
+      --  Wyklucz lokalne podprojekty (względem katalogu głównego; tu dopisz np. vendor/):
+      for Excluded_Project_Files use ("config/@PROJECT_LOWER@_config.gpr");
       for Output_Dir ("html") use "doc/api";
       for Resources_Dir ("html") use "doc/gnatdoc_html";
       --  for Image_Dirs ("html") use ("doc/images");

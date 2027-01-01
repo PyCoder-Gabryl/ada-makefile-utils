@@ -94,4 +94,26 @@ def run_suite(lang: str = "both", keep_on_fail: bool = False) -> list[str]:
             run_cmd(["make", "--no-print-directory", "vendor-remove", "LIB=ansiada", "AUTO=1"], cwd=proj)
             assert not (proj / "vendor/ansiada").exists()
             results.append(f"engine:vendor-submodule:{lg}")
+            doc_dir = proj / "doc/api"
+            doc_dir.mkdir(parents=True, exist_ok=True)
+            sample_html = doc_dir / "sample.html"
+            sample_html.write_text(
+                "<html><body><h2>Description</h2><p>====\nPROJECT: X\nAUTHOR: A\n"
+                "DESCRIPTION: Mod desc\nCREATED: 2026-01-01\n====\nPakiet opis</p>"
+                "<p>---- SEKCJA GŁÓWNA ----</p><p>Zachowany tekst</p>"
+                "<dl><dt><code>A</code></dt><dd></dd></dl>"
+                "<pre class=\"ada-code-snippet\"><code>"
+                "function F (X : <a href=\"pkg--sub.html\">Int</a>) return String is &quot;a&quot;; -- kom"
+                "</code></pre></body></html>",
+                encoding="utf-8",
+            )
+            run_cmd(["python3", "-B", str(proj / "amu/scripts/ada-doc-highlight.py"), str(doc_dir)], cwd=proj)
+            res1 = sample_html.read_text(encoding="utf-8")
+            assert "doc-desc-box" in res1 and "Mod desc" in res1 and "Pakiet opis" in res1
+            assert "SEKCJA GŁÓWNA" not in res1 and "Zachowany tekst" in res1
+            assert "doc-params-compact" in res1
+            assert "<a href=\"pkg--sub.html\">" in res1 and "<span class=\"s\">&quot;a&quot;</span>" in res1
+            run_cmd(["python3", "-B", str(proj / "amu/scripts/ada-doc-highlight.py"), str(doc_dir)], cwd=proj)
+            assert sample_html.read_text(encoding="utf-8") == res1
+            results.append(f"engine:doc-highlight:{lg}")
     return results

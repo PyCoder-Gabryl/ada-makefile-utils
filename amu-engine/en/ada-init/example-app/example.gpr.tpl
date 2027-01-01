@@ -304,6 +304,11 @@ project @PROJECT@_Example is
       for Runtime_Source_Dir ("Ada") use "src";
    end Language_Server;
 
+   package Documentation is
+      for Excluded_Project_Files use ("config/@PROJECT_LOWER@_example_config.gpr");
+      for Output_Dir ("html") use "doc/api";
+   end Documentation;
+
    package Install is
       for Artifacts (".") use ("data");
       for Install_Name use "@PROJECT_LOWER@_example";
