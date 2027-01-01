@@ -149,9 +149,24 @@ shift || true
 case "$CMD" in
     version|-v|--version|v)
         CLI_VER="$(cat "$CACHE_DIR/VERSION" 2>/dev/null || cat "$SCRIPT_DIR/../VERSION" 2>/dev/null || echo "3.9.1")"
-        printf "Ada Makefile Utils (AMU CLI) v%s\n" "$CLI_VER"
+        if command -v python3 >/dev/null 2>&1; then
+            python3 - "$CLI_VER" <<'PYBOX'
+import sys
+v = sys.argv[1]
+txt = f"Ada Makefile Utils Framework (AMU CLI)  v{v}"
+p = max(0, 78 - len(txt))
+l = p // 2; r = p - l
+c = "\033[1;36m"; g = "\033[1;32m"; z = "\033[0m"
+print(f"{c}╔" + ("═" * 78) + f"╗")
+print(f"║{chr(32)*l}Ada Makefile Utils Framework {g}(AMU CLI){c}  v{v}{chr(32)*r}║")
+print("╚" + ("═" * 78) + f"╝{z}")
+PYBOX
+        else
+            printf "Ada Makefile Utils (AMU CLI) v%s\n" "$CLI_VER"
+        fi
         exit 0
         ;;
+
 
     new|clone)
         DEST="${1:-}"
